@@ -1,95 +1,112 @@
 # Timing rules (the contract)
 
-`compile(workout)` in `shared/compile.ts` is the only code that expands a workout into timer steps. Preview, the durations shown on Today, the phone timer and the TV all use what it returns. Tests are in `src/timer/engine.test.ts`.
+`compile(workout)` in `shared/compile.ts` is the only code that expands a workout into timer steps. Preview, the durations shown on Today and on the Workouts home, the phone timer and the TV all use what it returns. Tests: `src/timer/engine.test.ts` (engine and compile) and `shared/templates.test.ts` (template totals and shapes).
+
+**Every template and timer default lives in one file: `shared/template-defaults.ts`.** Values marked "pending Paul" wait on Paul's doc "Annie's Workout App: Workout Templates to Confirm" (see `docs/open-decisions.md`). To change one, edit that file, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if the change is intended.
 
 ## Defaults
 
-- Work **45 s**, rest **15 s** ("the 45/15 almost never changes"). Annie can override at three levels, and the most specific one wins: **workout → section → move**. Editing is done with presets (work 30/40/45/60, rest 0/10/15/20/30) or ±5 s.
-- **Rounds:** Format A sets run 2 times through. Format B sets 1–3 run 3 times through, and its core set runs 2.
+- Work **45 s**, rest **15 s**, everywhere, unless something more specific says otherwise. The most specific setting wins: **move → round → set → workout**. Editing uses presets (work 30/40/45/60, rest 0/10/15/20/30) or ±5 s, so Annie can set anything, for example 1:00 work.
+- A set can have **timing by round** ("Different each round" in the builder): one work/rest pair per round. The Friday Circuit uses this.
 
-## Section types (mixed freely within one workout)
+## How a set runs (mixed freely within one workout)
 
-| Type | Order for moves A, B with 2 rounds |
+The builder shows one control per set, "How it runs", with a sentence such as "Goes through these 4 moves 2 times".
+
+| Choice | Order for moves A, B with 2 rounds |
 | --- | --- |
-| Circuit | A B A B |
-| Straight sets | A A B B |
+| Circuit · N× through | A B A B |
+| Straight sets · N× each | A A B B |
 | One pass | A B (the round count is ignored) |
 
 ## Expansion
 
-1. Inside a section, every work interval is followed by that move's rest, except the section's last work interval.
-2. After a section's last work interval:
-   - If the section has a **Then** block (for example "Between sets"), the block's items run in order. The block includes its own leading rest if it has one.
-   - If it has no block, the normal rest runs, then the next section.
-3. After the last section, the workout's **closing** block runs, if there is one.
-4. Items set to 0 s are dropped. Sections with no moves are skipped.
-5. A program never ends on a rest: trailing rests are removed.
+1. Inside a set, every work interval is followed by its rest, except the set's last work interval. In station sets (the Friday Circuit), the rest is called **Switch**.
+2. **Between rounds** (circuits only): if the set has a between-rounds block, it runs after the last move of every round except the last, **in place of** that move's rest.
+3. After a set's last work interval:
+   - If the set has a **Then** block (e.g. "Between sets"), its items run in order, **in place of** the set's last rest. The block carries its own leading rest if it has one.
+   - If it has no block, the normal rest runs, then the next set.
+4. After the last set, the workout's **closing** block runs, straight after the last move (no rest).
+5. Items set to 0 s are dropped. Sets with no moves are skipped.
+6. A program never ends on a rest: trailing rests are removed.
 
-## Named blocks (editable; presets in `shared/templates.ts`)
+## Templates (values in `shared/template-defaults.ts`, all pending Paul)
 
-| Preset | Items | Source | Status |
-| --- | --- | --- | --- |
-| Rest 2:30 | Rest between sets 2:30 | Printed on all five of Annie's cards | Default for copied cards |
-| Class transition | Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:30 · Recovery 1:45 (= 4:15) | Paul, questionnaire Q1 | **Unconfirmed order.** Default for Format A/B |
-| Plank & stretch | Rest 0:15 · Plank 1:00 · Stretch 1–14 × 0:30 (= 8:15) | Paul, Q1 ("all workouts end with…") | **Unconfirmed.** Stretch names unknown; the rest before the plank is a guess |
+| Template | Shape | Between | Closing | Total |
+| --- | --- | --- | --- | --- |
+| **4x2** | Sets 1–3: 4 moves, circuit, 2× through. Set 4 (core): 4 moves, 2×. 45/15. | After sets 1–3: Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:30 · Break 1:30 (4:00) | Plank 1:00, then Stretch 1–14 × 0:30, no rests (8:00) | **51:00** (3060 s) |
+| **3x3** | Sets 1–3: 3 moves, 3× through. Set 4 (core): 4 moves, 2×. | Same as 4x2 | Same as 4x2 | **54:00** (3240 s) |
+| **Friday Circuit** | 13 stations, 3 rounds, same order each round. Round 1: 1:00 work / 0:15 switch. Round 2: same. Round 3 (lightning round): 0:30 / 0:10. | Between rounds 1→2 and 2→3: Run 1:30 · Break 2:00 (no run after round 3) | Stretch 1–14 × 0:30 (no plank by default) | **47:30** (2850 s) before stretches, **54:30** (3270 s) with them |
+| **Blank** | One empty set, circuit 2×, 45/15 | — | — | — |
 
-Checking against Paul's estimates:
-- Format A with the class transition and no closing comes to **43:45**. Paul said "about 40".
-- Format B with the class transition comes to **44:45**. Paul said "about 44".
-- Card #01 as printed (2:30 between sets) comes to **38:30**.
+Arithmetic (pinned in `shared/templates.test.ts`):
+- 4x2: a 4-move set twice through = 8 × 45 + 7 × 15 = 465 s. 4 × 465 + 3 × 240 + 480 = **3060 s**.
+- 3x3: a 3-move set three times = 9 × 45 + 8 × 15 = 525 s. 3 × 525 + 465 + 3 × 240 + 480 = **3240 s**.
+- Friday Circuit: round 1 = 13 × 60 + 12 × 15 = 960, + run & break 210 = 1170; round 2 the same; round 3 = 13 × 30 + 12 × 10 = 510. 1170 + 1170 + 510 = **2850 s**, + 14 × 30 = **3270 s**.
 
-So the class transition fits B but makes A run long. Annie needs to confirm against one real Seconds Pro timer for each format (see open-decisions.md, items 1–4).
+**Examples** (Use example on the home screen): the 4x2 example is card #01 Back, Biceps & Legs with the 4x2 blocks (the card itself says 2:30 between sets; the example notes this). The 3x3 example is the "Upper Back, Biceps & Quads 3×3" card as printed: its core set has 3 moves, flagged "3 or 4 core exercises?" (52:00). The Friday Circuit and Blank have no example; none is invented from bank moves.
+
+**Annie's cards as printed** (2:30 rest between sets, no closing) are kept unchanged and seeded as Past workouts. Card #01 runs 38:30 as printed.
 
 ## Side notes on one-sided moves (from the card labels)
 
-- "alternating" → shown as "Alternate sides".
+- "alternating" → "Alternate sides".
 - "switch each round" → "Right side this round" on odd rounds, "Left side this round" on even rounds.
-- "switch at 22s" → "Switch sides at 0:22", which is half of the move's work time.
+- "switch at 22s" → "Switch sides at 0:22", half of the move's work time.
 
-These are shown on screen only. No spoken cue exists yet (open decision 5).
+Shown on screen only; no spoken cue (open decision 5).
 
 ## Timer engine
 
 `src/timer/engine.ts` keeps the reference `timer()` semantics:
-- The timer is deadline-based. One tick can cross several intervals, so it recovers after the phone throttles timers in the background.
+- Deadline-based. One tick can cross several intervals, so it recovers after the phone throttles timers.
 - Pause keeps the remaining milliseconds. Skip starts the next step from now.
-- **+30 s** applies only while the current step is a rest. It extends that step and resets the countdown.
-- The countdown is **10 s (default), 5 s or 3 s**, in one of two styles: **Count** (the approved spoken "Ten … One", default) or **Beeps**. Both are chosen per device (saved in the browser) and can be changed on the Ready screen or **during a workout** from the timer's header ("10s · Count"). A change applies from the next whole second, and the timer keeps running.
+- **+30 s** applies only while the current step is a rest.
+- The countdown is **3 s (default), 5 s or 10 s**, style **Count** (spoken, default) or **Beeps**. Chosen per device and changeable on the Ready screen or **during a workout** from the timer's header ("3s · Count"). A change applies from the next whole second; the timer keeps running.
+- **Halfway** is an opt-in engine event (rules below). Without it, the engine's events are exactly the reference's.
 
-## Voice (approved recording, Supertonic 3 · F2 · 24 kHz mono)
+## Spoken cues
 
-The clips in `public/timer/voice-track-time.js`:
+All speech is Annie's approved recording (Supertonic 3 · F2 · 24 kHz mono). Browser speech is never used.
 
-| Key | Spoken |
-| --- | --- |
-| `countdown` | "Ten … One": a 10-second track with one word per second. The 5-second option starts it at offset 5. |
-| `start` | "Start." |
-| `rest` | "Rest." |
-| `time` | "Time." (still in the file, byte-identical, but **no longer played** since Dec 4 2026) |
-| `done` | "You are all done." |
-| `start:Narrow Squat` / `start:Hammer Curl` / `start:Overhead Tricep Extensions` | "Start narrow squats." / "Start hammer curl." / "Start overhead triceps extensions." |
+| Cue | When | Clip |
+| --- | --- | --- |
+| "Start [name]." | A work interval begins, if that name has a recorded clip | `start:<name>` in `voice-track-time.js` (3 names so far) |
+| "Start." | A work interval begins otherwise (the explicit fallback) | `start` |
+| "Rest." | A rest or switch begins | `rest` |
+| "Three, two, one" (or 5 / 10) | The countdown, in Count style | `countdown` track, joined at a whole word |
+| "That's halfway." | Halfway through a work interval (rules below) | `public/timer/thats-halfway.wav` |
+| "You are all done." | The workout ends | `done` |
 
-Cue rules come from `voice.js` and are unchanged:
-- **First interval:** after audio is confirmed running, play `start:<name>` if that clip exists, otherwise `start`.
-- **Natural end of an interval:** straight into the next opening cue (`rest` for a rest, `start:<name>` or `start` for work). There is no "Time." (Luke, Dec 4 2026). `voice.js` still returns `time` from `cuesFor()`; `src/timer/voice.ts` drops it, so `voice.js` stays byte-identical.
-- **End of the workout:** `done` ("You are all done."), with no "Time." before it.
-- **Countdown (Count):** joins at a whole word and never mid-number. It waits until the opening cue has finished. A 3-second count plays "Three, two, one" from the same recorded track (offset 7).
-- **Countdown (Beeps)** (`src/timer/beeps.ts`): one short, soft sine pip per second (880 Hz, 0.14 s) from 10/5/3 down to 1, then a longer, higher tone (1319 Hz, 0.42 s) exactly when the interval ends. They're scheduled on the audio clock, so they don't drift, on the same AudioContext as the voice, so the routing is the same. The next spoken cue waits until the end tone has finished. Beeps are generated tones, not speech.
-- **Skip / pause:** stop the voice and any beeps with a short fade. Skip then plays the next opening cue.
-- **+30 s:** fades the active countdown (voice or beeps), so a fresh one plays later.
-- **Changing the countdown mid-workout:** the current countdown stops. If the interval is already inside the new window, the new one joins at the next whole second.
+"Time." (`time`) is still in the file, byte-identical, but **no longer played** (Luke, Dec 4 2026): an interval ends straight into the next opening cue. `voice.js` still returns `time` from `cuesFor()`; `src/timer/voice.ts` drops it.
 
-**Fallback (explicit):** a move without its own clip opens with the recorded generic "Start." Preview & Publish shows how many of the workout's moves have their own clip. Browser speech is never used.
+Cue rules (from `voice.js`, unchanged):
+- **First interval:** after audio is confirmed running, the opening cue.
+- **Natural end of an interval:** the next opening cue (`rest`, `start:<name>` or `start`). Cues queue through `voice.js`, 35 ms apart, never overlapping.
+- **Countdown (Count):** joins at a whole word, never mid-number, after any cue has finished.
+- **Countdown (Beeps)** (`src/timer/beeps.ts`): a soft sine pip each second (880 Hz, 0.14 s), then a longer higher tone (1319 Hz, 0.42 s) exactly when the interval ends; scheduled on the audio clock, same audio routing as the voice. The next spoken cue waits for the end tone.
+- **Skip / pause:** stop the voice and beeps with a short fade. Skip then plays the next opening cue.
+- **+30 s:** fades the active countdown, so a fresh one plays later.
+
+### "That's halfway" (values in `TIMER_DEFAULTS.halfway`, pending Paul)
+
+- Once per **work** interval, at exactly half its length: 22.5 s of 45, 30 s of 60, 15 s of 30. Every exercise and every circuit station, the lightning round too.
+- **Not** during rests or switches. **Not** during block items (cardio, run/carry, plank, stretches) unless `inBlocks` is switched on (open question in Paul's doc).
+- **Skipped** when the interval is under 10 s, or when the midpoint is within 1.5 s of the countdown starting (e.g. 20 s with a 10 s countdown).
+- **Never replayed** once the midpoint has passed: not after pause/resume, not after a late tick (a midpoint noticed more than 1 s late stays quiet). Skip starts a new interval with its own midpoint.
+- Played with `voice.announce(['halfway'])`, so it queues behind any other cue. Plays in both Count and Beeps styles; silent when sound is off.
+- A brief on-screen **"Halfway"** label shows either way (for the TV and for sound off).
+- The clip is fetched when the timer screen opens, base64-encoded and merged into the assets passed to `TimerVoice.create` under the key `halfway`, before Start. It keeps working with Wi-Fi off after Start. It is approved audio: never edited or re-encoded, and pinned by hash in `npm run check:voice`.
 
 **Extending the voice to Annie's names (proposal):**
-1. Add `Start <name>.` prompts to `reference/annie-timer/tools/render-countdown.py`. Use the same model, the F2 style, speed 1.03, the same trim and normalise steps, and a fixed seed per phrase.
-2. Render all ~55 bank names plus the block names (Cardio, Run or Farmer Carry, Plank, Recovery, each stretch).
+1. Add `Start <name>.` prompts to `reference/annie-timer/tools/render-countdown.py`: same model, F2 style, speed 1.03, same trim and normalise, a fixed seed per phrase.
+2. Render all bank names plus block names (Cardio, Run or Farmer Carry, Run, Break, Plank, each stretch).
 3. Luke or Annie listen to each clip once. Re-render any bad take with the next seed.
-4. In production, store each clip as its own file (for example `/voice/start-plank-row.wav`) listed in a manifest, precached by the service worker. The bytes and decoding stay the same. Keep the existing 8 clips byte-identical.
-5. For a move created later in the app, either render it on demand with the same offline script, or keep the "Start." fallback, which Preview flags. A live TTS service is not used.
+4. Store each clip as its own file listed in a manifest, precached by the service worker (the halfway clip already works this way). Keep the existing clips byte-identical.
+5. For a move created later in the app, render it with the same offline script, or keep the "Start." fallback, which Preview flags. No live TTS service.
 
 ## Running a session
 
 - A session runs from the publication's frozen snapshot, captured once when the timer screen loads. Once loaded, nothing in it needs the network.
-- When the timer leaves the screen (lock, app switch, phone call), it **pauses** and offers Resume. This follows build-plan option 8A, and the reference app did the same. We do not promise audio while the screen is locked.
+- When the timer leaves the screen (lock, app switch, phone call, opening a "Watch how" video), it **pauses** and offers Resume. We do not promise audio while the screen is locked.
 - While the timer runs, it asks to keep the screen awake. If the browser refuses, the timer shows a short message.

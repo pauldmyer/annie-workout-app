@@ -10,6 +10,18 @@
 3. Claude repeats back what it understood. If that isn't right, say so.
 4. Claude makes the change and runs its checks. Then it sends you a **trial link**, and a screenshot when that helps.
 
+## Four things you'll ask for most
+Say it in your own words. Here's what Claude will do, and what you check.
+
+1. **"The app is doing X. Fix it."**
+   Claude reads the app's logs, makes the problem happen on its own copy, fixes the smallest thing that's wrong, and sends you a trial link. Nothing goes live until you say "ship it".
+2. **"Annie added new exercises without pictures. Add pictures."**
+   Claude draws a picture for each new move in the same style as the others and shows you the **Pictures** page on the trial link. Annie can mark each one "That's my version" or "Needs a change" in the app afterwards.
+3. **"Change a template default."** (for example: "the break between sets should be 1:45")
+   Claude changes that one value in the single settings file for templates, checks that the workout totals come out as expected, and sends a trial link. Open a new workout from that template and check the total time.
+4. **"Import more exercises."** (attach the file or zip Annie sent)
+   Claude first does a practice run and shows you a short report: new moves, ones that matched existing moves, anything that disagrees, and anything missing. Nothing changes until you say "go ahead". After you ship, Annie's new moves appear in her exercise list. Anything she already edited in the app is kept.
+
 ## Check the trial on your phone
 - Open the trial link. If Vercel asks you to sign in, use your Vercel account. Trial links are private to you.
 - Trial versions use made-up people (Maya, Jordan…), never Annie's real clients.

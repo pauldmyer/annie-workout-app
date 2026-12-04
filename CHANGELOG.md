@@ -4,6 +4,15 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 4, 2026:** Four ways to start a workout: **4x2**, **3x3**, **Friday Circuit** and **Blank**, each with a filled example where one of Annie's cards fits. The times come from Luke and Paul's call and are waiting on Paul's template doc.
+- **Dec 4, 2026:** The Friday Circuit is built in: 13 stations, 3 rounds, a run and a break between rounds, and a quicker lightning round. The timer says "Round 2 of 3 · Station 5 of 13".
+- **Dec 4, 2026:** Each set now says plainly how it runs, e.g. "Goes through these 4 moves 2 times". Every time is editable, including different times for each round.
+- **Dec 4, 2026:** **Past workouts:** everything Annie has published, searchable, with Publish again and Edit a copy. Her five newsletter workouts are already there.
+- **Dec 4, 2026:** Publishing now starts on tomorrow, weekends included.
+- **Dec 4, 2026:** The timer says **"That's halfway"** in the middle of each exercise, and shows "Halfway" on screen. The countdown now starts at 3 seconds, spoken. Clients can still choose 5 or 10, or beeps.
+- **Dec 4, 2026:** Annie can add a video link to any exercise, and clients see a **Watch how** button. Uploading her own videos comes later.
+- **Dec 4, 2026:** Each exercise picture is now easy to add, and Annie can approve each one. A tool can bring in the exercises she wrote up with Claude.
+
 - **Dec 4, 2026:** The timer on clients' phones now looks like the class TV: dark green while working, light green while resting.
 - **Dec 4, 2026:** The timer no longer says "Time." at the end of each interval. It goes straight to the next cue ("Rest.", "Start …"), and the workout ends with "You are all done."
 - **Dec 4, 2026:** Clients can choose a 10, 5 or 3 second countdown, spoken ("3, 2, 1") or as gentle beeps with a higher final tone. They can change it any time, even mid-workout, from the button at the top of the timer. The phone remembers their choice.

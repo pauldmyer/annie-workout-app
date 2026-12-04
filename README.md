@@ -34,24 +34,29 @@ In development only, a yellow bar at the top has **View as**. It signs you in as
 
 | Try this | Where |
 | --- | --- |
-| Copy a circuit, swap two moves, publish | Studio → Workouts → **#01 Back, Biceps & Legs** → tap a move → **Swap** → **Preview & publish** |
-| Mixed section types | In the editor, each set has **Circuit (A B A B) / Straight sets (A A B B) / One pass (A B)** |
+| Start from a template, swap two moves, publish | Studio → Workouts → **4x2 · Use example** → tap a move → **Swap** → **Preview & publish** |
+| The Friday Circuit | Workouts → **Friday Circuit · Start blank** → Add exercises (13 stations) |
+| Reuse a past workout | Workouts → **Past workouts** → open one → **Publish again** or **Edit a copy** |
+| How a set runs | In the editor, tap **How it runs** on a set: Circuit · N× through / Straight sets · N× each / One pass |
 | Between-set and closing blocks | The **Then** rows under each set and at the end |
 | Publish to one person | Preview & publish → **One person** |
 | Client Today | View as Maya: the class workout plus **Just for you** |
 | Solo timer | Today → **Start** |
 | TV view | Studio → Published → **Run on TV** (`#/tv/<id>`). Space pauses, → skips, + adds 30 s |
 | Role isolation | View as Jordan, then open `#/studio`, or a link to Maya's private workout |
-| Illustration concepts | Studio → Exercises → **Movement illustration concepts** |
+| Pictures and their review | Studio → Exercises → **Pictures** |
+| Import Annie's exercise notes | `npm run import-bank -- <folder>` (dry run; `--apply` to write) |
 
 ## Layout
 
 ```
-shared/         zod schemas (schema.ts) + inferred types, Annie's bank, circuits + Format A/B, dates,
+shared/         template-defaults.ts (EVERY template and timer default), zod schemas (schema.ts) + types,
+                Annie's bank (cards + bank-imported.json), art/ (one picture file per move), templates, dates,
                 compile() = the one source of timer steps. Used by both the app and the API.
 server/         Hono API: app.ts (routes, roles), db/ (RedisLike, memory driver, keys.ts, repo), auth,
                 publish (idempotent, write-once), seed, dev-plugin (serves /api inside `npm run dev`)
 e2e/            Playwright flows (iPhone WebKit + desktop)
+scripts/        check-voice (approved audio hashes), import-bank (Annie's exercise notes)
 src/
   store.ts      API-backed cache with the prototype's function names; draft autosave with compare-and-set
   api.ts        fetch helper

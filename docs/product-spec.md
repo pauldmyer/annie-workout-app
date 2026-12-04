@@ -20,7 +20,8 @@ Success at launch:
 ### Annie's Studio (trainer only)
 
 **Workouts** (home)
-- **Start a workout:** her circuit cards (#01, #02, …), each one tap to copy. Also **Format A**, **Format B** and **Blank**. Copying creates a draft and opens the editor.
+- **Start a workout:** four templates: **4x2**, **3x3**, **Friday Circuit** and **Blank** (layouts and times in `shared/template-defaults.ts`; see `docs/timing-rules.md` §Templates). Each has **Start blank** and, where one exists, **Use example** (one of her cards in that template). Either creates a draft and opens the editor.
+- **Past workouts:** every workout ever published, newest first. Search by title, muscle group or exercise; filter by template. Opening one shows a read-only preview with **Publish again** (asks only for the audience and day, then publishes the same frozen workout as a new publication) and **Edit a copy** (a new draft). Her five cards are seeded here as past class workouts, dated by their newsletters (two dates marked approximate).
 - **Published:** what is live today and later, with an audience chip (Whole class / a person's name), the day, total time and version. Actions: **Run on TV**, Edit, Unpublish.
 - **Drafts:** unpublished work, including drafts edited since they were last published. Drafts sync across Annie's devices in production.
 
@@ -29,29 +30,34 @@ Success at launch:
 - A summary strip shows the live total runtime, the number of work intervals, the default *Work 45s · Rest 15s* (tap to change) and the equipment.
 - Each section card has:
   - a forest header with the name, an optional label ("Core finisher · on the floor") and the section's time
-  - a type switch: Circuit A B A B / Straight sets A A B B / One pass A B
-  - a rounds stepper
-  - a timing chip that shows "custom" when overridden
+  - one **How it runs** control: "Circuit · N× through" (A B A B), "Straight sets · N× each" (A A B B) or "One pass", with N inline and a sentence such as "Goes through these 4 moves 2 times"
+  - a timing chip (work/rest for the set, or **different each round**, e.g. the Friday Circuit's 1:00/0:15 · 1:00/0:15 · 0:30/0:10)
+  - for circuits with more than one round, a **Between rounds** row (e.g. Run 1:30 · Break 2:00)
+  - an "Unconfirmed" flag when a template value is pending (e.g. "3 or 4 core exercises?"), and a move count per template ("2 of 4 moves")
   - a numbered move list with a thumbnail and Annie's focus label
   - **Add exercises**
 - Tapping a move opens a sheet with its cue and **Swap** (primary), Timing, Move up/down and Remove.
-- Between sections there is a **Then** row: the named between-sets block (Rest 2:30, Class transition, custom…). The workout ends with a **Then, to finish** row for the closing block. Unconfirmed blocks carry a flag.
+- Station sets (the Friday Circuit) say **Station** and **Round** in the builder, preview and timer ("Round 2 of 3 · Station 5 of 13"), and call the rest a **Switch**.
+- Every timing is visible and editable: workout, set, round and move work/rest, the between-set and between-round blocks, and the closing. 45 s / 15 s is the default everywhere.
+- Between sections there is a **Then** row: the named between-sets block (the 4x2/3x3 block, Rest 2:30, custom…). The workout ends with a **Then, to finish** row for the closing block. Unconfirmed blocks carry a flag.
 
 **Picker** (borrowed from Setwise's interaction pattern; the content is Annie's)
 - Search covers names, aliases, focus, muscle groups and equipment. Shorthand like "db", "kb" and "rdl" works.
 - Muscle-group and equipment chips filter the list.
 - **Multi-select numbers moves in tap order**, with a strip at the bottom showing the order. A chip removes a move. One button says **Add N exercises**.
 - Swap mode is a single tap and opens on the swapped move's muscle group. Search still looks through everything.
-- **New move** (or "Create '<query>'" when nothing matches) opens an inline form: name, aliases, groups, equipment, cue, easier/harder, an https demo link, and **Save to my exercise bank** (on by default; off makes it a one-off for this workout).
+- **New move** (or "Create '<query>'" when nothing matches) opens an inline form: name, aliases, groups, equipment, cue, easier/harder, a demo video link (YouTube or any https video, including one of Annie), a disabled **Upload a video (coming soon)**, and **Save to my exercise bank** (on by default; off makes it a one-off for this workout).
 
 **Preview & publish**
-- The left side holds the summary, **Who gets it** (Whole class / One person + picker) and **Which day** (Today / next class day / pick a date). Below those come an optional note and a sentence that states everything: *"Whole class will see Back, Biceps & Legs for Mon, Dec 7."* Then **Publish to whole class**.
+- The left side holds the summary, **Who gets it** (Whole class / One person + picker) and **Which day** (Today / **Tomorrow**, the default, weekends included / pick a date). Below those come an optional note and a sentence that states everything: *"Whole class will see Back, Biceps & Legs for Mon, Dec 7."* Then **Publish to whole class**.
 - The right side is **Exactly what the timer runs**: every step with its start time, grouped by set and round, including blocks, side notes, and the final "You are all done."
 - A voice panel shows how many moves have their own recorded "Start …" clip, and names the fallback.
 - A one-person publish appears under "Just for you" and never replaces the class workout.
 - When a class workout already exists on the chosen day, a warning appears.
 
-**Exercises:** the bank list. Tags flag "Cue needed" and "Yours". The detail view shows cue, groups, equipment ("check"), aliases, easier/harder, demo link and **source** (which card it came from). The **illustration concepts** page lives here.
+**Exercises:** the bank list, which Annie maintains herself (every field is editable in the app). Tags flag "Cue needed" and "Yours". The detail view shows cue, groups, equipment ("check"), aliases, easier/harder, demo video and **source** (which card or note it came from).
+- **Pictures:** each move's picture is a data file (`shared/art/<exercise-id>.json`, start → end pose) rendered by the app. The Pictures page lists moves with no picture yet (they show a muscle-group monogram) and lets Annie mark every picture **That's my version** / **Needs a change** (with a note), saved on the server.
+- **Importing her notes:** `npm run import-bank -- <folder>` reads the exercises Annie wrote up (.md/.json/.txt), merges them with the card moves by name and aliases, and reports duplicates, conflicts and missing fields. Dry run unless `--apply`. A shipped import adds new moves and fills empty fields; it never overwrites her edits.
 
 **Clients:** the roster with Joined / Invited (with expiry) / Invite expired, plus **Invite someone**. Everyone joins the main class by default.
 
@@ -62,18 +68,20 @@ Success at launch:
   - **Just for you**: private assignments
   - **Recent class workouts** for travel days
   - an Add to Home Screen tip
-- **Workout detail:** the sets, each with its type and rounds. Each move shows its cue, easier/harder and demo link. A sticky **Start · 39 min** button stays at the bottom.
+- **Workout detail:** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows its cue, easier/harder and, when a demo exists, a clear **Watch how** button (also shown on the timer for the move that's on or up next). A sticky **Start · 39 min** button stays at the bottom.
 - Clients never see the bank, drafts, the roster or publishing controls. These screens don't exist in the client experience, and the server refuses the data.
 
 ### Timer (one component, three layouts)
 
-- **Phone portrait:** the title and "Set 2 of 4 · Round 1 of 2" at the top, an overall progress bar, then the **WORK/REST** label and the **big clock** with an interval bar.
+- **Phone portrait:** the title and "Set 2 of 4 · Round 1 of 2" (or "Round 2 of 3 · Station 5 of 13") at the top, an overall progress bar, then the **WORK/REST** label and the **big clock** with an interval bar.
   - During work: the move name, side note, cue, and "Next: Rest · 0:15 → Bent-Over Row".
   - During rest: a sage background, **"Up next — grab your weights"**, and the next move large.
   - Controls are large thumb buttons: **Skip · Pause/Resume · +30 Rest** (+30 is enabled only during rest). A sound toggle sits top right.
 - **Landscape phone, tablet and laptop:** the clock on the left, the move on the right.
 - **TV:** high contrast (a forest field during work, a pale sage field during rest), with the clock up to about 22 rem and move names up to 7 rem. Controls are quiet. On a laptop driving the TV over HDMI: Space pauses, → skips, + adds rest, M mutes.
-- **Ready screen:** the first move, a 10/5-second countdown option, **Test the voice**, and Start. **Done:** "All done!"
+- **Ready screen:** the first move, the countdown (**3 s** default, 5 s or 10 s) and its style (**Count** spoken, or **Beeps**), **Test the sound**, and Start. The same settings open from the header during a workout without stopping the timer. **Done:** "All done!"
+- **Halfway:** "That's halfway." in Annie's approved voice once per work interval at its midpoint, with a brief on-screen "Halfway" label (rules in `docs/timing-rules.md`).
+- **Colours:** phones, tablets and laptops use the TV's colours: a forest field during work, pale sage during rest.
 
 ## Design decisions
 
@@ -94,7 +102,8 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 - `Workout` (draft, with `revision` for compare-and-set)
 - `Section` and `MoveRef`
 - `Block` and `BlockItem`
-- `Publication`: an immutable `snapshot` that includes the compiled `steps`
+- `Section` may carry `roundTiming` (one work/rest per round), a `betweenRounds` block (circuits), `stations` (say Station/Round), `slots` (the template's move count) and an `unconfirmed` flag
+- `Publication`: an immutable `snapshot` that includes the compiled `steps`, plus (trainer only, never sent to clients) the `source` workout for "Edit a copy", `repeatOf` for "Publish again", and an optional `dateNote` for approximate dates
 - `Client`, `Invite` and `Session`
 
 ## API (production sketch; Hono on one Vercel function, as in Setwise)
@@ -110,7 +119,10 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 | `POST /api/publications/:id/unpublish` | trainer | Sets status only. The snapshot is never rewritten. |
 | `GET/PUT /api/exercises` | trainer | The bank |
 | `GET/POST /api/clients`, `POST /api/invites` | trainer | Roster and invites. Sending an email is a real send, so Luke must approve. |
+| `POST /api/publications/:id/republish` | trainer | "Publish again": the same frozen snapshot, a new audience and day. Idempotent on `idempotencyKey`. |
 | `GET /api/export` | trainer | Full JSON backup |
+| `POST /api/problems` | trainer | "Report a problem" note (time, screen, workout ID) |
+| `GET /api/health` | anyone | Proves the API runs and the store answers; no data |
 
 ## Auth (proposal)
 
