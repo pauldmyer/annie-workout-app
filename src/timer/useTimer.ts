@@ -3,15 +3,15 @@ import { createTimer, type CountdownSeconds, type HalfwayRule, type Timer, type 
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
 import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
-import { LEAD_IN, type RunStep } from './run-steps';
+import type { RunStep } from './run-steps';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")
 // - countdown joins mid-way at a whole word (or whole-second beep), never mid-number
 // - natural ends go straight into the next opening cue (no "Time." since Dec 2026), queued, no overlap
 // - skip/pause stop the voice and beeps; +30 s fades the active countdown
-// - a "Get ready" lead-in on Start / Start again: "Starting in.", then the full count from 10
-//   (voice or beeps), then the first exercise's name; Skip jumps straight to the first exercise
+// - a "Get ready" lead-in on Start / Start again: "Starting in ten seconds.", a 10-second timer
+//   ending with the device's usual countdown, then the first exercise's name; Skip starts it now
 // - "That's halfway" once per work interval at its midpoint (rules: TIMER_DEFAULTS.halfway),
 //   queued behind any other cue, also shown on screen
 // - leaving the page pauses (decision: pause-and-offer-Resume; see docs/open-decisions.md)
@@ -49,8 +49,7 @@ export function useTimer(steps: readonly RunStep[]) {
     const s = load<string>('timer-countdown-style', TIMER_DEFAULTS.countdownStyle);
     return s === 'beeps' || s === 'voice' ? s : TIMER_DEFAULTS.countdownStyle;
   });
-  // The lead-in always counts from 10; the device's setting applies from the first exercise.
-  const firstCount = (c: CountdownSeconds) => (steps[0]?.lead ? LEAD_IN.countSeconds : c);
+  const firstCount = (c: CountdownSeconds) => c; // the lead-in ends with the same countdown as every interval
   const machine = useRef<Timer<RunStep>>(createTimer(steps, () => performance.now(), firstCount(countdown), HALFWAY));
   const [halfway, setHalfway] = useState(false);
   const halfwayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -101,8 +100,8 @@ export function useTimer(steps: readonly RunStep[]) {
     if (wait > 0) later(wait + 30, () => driver.voice?.announce(keys));
     else driver.voice?.announce(keys);
   };
-  /** The countdown length for the current step: 10 in the lead-in, otherwise the device's setting. */
-  const effCountdown = () => (machine.current.view().current?.lead ? LEAD_IN.countSeconds : countdownRef.current);
+  /** The countdown length: the device's setting, the lead-in included (3 s by default). */
+  const effCountdown = () => countdownRef.current;
   /** Start (or join) this interval's countdown in the chosen style. */
   const countdownCue = (leftMs: number) => {
     if (styleRef.current === 'beeps') beeper.schedule(leftMs, effCountdown());
@@ -112,7 +111,7 @@ export function useTimer(steps: readonly RunStep[]) {
     const v = machine.current.view();
     if (soundRef.current && !opening.current && v.phase === 'running' && v.left <= effCountdown() * 1000) countdownCue(v.left);
   };
-  /** The opening cue when Start is tapped: "Starting in." for the lead-in, else the first exercise's name. */
+  /** The opening cue when Start is tapped: "Starting in ten seconds." for the lead-in, else the first exercise's name. */
   const openWith = (v: TimerView<RunStep>) => {
     if (!soundRef.current) return;
     if (v.current?.lead) { if (driver.hasLeadIn()) driver.voice?.announce(['startingIn']); }
@@ -196,7 +195,7 @@ export function useTimer(steps: readonly RunStep[]) {
   /** 10, 5 or 3 seconds. Works before and during a workout. */
   const setCountdown = (c: CountdownSeconds) => {
     setCountdownState(c); store('timer-countdown', c); countdownRef.current = c;
-    if (!machine.current.view().current?.lead) machine.current.setCountdown(c); // the lead-in keeps its 10
+    machine.current.setCountdown(c);
     clearCountdown();
     joinCountdown();
   };

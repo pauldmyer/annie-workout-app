@@ -54,7 +54,7 @@ Status key:
 | T6 | "That's halfway" plays once per work interval at exactly half its length; never in rests or block items (configurable); skipped under 10 s or within 1.5 s of the countdown; never replayed after pause/resume or skip; queued behind other cues; shown on screen even with sound off. | U · P (fake clock) · D (listen on iPhone) |
 | T7 | The Friday Circuit runs 13 stations × 3 rounds in the same order, with Run and Break between rounds and the lightning round at 0:30/0:10; the timer says "Round 2 of 3 · Station 5 of 13". | U · P |
 | T8 | Every work interval opens with its exercise's own recorded name: the first, after a rest, after a between-set block, every station in every round, after Skip. A missing clip falls back to the recorded "Start." (never silence, never a browser voice). Renamed exercises keep their clip. | U (every template, example and card) · P · D (listen) |
-| T9 | Start / Start again: "Starting in.", the full count from 10 (beeps in Beeps mode), then the first exercise's name; Skip starts it now; not in workout times; not on Resume. | U · P · D |
+| T9 | Start / Start again: "Starting in ten seconds.", a 10 s timer ending with the device's countdown (3 s Beeps: three low, one high), then the first exercise's name; Skip starts it now; not in workout times; not on Resume. | U · P · D |
 
 ## Real-device QA plan (before Annie uses it with a client)
 

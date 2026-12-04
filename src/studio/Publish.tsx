@@ -82,7 +82,7 @@ export function PublishPage({ id }: { id: string }) {
           <div className="card subtle">
             <h2 className="card-title">Voice</h2>
             <p className="small" data-testid="voice-summary">{named.length} of {work.length} moves say their own name (“Start goblet squat.”).{unnamed.length ? ` These open with the recorded “Start.”: ${unnamed.join(', ')}.` : ''} Never a browser voice.</p>
-            {!manifest.clips[LEAD_IN_ID] && <p className="hint" data-testid="lead-in-missing">“Starting in.” isn’t recorded yet: the lead-in counts down without it.</p>}
+            {!manifest.clips[LEAD_IN_ID] && <p className="hint" data-testid="lead-in-missing">“Starting in ten seconds.” isn’t recorded yet: the lead-in counts down without it.</p>}
             <p className="hint">New names are recorded in the same voice with tools/render-names.py (docs/timing-rules.md §Voice).</p>
           </div>
         </section>
@@ -113,7 +113,7 @@ export function Timeline({ steps }: { steps: Step[] }) {
     rows.push(
       <li key="lead" className="tl-row lead" data-testid="tl-lead">
         <span className="tl-at tnum">—</span>
-        <span className="tl-name">Get ready <small>· “Starting in” + count from {TIMER_DEFAULTS.leadIn.countSeconds} (not counted)</small></span>
+        <span className="tl-name">Get ready <small>· “Starting in {TIMER_DEFAULTS.leadIn.countSeconds} seconds” (not counted)</small></span>
         <span className="tl-len tnum">{fmt(TIMER_DEFAULTS.leadIn.countSeconds)}</span>
       </li>,
     );

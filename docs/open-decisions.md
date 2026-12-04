@@ -21,7 +21,7 @@ Defaults from Luke and Paul's call, used until Paul fills in the Google Doc. **E
 | P11 | "That's halfway" on at all; skip rules | On; skip under 10 s or within 1.5 s of the countdown | `TIMER_DEFAULTS.halfway` |
 | P12 | Default work / rest | 45 s / 15 s | `DEFAULT_WORK_SECONDS`, `DEFAULT_REST_SECONDS` |
 | P13 | Default publish day | Tomorrow, weekends included | `PUBLISH_DEFAULTS.daysAhead` |
-| P15 | **Lead-in** before the first exercise: on? how long? | On: "Starting in." (1.5 s), then the full count from 10; not part of workout times | `TIMER_DEFAULTS.leadIn` |
+| P15 | **Lead-in** before the first exercise: on? how long? | On: "Starting in ten seconds.", a 10 s timer ending with the device's countdown (3 low beeps + 1 high by default); not part of workout times | `TIMER_DEFAULTS.leadIn` |
 | P16 | Show the **next move's animation during a rest**? | On | `TIMER_DEFAULTS.artDuringRest` |
 | P14 | Past workouts: the exact dates of card #02 (shown as "mid-October 2026") and Lower Back, Triceps & Glutes ("early November 2026") | Oct 15 and Nov 2, both marked approximate | `server/seed.ts` → `PAST_CARDS` |
 

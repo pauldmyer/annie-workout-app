@@ -31,7 +31,7 @@ export const BUILTIN_CLIPS: ClipManifest['clips'] = {
   'hammer-curl': { phrase: 'Start hammer curl.', builtin: 'start:Hammer Curl' },
   'overhead-tricep-extensions': { phrase: 'Start overhead triceps extensions.', builtin: 'start:Overhead Tricep Extensions' },
 };
-/** "Starting in." for the lead-in. */
+/** "Starting in ten seconds." for the lead-in. */
 export const LEAD_IN_ID = 'lead-starting-in';
 export const LEAD_IN_KEY = 'startingIn';
 
@@ -44,7 +44,7 @@ export function clipIdFor(step: StepLike, manifest: ClipManifest): string | unde
   return Object.entries(manifest.clips).find(([, c]) => c.names?.includes(step.name))?.[0];
 }
 
-/** Only the clips this workout needs (plus "Starting in."), so the timer loads what it uses. */
+/** Only the clips this workout needs (plus "Starting in ten seconds."), so the timer loads what it uses. */
 export function clipIdsFor(steps: readonly StepLike[], manifest: ClipManifest): string[] {
   const ids = new Set<string>();
   for (const s of steps) { const id = clipIdFor(s, manifest); if (id) ids.add(id); }

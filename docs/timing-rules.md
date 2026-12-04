@@ -67,13 +67,13 @@ Shown on screen only; no spoken cue (open decision 5).
 
 ## Lead-in ("Get ready")
 
-- On **Start** and **Start again** (not on Resume), the timer runs a lead-in before the first exercise: "Starting in.", then the full approved count "ten … one", then the first exercise's name.
-- The count is always from 10, in the chosen style (beeps in Beeps mode), whatever the device's countdown setting.
-- It lasts `countSeconds + phraseSeconds` (10 + 1.5 s), so "Starting in." finishes before "ten" and no word overlaps. Values are in `TIMER_DEFAULTS.leadIn`.
-- On screen: "Starting in" with the big count, plus the first exercise's name, cue and animation.
+- On **Start** and **Start again** (not on Resume), the voice says **"Starting in ten seconds."**, then a 10-second timer runs, then the first exercise's name plays.
+- The end of that timer uses the device's own countdown setting, like every other interval: with the default 3 s Beeps, three low beeps then the high one; with 5 s, five; with Count, "three, two, one". It is never a forced count from 10.
+- It lasts `phraseSeconds + countSeconds` (1.8 + 10 s), so the phrase finishes before the timer starts. Values are in `TIMER_DEFAULTS.leadIn`. If `countSeconds` changes, re-render the phrase.
+- On screen: "Starting in" with the big count (10 … 1), plus the first exercise's name, cue and animation.
 - **Skip** during the lead-in starts the first exercise straight away.
-- The lead-in is **not part of the workout**. Totals, progress and Today's durations leave it out. The preview lists it first as "Get ready 0:10 (not counted)".
-- If "Starting in." isn't recorded, the lead-in still counts, and the preview says the phrase is missing.
+- The lead-in is **not part of the workout**: totals, progress and Today's durations leave it out. The preview lists it first as "Get ready · 'Starting in 10 seconds' (not counted)".
+- If the phrase isn't recorded, the lead-in still runs, and the preview says the phrase is missing.
 
 ## Spoken cues
 
@@ -81,7 +81,7 @@ All speech is Annie's approved recording (Supertonic 3 · F2 · 24 kHz mono). Br
 
 | Cue | When | Clip |
 | --- | --- | --- |
-| "Starting in." | Start / Start again, before the lead-in count | `public/timer/names/lead-starting-in.wav` |
+| "Starting in ten seconds." | Start / Start again, before the 10-second lead-in | `public/timer/names/lead-starting-in.wav` |
 | "Start [name]." | Every work interval: the first exercise, after a rest, the first of each set after a block, every circuit station in every round (the lightning round too), after Skip | One clip per exercise, found by **exercise id** (`public/timer/names/<id>.wav`; the original three inside `voice-track-time.js`). Block items by name: Cardio, Run or Farmer Carry, Plank, Run |
 | "Start." | A work interval with no recorded name (the explicit fallback; today only the 14 stretches) | `start` |
 | "Rest." | A rest or switch begins | `rest` |
@@ -118,7 +118,7 @@ Cue rules (from `voice.js`, unchanged):
 - **Wording:** each exercise has a `spoken` name ("Start goblet squat."). Parentheses are dropped, one wording is picked for " / " names, and "+" is said as "and".
 - **Seeds:** each phrase has a fixed seed, so a re-render reproduces the same take byte for byte. For another take, set a new `seed` (or `spoken`) in `tools/voice-overrides.json` and run `--only <id>`.
 - **Checks:** `npm run check` checks every file against the manifest's sha256 and pins the manifest's own hash. After an approved re-render, update `NAMES_MANIFEST` in `scripts/check-voice.mjs`.
-- **Loading:** when the timer opens, it loads only the clips this workout uses (plus "Starting in." and the halfway clip), before Start. They're merged into the assets passed to `TimerVoice.create` as `start:<display name>`, so `voice.js` stays byte-identical and Wi-Fi can drop after Start.
+- **Loading:** when the timer opens, it loads only the clips this workout uses (plus "Starting in ten seconds." and the halfway clip), before Start. They're merged into the assets passed to `TimerVoice.create` as `start:<display name>`, so `voice.js` stays byte-identical and Wi-Fi can drop after Start.
 - **Lookup:** by exercise id, so a renamed exercise keeps its clip. "Overhead Triceps Extension" still plays the original "Start overhead triceps extensions."
 - **Listening:** `npm run dev` → `/#/studio/voice-check` (dev only) plays every clip, marks it "Sounds right" or "Re-render", and lists exercises with no clip.
 - **A move Annie adds later** opens with "Start." until it's rendered (`docs/roadmap.md` item 6). No live TTS service, ever.

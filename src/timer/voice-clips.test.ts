@@ -65,7 +65,7 @@ describe('every exercise says its name', () => {
   });
   test('block items and the lead-in have clips; rests keep the approved "Rest."', () => {
     for (const name of ['Cardio', 'Run or Farmer Carry', 'Plank', 'Run']) expect(clipIdsFor([{ kind: 'work', name }], MANIFEST), name).not.toEqual([LEAD_IN_ID]);
-    expect(MANIFEST.clips[LEAD_IN_ID]?.phrase).toBe('Starting in.');
+    expect(MANIFEST.clips[LEAD_IN_ID]?.phrase).toBe('Starting in ten seconds.');
     expect(TimerVoice.cuesFor('intervalEnd', { kind: 'rest', name: 'Break' }, workoutAssets(BASE, [], MANIFEST, FILES))).toEqual(['time', 'rest']);
   });
 

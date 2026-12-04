@@ -27,13 +27,17 @@ export const TIMER_DEFAULTS = {
     /** How long the on-screen "Halfway" label stays up, in seconds. */
     labelSeconds: 2.5,
   },
-  /** "Get ready" before the first exercise (on Start and Start again; not on Resume). Not part of the workout's time. */
+  /**
+   * "Get ready" before the first exercise (on Start and Start again; not on Resume). Not part of the
+   * workout's time. The voice says "Starting in ten seconds.", then a 10-second timer runs and ends
+   * with the device's usual countdown (default: three low beeps, then the high one). (Luke, Dec 4 2026)
+   */
   leadIn: {
     enabled: true,
-    /** The count: always the full approved "ten … one" (or 10 beeps), whatever the device's countdown setting. */
+    /** The timer after the phrase. If this changes, re-render "Starting in … seconds." (tools/render-names.py). */
     countSeconds: 10,
-    /** Room for "Starting in." before "ten", so the phrase finishes first (the clip is about 1 s). */
-    phraseSeconds: 1.5,
+    /** Room for "Starting in ten seconds." (1.3 s) before the timer starts. */
+    phraseSeconds: 1.8,
   },
   /** Show the NEXT move's animation during a rest (under "Up next"). (pending Paul) */
   artDuringRest: true,

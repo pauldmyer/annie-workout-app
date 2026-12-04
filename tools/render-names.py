@@ -49,7 +49,7 @@ BLOCK_ITEMS = [
     ("block-plank", "plank", ["Plank"]),
     ("block-run", "run", ["Run"]),
 ]
-LEAD_IN = ("lead-starting-in", "Starting in.")
+LEAD_IN = ("lead-starting-in", "Starting in ten seconds.")  # keep in step with TIMER_DEFAULTS.leadIn.countSeconds
 
 
 def load_reference():

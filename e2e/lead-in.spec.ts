@@ -6,7 +6,7 @@ const openTimer = async (page: import('@playwright/test').Page) => {
   await expect(page.getByTestId('player')).toBeVisible();
 };
 
-test('lead-in: "Starting in.", the count from 10, then the first exercise by name', async ({ page }) => {
+test('lead-in: "Starting in ten seconds.", a 10 s timer, then the first exercise by name', async ({ page }) => {
   const rec = await recordCues(page);
   await page.clock.install();
   await signInAs(page, 'maya');
@@ -39,7 +39,7 @@ test('lead-in: "Starting in.", the count from 10, then the first exercise by nam
   expect(await rec.spoken()).toBe(0);
 });
 
-test('lead-in in Beeps mode: ten pips and the end tone, even with a 3 s countdown', async ({ page }) => {
+test('lead-in beeps follow the countdown setting: 3 s → three low, then one high', async ({ page }) => {
   const rec = await recordCues(page);
   await page.addInitScript(() => {
     const w = window as unknown as { __tones: number[] };
@@ -51,15 +51,36 @@ test('lead-in in Beeps mode: ten pips and the end tone, even with a 3 s countdow
   await page.clock.install();
   await signInAs(page, 'maya');
   await openTimer(page);
-  await page.getByTestId('style-beeps').click();
-  await expect(page.getByTestId('countdown-settings')).toHaveText('3s · Beeps');
+  await expect(page.getByTestId('countdown-settings')).toHaveText('3s · Beeps'); // the defaults
   await page.getByTestId('pl-start').click();
-  // Audio starts on real time; on a phone it's ready long before the count begins 1.5 s in.
-  await expect.poll(rec.cues).toEqual(['startingIn']);
-  await page.clock.runFor(2_000); // into the count
+  await expect(page.getByTestId('clock')).toHaveText('10'); // "Starting in ten seconds."
+  await expect.poll(rec.cues).toEqual(['startingIn']); // audio is running (it starts on real time)
   const tones = () => page.evaluate(() => (window as unknown as { __tones: number[] }).__tones);
-  await expect.poll(async () => (await tones()).filter((f) => f === 880).length).toBe(10);
-  expect((await tones()).filter((f) => f === 880)).toHaveLength(10);
+  await page.clock.runFor(5_000);
+  expect(await tones()).toEqual([]); // no beeps for the first seconds: not the full count from 10
+  await page.clock.runFor(4_000); // 2.8 s left of the lead-in
+  await expect.poll(async () => (await tones()).filter((f) => f === 880).length).toBe(3);
+  expect((await tones()).filter((f) => Math.round(f) === 1319)).toHaveLength(1);
+});
+
+test('lead-in with a 5 s countdown: five low beeps, then the high one', async ({ page }) => {
+  const rec = await recordCues(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __tones: number[] };
+    w.__tones = [];
+    const proto = window.AudioContext.prototype;
+    const make = proto.createOscillator;
+    proto.createOscillator = function (this: AudioContext) { const o = make.call(this); const start = o.start.bind(o); o.start = (when?: number) => { w.__tones.push(o.frequency.value); start(when); }; return o; };
+  });
+  await page.clock.install();
+  await signInAs(page, 'maya');
+  await openTimer(page);
+  await page.getByTestId('countdown-5').click();
+  await page.getByTestId('pl-start').click();
+  await expect.poll(rec.cues).toEqual(['startingIn']);
+  await page.clock.runFor(9_000);
+  const tones = () => page.evaluate(() => (window as unknown as { __tones: number[] }).__tones);
+  await expect.poll(async () => (await tones()).filter((f) => f === 880).length).toBe(5);
   expect((await tones()).filter((f) => Math.round(f) === 1319)).toHaveLength(1);
 });
 
@@ -78,7 +99,7 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
   await page.getByTestId('example-4x2').click();
   await page.getByTestId('preview-publish').click();
   await expect(page.getByTestId('tl-lead')).toContainText('Get ready');
-  await expect(page.getByTestId('tl-lead')).toContainText('(not counted)');
+  await expect(page.getByTestId('tl-lead')).toContainText('“Starting in 10 seconds” (not counted)');
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('51:00');
   // 16 exercises + Cardio, Run or Farmer Carry and Plank say their names; the 14 stretches wait for theirs.
   await expect(page.getByTestId('voice-summary')).toContainText('19 of 33 moves say their own name');

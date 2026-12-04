@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 4, 2026:** Starting a workout now says "Starting in ten seconds", then counts down using the client's own countdown setting (three low beeps and a high one by default), instead of counting all the way from ten.
+
 - **Dec 4, 2026:** The countdown now beeps by default: three low beeps, then one high beep as the interval ends. Fixed: the first beep was sometimes skipped, so you'd hear only two. Clients can still choose a spoken count.
 
 - **Dec 4, 2026:** Annie's exercise list is now exactly her spreadsheet (121 exercises) plus Kettlebell High Pull from her card. Exercises are grouped by her categories (Squat, Lunge, Hinge…).

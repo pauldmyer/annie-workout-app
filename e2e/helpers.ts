@@ -97,8 +97,8 @@ export async function recordCues(page: Page) {
   };
 }
 
-/** The "Get ready" lead-in: "Starting in." (1.5 s) + the count from 10. Not part of the workout. */
-export const LEAD_IN_MS = 11_500;
+/** The "Get ready" lead-in: "Starting in ten seconds." (1.8 s), then a 10 s timer. Not part of the workout. */
+export const LEAD_IN_MS = 11_800;
 /** After tapping Start: check the lead-in, then let it run out (fake clock installed). */
 export async function pastLeadIn(page: Page) {
   await expect(page.getByTestId('phase')).toHaveText('Starting in');

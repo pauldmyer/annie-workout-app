@@ -448,10 +448,10 @@
     },
     "lead-starting-in": {
       "file": "lead-starting-in.wav",
-      "phrase": "Starting in.",
-      "seed": 51930,
-      "sha256": "300d74db37440fc05aa1a1e966910228e6d18ac74cc28ebce0a0d3ce5851c0b4",
-      "durationSec": 0.699
+      "phrase": "Starting in ten seconds.",
+      "seed": 35448,
+      "sha256": "3c6824202e917184d867518d2bdf660765795307ac723b9224637dab7943744e",
+      "durationSec": 1.303
     },
     "leg-raises": {
       "file": "leg-raises.wav",

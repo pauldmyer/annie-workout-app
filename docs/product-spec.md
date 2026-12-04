@@ -79,7 +79,7 @@ Success at launch:
   - its cue and easier/harder
   - **Annie's form video** first, if she uploaded one (inline, `playsinline`, metadata only; "Open video" where the browser can't play it)
   - then **Watch how**: YouTube plays inline (youtube-nocookie, with "Open in YouTube"), any other link opens in a new tab
-- **Timer:** the move's animation shows during work and the next move's during a rest (details: `docs/timing-rules.md`). Before the first exercise, a **"Starting in" lead-in** counts down from 10. A sticky **Start · 39 min** button stays at the bottom.
+- **Timer:** the move's animation shows during work and the next move's during a rest (details: `docs/timing-rules.md`). Before the first exercise, the voice says **"Starting in ten seconds."**, then a 10-second timer runs, ending with the same countdown as every interval (by default three low beeps and one high). A sticky **Start · 39 min** button stays at the bottom.
 - Clients never see the bank, drafts, the roster or publishing controls. These screens don't exist in the client experience, and the server refuses the data.
 
 ### Timer (one component, three layouts)
