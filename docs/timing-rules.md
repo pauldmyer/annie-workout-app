@@ -1,6 +1,6 @@
 # Timing rules (the contract)
 
-`compile(workout)` in `src/domain/compile.ts` is the only code that expands a workout into timer steps. Preview, the durations shown on Today, the phone timer and the TV all use what it returns. Tests are in `src/timer/engine.test.ts`.
+`compile(workout)` in `shared/compile.ts` is the only code that expands a workout into timer steps. Preview, the durations shown on Today, the phone timer and the TV all use what it returns. Tests are in `src/timer/engine.test.ts`.
 
 ## Defaults
 
@@ -25,7 +25,7 @@
 4. Items set to 0 s are dropped. Sections with no moves are skipped.
 5. A program never ends on a rest: trailing rests are removed.
 
-## Named blocks (editable; presets in `src/domain/templates.ts`)
+## Named blocks (editable; presets in `shared/templates.ts`)
 
 | Preset | Items | Source | Status |
 | --- | --- | --- | --- |

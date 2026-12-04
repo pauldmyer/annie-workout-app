@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ArtId } from '../domain/types';
+import type { ArtId } from '../../shared/types';
 import { POSES, PoseArt } from '../ui/Art';
 import { Icon } from '../ui/icons';
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { fmt, fmtLong } from '../domain/compile';
-import type { Publication, Step } from '../domain/types';
+import { fmt, fmtLong } from '../../shared/compile';
+import type { Publication, Step } from '../../shared/types';
 import { getPublication, Forbidden, useStore } from '../store';
 import { useTimer } from '../timer/useTimer';
 import { Icon } from '../ui/icons';

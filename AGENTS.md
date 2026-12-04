@@ -23,7 +23,7 @@ Annie's Workout App is for Annie Myer, a personal trainer. She builds a workout 
   - pause keeps the remaining time
   - skip starts the next step from "now"
   - +30 s applies only during a rest
-- **One expansion:** only `compile()` in `src/domain/compile.ts` turns a workout into steps. Preview, Today's duration, phone and TV all read its output.
+- **One expansion:** only `compile()` in `shared/compile.ts` turns a workout into steps. Preview, Today's duration, phone and TV all read its output.
 - **Snapshots are immutable:** a running session uses the publication snapshot it loaded. Editing or unpublishing never changes a session that is already running.
 - **Roles are enforced on the server:** clients get the class workout plus their own assignments, and nothing else, even from a direct URL. "Not yours" and "doesn't exist" return the same 404.
 - **Content:** the exercise bank comes only from Annie's materials. Don't add moves, cues or modifications that she didn't write. Leave a field empty and flag it instead.

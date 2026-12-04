@@ -1,8 +1,8 @@
 import { Brand } from '../App';
-import { fmtLong, KIND_LABEL } from '../domain/compile';
-import type { Publication } from '../domain/types';
+import { fmtLong, KIND_LABEL } from '../../shared/compile';
+import type { Publication } from '../../shared/types';
 import { addDays, dayLabel, getPublication, localDate, useStore, visiblePublications, Forbidden } from '../store';
-import { BANK } from '../domain/bank';
+import { BANK } from '../../shared/bank';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
 

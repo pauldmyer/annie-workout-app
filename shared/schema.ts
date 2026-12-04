@@ -1,0 +1,211 @@
+import { z } from 'zod';
+
+// The data model as zod schemas, shared by the app and the API (docs/product-spec.md §Data model).
+// The server parses every document it reads from Redis and every body it receives with these.
+// Types are inferred in ./types.ts, so there is one definition of each shape.
+
+export const Id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid id');
+/** A calendar day, YYYY-MM-DD. */
+export const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
+export const IsoDateTime = z.iso.datetime({ offset: true });
+/** Seconds for any interval. One hour is far above anything Annie programs. */
+export const Seconds = z.number().int().min(0).max(3600);
+const text = (max: number) => z.string().max(max);
+
+export const Group = z.enum(['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Chest', 'Shoulders', 'Core', 'Cardio', 'Stretch']);
+export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Mat', 'Bodyweight', 'Wall']);
+/** How a one-sided move is handled. Taken from the card labels. */
+export const Sides = z.enum(['alternating', 'switch-each-round', 'switch-midway']);
+export const ArtId = z.enum(['goblet-squat', 'bent-over-row', 'reverse-lunge', 'plank-row', 'overhead-press', 'glute-bridge']);
+export const SectionKind = z.enum(['circuit', 'straight', 'once']);
+
+export const Exercise = z.object({
+  id: Id,
+  /** Annie's own name, exactly as on her cards. */
+  name: text(120).min(1),
+  aliases: z.array(text(120)).max(20),
+  groups: z.array(Group).max(10),
+  /** The small label under the name on Annie's cards, e.g. "Legs · posterior chain". */
+  focus: text(200),
+  equipment: z.array(Equipment).max(10),
+  cue: text(500),
+  easier: text(300).optional(),
+  harder: text(300).optional(),
+  /** Optional HTTPS form-demo link. */
+  demoUrl: z.url({ protocol: /^https$/ }).max(500).optional(),
+  sides: Sides.optional(),
+  /** "switch at 22s" on the card. */
+  switchNote: text(120).optional(),
+  /** Where this entry came from, for Annie's review. */
+  source: text(300),
+  /** Created by Annie in the app (vs. imported from her materials). */
+  custom: z.boolean().optional(),
+  /** Created inline for one workout without saving to the bank (hidden from bank and picker). */
+  oneOff: z.boolean().optional(),
+  /** Has an approved movement illustration concept. */
+  art: ArtId.optional(),
+});
+
+export const MoveRef = z.object({
+  id: Id,
+  exerciseId: Id,
+  /** Per-move overrides, seconds. */
+  work: Seconds.optional(),
+  rest: Seconds.optional(),
+});
+
+export const BlockItem = z.object({
+  id: Id,
+  name: text(120),
+  kind: z.enum(['work', 'rest']),
+  seconds: Seconds,
+  cue: text(500).optional(),
+});
+
+/** A named, editable run of timed items: "Between sets", "Closing". */
+export const Block = z.object({
+  id: Id,
+  name: text(120),
+  /** Preset that produced it, for the picker label. */
+  preset: z.enum(['class-transition', 'plain-rest', 'plank-stretch', 'custom']).optional(),
+  items: z.array(BlockItem).max(100),
+  /** Shown to Annie until the details are confirmed from a real timer. */
+  unconfirmed: text(500).optional(),
+});
+
+export const Section = z.object({
+  id: Id,
+  name: text(120),
+  /** "Core finisher · on the floor" */
+  label: text(200).optional(),
+  kind: SectionKind,
+  rounds: z.number().int().min(1).max(20),
+  work: Seconds.optional(),
+  rest: Seconds.optional(),
+  moves: z.array(MoveRef).max(50),
+  /** What runs after this section, before the next one. Null = the section's normal rest. */
+  after: Block.nullable(),
+});
+
+export const Workout = z.object({
+  id: Id,
+  title: text(200),
+  /** "Strength circuit" */
+  kicker: text(120).optional(),
+  focus: z.array(Group).max(10),
+  work: Seconds,
+  rest: Seconds,
+  sections: z.array(Section).max(30),
+  closing: Block.nullable(),
+  /** Where this draft started. */
+  origin: text(300),
+  updatedAt: IsoDateTime,
+  /** Last published version number, 0 if never. Set by the server. */
+  publishedVersion: z.number().int().min(0),
+  /** True when the draft has changes since the last publish. Set by the server. */
+  dirty: z.boolean(),
+  isTemplate: z.boolean().optional(),
+  /** Compare-and-set counter for draft saves. Each accepted save adds one. */
+  revision: z.number().int().min(0),
+});
+
+/** One second-by-second step of the compiled timer program. */
+export const Step = z.object({
+  kind: z.enum(['work', 'rest']),
+  name: z.string(),
+  cue: z.string(),
+  seconds: Seconds,
+  /** 0-based section index, or -1 for closing. */
+  section: z.number().int().min(-1),
+  sectionName: z.string(),
+  round: z.number().int().min(1),
+  rounds: z.number().int().min(1),
+  exerciseId: z.string().optional(),
+  /** "Switch sides at 0:22" etc. */
+  sideNote: z.string().optional(),
+  /** Part of a between-sets / closing block. */
+  block: z.string().optional(),
+});
+
+export const Audience = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('class') }),
+  z.object({ type: z.literal('person'), clientId: Id }),
+]);
+
+export const Snapshot = z.object({
+  title: z.string(),
+  kicker: z.string().optional(),
+  focus: z.array(Group),
+  equipment: z.array(Equipment),
+  totalSeconds: z.number().int().min(0),
+  sections: z.array(z.object({
+    name: z.string(),
+    label: z.string().optional(),
+    kind: SectionKind,
+    rounds: z.number().int().min(1),
+    moves: z.array(z.object({
+      name: z.string(),
+      cue: z.string(),
+      focus: z.string(),
+      exerciseId: z.string(),
+      demoUrl: z.string().optional(),
+      easier: z.string().optional(),
+      harder: z.string().optional(),
+    })),
+  })),
+  steps: z.array(Step),
+});
+
+/** What a client is allowed to receive about a publication (no draft id, no idempotency key). */
+export const PublicPublication = z.object({
+  id: Id,
+  version: z.number().int().min(1),
+  audience: Audience,
+  /** Intended day, YYYY-MM-DD. */
+  date: IsoDate,
+  note: text(500).optional(),
+  publishedAt: IsoDateTime,
+  status: z.enum(['live', 'unpublished']),
+  snapshot: Snapshot,
+});
+
+/** Immutable once created. A running session holds a reference to exactly one of these. */
+export const Publication = PublicPublication.extend({
+  workoutId: Id,
+  idempotencyKey: z.string(),
+});
+
+/** Annie's roster view of one person. */
+export const Client = z.object({
+  id: Id,
+  name: text(120),
+  email: z.email(),
+  status: z.enum(['joined', 'invited', 'expired']),
+  /** Invite expiry, ISO date, for invited/expired. */
+  inviteExpires: z.string().optional(),
+  inMainClass: z.boolean(),
+});
+
+/** One-use, tied to one email, expires after 7 days. Stored under the hash of its token. */
+export const Invite = z.object({
+  userId: Id,
+  email: z.email(),
+  name: text(120),
+  createdAt: IsoDateTime,
+  expiresAt: IsoDateTime,
+  usedAt: IsoDateTime.optional(),
+});
+
+/** A signed-in device. Stored under the hash of its cookie value. */
+export const Session = z.object({
+  userId: Id,
+  createdAt: IsoDateTime,
+  refreshedAt: IsoDateTime,
+});
+
+export const Role = z.enum(['trainer', 'client']);
+
+export const Viewer = z.discriminatedUnion('role', [
+  z.object({ role: z.literal('trainer'), name: z.string().optional() }),
+  z.object({ role: z.literal('client'), clientId: Id, name: z.string().optional() }),
+]);

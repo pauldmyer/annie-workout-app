@@ -89,7 +89,7 @@ Success at launch:
 
 ## Data model (production)
 
-These are the same shapes as `src/domain/types.ts`, as zod schemas shared by the client and the server:
+These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types.ts`), shared by the client and the server:
 - `Exercise`
 - `Workout` (draft, with `revision` for compare-and-set)
 - `Section` and `MoveRef`

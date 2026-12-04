@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { EQUIPMENT, GROUPS, searchBank } from '../domain/bank';
-import { uid } from '../domain/templates';
-import type { Equipment, Exercise, Group } from '../domain/types';
+import { EQUIPMENT, GROUPS, searchBank } from '../../shared/bank';
+import { uid } from '../../shared/templates';
+import type { Equipment, Exercise, Group } from '../../shared/types';
 import { saveExercise, useStore } from '../store';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';

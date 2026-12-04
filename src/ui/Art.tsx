@@ -1,4 +1,4 @@
-import type { ArtId, Exercise, Group } from '../domain/types';
+import type { ArtId, Exercise, Group } from '../../shared/types';
 
 // Six ORIGINAL movement-illustration concepts (start → end), drawn for this app.
 // One figure system on a 120×120 grid, side view, rounded limbs in currentColor:

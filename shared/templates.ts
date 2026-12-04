@@ -54,7 +54,7 @@ function sec(name: string, kind: SectionKind, rounds: number, ids: string[], lab
 }
 
 function workout(p: Partial<Workout> & Pick<Workout, 'title' | 'sections' | 'origin'>): Workout {
-  return { id: uid('w'), focus: [], work: 45, rest: 15, closing: null, updatedAt: new Date().toISOString(), publishedVersion: 0, dirty: true, ...p };
+  return { id: uid('w'), focus: [], work: 45, rest: 15, closing: null, updatedAt: new Date().toISOString(), publishedVersion: 0, dirty: true, revision: 0, ...p };
 }
 
 /** Card copies are faithful to the card: 45/15, 2:30 rest between sets, no closing block. */

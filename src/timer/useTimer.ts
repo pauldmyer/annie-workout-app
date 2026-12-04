@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createTimer, type Timer, type TimerView } from './engine';
 import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
-import type { Step } from '../domain/types';
+import type { Step } from '../../shared/types';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")

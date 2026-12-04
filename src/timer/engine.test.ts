@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { createTimer } from './engine';
-import { compile, order, total } from '../domain/compile';
-import { BANK } from '../domain/bank';
-import { CIRCUITS, formatA, formatB } from '../domain/templates';
-import type { Section } from '../domain/types';
+import { compile, order, total } from '../../shared/compile';
+import { BANK } from '../../shared/bank';
+import { CIRCUITS, formatA, formatB } from '../../shared/templates';
+import type { Section } from '../../shared/types';
 
 // Ported from reference/annie-timer/tests/timer.test.cjs (same expectations, generic steps).
 const steps3 = (work: number, rest: number, rounds = 1) => {

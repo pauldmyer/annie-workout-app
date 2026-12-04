@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { go } from '../App';
-import { compile, equipmentOf, fmt, KIND_HINT, KIND_LABEL, total } from '../domain/compile';
-import { classTransition, newSection, plainRest, plankAndStretches, uid } from '../domain/templates';
-import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../domain/types';
+import { compile, equipmentOf, fmt, KIND_HINT, KIND_LABEL, total } from '../../shared/compile';
+import { classTransition, newSection, plainRest, plankAndStretches, uid } from '../../shared/templates';
+import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { saveWorkout, useStore } from '../store';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';

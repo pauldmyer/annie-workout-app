@@ -1,9 +1,9 @@
 import { go } from '../App';
-import { fmtLong } from '../domain/compile';
-import { blankWorkout, CIRCUITS, formatA, formatB } from '../domain/templates';
+import { fmtLong } from '../../shared/compile';
+import { blankWorkout, CIRCUITS, formatA, formatB } from '../../shared/templates';
 import { createWorkout, dayLabel, localDate, unpublish, useStore } from '../store';
 import { Icon } from '../ui/icons';
-import type { Workout } from '../domain/types';
+import type { Workout } from '../../shared/types';
 
 function start(w: Workout) {
   const id = createWorkout(w);

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { go } from '../App';
-import { compile, equipmentOf, fmt, fmtLong, groupsOf, total } from '../domain/compile';
-import { uid } from '../domain/templates';
-import type { Audience, Publication, Step } from '../domain/types';
+import { compile, equipmentOf, fmt, fmtLong, groupsOf, total } from '../../shared/compile';
+import { uid } from '../../shared/templates';
+import type { Audience, Publication, Step } from '../../shared/types';
 import { dayLabel, localDate, nextClassDay, publish, setViewer, useStore } from '../store';
 import { hasNamedClip, recordedNames } from '../timer/voice';
 import { Icon } from '../ui/icons';

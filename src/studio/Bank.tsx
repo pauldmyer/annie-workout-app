@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { GROUPS, searchBank } from '../domain/bank';
-import type { Exercise, Group } from '../domain/types';
+import { GROUPS, searchBank } from '../../shared/bank';
+import type { Exercise, Group } from '../../shared/types';
 import { useStore } from '../store';
 import { MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
