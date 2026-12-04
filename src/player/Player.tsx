@@ -5,6 +5,7 @@ import { usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
 import type { CountdownSeconds } from '../timer/engine';
 import { Sheet } from '../ui/Sheet';
+import { WatchHow } from '../client/Today';
 import { Icon } from '../ui/icons';
 
 // One timer for every screen. `mode="tv"` is the high-contrast landscape view Annie
@@ -33,6 +34,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   const totalSecs = pub.snapshot.totalSeconds;
   const elapsed = done ? totalSecs : (offsets[v.index] ?? 0) + (v.length - v.left) / 1000;
   const nextWork = steps.slice(v.index + 1).find((s) => s.kind === 'work');
+  const demoFor = (exerciseId?: string) => (exerciseId ? pub.snapshot.sections.flatMap((x) => x.moves).find((m) => m.exerciseId === exerciseId)?.demoUrl : undefined);
   const sections = pub.snapshot.sections.length;
   // "Round 2 of 3 · Station 5 of 13" for circuits; during a switch, the station coming up.
   const where = !cur ? '' : cur.kind === 'rest' && !cur.block && nextWork?.station && nextWork.section === cur.section
@@ -105,12 +107,14 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
                 <h1 className="pl-move" data-testid="move">{nextWork?.name ?? 'Finish'}</h1>
                 {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
                 {nextWork?.cue && <p className="pl-cue">{nextWork.cue}</p>}
+                {demoFor(nextWork?.exerciseId) && <p className="pl-watch"><WatchHow url={demoFor(nextWork?.exerciseId)!} name={nextWork!.name} compact /></p>}
               </>
             ) : (
               <>
                 <h1 className="pl-move" data-testid="move">{cur.name}</h1>
                 {cur.sideNote && <p className="pl-side">{cur.sideNote}</p>}
                 {cur.cue && <p className="pl-cue">{cur.cue}</p>}
+                {demoFor(cur.exerciseId) && <p className="pl-watch"><WatchHow url={demoFor(cur.exerciseId)!} name={cur.name} compact /></p>}
                 <p className="pl-next">Next: {v.next ? `${v.next.kind === 'rest' && v.next.name === 'Rest' ? 'Rest' : v.next.name} · ${fmt(v.next.seconds)}` : 'Finish'}{v.next?.kind === 'rest' && nextWork ? ` → ${nextWork.name}` : ''}</p>
               </>
             )}

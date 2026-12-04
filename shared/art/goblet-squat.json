@@ -1,0 +1,7 @@
+{
+  "exerciseId": "goblet-squat",
+  "label": "Goblet Squat",
+  "note": "One dumbbell held at the chest; hips sit straight down, chest tall.",
+  "start": { "sh": [58, 33], "hip": [58, 59], "el": [65, 45], "ha": [66, 36], "kn": [60, 83], "ft": [58, 107], "db": [[67, 35]], "dbAngle": 90 },
+  "end": { "sh": [55, 55], "hip": [41, 80], "el": [64, 64], "ha": [65, 55], "kn": [65, 79], "ft": [62, 107], "kn2": [62, 81], "ft2": [59, 107], "db": [[66, 54]], "dbAngle": 90 }
+}

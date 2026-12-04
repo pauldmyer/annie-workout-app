@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { GROUPS, searchBank } from '../../shared/bank';
 import type { Exercise, Group } from '../../shared/types';
 import { useStore } from '../store';
-import { MoveThumb, PoseLoop } from '../ui/Art';
+import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { NewMoveForm } from './Picker';
@@ -23,7 +23,7 @@ export function BankPage() {
         <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={18} /> New move</button>
       </header>
       <a className="banner" href="#/studio/art">
-        <span><strong>Movement illustration concepts</strong><span className="muted small">Six original start → end drawings for Annie to check before we draw the rest.</span></span>
+        <span><strong>Pictures</strong><span className="muted small">{bank.filter((e) => hasArt(e.id)).length} moves have a picture · {bank.filter((e) => !hasArt(e.id)).length} still need one · review each one</span></span>
         <Icon name="chevron" />
       </a>
       <p className="hint">{bank.length} moves from Annie’s cards and Paul’s questionnaire{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}.</p>
@@ -38,7 +38,7 @@ export function BankPage() {
       <ul className="list-card">
         {list.map((e) => (
           <li key={e.id}>
-            <button className="pick-row" onClick={() => { setOpen(e); setEditing(false); }}>
+            <button className="pick-row" onClick={() => { setOpen(e); setEditing(false); }} data-testid="bank-row">
               <MoveThumb e={e} size={40} />
               <span className="move-text"><strong>{e.name}</strong><span className="muted small">{e.focus} · {e.equipment.join(', ')}</span></span>
               {!e.cue && <span className="tag warn">Cue needed</span>}
@@ -53,7 +53,7 @@ export function BankPage() {
             <NewMoveForm existing={open} onCancel={() => setEditing(false)} onSaved={(e) => { setOpen(e); setEditing(false); }} />
           ) : (
             <div className="ex-detail">
-              {open.art && <div className="ex-art"><PoseLoop id={open.art} size={150} /></div>}
+              {hasArt(open.id) && <div className="ex-art"><PoseLoop id={open.id} size={150} /></div>}
               <p className="muted small">{open.focus}</p>
               {open.cue ? <p className="cue">“{open.cue}”</p> : <p className="warn-text">No coaching cue yet.</p>}
               <dl className="facts">
@@ -62,7 +62,7 @@ export function BankPage() {
                 {open.aliases.length > 0 && <><dt>Also called</dt><dd>{open.aliases.join(', ')}</dd></>}
                 <dt>Easier</dt><dd>{open.easier ?? <span className="muted">—</span>}</dd>
                 <dt>Harder</dt><dd>{open.harder ?? <span className="muted">—</span>}</dd>
-                <dt>Form demo</dt><dd>{open.demoUrl ? <a href={open.demoUrl} target="_blank" rel="noreferrer">{open.demoUrl}</a> : <span className="muted">—</span>}</dd>
+                <dt>Demo video</dt><dd>{open.demoUrl ? <a href={open.demoUrl} target="_blank" rel="noreferrer">{open.demoUrl}</a> : <span className="muted">—</span>}</dd>
                 {open.switchNote && <><dt>Sides</dt><dd>{open.switchNote}</dd></>}
                 <dt>Source</dt><dd className="small">{open.source}</dd>
               </dl>

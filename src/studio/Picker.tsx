@@ -126,7 +126,7 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
       const e: Exercise = {
         id: existing?.id ?? uid('ex'), name: name.trim(), aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean), groups, focus: existing?.focus ?? groups.join(' + '), equipment,
         cue: cue.trim(), easier: easier.trim() || undefined, harder: harder.trim() || undefined, demoUrl: demo.trim() || undefined,
-        source: existing?.source ?? 'Added by Annie in the app', custom: existing ? existing.custom : true, oneOff: existing ? existing.oneOff : !toBank, art: existing?.art, sides: existing?.sides, switchNote: existing?.switchNote,
+        source: existing?.source ?? 'Added by Annie in the app', custom: existing ? existing.custom : true, oneOff: existing ? existing.oneOff : !toBank, artReview: existing?.artReview, sides: existing?.sides, switchNote: existing?.switchNote,
       };
       saveExercise(e);
       onSaved(e);
@@ -140,7 +140,11 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
         <label className="field"><span>Easier (optional)</span><input value={easier} onChange={(e) => setEasier(e.target.value)} /></label>
         <label className="field"><span>Harder (optional)</span><input value={harder} onChange={(e) => setHarder(e.target.value)} /></label>
       </div>
-      <label className="field"><span>Form demo link (optional, https)</span><input value={demo} onChange={(e) => setDemo(e.target.value)} inputMode="url" placeholder="https://…" aria-invalid={!demoOk} />{!demoOk && <small className="warn-text">Links must start with https://</small>}</label>
+      <label className="field"><span>Demo video link (optional): YouTube or any https video, including one of you doing it</span><input value={demo} onChange={(e) => setDemo(e.target.value)} inputMode="url" placeholder="https://youtu.be/…" aria-invalid={!demoOk} data-testid="demo-link" />{!demoOk && <small className="warn-text">Links must start with https://</small>}</label>
+      <div className="upload-soon">
+        <button type="button" className="btn small" disabled aria-describedby="upload-note"><Icon name="plus" size={14} /> Upload a video (coming soon)</button>
+        <small id="upload-note" className="muted">For now, paste a link. Clients see a “Watch how” button.</small>
+      </div>
       {!existing && <label className="check"><input type="checkbox" checked={toBank} onChange={(e) => setToBank(e.target.checked)} /> Save to my exercise bank</label>}
       <div className="form-actions">
         <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>

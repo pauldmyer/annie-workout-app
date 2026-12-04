@@ -5,7 +5,7 @@ import { Editor } from './studio/Editor';
 import { PublishPage } from './studio/Publish';
 import { BankPage } from './studio/Bank';
 import { ClientsPage } from './studio/Clients';
-import { ArtConcepts } from './studio/ArtConcepts';
+import { PicturesPage } from './studio/Pictures';
 import { PastWorkout } from './studio/PastWorkout';
 import { ReportProblem } from './studio/ReportProblem';
 import { Today, WorkoutDetail } from './client/Today';
@@ -159,7 +159,7 @@ export function App() {
     else if (b === 'past' && c) page = <PastWorkout id={c} />;
     else if (b === 'exercises') page = <StudioFrame active="/studio/exercises"><BankPage /></StudioFrame>;
     else if (b === 'clients') page = <StudioFrame active="/studio/clients"><ClientsPage /></StudioFrame>;
-    else if (b === 'art') page = <StudioFrame active="/studio/exercises"><ArtConcepts /></StudioFrame>;
+    else if (b === 'art') page = <StudioFrame active="/studio/exercises"><PicturesPage /></StudioFrame>;
     else page = <StudioFrame active="/studio"><StudioHome /></StudioFrame>;
   } else if (a === 'today') page = <Today />;
   else if (a === 'workout' && b) page = <WorkoutDetail id={b} />;

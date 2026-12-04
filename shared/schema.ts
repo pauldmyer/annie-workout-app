@@ -16,7 +16,19 @@ export const Group = z.enum(['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Che
 export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Mat', 'Bodyweight', 'Wall']);
 /** How a one-sided move is handled. Taken from the card labels. */
 export const Sides = z.enum(['alternating', 'switch-each-round', 'switch-midway']);
-export const ArtId = z.enum(['goblet-squat', 'bent-over-row', 'reverse-lunge', 'plank-row', 'overhead-press', 'glute-bridge']);
+/** One point on the 120 × 112 drawing grid. */
+const Pt = z.tuple([z.number().min(-20).max(140), z.number().min(-20).max(140)]);
+/** One frame of a movement picture: side view, near limbs + optional far limbs, dumbbells. */
+export const ArtPose = z.object({
+  sh: Pt, hip: Pt, el: Pt, ha: Pt, kn: Pt, ft: Pt,
+  el2: Pt.optional(), ha2: Pt.optional(), kn2: Pt.optional(), ft2: Pt.optional(),
+  db: z.array(Pt).max(4).optional(),
+  dbAngle: z.number().optional(),
+  floor: z.boolean().optional(),
+  kb: Pt.optional(),
+});
+/** A movement picture: shared/art/<exercise-id>.json, start → end. */
+export const ArtData = z.object({ exerciseId: Id, label: z.string(), note: z.string(), start: ArtPose, end: ArtPose });
 export const SectionKind = z.enum(['circuit', 'straight', 'once']);
 export const TemplateId = z.enum(['4x2', '3x3', 'friday', 'blank']);
 
@@ -43,8 +55,8 @@ export const Exercise = z.object({
   custom: z.boolean().optional(),
   /** Created inline for one workout without saving to the bank (hidden from bank and picker). */
   oneOff: z.boolean().optional(),
-  /** Has an approved movement illustration concept. */
-  art: ArtId.optional(),
+  /** Annie's review of this move's picture (shared/art/<id>.json), if it has one. */
+  artReview: z.object({ status: z.enum(['mine', 'change']), note: text(300).optional(), at: IsoDateTime }).optional(),
 });
 
 export const MoveRef = z.object({

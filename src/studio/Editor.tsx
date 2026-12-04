@@ -8,6 +8,7 @@ import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Picker } from './Picker';
+import { WatchHow } from '../client/Today';
 
 type Patch = (w: Workout) => void;
 
@@ -249,7 +250,7 @@ export function MoveInfo({ e }: { e?: Exercise }) {
       <p className="muted small">{e.focus} · {e.equipment.join(', ')}</p>
       {e.cue ? <p className="cue">“{e.cue}”</p> : <p className="warn-text">No coaching cue yet.</p>}
       {(e.easier || e.harder) && <p className="small">{e.easier && <>Easier: {e.easier}. </>}{e.harder && <>Harder: {e.harder}.</>}</p>}
-      {e.demoUrl && <a className="small" href={e.demoUrl} target="_blank" rel="noreferrer"><Icon name="link" size={14} /> Form demo</a>}
+      {e.demoUrl && <WatchHow url={e.demoUrl} name={e.name} />}
     </div>
   );
 }

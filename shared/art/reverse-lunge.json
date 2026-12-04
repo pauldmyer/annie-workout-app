@@ -1,0 +1,7 @@
+{
+  "exerciseId": "reverse-lunge",
+  "label": "Reverse Lunge",
+  "note": "Long step back, back knee toward the floor, front knee over the toe.",
+  "start": { "sh": [58, 33], "hip": [58, 59], "el": [59, 50], "ha": [60, 66], "kn": [60, 83], "ft": [58, 107], "db": [[60, 68]], "dbAngle": 90 },
+  "end": { "sh": [58, 50], "hip": [58, 76], "el": [59, 67], "ha": [60, 83], "kn": [78, 81], "ft": [78, 107], "kn2": [47, 99], "ft2": [30, 104], "db": [[60, 85]], "dbAngle": 90 }
+}

@@ -104,13 +104,13 @@ export function WorkoutDetail({ id }: { id: string }) {
             <ol className="detail-moves">
               {sec.moves.map((m, k) => (
                 <li key={k}>
-                  <MoveThumb e={{ name: m.name, ...artFor(m.exerciseId) }} size={40} />
+                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: groupsFor(m.exerciseId) }} size={40} />
                   <div>
                     <strong>{m.name}</strong>
                     <span className="muted small">{m.focus}</span>
                     {m.cue && <p className="small">{m.cue}</p>}
                     {(m.easier || m.harder) && <p className="small muted">{m.easier && `Easier: ${m.easier}. `}{m.harder && `Harder: ${m.harder}.`}</p>}
-                    {m.demoUrl && <a className="small" href={m.demoUrl} target="_blank" rel="noreferrer"><Icon name="link" size={14} /> Watch the form demo</a>}
+                    {m.demoUrl && <WatchHow url={m.demoUrl} name={m.name} />}
                   </div>
                 </li>
               ))}
@@ -123,9 +123,14 @@ export function WorkoutDetail({ id }: { id: string }) {
   );
 }
 
-const ART = new Map(BANK.filter((e) => e.art).map((e) => [e.id, e.art!]));
-function artFor(exerciseId: string) {
-  const art = ART.get(exerciseId);
-  const groups = BANK.find((e) => e.id === exerciseId)?.groups ?? [];
-  return { art, groups };
+/** Muscle groups for the monogram fallback when a move has no picture yet. */
+const groupsFor = (exerciseId: string) => BANK.find((e) => e.id === exerciseId)?.groups ?? [];
+
+/** A clear button wherever a client sees a move with a demo link (YouTube or any https video). */
+export function WatchHow({ url, name, compact }: { url: string; name: string; compact?: boolean }) {
+  return (
+    <a className={'btn small watch-how' + (compact ? ' compact' : '')} href={url} target="_blank" rel="noreferrer" aria-label={`Watch how to do ${name} (opens the video)`} data-testid="watch-how">
+      <Icon name="play" size={14} /> Watch how
+    </a>
+  );
 }

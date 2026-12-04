@@ -1,0 +1,7 @@
+{
+  "exerciseId": "bent-over-row",
+  "label": "Bent-Over Row",
+  "note": "Hinge to about 45°, pull both dumbbells to the hips, squeeze.",
+  "start": { "sh": [74, 47], "hip": [49, 62], "el": [75, 63], "ha": [75, 79], "kn": [56, 85], "ft": [52, 107], "db": [[75, 81]] },
+  "end": { "sh": [74, 47], "hip": [49, 62], "el": [62, 42], "ha": [66, 58], "kn": [56, 85], "ft": [52, 107], "db": [[66, 60]] }
+}

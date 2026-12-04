@@ -1,19 +1,37 @@
+import { createHash } from 'node:crypto';
 import { BANK } from '../shared/bank';
 import { addDays, localDate } from '../shared/dates';
 import { snapshotOf } from '../shared/compile';
 import { CIRCUITS } from '../shared/templates';
 import type { TemplateId } from '../shared/template-defaults';
-import type { Audience } from '../shared/types';
+import type { Audience, Exercise } from '../shared/types';
 import { newId } from './auth';
 import { keys } from './db/keys';
 import type { Repo } from './db/repo';
 import { publishWorkout } from './publish';
 import type { User } from './records';
 
-/** Production-safe: loads Annie's bank (from her own materials) once. Never overwrites her edits. */
-export async function ensureBank(repo: Repo) {
-  if (!(await repo.redis.set(keys.seeded('bank'), new Date().toISOString(), { nx: true }))) return;
-  for (const e of BANK) await repo.putExercise(e);
+/**
+ * Production-safe: brings the stored bank up to date with the shipped one (Annie's card moves
+ * plus anything imported from her notes). Runs once per version of the shipped bank.
+ * Adds missing exercises, and fills fields that are EMPTY in the stored copy. It never
+ * overwrites a value Annie has set in the app, and never deletes anything.
+ */
+export async function ensureBank(repo: Repo, bank: Exercise[] = BANK) {
+  const version = createHash('sha256').update(JSON.stringify(bank)).digest('base64url').slice(0, 16);
+  if (!(await repo.redis.set(keys.seeded(`bank:${version}`), new Date().toISOString(), { nx: true }))) return;
+  const stored = new Map((await repo.listExercises()).map((e) => [e.id, e]));
+  for (const e of bank) {
+    const have = stored.get(e.id);
+    if (!have) { await repo.putExercise(e); continue; }
+    const fill: Partial<Exercise> = {};
+    for (const f of ['cue', 'easier', 'harder', 'demoUrl'] as const) if (!have[f] && e[f]) fill[f] = e[f];
+    if (!have.groups.length && e.groups.length) fill.groups = e.groups;
+    if (!have.equipment.length && e.equipment.length) fill.equipment = e.equipment;
+    const aliases = e.aliases.filter((a) => !have.aliases.includes(a));
+    if (aliases.length) fill.aliases = [...have.aliases, ...aliases];
+    if (Object.keys(fill).length) await repo.putExercise({ ...have, ...fill });
+  }
 }
 
 /** Production-safe: makes sure each configured trainer email can sign in as a trainer. */

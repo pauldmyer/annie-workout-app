@@ -1,0 +1,7 @@
+{
+  "exerciseId": "plank-row",
+  "label": "Plank Row",
+  "note": "High plank on the dumbbells; row one side without rocking the hips.",
+  "start": { "sh": [84, 72], "hip": [51, 87], "el": [84, 88], "ha": [84, 103], "kn": [34, 95], "ft": [16, 103], "el2": [81, 88], "ha2": [81, 103], "db": [[84, 104], [81, 104]], "floor": true },
+  "end": { "sh": [84, 72], "hip": [51, 87], "el": [72, 62], "ha": [77, 79], "kn": [34, 95], "ft": [16, 103], "el2": [81, 88], "ha2": [81, 103], "db": [[77, 81], [81, 104]], "floor": true }
+}

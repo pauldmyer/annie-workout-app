@@ -1,3 +1,6 @@
+import { z } from 'zod';
+import imported from './bank-imported.json';
+import { Exercise as ExerciseSchema } from './schema';
 import type { Exercise } from './types';
 
 // Annie's exercise bank, built only from her own materials:
@@ -15,18 +18,19 @@ const UBSL = 'Card: Upper Back, Shoulders & Legs (Nov 2026)';
 const UBBQ = 'Card: Upper Back, Biceps & Quads 3×3';
 const QN = "Paul's questionnaire (example set)";
 
-export const BANK: Exercise[] = [
+/** The moves taken from Annie's five cards and Paul's example set. */
+export const CARD_BANK: Exercise[] = [
   // ── Legs / glutes ──
   { id: 'curtsy-lunge', name: 'Curtsy Lunge', aliases: [], groups: ['Legs', 'Glutes'], focus: 'Legs · alternating', equipment: ['Dumbbells'], cue: 'Cross behind, drop straight down, drive up.', sides: 'alternating', source: `${C01}; ${LBTG}` },
   { id: 'kettlebell-swing', name: 'Kettlebell Swing', aliases: ['KB swing'], groups: ['Legs', 'Glutes'], focus: 'Legs · posterior chain', equipment: ['Kettlebell'], cue: 'Hinge at the hips, snap through the glutes.', source: C01 },
   { id: 'split-squat', name: 'Split Squat', aliases: [], groups: ['Legs'], focus: 'Legs · switch each round', equipment: ['Dumbbells'], cue: 'Rear foot planted, drop straight down.', sides: 'switch-each-round', source: `${C01}; ${C02}; ${UBBQ}` },
   { id: 'deadlift', name: 'Deadlift', aliases: [], groups: ['Legs', 'Back', 'Glutes'], focus: 'Legs · posterior chain', equipment: ['Dumbbells'], cue: 'Flat back, push the hips back, stand tall.', source: `${C01}; ${LBTG}` },
-  { id: 'goblet-squat', name: 'Goblet Squat', aliases: [], groups: ['Legs'], focus: 'Legs', equipment: ['Dumbbells'], cue: 'DB at the chest, sit straight down, chest tall.', source: `${C02}; ${UBSL}; ${UBBQ}`, art: 'goblet-squat' },
-  { id: 'reverse-lunge', name: 'Reverse Lunge', aliases: [], groups: ['Legs', 'Glutes'], focus: 'Legs · alternating', equipment: ['Dumbbells'], cue: 'Long step back, front knee over the toe.', sides: 'alternating', source: `${C02}; ${LBTG}; ${UBSL}; ${UBBQ}`, art: 'reverse-lunge' },
+  { id: 'goblet-squat', name: 'Goblet Squat', aliases: [], groups: ['Legs'], focus: 'Legs', equipment: ['Dumbbells'], cue: 'DB at the chest, sit straight down, chest tall.', source: `${C02}; ${UBSL}; ${UBBQ}` },
+  { id: 'reverse-lunge', name: 'Reverse Lunge', aliases: [], groups: ['Legs', 'Glutes'], focus: 'Legs · alternating', equipment: ['Dumbbells'], cue: 'Long step back, front knee over the toe.', sides: 'alternating', source: `${C02}; ${LBTG}; ${UBSL}; ${UBBQ}` },
   { id: 'romanian-deadlift', name: 'Romanian Deadlift', aliases: ['RDL'], groups: ['Legs', 'Glutes'], focus: 'Legs · hamstrings/glutes', equipment: ['Dumbbells'], cue: 'Soft knees, push the hips back, flat back.', source: `${C02}; ${UBSL}` },
   { id: 'sumo-squat', name: 'Sumo Squat', aliases: [], groups: ['Legs', 'Glutes'], focus: 'Legs', equipment: ['Dumbbells'], cue: 'Wide stance, toes out, knees pushed wide.', source: `${C02}; ${LBTG}; ${UBSL}` },
   { id: 'good-morning', name: 'Good Morning', aliases: [], groups: ['Back', 'Legs'], focus: 'Lower back + hamstrings', equipment: ['Dumbbells'], cue: 'DB on the shoulders, hinge back, flat back.', source: LBTG },
-  { id: 'glute-bridge-hip-taps', name: 'Glute Bridge Hip Taps (wt on hip)', aliases: ['Glute bridge taps', 'Hip taps'], groups: ['Glutes'], focus: 'Glutes', equipment: ['Dumbbells', 'Mat'], cue: 'Hold the bridge, tap the hips down and drive back up.', source: LBTG, art: 'glute-bridge' },
+  { id: 'glute-bridge-hip-taps', name: 'Glute Bridge Hip Taps (wt on hip)', aliases: ['Glute bridge taps', 'Hip taps'], groups: ['Glutes'], focus: 'Glutes', equipment: ['Dumbbells', 'Mat'], cue: 'Hold the bridge, tap the hips down and drive back up.', source: LBTG },
   { id: 'narrow-squat', name: 'Narrow Squat', aliases: [], groups: ['Legs'], focus: 'Legs', equipment: ['Dumbbells'], cue: '', source: QN },
   { id: 'squat-curl', name: 'Squat - Curl', aliases: ['Squat curl', 'Squat to curl'], groups: ['Legs', 'Biceps'], focus: 'Legs + Biceps', equipment: ['Dumbbells'], cue: '', source: QN },
 
@@ -37,10 +41,10 @@ export const BANK: Exercise[] = [
 
   // ── Back ──
   { id: 'reverse-grip-bent-over-row', name: 'Reverse-Grip Bent-Over Row', aliases: ['Underhand row'], groups: ['Back', 'Biceps'], focus: 'Back + Biceps', equipment: ['Dumbbells'], cue: 'Underhand grip, pull to the hip, squeeze.', source: C01 },
-  { id: 'bent-over-row', name: 'Bent-Over Row', aliases: ['DB row'], groups: ['Back'], focus: 'Back', equipment: ['Dumbbells'], cue: 'Hinge to ~45°, pull to the hip, squeeze.', source: `${C01}; ${LBTG}; ${UBBQ}`, art: 'bent-over-row' },
+  { id: 'bent-over-row', name: 'Bent-Over Row', aliases: ['DB row'], groups: ['Back'], focus: 'Back', equipment: ['Dumbbells'], cue: 'Hinge to ~45°, pull to the hip, squeeze.', source: `${C01}; ${LBTG}; ${UBBQ}` },
   { id: 'lunge-stance-single-arm-row', name: 'Lunge-Stance Single-Arm Row', aliases: ['Staggered row'], groups: ['Back'], focus: 'Back · switch at 22s', equipment: ['Dumbbells'], cue: 'Staggered stance, row one arm, resist the twist.', sides: 'switch-midway', switchNote: 'switch at 22s', source: C01 },
   { id: 'bent-over-reverse-fly', name: 'Bent-Over Reverse Fly', aliases: ['Rear delt fly'], groups: ['Back', 'Shoulders'], focus: 'Rear delts / upper back', equipment: ['Dumbbells'], cue: 'Soft elbows, lead with the elbows, squeeze.', source: `${C01}; ${UBSL}; ${UBBQ}` },
-  { id: 'plank-row', name: 'Plank Row', aliases: ['Renegade Row', 'Renegade / Plank Row'], groups: ['Back', 'Core'], focus: 'Upper back + core', equipment: ['Dumbbells'], cue: 'Plank on the dumbbells, row without rocking the hips.', source: `${C01} (as "Renegade / Plank Row"); ${UBSL}`, art: 'plank-row' },
+  { id: 'plank-row', name: 'Plank Row', aliases: ['Renegade Row', 'Renegade / Plank Row'], groups: ['Back', 'Core'], focus: 'Upper back + core', equipment: ['Dumbbells'], cue: 'Plank on the dumbbells, row without rocking the hips.', source: `${C01} (as "Renegade / Plank Row"); ${UBSL}` },
   { id: 'gorilla-row', name: 'Gorilla Row', aliases: [], groups: ['Back'], focus: 'Back + lower-back hinge', equipment: ['Dumbbells'], cue: 'Hinge over two DBs, row one arm at a time.', source: `${LBTG}; ${UBBQ}` },
   { id: 'kettlebell-high-pull', name: 'Kettlebell High Pull', aliases: ['KB high pull'], groups: ['Back', 'Shoulders'], focus: 'Upper back + shoulders', equipment: ['Kettlebell'], cue: 'Hinge and drive the hips, pull the KB high, elbow leading wide.', source: UBSL },
   { id: 'wide-row', name: 'Wide Row (pull to the chest)', aliases: ['Wide row'], groups: ['Back'], focus: 'Upper back', equipment: ['Dumbbells'], cue: 'Elbows flared, pull high to the ribs, squeeze.', source: UBSL },
@@ -62,7 +66,7 @@ export const BANK: Exercise[] = [
   { id: 'dumbbell-floor-press', name: 'Dumbbell Floor Press', aliases: ['Floor press'], groups: ['Chest'], focus: 'Chest', equipment: ['Dumbbells', 'Mat'], cue: 'Press from the mat; floor caps the elbows.', source: C02 },
   { id: 'dumbbell-floor-fly', name: 'Dumbbell Floor Fly', aliases: ['Floor fly'], groups: ['Chest'], focus: 'Chest', equipment: ['Dumbbells', 'Mat'], cue: 'Soft elbows, open wide, squeeze together.', source: C02 },
   { id: 'push-up', name: 'Push-Up', aliases: ['Pushup'], groups: ['Chest'], focus: 'Chest · knees to scale', equipment: ['Bodyweight', 'Mat'], cue: 'Straight line from hips to shoulders.', easier: 'From the knees', source: C02 },
-  { id: 'dumbbell-overhead-press', name: 'Dumbbell Overhead Press', aliases: ['Shoulder press', 'OHP'], groups: ['Shoulders'], focus: 'Shoulders', equipment: ['Dumbbells'], cue: "Ribs down, press overhead, don't arch the low back.", source: `${C02}; ${UBSL}`, art: 'overhead-press' },
+  { id: 'dumbbell-overhead-press', name: 'Dumbbell Overhead Press', aliases: ['Shoulder press', 'OHP'], groups: ['Shoulders'], focus: 'Shoulders', equipment: ['Dumbbells'], cue: "Ribs down, press overhead, don't arch the low back.", source: `${C02}; ${UBSL}` },
   { id: 'lateral-raise', name: 'Lateral Raise', aliases: ['Side raise'], groups: ['Shoulders'], focus: 'Shoulders', equipment: ['Dumbbells'], cue: 'Lead with the elbows, go lighter than you think.', source: `${C02}; ${UBSL}` },
   { id: 'front-raise', name: 'Front Raise', aliases: [], groups: ['Shoulders'], focus: 'Shoulders', equipment: ['Dumbbells'], cue: 'Raise the DBs to eye level, lower slow and controlled.', source: UBSL },
   { id: 'arnold-press', name: 'Arnold Press', aliases: [], groups: ['Shoulders'], focus: 'Shoulders · go light', equipment: ['Dumbbells'], cue: 'Rotate the palms as you press up.', source: `${C02}; ${UBSL}` },
@@ -83,6 +87,27 @@ export const BANK: Exercise[] = [
   { id: 'bird-dog', name: 'Bird Dog', aliases: [], groups: ['Core', 'Back'], focus: 'Core + upper back', equipment: ['Mat'], cue: 'Extend opposite arm/leg, reach long, slow and controlled.', source: UBSL },
   { id: 'glute-bridge-straight-arm-pullover', name: 'Glute Bridge Straight-Arm Pullover', aliases: ['Bridge pullover'], groups: ['Back', 'Glutes', 'Core'], focus: 'Upper back + glutes', equipment: ['Dumbbells', 'Mat'], cue: 'Hold a glute bridge, one DB in both hands; sweep straight arms overhead and back.', source: UBBQ },
 ];
+
+/**
+ * What `npm run import-bank -- <folder> --apply` adds: new exercises from Annie's own notes, and
+ * fills for card exercises (only fields that were empty). Stored in ./bank-imported.json.
+ */
+export const ImportedBank = z.object({
+  exercises: z.array(ExerciseSchema),
+  fills: z.record(z.string(), ExerciseSchema.partial()),
+});
+export type ImportedBank = z.infer<typeof ImportedBank>;
+
+export function applyImport(cards: Exercise[], imp: ImportedBank): Exercise[] {
+  const merged = cards.map((e) => {
+    const f = imp.fills[e.id];
+    return f ? { ...e, ...f, aliases: [...new Set([...e.aliases, ...(f.aliases ?? [])])] } : e;
+  });
+  return [...merged, ...imp.exercises];
+}
+
+/** Annie's whole bank as shipped: her card moves plus anything imported from her notes. */
+export const BANK: Exercise[] = applyImport(CARD_BANK, ImportedBank.parse(imported));
 
 export const GROUPS = ['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Chest', 'Shoulders', 'Core'] as const;
 export const EQUIPMENT = ['Dumbbells', 'Kettlebell', 'Mat', 'Bodyweight', 'Wall'] as const;

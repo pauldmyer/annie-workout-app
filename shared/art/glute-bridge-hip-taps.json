@@ -1,0 +1,7 @@
+{
+  "exerciseId": "glute-bridge-hip-taps",
+  "label": "Glute Bridge (hip taps)",
+  "note": "On the back, weight on the hips; drive the hips up, tap down, repeat.",
+  "start": { "sh": [26, 100], "hip": [52, 101], "el": [36, 104], "ha": [47, 104], "kn": [70, 82], "ft": [84, 104], "db": [[52, 95]], "floor": true },
+  "end": { "sh": [26, 100], "hip": [54, 80], "el": [36, 104], "ha": [47, 104], "kn": [74, 74], "ft": [84, 104], "db": [[54, 74]], "floor": true }
+}
