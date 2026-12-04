@@ -9,11 +9,14 @@ import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Timeline } from './Publish';
 import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
-import { pubDate } from './StudioHome';
+import { pubDate } from './PastWorkouts';
 
 /** Past workouts → one workout, read-only, with "Publish again" and "Edit a copy". */
 export function PastWorkout({ id }: { id: string }) {
   const p = useStore((s) => s.publications.find((x) => x.id === id));
+  const all = useStore((s) => s.publications);
+  // Every time this same workout was published (Publish again keeps the workout and version).
+  const siblings = p ? all.filter((x) => (x.workoutId ?? x.id) === (p.workoutId ?? p.id) && x.version === p.version).sort((a, b) => b.date.localeCompare(a.date)) : [];
   const clients = useStore((s) => s.clients);
   const [again, setAgain] = useState(false);
   const [choice, setChoice] = usePublishChoice();
@@ -55,10 +58,14 @@ export function PastWorkout({ id }: { id: string }) {
             <p className="kicker">{s.template ? TEMPLATES[s.template].title : s.kicker ?? 'Workout'}</p>
             <h1 className="serif">{s.title}</h1>
             <p className="meta-line"><span><strong>{fmt(s.totalSeconds)}</strong> total · {s.steps.filter((x) => x.kind === 'work').length} intervals · {s.equipment.join(', ')}</span></p>
-            <p className="muted small">{s.focus.join(' · ')} · published {pubDate(p)}{p.status === 'unpublished' ? ' · unpublished' : ''}</p>
+            <p className="muted small">{s.focus.join(' · ')}{p.status === 'unpublished' ? ' · unpublished' : ''}</p>
+            <ul className="pub-dates" data-testid="pub-dates">
+              {siblings.map((x) => <li key={x.id}>Published for <strong>{pubDate(x)}</strong> · {x.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (x.audience as { clientId: string }).clientId)?.name ?? 'One person'}{x.status === 'unpublished' ? ' (unpublished)' : ''}</li>)}
+            </ul>
             <div className="stack">
               <button className="btn primary" onClick={() => setAgain(true)} data-testid="publish-again"><Icon name="calendar" size={18} /> Publish again</button>
               <button className="btn" onClick={() => { const nid = editCopyOf(p); if (nid) go(`/studio/w/${nid}`); else setError('This one can’t be copied.'); }} data-testid="edit-copy"><Icon name="copy" size={18} /> Edit a copy</button>
+              <a className="btn" href={`#/tv/${p.id}`} data-testid="run-on-tv"><Icon name="tv" size={18} /> Run on TV</a>
             </div>
             {error && !again && <p className="warn-text" role="alert">{error}</p>}
           </div>

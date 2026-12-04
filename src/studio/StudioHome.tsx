@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
 import { go } from '../App';
 import { fmtLong } from '../../shared/compile';
-import { TEMPLATES, type TemplateId } from '../../shared/template-defaults';
+import { TEMPLATES } from '../../shared/template-defaults';
+import { PastWorkouts } from './PastWorkouts';
 import { blankFrom, exampleFrom, TEMPLATE_IDS, templateSeconds } from '../../shared/templates';
 import type { Workout } from '../../shared/types';
 import { createWorkout, dayLabel, localDate, unpublish, useStore, type Pub } from '../store';
@@ -12,9 +12,7 @@ function start(w: Workout) {
   go(`/studio/w/${id}`);
 }
 
-/** "Oct 2", or "~ mid-October 2026" when the date is only known roughly. */
-export const pubDate = (p: Pub) => (p.dateNote ? `~ ${p.dateNote}` : dayLabel(p.date));
-const templateTitle = (id?: TemplateId) => (id ? TEMPLATES[id].title : 'Custom');
+export { pubDate } from './PastWorkouts';
 
 export function StudioHome() {
   const pubs = useStore((s) => s.publications);
@@ -99,72 +97,5 @@ export function StudioHome() {
         </ul>
       </section>
     </div>
-  );
-}
-
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const FILTERS: (TemplateId | 'all' | 'custom')[] = ['all', '4x2', '3x3', 'friday', 'blank', 'custom'];
-const SHOW = 6;
-
-/**
- * Every workout ever published, newest first. A workout published more than once
- * (same workout and version, e.g. "Publish again") is one row.
- */
-function PastWorkouts({ pubs }: { pubs: Pub[] }) {
-  const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
-  const [all, setAll] = useState(false);
-  const rows = useMemo(() => {
-    const groups = new Map<string, { latest: Pub; times: number }>();
-    for (const p of pubs) {
-      const key = `${p.workoutId ?? p.id}:${p.version}`;
-      const g = groups.get(key);
-      if (!g) groups.set(key, { latest: p, times: 1 });
-      else { g.times++; if (p.date > g.latest.date) g.latest = p; }
-    }
-    return [...groups.values()].sort((a, b) => b.latest.date.localeCompare(a.latest.date) || b.latest.publishedAt.localeCompare(a.latest.publishedAt));
-  }, [pubs]);
-  const words = norm(q).split(' ').filter(Boolean);
-  const matches = rows.filter(({ latest: p }) => {
-    const t = p.snapshot.template;
-    if (filter === 'custom' ? !!t : filter !== 'all' && t !== filter) return false;
-    if (!words.length) return true;
-    const hay = norm([p.snapshot.title, ...p.snapshot.focus, ...p.snapshot.sections.flatMap((s) => s.moves.map((m) => m.name)), templateTitle(t)].join(' '));
-    return words.every((w) => hay.includes(w) || (w.endsWith('s') && hay.includes(w.slice(0, -1))));
-  });
-  const shown = all || words.length || filter !== 'all' ? matches : matches.slice(0, SHOW);
-  return (
-    <section aria-labelledby="past-h" className="block">
-      <h2 id="past-h" className="section-title">Past workouts</h2>
-      <p className="hint">Everything you’ve published. Open one to publish it again or edit a copy.</p>
-      <div className="search">
-        <Icon name="search" size={18} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, muscle group or exercise" aria-label="Search past workouts" data-testid="past-search" />
-      </div>
-      <div className="filter-row" role="group" aria-label="Template">
-        {FILTERS.map((f) => (
-          <button key={f} className={'chip-btn small' + (filter === f ? ' on' : '')} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            {f === 'all' ? 'All' : f === 'custom' ? 'Other' : TEMPLATES[f].title}
-          </button>
-        ))}
-      </div>
-      {matches.length === 0 && <p className="hint">No past workouts match.</p>}
-      <ul className="list-card">
-        {shown.map(({ latest: p, times }) => (
-          <li key={p.id}>
-            <a className="row-link" href={`#/studio/past/${p.id}`} data-testid="past-row">
-              <div>
-                <strong>{p.snapshot.title}</strong>
-                <span className="muted">{pubDate(p)} · {fmtLong(p.snapshot.totalSeconds)} · {templateTitle(p.snapshot.template)}{times > 1 ? ` · published ${times}×` : ''}</span>
-              </div>
-              <Icon name="chevron" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      {!all && !words.length && filter === 'all' && matches.length > SHOW && (
-        <button className="btn ghost wide-btn" onClick={() => setAll(true)}>Show all {matches.length}</button>
-      )}
-    </section>
   );
 }

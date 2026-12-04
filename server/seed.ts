@@ -115,6 +115,7 @@ export async function seedDemo(repo: Repo, trainerEmails: string[], now: Date) {
   const today = localDate(now);
   const pub = async (key: string, audience: Audience, date: string, note?: string, title?: string) => {
     const w = CIRCUITS.find((c) => c.key === key)!.build();
+    w.template = PAST_CARDS.find((c) => c.key === key)?.template;
     if (title) w.title = title;
     const saved = await repo.saveWorkout(w, now);
     if (!saved.ok) throw new Error('seed: draft save failed');

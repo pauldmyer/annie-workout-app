@@ -109,7 +109,8 @@ test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
   await expect(page.getByTestId('past-row')).toContainText('~ mid-October 2026');
   await page.getByTestId('past-search').fill('');
   await page.getByRole('group', { name: 'Template' }).getByRole('button', { name: '3x3' }).click();
-  await expect(page.getByTestId('past-row')).toHaveCount(1);
+  await expect(page.getByTestId('past-row')).toHaveCount(2); // the 3x3 card and Maya's 3x3 travel workout
+  for (const r of await page.getByTestId('past-row').all()) await expect(r).toContainText('3x3');
   await page.getByRole('group', { name: 'Template' }).getByRole('button', { name: 'All' }).click();
   await page.getByTestId('past-search').fill('wood chops'); // by exercise
   await expect(page.getByTestId('past-row').first()).toContainText('Upper Back, Shoulders & Legs');
