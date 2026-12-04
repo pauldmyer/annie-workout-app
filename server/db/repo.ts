@@ -62,6 +62,7 @@ export class Repo {
     const list = await this.docs(Exercise, (await this.redis.smembers(keys.exercises())).map(keys.exercise));
     return list.sort((a, b) => a.name.localeCompare(b.name));
   }
+  async getExercise(id: string) { return this.doc(Exercise, keys.exercise(id)); }
   async putExercise(e: ExerciseT) {
     Exercise.parse(e);
     await this.put(keys.exercise(e.id), e);

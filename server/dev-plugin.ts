@@ -6,6 +6,8 @@ import { MemoryRedis } from './db/memory';
 import { Repo } from './db/repo';
 import { ConsoleEmailSender, MemoryOutbox } from './email';
 import { seedDemo } from './seed';
+import { LocalVideoStore } from './videos';
+import { resolve } from 'node:path';
 
 /**
  * Serves the API at /api inside `npm run dev` (and the Playwright server): memory store,
@@ -19,7 +21,9 @@ export function devApi(): Plugin {
     async configureServer(server) {
       const redis = new MemoryRedis();
       const config = devConfig();
-      const app = createApp({ redis, email: new MemoryOutbox(new ConsoleEmailSender()), now: () => new Date(), config, storeName: 'memory' });
+      // Annie's form videos go to .local-uploads/ (git-ignored), served at /api/dev/files.
+      const videos = new LocalVideoStore(resolve(server.config.root, '.local-uploads'));
+      const app = createApp({ redis, email: new MemoryOutbox(new ConsoleEmailSender()), now: () => new Date(), config, storeName: 'memory', videos });
       await seedDemo(new Repo(redis), config.trainerEmails, new Date());
       const listener = getRequestListener(app.fetch);
       server.middlewares.use((req, res, next) => {

@@ -6,6 +6,7 @@ import { saveExercise, useStore } from '../store';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
+import { VideoUpload } from './VideoUpload';
 
 // Interaction model borrowed from Setwise's ExercisePicker: tap moves to select them,
 // numbered in tap order, one "Add N" button; swap mode is single-tap; search falls
@@ -118,6 +119,8 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
   const [harder, setHarder] = useState(existing?.harder ?? '');
   const [demo, setDemo] = useState(existing?.demoUrl ?? '');
   const [toBank, setToBank] = useState(true);
+  // The live copy (a video upload updates it while this form is open).
+  const liveExisting = useStore((s) => (existing ? s.bank.find((x) => x.id === existing.id) : undefined));
   const demoOk = !demo || /^https:\/\/\S+$/i.test(demo.trim());
   const ok = name.trim().length > 1 && !!category && groups.length > 0 && demoOk;
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -126,7 +129,7 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
       ev.preventDefault();
       if (!ok) return;
       const e: Exercise = {
-        ...existing, id: existing?.id ?? uid('ex'), name: name.trim(), aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean), groups, category, focus: existing?.focus ?? groups.join(' + '), equipment,
+        ...existing, ...(liveExisting ? { video: liveExisting.video } : {}), id: existing?.id ?? uid('ex'), name: name.trim(), aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean), groups, category, focus: existing?.focus ?? groups.join(' + '), equipment,
         cue: cue.trim(), easier: easier.trim() || undefined, harder: harder.trim() || undefined, demoUrl: demo.trim() || undefined,
         source: existing?.source ?? 'Added by Annie in the app', custom: existing ? existing.custom : true, oneOff: existing ? existing.oneOff : !toBank, artReview: existing?.artReview, sides: existing?.sides, switchNote: existing?.switchNote,
       };
@@ -144,10 +147,9 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
         <label className="field"><span>Harder (optional)</span><input value={harder} onChange={(e) => setHarder(e.target.value)} /></label>
       </div>
       <label className="field"><span>Demo video link (optional): YouTube or any https video, including one of you doing it</span><input value={demo} onChange={(e) => setDemo(e.target.value)} inputMode="url" placeholder="https://youtu.be/…" aria-invalid={!demoOk} data-testid="demo-link" />{!demoOk && <small className="warn-text">Links must start with https://</small>}</label>
-      <div className="upload-soon">
-        <button type="button" className="btn small" disabled aria-describedby="upload-note"><Icon name="plus" size={14} /> Upload a video (coming soon)</button>
-        <small id="upload-note" className="muted">For now, paste a link. Clients see a “Watch how” button.</small>
-      </div>
+      {existing && !existing.oneOff
+        ? <VideoUpload exercise={liveExisting ?? existing} />
+        : <p className="hint">Save the move first, then you can add your own form video from your phone.</p>}
       {!existing && <label className="check"><input type="checkbox" checked={toBank} onChange={(e) => setToBank(e.target.checked)} /> Save to my exercise bank</label>}
       <div className="form-actions">
         <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>

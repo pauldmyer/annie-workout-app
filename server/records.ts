@@ -35,3 +35,27 @@ export type PublicationDoc = z.infer<typeof PublicationDoc>;
 /** Which draft revision was last published, and as which version. */
 export const PublishedMeta = z.object({ version: z.number().int().min(1), revision: z.number().int().min(0) });
 export type PublishedMeta = z.infer<typeof PublishedMeta>;
+
+/** One uploaded video file. Never deleted when replaced: published snapshots may still use it. */
+export const VideoRecord = z.object({
+  id: Id,
+  exerciseId: Id,
+  pathname: z.string(),
+  url: z.string(),
+  contentType: z.enum(['video/mp4', 'video/quicktime']),
+  sizeBytes: z.number().int().min(1),
+  durationSec: z.number().min(0).optional(),
+  uploadedAt: IsoDateTime,
+  /** When Annie replaced or removed it (the file stays until a later cleanup finds no publication using it). */
+  replacedAt: IsoDateTime.optional(),
+});
+export type VideoRecord = z.infer<typeof VideoRecord>;
+
+/** A one-time upload ticket: exactly this type, at most this size, for this exercise. */
+export const UploadTicket = z.object({
+  exerciseId: Id,
+  pathname: z.string(),
+  contentType: z.enum(['video/mp4', 'video/quicktime']),
+  sizeBytes: z.number().int().min(1),
+  createdAt: IsoDateTime,
+});

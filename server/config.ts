@@ -1,3 +1,4 @@
+import { VIDEO_LIMITS } from '../shared/video-limits';
 // Server settings. Anything that is an open decision (docs/open-decisions.md) is a value here,
 // not a constant buried in a route, so it can change without touching the logic.
 
@@ -28,6 +29,9 @@ export interface Config {
   justForYouDaysBack: number;
   /** Load Annie's five card workouts into Past workouts once (her real content; safe in production). */
   seedPastCards: boolean;
+  /** Annie's form videos: total storage allowed and one file's limit (shared/video-limits.ts). */
+  videoQuotaBytes: number;
+  videoMaxFileBytes: number;
 }
 
 export const DEFAULTS = {
@@ -41,6 +45,8 @@ export const DEFAULTS = {
   recentClassWorkouts: 5,
   justForYouDaysBack: 7,
   seedPastCards: true,
+  videoQuotaBytes: VIDEO_LIMITS.quotaBytes,
+  videoMaxFileBytes: VIDEO_LIMITS.maxFileBytes,
 } satisfies Partial<Config>;
 
 const DEV_SECRET = 'dev-only-secret-not-for-production';
@@ -56,6 +62,7 @@ export function configFromEnv(env: Record<string, string | undefined>): Config {
     authSecret,
     cookieSecure: production,
     appUrl: env.APP_URL,
+    ...(env.VIDEO_QUOTA_BYTES ? { videoQuotaBytes: Number(env.VIDEO_QUOTA_BYTES) } : {}),
     trainerEmails: (env.TRAINER_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
     devTools: false,
   };

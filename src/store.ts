@@ -328,3 +328,58 @@ export function editCopyOf(p: Pub): string | null {
     origin: `Copied from “${p.snapshot.title}” (published ${when})`,
   });
 }
+
+// ── Annie's form videos (uploaded straight from her phone to storage) ──
+
+export interface VideoUsage { usedBytes: number; quotaBytes: number; maxFileBytes: number; warnAtFraction: number; storage: 'local' | 'blob' | null }
+type UploadTarget = { driver: 'local'; method: 'PUT'; url: string } | { driver: 'blob'; clientToken: string; pathname: string };
+
+export const videoUsage = () => api<VideoUsage>('GET', '/api/videos/usage');
+
+/** iPhones sometimes leave File.type empty: fall back on the extension. */
+export const videoTypeOf = (f: File) => (f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : /\.mp4$/i.test(f.name) ? 'video/mp4' : '')).toLowerCase();
+
+/**
+ * Upload one video for an exercise: a ticket from the API (trainer only; type, size and quota
+ * checked), the bytes straight to storage with progress, then the API attaches it.
+ */
+export async function uploadExerciseVideo(exerciseId: string, file: File, opts: { durationSec?: number; onProgress: (fraction: number) => void; signal: AbortSignal }): Promise<{ exercise: Exercise; usage: VideoUsage }> {
+  requireTrainer();
+  const start = await api<{ uploadId: string; target: UploadTarget }>('POST', '/api/videos/uploads', { exerciseId, contentType: videoTypeOf(file), sizeBytes: file.size, filename: file.name.slice(0, 200) });
+  const t = start.target;
+  if (t.driver === 'local') {
+    await new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', t.url);
+      xhr.setRequestHeader('content-type', videoTypeOf(file));
+      xhr.upload.onprogress = (e) => { if (e.lengthComputable) opts.onProgress(e.loaded / e.total); };
+      xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new ApiError(xhr.status, 'The upload didn’t finish. Try again.')));
+      xhr.onerror = () => reject(new ApiError(0, 'No connection. Check your Wi-Fi and try again.'));
+      xhr.onabort = () => reject(new DOMException('Cancelled', 'AbortError'));
+      opts.signal.addEventListener('abort', () => xhr.abort(), { once: true });
+      xhr.send(file);
+    });
+  } else {
+    const { put } = await import('@vercel/blob/client');
+    await put(t.pathname, file, {
+      access: 'public',
+      token: t.clientToken,
+      contentType: videoTypeOf(file),
+      multipart: file.size > 50_000_000,
+      abortSignal: opts.signal,
+      onUploadProgress: (p) => opts.onProgress(p.percentage / 100),
+    });
+  }
+  opts.onProgress(1);
+  const done = await api<{ exercise: Exercise; usage: VideoUsage }>('POST', `/api/videos/uploads/${encodeURIComponent(start.uploadId)}/complete`, { durationSec: opts.durationSec });
+  mutate((d) => { const i = d.bank.findIndex((x) => x.id === exerciseId); if (i >= 0) d.bank[i] = done.exercise; });
+  return done;
+}
+
+/** Take Annie's video off an exercise. The file itself is kept (published workouts may use it). */
+export async function removeExerciseVideo(exerciseId: string): Promise<{ exercise: Exercise; usage: VideoUsage }> {
+  requireTrainer();
+  const r = await api<{ exercise: Exercise; usage: VideoUsage }>('DELETE', `/api/exercises/${encodeURIComponent(exerciseId)}/video`);
+  mutate((d) => { const i = d.bank.findIndex((x) => x.id === exerciseId); if (i >= 0) d.bank[i] = r.exercise; });
+  return r;
+}

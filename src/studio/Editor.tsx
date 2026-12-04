@@ -7,7 +7,7 @@ import { saveWorkout, useStore } from '../store';
 import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
-import { Picker } from './Picker';
+import { NewMoveForm, Picker } from './Picker';
 import { WatchHow } from '../client/Today';
 
 type Patch = (w: Workout) => void;
@@ -22,6 +22,7 @@ export function Editor({ id }: { id: string }) {
   const [timing, setTiming] = useState<{ si?: number; mi?: number } | null>(null);
   const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean } | null>(null);
   const [howSheet, setHowSheet] = useState<number | null>(null);
+  const [editExercise, setEditExercise] = useState<string | null>(null);
 
   if (!stored) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to workouts</a></div></main>;
   const w = stored;
@@ -120,11 +121,18 @@ export function Editor({ id }: { id: string }) {
               <button className="btn" disabled={moveSheet.mi === 0} onClick={() => { edit((d) => { const m = d.sections[moveSheet.si]!.moves; [m[moveSheet.mi - 1], m[moveSheet.mi]] = [m[moveSheet.mi]!, m[moveSheet.mi - 1]!]; }); setMoveSheet({ ...moveSheet, mi: moveSheet.mi - 1 }); }}><Icon name="up" size={18} /> Move up</button>
               <button className="btn" disabled={moveSheet.mi === sec.moves.length - 1} onClick={() => { edit((d) => { const m = d.sections[moveSheet.si]!.moves; [m[moveSheet.mi + 1], m[moveSheet.mi]] = [m[moveSheet.mi]!, m[moveSheet.mi + 1]!]; }); setMoveSheet({ ...moveSheet, mi: moveSheet.mi + 1 }); }}><Icon name="down" size={18} /> Move down</button>
               <button className="btn danger" onClick={() => { edit((d) => { d.sections[moveSheet.si]!.moves.splice(moveSheet.mi, 1); }); close(); }}><Icon name="trash" size={18} /> Remove</button>
+              {e && <button className="btn" onClick={() => { close(); setEditExercise(e.id); }} data-testid="edit-exercise"><Icon name="more" size={18} /> Edit exercise</button>}
             </div>
           </Sheet>
         );
       })()}
 
+      {editExercise && byId.get(editExercise) && (
+        <Sheet open onClose={() => setEditExercise(null)} title={`Edit ${byId.get(editExercise)!.name}`}>
+          <p className="hint">Changes apply to this exercise everywhere, for future workouts.</p>
+          <NewMoveForm existing={byId.get(editExercise)!} onCancel={() => setEditExercise(null)} onSaved={() => setEditExercise(null)} />
+        </Sheet>
+      )}
       {timing && <TimingSheet w={w} at={timing} onClose={() => setTiming(null)} edit={edit} />}
       {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} bank={bank} onClose={() => setBlockSheet(null)} edit={edit} />}
       {howSheet !== null && w.sections[howSheet] && <HowSheet s={w.sections[howSheet]!} onClose={() => setHowSheet(null)} set={(fn) => edit((d) => fn(d.sections[howSheet]!))} />}

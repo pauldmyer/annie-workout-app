@@ -39,6 +39,11 @@ export const keys = {
   personPublications: (userId: string) => k('pubs', 'person', userId),
   idempotency: (key: string) => k('idem', key),
 
+  // Annie's form videos: one record per uploaded file (kept after a replace), and upload tickets
+  video: (id: string) => k('video', id),
+  videos: () => k('videos'),
+  videoUpload: (uploadId: string) => k('video-upload', uploadId),
+
   // "Report a problem" notes from the Studio (for Paul to paste into Claude)
   problem: (id: string) => k('problem', id),
   problems: () => k('problems'),

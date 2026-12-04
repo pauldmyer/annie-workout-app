@@ -12,7 +12,9 @@ import type { RedisLike } from './db/redis';
 import { parseStored, Repo } from './db/repo';
 import { MemoryOutbox, type EmailSender } from './email';
 import { publishWorkout, republish } from './publish';
-import { CodeRecord, User } from './records';
+import { CodeRecord, UploadTicket, User, VideoRecord } from './records';
+import { LocalVideoStore, type VideoStore } from './videos';
+import { STORAGE_FULL_MESSAGE, VIDEO_LIMITS } from '../shared/video-limits';
 import { Session, Invite } from '../shared/schema';
 import { ensureBank, ensurePastCards, ensureTrainers, seedDemo } from './seed';
 
@@ -28,6 +30,8 @@ export interface Deps {
   storeName?: string;
   /** Shown by /api/health: the deployed commit (VERCEL_GIT_COMMIT_SHA), if known. */
   version?: string;
+  /** Where Annie's form videos go: local files in dev/tests, Vercel Blob in production. */
+  videos?: VideoStore;
 }
 
 type Env = { Variables: { user: User | null } };
@@ -102,11 +106,13 @@ export function createApp(deps: Deps) {
   // Every change must be a JSON request. A plain HTML form on another site can't send one
   // without a CORS preflight, which this API never grants. SameSite=Lax covers the rest.
   app.use('*', async (c, next) => {
-    if (c.req.method !== 'GET' && c.req.method !== 'HEAD' && !(c.req.header('content-type') ?? '').startsWith('application/json')) {
+    // The dev "storage" receives raw video bytes; every other change must be JSON.
+    const rawUpload = deps.videos instanceof LocalVideoStore && c.req.method === 'PUT' && c.req.path.startsWith('/api/dev/files/upload/');
+    if (!rawUpload && c.req.method !== 'GET' && c.req.method !== 'HEAD' && !(c.req.header('content-type') ?? '').startsWith('application/json')) {
       return err(c, 415, 'Send JSON');
     }
     const length = Number(c.req.header('content-length') ?? 0);
-    if (length > 512 * 1024) return err(c, 413, 'Too large');
+    if (!rawUpload && length > 512 * 1024) return err(c, 413, 'Too large');
     await setup();
     c.header('Cache-Control', 'no-store');
     await next();
@@ -382,6 +388,86 @@ export function createApp(deps: Deps) {
     return c.json(clientView(await issueInvite(c, u)), 201);
   });
 
+  // ── Annie's form videos (trainer only). The phone uploads straight to storage. ──
+  const VideoStart = z.object({ exerciseId: Id, contentType: z.string().max(100), sizeBytes: z.number().int().min(1), filename: z.string().max(200).optional() });
+  const VideoDone = z.object({ durationSec: z.number().min(0).max(36000).optional() });
+  const videoRecords = async () => {
+    const ids = await redis.smembers(keys.videos());
+    const raws = ids.length ? await redis.mget(ids.map(keys.video)) : [];
+    return raws.flatMap((r, i) => (r ? [parseStored(VideoRecord, r, keys.video(ids[i]!))] : []));
+  };
+  /** Every stored file counts, replaced ones too: they're kept until a later cleanup. */
+  const usage = async () => ({
+    usedBytes: (await videoRecords()).reduce((t, v) => t + v.sizeBytes, 0),
+    quotaBytes: config.videoQuotaBytes,
+    maxFileBytes: config.videoMaxFileBytes,
+    warnAtFraction: VIDEO_LIMITS.warnAtFraction,
+    storage: deps.videos?.name ?? null,
+  });
+  const originOf = (c: C) => config.appUrl ?? new URL(c.req.url).origin;
+  const videoErr = (c: C, status: 404 | 413 | 415 | 503, code: string, error: string) => c.json({ error, code }, status);
+
+  app.get('/videos/usage', trainerOnly, async (c) => c.json(await usage()));
+
+  /** Step 1: a one-time ticket for exactly this file. Type, size and quota are checked here. */
+  app.post('/videos/uploads', trainerOnly, async (c) => {
+    const body = VideoStart.parse(await c.req.json());
+    if (!deps.videos) return videoErr(c, 503, 'no-storage', 'Video storage isn’t set up yet.');
+    const exercise = await repo.getExercise(body.exerciseId);
+    if (!exercise) return c.json(NOT_FOUND, 404);
+    const type = body.contentType.split(';')[0]!.trim().toLowerCase();
+    if (!(VIDEO_LIMITS.types as readonly string[]).includes(type)) return videoErr(c, 415, 'wrong-type', 'Only MP4 or MOV videos (what an iPhone records) can be uploaded.');
+    if (body.sizeBytes > config.videoMaxFileBytes) return videoErr(c, 413, 'too-large', `This video is too big. The limit is ${Math.round(config.videoMaxFileBytes / 1e6)} MB per video.`);
+    const u = await usage();
+    if (u.usedBytes + body.sizeBytes > u.quotaBytes) return videoErr(c, 413, 'over-quota', STORAGE_FULL_MESSAGE);
+    const uploadId = newId('up');
+    const ext = type === 'video/quicktime' ? 'mov' : 'mp4';
+    const pathname = `videos/${exercise.id}/${newToken().slice(0, 22)}.${ext}`; // public but unguessable
+    const ticket = UploadTicket.parse({ exerciseId: exercise.id, pathname, contentType: type, sizeBytes: body.sizeBytes, createdAt: now().toISOString() });
+    await redis.set(keys.videoUpload(uploadId), JSON.stringify(ticket), { ex: 2 * 3600 });
+    const target = await deps.videos.prepare({ uploadId, pathname, contentType: type, maxBytes: body.sizeBytes, origin: originOf(c) });
+    return c.json({ uploadId, target, usage: u }, 201);
+  });
+
+  /** Step 2: confirm what arrived, record it, and attach it to the exercise (replacing keeps the old file). */
+  app.post('/videos/uploads/:uploadId/complete', trainerOnly, async (c) => {
+    const body = VideoDone.parse(await c.req.json());
+    if (!deps.videos) return videoErr(c, 503, 'no-storage', 'Video storage isn’t set up yet.');
+    const key = keys.videoUpload(Id.parse(c.req.param('uploadId')));
+    const raw = await redis.get(key);
+    if (!raw) return c.json(NOT_FOUND, 404);
+    const ticket = parseStored(UploadTicket, raw, key);
+    const stored = await deps.videos.confirm({ pathname: ticket.pathname, origin: originOf(c) });
+    if (!stored) return videoErr(c, 404, 'not-uploaded', 'The video didn’t arrive. Try again.');
+    if (stored.sizeBytes > config.videoMaxFileBytes) return videoErr(c, 413, 'too-large', 'This video is too big.');
+    const exercise = await repo.getExercise(ticket.exerciseId);
+    if (!exercise) return c.json(NOT_FOUND, 404);
+    const at = now().toISOString();
+    const record: VideoRecord = { id: newId('vid'), exerciseId: exercise.id, pathname: ticket.pathname, url: stored.url, contentType: ticket.contentType, sizeBytes: stored.sizeBytes, durationSec: body.durationSec, uploadedAt: at };
+    for (const v of await videoRecords()) {
+      if (v.exerciseId === exercise.id && !v.replacedAt) await redis.set(keys.video(v.id), JSON.stringify({ ...v, replacedAt: at }));
+    }
+    await redis.set(keys.video(record.id), JSON.stringify(VideoRecord.parse(record)));
+    await redis.sadd(keys.videos(), [record.id]);
+    await redis.del([key]);
+    const next = { ...exercise, video: { url: stored.url, contentType: ticket.contentType, sizeBytes: stored.sizeBytes, ...(body.durationSec !== undefined ? { durationSec: body.durationSec } : {}), uploadedAt: at } };
+    await repo.putExercise(next);
+    return c.json({ exercise: next, usage: await usage() });
+  });
+
+  /** Remove Annie's video from an exercise. The file stays (snapshots may use it); it's recorded as replaced. */
+  app.delete('/exercises/:id/video', trainerOnly, async (c) => {
+    const exercise = await repo.getExercise(Id.parse(c.req.param('id')));
+    if (!exercise) return c.json(NOT_FOUND, 404);
+    const at = now().toISOString();
+    for (const v of await videoRecords()) {
+      if (v.exerciseId === exercise.id && !v.replacedAt) await redis.set(keys.video(v.id), JSON.stringify({ ...v, replacedAt: at }));
+    }
+    const { video: _gone, ...next } = exercise;
+    await repo.putExercise(next);
+    return c.json({ exercise: next, usage: await usage() });
+  });
+
   /**
    * "Report a problem" (Studio only). Records when, where and which workout, and prints it to the
    * server log so it shows up in Vercel's logs next to any error from the same moment.
@@ -410,6 +496,17 @@ export function createApp(deps: Deps) {
   });
 
   // ── Dev tools: only when the server is built for `npm run dev` or Playwright ──
+  // The LOCAL video "storage" (dev and tests only; production uses Vercel Blob): receives the
+  // phone's upload against its one-time ticket, and serves files with Range.
+  if (deps.videos instanceof LocalVideoStore) {
+    const store = deps.videos;
+    app.put('/dev/files/upload/:uploadId', async (c) => {
+      const r = store.receive(c.req.param('uploadId'), c.req.header('content-type') ?? '', new Uint8Array(await c.req.arrayBuffer()));
+      return r.ok ? c.json({ ok: true }) : err(c, r.status, r.error);
+    });
+    app.get('/dev/files/*', (c) => store.serve(c.req.path.replace(/^\/api\/dev\/files\//, ''), c.req.header('range')));
+  }
+
   if (config.devTools) {
     const dev = new Hono<Env>();
     dev.post('/seed', async (c) => {

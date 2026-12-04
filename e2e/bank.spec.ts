@@ -7,7 +7,7 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
   await page.goto('/#/studio/exercises');
   await page.getByTestId('bank-row').filter({ has: page.locator('strong').getByText('Goblet Squat', { exact: true }) }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Edit' }).click();
-  await expect(page.getByRole('button', { name: 'Upload a video (coming soon)' })).toBeDisabled();
+  await expect(page.getByTestId('video-upload').locator('label').filter({ hasText: 'Add your form video' })).toBeVisible();
   await page.getByTestId('demo-link').fill('http://example.com/not-https');
   await expect(page.getByText('Links must start with https://')).toBeVisible();
   await page.getByTestId('demo-link').fill('https://vimeo.com/123456789');

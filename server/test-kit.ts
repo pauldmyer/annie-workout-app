@@ -3,6 +3,10 @@ import { createApp } from './app';
 import { devConfig, type Config } from './config';
 import { MemoryRedis } from './db/memory';
 import { MemoryOutbox } from './email';
+import { LocalVideoStore } from './videos';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 // Test helpers: an API on a memory store with a controllable clock, and a tiny cookie-keeping
 // client. Sign-in always goes through the real email-code flow (dev tools are off).
@@ -17,9 +21,10 @@ export function makeServer(overrides: Partial<Config> = {}) {
   const outbox = new MemoryOutbox();
   // API tests start with no past card workouts unless a test asks for them.
   const config = devConfig({ devTools: false, seedPastCards: false, ...overrides });
-  const app = createApp({ redis, email: outbox, now: () => new Date(t), config });
+  const videos = new LocalVideoStore(mkdtempSync(join(tmpdir(), 'annie-videos-')));
+  const app = createApp({ redis, email: outbox, now: () => new Date(t), config, videos });
   return {
-    app, redis, outbox, config,
+    app, redis, outbox, config, videos,
     now: () => new Date(t),
     advance(ms: number) { t += ms; },
     agent: () => new Agent(app),
