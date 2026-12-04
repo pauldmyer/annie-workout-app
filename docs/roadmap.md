@@ -1,0 +1,50 @@
+# Roadmap (written down, not built)
+
+Agreed next steps after the current build. Nothing here is built yet. Each item says when to start it.
+
+## 1. A better exercise picture style
+
+- **When:** after Annie's spreadsheet import (done) has been reviewed by Annie, so we draw only her real exercises.
+- **What:** improve the start → end figures:
+  - more keyframes where a move needs them (a lunge's step, a row's pull), not just start and end
+  - clearer joints and equipment (dumbbell, kettlebell, bench, mat)
+  - one written style guide, `docs/art-style.md`: grid, proportions, colours, line weights, camera angle and how equipment is drawn
+- **Then:** about 115 exercises still have no picture (Studio → Exercises → Pictures). Draw them only once the style is final, so nothing is drawn twice.
+
+## 2. A Claude skill for pictures: `.claude/skills/exercise-pictures/SKILL.md`
+
+- **When:** after item 1, once the style is final.
+- **What it does, for each new exercise, in exactly the house style:**
+  1. look up proper form from reputable sources online (and Annie's own cue)
+  2. write the pose data file `shared/art/<exercise-id>.json`
+  3. render a review sheet (the Pictures page, plus a screenshot)
+  4. never ship a picture until Annie marks it **That's my version**
+- Paul uses it from a Claude session: "Annie added new exercises without pictures, add pictures."
+
+## 3. A public demo and an interest form on Annie's website
+
+- **When:** when Annie wants new clients from her website.
+- **What:** a read-only demo of one workout on the timer, and a form (name, email, note) that lands in Studio → Clients as "Interested", for Annie to review and invite. Details: `docs/open-decisions.md` → Proposals.
+
+## 4. Server video transcoding
+
+- **When:** only if Annie's iPhone videos (HEVC) won't play for clients on some laptops, even after the "Most Compatible" camera setting.
+- **What:** convert each upload to H.264 MP4 on a service such as Mux (or a Vercel function with a transcoding API). It costs money per minute of video, so Paul approves first.
+
+## 5. Upgrading Vercel to Pro
+
+- **When:** only if
+  - Annie starts charging (Hobby is for personal, non-commercial use), or
+  - Luke needs his own seat (Hobby has one person), or
+  - video storage outgrows 1 GB, or transfer outgrows 10 GB a month.
+- **What:** about $20 a month per member (check Vercel's pricing page). Changing `VIDEO_LIMITS.quotaBytes` in `shared/video-limits.ts` raises the app's storage limit.
+
+## 6. A Claude skill: "record voice for new exercises"
+
+- **When:** once Annie starts adding exercises in the app (each new one says just "Start." until recorded).
+- **What it does:**
+  1. find bank exercises with no clip (the dev Voice check page lists them)
+  2. render "Start <name>." with `tools/render-names.py`: the same voice and settings as every other clip (Supertonic 3, F2, speed 1.03, the reference processing)
+  3. show the Voice check page for listening
+  4. take Annie's or Luke's approval before shipping, then update the pinned manifest hash in `scripts/check-voice.mjs`
+- Paul uses it from a Claude session: "An exercise says just 'Start' instead of its name."

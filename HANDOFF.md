@@ -31,7 +31,13 @@
 
 ## First implementation steps (after approval)
 
-**Progress (Dec 4 2026):** steps 1–4 are done (see `git log` and `CHANGELOG.md`). After Luke and Paul's design call: four templates (4x2, 3x3, Friday Circuit, Blank) replace Format A/B; per-round timing and between-round blocks; "How it runs" per set; Past workouts with Publish again / Edit a copy; tomorrow as the default publish day; "That's halfway"; a 3 s spoken countdown by default; picture data files with a review page; and an importer for Annie's exercise notes. **Every template and timer default is in `shared/template-defaults.ts`, pending Paul's template doc** (`docs/open-decisions.md` → Pending Paul). All services belong to **Paul**, and Luke is a collaborator: `docs/ACCOUNTS.md`. After launch Paul maintains the app with Claude: `MAINTAINING.md` and "Maintainer mode" in `CLAUDE.md`.
+**Progress (Dec 4 2026):** steps 1–4 are done (see `git log` and `CHANGELOG.md`). After Luke and Paul's design call: four templates (4x2, 3x3, Friday Circuit, Blank) replace Format A/B; per-round timing and between-round blocks; "How it runs" per set; Past workouts with Publish again / Edit a copy; tomorrow as the default publish day; "That's halfway"; a 3 s spoken countdown by default; picture data files with a review page; and an importer for Annie's exercise notes. **Every template and timer default is in `shared/template-defaults.ts`, pending Paul's template doc** (`docs/open-decisions.md` → Pending Paul). Then:
+- the bank became Annie's spreadsheet (121 + Kettlebell High Pull)
+- **step 6 (voice) is done for the current bank:** every exercise and block item has a "Start <name>." clip in the approved voice, plus "Starting in." (stretches wait for their names)
+- move animations show for clients and in the timer
+- Annie can upload her own form videos (Vercel Blob)
+- Past workouts has a calendar
+- **Accounts start on free plans** (`docs/ACCOUNTS.md`); later work is in `docs/roadmap.md` All services belong to **Paul**, and Luke is a collaborator: `docs/ACCOUNTS.md`. After launch Paul maintains the app with Claude: `MAINTAINING.md` and "Maintainer mode" in `CLAUDE.md`.
 
 1. **Git and CI.**
    - Run `git init`.

@@ -45,7 +45,11 @@ In development only, a yellow bar at the top has **View as**. It signs you in as
 | TV view | Studio → Published → **Run on TV** (`#/tv/<id>`). Space pauses, → skips, + adds 30 s |
 | Role isolation | View as Jordan, then open `#/studio`, or a link to Maya's private workout |
 | Pictures and their review | Studio → Exercises → **Pictures** |
-| Import Annie's exercise notes | `npm run import-bank -- <folder>` (dry run; `--apply` to write) |
+| Import Annie's exercise bank | `npm run import-bank -- "private/source/Annie Exercise Library_1.xlsx"` (her spreadsheet is the source of truth; dry run first, `--apply` to write). Notes in .md/.json/.txt merge in the same way. |
+| Record a name in Annie's voice | `~/.cache/annie-voice/venv/bin/python tools/render-names.py --only <exercise-id>` (model outside the repo; see `docs/timing-rules.md`) |
+| Listen to every recorded name | `npm run dev` → `/#/studio/voice-check` (dev only) |
+| Past workouts calendar | Workouts → Past workouts → **Week** / **Month** |
+| Annie's form video | Exercises → a move → Edit → **Add your form video** (dev stores files in `.local-uploads/`) |
 
 ## Layout
 
@@ -56,7 +60,10 @@ shared/         template-defaults.ts (EVERY template and timer default), zod sch
 server/         Hono API: app.ts (routes, roles), db/ (RedisLike, memory driver, keys.ts, repo), auth,
                 publish (idempotent, write-once), seed, dev-plugin (serves /api inside `npm run dev`)
 e2e/            Playwright flows (iPhone WebKit + desktop)
-scripts/        check-voice (approved audio hashes), import-bank (Annie's exercise notes)
+scripts/        check-voice (approved audio hashes), import-bank + import-sheet (Annie's spreadsheet and notes)
+tools/          render-names.py ("Start <name>." clips in Annie's approved voice), voice-overrides.json
+public/timer/   the approved voice (byte-identical), thats-halfway.wav, names/ (one clip per exercise + manifest)
+private/        Annie's source files (git-ignored; never committed)
 src/
   store.ts      API-backed cache with the prototype's function names; draft autosave with compare-and-set
   api.ts        fetch helper

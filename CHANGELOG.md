@@ -4,6 +4,13 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 4, 2026:** Annie's exercise list is now exactly her spreadsheet (121 exercises) plus Kettlebell High Pull from her card. Exercises are grouped by her categories (Squat, Lunge, Hinge…).
+- **Dec 4, 2026:** The timer now says every exercise's name ("Start goblet squat."), in Annie's approved voice. Before the first exercise it says "Starting in", counts down from ten, and shows the first move.
+- **Dec 4, 2026:** Clients see each move as a short animation, and YouTube demo videos play right on the page. During the workout, the move's animation shows next to the clock, and the next move's during a rest.
+- **Dec 4, 2026:** Annie can add her own form video to any exercise from her iPhone. Clients see it first. The app shows how much of the free 1 GB is used.
+- **Dec 4, 2026:** Annie can switch a move's animation off for one workout, or for all new workouts.
+- **Dec 4, 2026:** Past workouts show every date each workout was published, can be filtered by date, and appear on a week or month calendar.
+
 - **Dec 4, 2026:** Four ways to start a workout: **4x2**, **3x3**, **Friday Circuit** and **Blank**, each with a filled example where one of Annie's cards fits. The times come from Luke and Paul's call and are waiting on Paul's template doc.
 - **Dec 4, 2026:** The Friday Circuit is built in: 13 stations, 3 rounds, a run and a break between rounds, and a quicker lightning round. The timer says "Round 2 of 3 · Station 5 of 13".
 - **Dec 4, 2026:** Each set now says plainly how it runs, e.g. "Goes through these 4 moves 2 times". Every time is editable, including different times for each round.

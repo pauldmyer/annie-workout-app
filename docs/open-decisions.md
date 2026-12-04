@@ -21,7 +21,21 @@ Defaults from Luke and Paul's call, used until Paul fills in the Google Doc. **E
 | P11 | "That's halfway" on at all; skip rules | On; skip under 10 s or within 1.5 s of the countdown | `TIMER_DEFAULTS.halfway` |
 | P12 | Default work / rest | 45 s / 15 s | `DEFAULT_WORK_SECONDS`, `DEFAULT_REST_SECONDS` |
 | P13 | Default publish day | Tomorrow, weekends included | `PUBLISH_DEFAULTS.daysAhead` |
+| P15 | **Lead-in** before the first exercise: on? how long? | On: "Starting in." (1.5 s), then the full count from 10; not part of workout times | `TIMER_DEFAULTS.leadIn` |
+| P16 | Show the **next move's animation during a rest**? | On | `TIMER_DEFAULTS.artDuringRest` |
 | P14 | Past workouts: the exact dates of card #02 (shown as "mid-October 2026") and Lower Back, Triceps & Glutes ("early November 2026") | Oct 15 and Nov 2, both marked approximate | `server/seed.ts` → `PAST_CARDS` |
+
+## For Annie: her exercise bank (from her spreadsheet)
+
+The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one card-only move (`npm run import-bank`, Dec 2026).
+
+| # | Question for Annie | What the app does now |
+| --- | --- | --- |
+| A1 | **Kettlebell High Pull** is on her "Upper Back, Shoulders & Legs" card but not in the spreadsheet. Keep it? Which category? | Kept, tagged "On a card, not in the spreadsheet", category **Back** (a guess) |
+| A2 | 23 coaching cues differ between her cards and the spreadsheet (the importer's report lists them) | The spreadsheet's wording is used; the card wording is gone |
+| A3 | How the voice says names with " / " or a number: "donkey kicks", "toe touches", "incline curl", "diamond push-up", "V-sit biceps hold", "twenty-one curls", "five push-ups to ten mountain climbers", "J M press". "+" is said as "and". | As listed (`SPOKEN_OVERRIDES` in `scripts/import-sheet.ts`); a different wording means re-rendering that clip |
+| A4 | Stretch names (P3) | The 14 stretches open with the recorded "Start." until their names are recorded |
+| A5 | "Start run." was recorded too (the Friday Circuit's Run), beyond the list Luke gave | Used for the Run item between rounds |
 
 ## Earlier questions
 
@@ -50,22 +64,34 @@ Defaults from Luke and Paul's call, used until Paul fills in the Google Doc. **E
 - **Sign-in:** each client gets an individual, expiring, one-use email invitation, then signs in with a verified email. Recovery is by email. No recovery keys. Google/Apple sign-in waits.
 - **"Push" means "appears in the app."** No push notifications.
 - **Haptics:** none at launch. We won't fake them or go native for them.
-- **Video uploads:** wait. Demo links (YouTube or any https video, including one of Annie) are supported now; see the proposal below.
+- **Video:** Annie uploads her own form videos from her iPhone (MP4/MOV, up to 300 MB each, 1 GB in total on the free plan), or pastes a YouTube or other https link. See "Annie's videos" below.
 - **Completion tracking with a note, and "who finished today":** wait (see product-spec §Later).
 
 
 ## Proposals (not built; for Luke and Paul to decide)
 
-### Uploading Annie's own videos
+### Annie's videos: public or private storage
 
-Today Annie pastes a link (YouTube, or any https video). The editor shows a disabled "Upload a video (coming soon)" next to the link field.
+Annie can upload her own form videos (built; Vercel Blob in Paul's project, 1 GB on Hobby).
 
-- **Storage:** a Vercel Blob store inside Paul's Vercel project (no new vendor, billed with Vercel). Upload goes straight from Annie's phone to Blob with a short-lived, trainer-only upload token issued by `/api`, so videos never pass through the function.
-- **Access:** unguessable URLs per video, or private blobs served through `/api` with the same visibility rules as workouts. Private costs more requests; unguessable URLs are simpler. Decide with Luke.
-- **Size limits:** clips of up to 60–90 s; reject anything over 50 MB before upload; one video per exercise (replacing deletes the old one).
-- **Compression on the phone:** re-encode in the browser before upload (WebCodecs H.264, 720p, about 2.5 Mbit/s, so about 20 MB per minute), with a progress bar. If the browser can't, upload the original if it is under the limit, otherwise ask Annie to trim it.
-- **Cost (estimate, confirm on Vercel's pricing page):** about 60 clips × 20 MB ≈ 1.2 GB stored. Viewing is the main cost: each "Watch how" streams one clip (about 10–20 MB), so 10 clients watching 4 clips a week ≈ 2–3 GB a month. Expected to stay within a few dollars a month on Pro, but set a Blob spend alert first.
-- **Needs from Paul:** a go-ahead to add Blob to his project and a spend limit.
+- **Now: public, unguessable URLs.** Each file sits at a long random address (e.g. `videos/goblet-squat/k3J…22 characters….mp4`). Anyone with the exact link could watch it, but nobody can find or guess it. Fastest playback, and no extra cost.
+- **Private (later, if wanted):** the API checks who's asking before handing out a short-lived link. Clients can still play it, but every view costs an extra request, and links expire mid-session.
+- **Decide:** Annie and Paul. Are her form videos sensitive? Default: public and unguessable.
+
+### Cleaning up replaced videos
+
+Replacing or removing a video never deletes the old file, because published workouts may still point at it. Old files still count towards the 1 GB.
+
+- **Proposal:** a "clean up videos" task (Paul asks Claude) that deletes only files that no exercise and no publication references. It always runs after a backup, and only with Paul's OK.
+- **Not built yet.** Today the storage meter includes replaced files.
+
+### Server video transcoding (later)
+
+iPhones record HEVC by default, and some laptop browsers can't play it. Today:
+- the upload screen suggests Settings → Camera → Formats → Most Compatible
+- clients get "Open video" when their browser can't play the file
+
+**Later option:** convert each upload to H.264 MP4 on a service such as Mux. It costs per minute of video; see `docs/roadmap.md` item 4.
 
 ### A public demo and an interest form
 

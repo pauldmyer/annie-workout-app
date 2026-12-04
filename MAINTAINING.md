@@ -10,7 +10,7 @@
 3. Claude repeats back what it understood. If that isn't right, say so.
 4. Claude makes the change and runs its checks. Then it sends you a **trial link**, and a screenshot when that helps.
 
-## Four things you'll ask for most
+## Things you'll ask for most
 Say it in your own words. Here's what Claude will do, and what you check.
 
 1. **"The app is doing X. Fix it."**
@@ -21,6 +21,18 @@ Say it in your own words. Here's what Claude will do, and what you check.
    Claude changes that one value in the single settings file for templates, checks that the workout totals come out as expected, and sends a trial link. Open a new workout from that template and check the total time.
 4. **"Import more exercises."** (attach the file or zip Annie sent)
    Claude first does a practice run and shows you a short report: new moves, ones that matched existing moves, anything that disagrees, and anything missing. Nothing changes until you say "go ahead". After you ship, Annie's new moves appear in her exercise list. Anything she already edited in the app is kept.
+
+5. **"Annie's video won't play."**
+   Usually it's the iPhone's video format, which some laptops can't play (clients then see "Open video"). Ask Annie to set her iPhone to **Settings → Camera → Formats → Most Compatible**, record again, and use **Replace video** in Exercises. A YouTube link (unlisted works) always plays. If it still won't play, tell Claude which exercise and which device.
+6. **"Turn a move's animation off."**
+   Annie can do this herself. For one workout, open it, tap the move, and switch off **Show animation in the timer**. For new workouts from now on, go to Exercises, open the move, and switch off **Show this picture in workouts**. Workouts already published keep what they had.
+7. **"Video storage is full."**
+   The free plan holds 1 GB of Annie's videos. Options, cheapest first:
+   - use YouTube links (unlisted) instead of uploads: they take no space
+   - ask Claude to **clean up videos that nothing uses any more** (it makes a backup first and asks you before deleting)
+   - upgrade Vercel (costs money; talk to Luke)
+8. **"An exercise says just 'Start' instead of its name."**
+   That exercise has no recorded name yet, usually because Annie added it in the app. Tell Claude: *"record voice for new exercises."* Claude records it in the same voice and gives you a page to listen. Annie or Luke says yes, then you ship it.
 
 ## Check the trial on your phone
 - Open the trial link. If Vercel asks you to sign in, use your Vercel account. Trial links are private to you.

@@ -16,6 +16,10 @@ Status key:
 | S14 | The publish day defaults to tomorrow, including Friday → Saturday. | P |
 | S15 | Annie adds a demo link in the app; clients see "Watch how" on the workout and the timer. Pictures: moves without one are listed; each picture can be reviewed. | P |
 | S16 | `npm run import-bank` merges Annie's notes by name and alias, reports duplicates, conflicts and missing fields, and writes nothing without `--apply`. | U (fake folder) |
+| S17 | The bank is exactly Annie's spreadsheet (121) + Kettlebell High Pull; card exercises keep their ids; the five card workouts run exactly as long as before. | U (fixture .xlsx; real names where the private file exists) |
+| S18 | Annie uploads a form video from her phone: trainer-only ticket, MP4/MOV ≤ 300 MB, quota (1 GB) with a warning at 80% and a block when full; progress, cancel and retry; replace and remove keep old files. | U · P (local driver) · D (iPhone Photo Library, HEVC) |
+| S19 | Past workouts: every date with its audience; date filter; Week (Sun–Sat) and Month views; Publish again from the calendar. | U (month/year boundaries) · P |
+| S20 | A move's animation can be switched off for one workout (and defaults from the bank); the published snapshot keeps it. | U · P |
 | S2 | Every section has **Add exercises**. Pick 3 moves; they are added in tap order. A chip removes one before adding. | P |
 | S3 | Create a move inline from the picker. "Save to my exercise bank" on: it appears in Exercises. Off: it appears only in this workout. | P (manual) |
 | S4 | One workout mixes Circuit, Straight sets and One pass. The total updates live. | P |
@@ -49,6 +53,8 @@ Status key:
 | T5 | Card #01 as printed compiles to 38:30; the 3×3 card to its formula. **Templates: 4x2 = 51:00 (3060 s), 3x3 = 54:00 (3240 s), Friday Circuit = 47:30 (2850 s) before stretches and 54:30 (3270 s) with them.** 4x2/3x3 produce 3 between-set blocks and 14 stretches. | U (`shared/templates.test.ts`) |
 | T6 | "That's halfway" plays once per work interval at exactly half its length; never in rests or block items (configurable); skipped under 10 s or within 1.5 s of the countdown; never replayed after pause/resume or skip; queued behind other cues; shown on screen even with sound off. | U · P (fake clock) · D (listen on iPhone) |
 | T7 | The Friday Circuit runs 13 stations × 3 rounds in the same order, with Run and Break between rounds and the lightning round at 0:30/0:10; the timer says "Round 2 of 3 · Station 5 of 13". | U · P |
+| T8 | Every work interval opens with its exercise's own recorded name: the first, after a rest, after a between-set block, every station in every round, after Skip. A missing clip falls back to the recorded "Start." (never silence, never a browser voice). Renamed exercises keep their clip. | U (every template, example and card) · P · D (listen) |
+| T9 | Start / Start again: "Starting in.", the full count from 10 (beeps in Beeps mode), then the first exercise's name; Skip starts it now; not in workout times; not on Resume. | U · P · D |
 
 ## Real-device QA plan (before Annie uses it with a client)
 

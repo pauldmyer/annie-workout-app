@@ -65,14 +65,25 @@ Shown on screen only; no spoken cue (open decision 5).
 - The countdown is **3 s (default), 5 s or 10 s**, style **Count** (spoken, default) or **Beeps**. Chosen per device and changeable on the Ready screen or **during a workout** from the timer's header ("3s · Count"). A change applies from the next whole second; the timer keeps running.
 - **Halfway** is an opt-in engine event (rules below). Without it, the engine's events are exactly the reference's.
 
+## Lead-in ("Get ready")
+
+- On **Start** and **Start again** (not on Resume), the timer runs a lead-in before the first exercise: "Starting in.", then the full approved count "ten … one", then the first exercise's name.
+- The count is always from 10, in the chosen style (beeps in Beeps mode), whatever the device's countdown setting.
+- It lasts `countSeconds + phraseSeconds` (10 + 1.5 s), so "Starting in." finishes before "ten" and no word overlaps. Values are in `TIMER_DEFAULTS.leadIn`.
+- On screen: "Starting in" with the big count, plus the first exercise's name, cue and animation.
+- **Skip** during the lead-in starts the first exercise straight away.
+- The lead-in is **not part of the workout**. Totals, progress and Today's durations leave it out. The preview lists it first as "Get ready 0:10 (not counted)".
+- If "Starting in." isn't recorded, the lead-in still counts, and the preview says the phrase is missing.
+
 ## Spoken cues
 
 All speech is Annie's approved recording (Supertonic 3 · F2 · 24 kHz mono). Browser speech is never used.
 
 | Cue | When | Clip |
 | --- | --- | --- |
-| "Start [name]." | A work interval begins, if that name has a recorded clip | `start:<name>` in `voice-track-time.js` (3 names so far) |
-| "Start." | A work interval begins otherwise (the explicit fallback) | `start` |
+| "Starting in." | Start / Start again, before the lead-in count | `public/timer/names/lead-starting-in.wav` |
+| "Start [name]." | Every work interval: the first exercise, after a rest, the first of each set after a block, every circuit station in every round (the lightning round too), after Skip | One clip per exercise, found by **exercise id** (`public/timer/names/<id>.wav`; the original three inside `voice-track-time.js`). Block items by name: Cardio, Run or Farmer Carry, Plank, Run |
+| "Start." | A work interval with no recorded name (the explicit fallback; today only the 14 stretches) | `start` |
 | "Rest." | A rest or switch begins | `rest` |
 | "Three, two, one" (or 5 / 10) | The countdown, in Count style | `countdown` track, joined at a whole word |
 | "That's halfway." | Halfway through a work interval (rules below) | `public/timer/thats-halfway.wav` |
@@ -98,12 +109,31 @@ Cue rules (from `voice.js`, unchanged):
 - A brief on-screen **"Halfway"** label shows either way (for the TV and for sound off).
 - The clip is fetched when the timer screen opens, base64-encoded and merged into the assets passed to `TimerVoice.create` under the key `halfway`, before Start. It keeps working with Wi-Fi off after Start. It is approved audio: never edited or re-encoded, and pinned by hash in `npm run check:voice`.
 
-**Extending the voice to Annie's names (proposal):**
-1. Add `Start <name>.` prompts to `reference/annie-timer/tools/render-countdown.py`: same model, F2 style, speed 1.03, same trim and normalise, a fixed seed per phrase.
-2. Render all bank names plus block names (Cardio, Run or Farmer Carry, Run, Break, Plank, each stretch).
-3. Luke or Annie listen to each clip once. Re-render any bad take with the next seed.
-4. Store each clip as its own file listed in a manifest, precached by the service worker (the halfway clip already works this way). Keep the existing clips byte-identical.
-5. For a move created later in the app, render it with the same offline script, or keep the "Start." fallback, which Preview flags. No live TTS service.
+### Recorded names (`tools/render-names.py`, Dec 2026)
+
+- **Voice:** Supertonic 3 (Hugging Face `Supertone/supertonic-3`, revision in the manifest), style F2, speed 1.03.
+- **Processing:** `render()` and `encode()` loaded from `reference/annie-timer/tools/render-countdown.py`, unchanged: 24 kHz mono 16-bit, trimmed to speech with the same margins and 10 ms ramps, peak-normalised to .68.
+- **Proof before rendering:** a copy of the reference script re-rendered the approved clips with this setup. Same lengths, correlation 1.000000, at most 1–7 sample steps of difference.
+- **The model:** lives outside the repo (`~/.cache/annie-voice/`). Only the WAVs and `public/timer/names/manifest.json` are committed.
+- **Wording:** each exercise has a `spoken` name ("Start goblet squat."). Parentheses are dropped, one wording is picked for " / " names, and "+" is said as "and".
+- **Seeds:** each phrase has a fixed seed, so a re-render reproduces the same take byte for byte. For another take, set a new `seed` (or `spoken`) in `tools/voice-overrides.json` and run `--only <id>`.
+- **Checks:** `npm run check` checks every file against the manifest's sha256 and pins the manifest's own hash. After an approved re-render, update `NAMES_MANIFEST` in `scripts/check-voice.mjs`.
+- **Loading:** when the timer opens, it loads only the clips this workout uses (plus "Starting in." and the halfway clip), before Start. They're merged into the assets passed to `TimerVoice.create` as `start:<display name>`, so `voice.js` stays byte-identical and Wi-Fi can drop after Start.
+- **Lookup:** by exercise id, so a renamed exercise keeps its clip. "Overhead Triceps Extension" still plays the original "Start overhead triceps extensions."
+- **Listening:** `npm run dev` → `/#/studio/voice-check` (dev only) plays every clip, marks it "Sounds right" or "Re-render", and lists exercises with no clip.
+- **A move Annie adds later** opens with "Start." until it's rendered (`docs/roadmap.md` item 6). No live TTS service, ever.
+
+## Move animations in the timer
+
+- **During work:** the current move's animation (start ↔ end loop) shows, if the move has a picture **and** it's switched on for that move in this workout. That's "Show animation in the timer" in the move sheet, which defaults to the bank's "Show this picture in workouts", which defaults to on.
+- **During a rest:** the **next** move's animation shows under "Up next" (`TIMER_DEFAULTS.artDuringRest`, default on).
+- **During the lead-in:** the first move's animation.
+- **Layout:**
+  - phone portrait: above the move name, with the clock still the largest thing
+  - landscape, laptop and TV: in the info column, large on the TV
+  - the space is kept for the whole workout whenever any move has a picture, so nothing jumps between intervals
+- **Reduced motion:** the end pose, still.
+- **Frozen:** each move's setting is recorded in the publication's snapshot, so a running session never changes.
 
 ## Running a session
 

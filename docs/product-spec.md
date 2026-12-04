@@ -21,7 +21,7 @@ Success at launch:
 
 **Workouts** (home)
 - **Start a workout:** four templates: **4x2**, **3x3**, **Friday Circuit** and **Blank** (layouts and times in `shared/template-defaults.ts`; see `docs/timing-rules.md` §Templates). Each has **Start blank** and, where one exists, **Use example** (one of her cards in that template). Either creates a draft and opens the editor.
-- **Past workouts:** every workout ever published, newest first. Search by title, muscle group or exercise; filter by template. Opening one shows a read-only preview with **Publish again** (asks only for the audience and day, then publishes the same frozen workout as a new publication) and **Edit a copy** (a new draft). Her five cards are seeded here as past class workouts, dated by their newsletters (two dates marked approximate).
+- **Past workouts:** every workout ever published, newest first, each listing **every date it was published for, with its audience**. Search by title, muscle group or exercise; filter by template and by date (This week, Last week, This month, Last month, a custom range). A **List / Week / Month** switch shows them on a calendar (Sunday → Saturday weeks: seven columns on a laptop, stacked days on a phone; months: up to three per day plus "+N more", or dots on a phone, with a tap opening that day). Future days read "Published for", never "Done". Any workout opens its preview with **Edit a copy**, **Publish again** and **Run on TV**. Opening one shows a read-only preview with **Publish again** (asks only for the audience and day, then publishes the same frozen workout as a new publication) and **Edit a copy** (a new draft). Her five cards are seeded here as past class workouts, dated by their newsletters (two dates marked approximate).
 - **Published:** what is live today and later, with an audience chip (Whole class / a person's name), the day, total time and version. Actions: **Run on TV**, Edit, Unpublish.
 - **Drafts:** unpublished work, including drafts edited since they were last published. Drafts sync across Annie's devices in production.
 
@@ -36,7 +36,7 @@ Success at launch:
   - an "Unconfirmed" flag when a template value is pending (e.g. "3 or 4 core exercises?"), and a move count per template ("2 of 4 moves")
   - a numbered move list with a thumbnail and Annie's focus label
   - **Add exercises**
-- Tapping a move opens a sheet with its cue and **Swap** (primary), Timing, Move up/down and Remove.
+- Tapping a move opens a sheet with its animation (large), its cue and **Swap** (primary), Timing, Move up/down, Remove and **Edit exercise**, plus a **Show animation in the timer** switch for that move in this workout. Move rows show the animated thumbnail.
 - Station sets (the Friday Circuit) say **Station** and **Round** in the builder, preview and timer ("Round 2 of 3 · Station 5 of 13"), and call the rest a **Switch**.
 - Every timing is visible and editable: workout, set, round and move work/rest, the between-set and between-round blocks, and the closing. 45 s / 15 s is the default everywhere.
 - Between sections there is a **Then** row: the named between-sets block (the 4x2/3x3 block, Rest 2:30, custom…). The workout ends with a **Then, to finish** row for the closing block. Unconfirmed blocks carry a flag.
@@ -55,7 +55,13 @@ Success at launch:
 - A one-person publish appears under "Just for you" and never replaces the class workout.
 - When a class workout already exists on the chosen day, a warning appears.
 
-**Exercises:** the bank list, which Annie maintains herself (every field is editable in the app). Tags flag "Cue needed" and "Yours". The detail view shows cue, groups, equipment ("check"), aliases, easier/harder, demo video and **source** (which card or note it came from).
+**Exercises:** the bank list, which Annie maintains herself (every field is editable in the app). The bank is exactly **Annie's spreadsheet** ("Annie Exercise Library", 121 exercises) plus Kettlebell High Pull from a card. It's filtered by her **categories** (Squat, Lunge, Hinge, Glutes, Chest, Shoulders, Back, Biceps, Triceps, Combo, Core, Cardio, in her order), in the bank and the picker. Search also covers her primary and secondary muscles. Equipment follows the sheet: "A / B" means either works, "A + B" means both are needed.
+- **Annie's form video:** **Add your form video** (Exercises, or Edit exercise from the move sheet) picks from the iPhone's Photo Library, Take Video or Choose File.
+  - It uploads straight to storage (Vercel Blob) with progress, Cancel and Retry; the server only issues a trainer-only ticket.
+  - MP4 or MOV only, 300 MB at most per file.
+  - The screen shows "X of 1 GB used", warns at 80%, and blocks uploads when full, with tips for YouTube links and the iPhone's "Most Compatible" format.
+  - Replace or remove at any time. Old files are kept, because published workouts may use them.
+- **Show this picture in workouts:** a per-exercise default that new workouts inherit. Tags flag "Cue needed" and "Yours". The detail view shows cue, groups, equipment ("check"), aliases, easier/harder, demo video and **source** (which card or note it came from).
 - **Pictures:** each move's picture is a data file (`shared/art/<exercise-id>.json`, start → end pose) rendered by the app. The Pictures page lists moves with no picture yet (they show a muscle-group monogram) and lets Annie mark every picture **That's my version** / **Needs a change** (with a note), saved on the server.
 - **Importing her notes:** `npm run import-bank -- <folder>` reads the exercises Annie wrote up (.md/.json/.txt), merges them with the card moves by name and aliases, and reports duplicates, conflicts and missing fields. Dry run unless `--apply`. A shipped import adds new moves and fills empty fields; it never overwrites her edits.
 
@@ -68,7 +74,12 @@ Success at launch:
   - **Just for you**: private assignments
   - **Recent class workouts** for travel days
   - an Add to Home Screen tip
-- **Workout detail:** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows its cue, easier/harder and, when a demo exists, a clear **Watch how** button (also shown on the timer for the move that's on or up next). A sticky **Start · 39 min** button stays at the bottom.
+- **Workout detail ("See the moves"):** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows:
+  - its picture as a looping animation (start ↔ end; the end pose, still, with reduced motion; a monogram where there's no picture yet)
+  - its cue and easier/harder
+  - **Annie's form video** first, if she uploaded one (inline, `playsinline`, metadata only; "Open video" where the browser can't play it)
+  - then **Watch how**: YouTube plays inline (youtube-nocookie, with "Open in YouTube"), any other link opens in a new tab
+- **Timer:** the move's animation shows during work and the next move's during a rest (details: `docs/timing-rules.md`). Before the first exercise, a **"Starting in" lead-in** counts down from 10. A sticky **Start · 39 min** button stays at the bottom.
 - Clients never see the bank, drafts, the roster or publishing controls. These screens don't exist in the client experience, and the server refuses the data.
 
 ### Timer (one component, three layouts)
@@ -119,6 +130,10 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 | `POST /api/publications/:id/unpublish` | trainer | Sets status only. The snapshot is never rewritten. |
 | `GET/PUT /api/exercises` | trainer | The bank |
 | `GET/POST /api/clients`, `POST /api/invites` | trainer | Roster and invites. Sending an email is a real send, so Luke must approve. |
+| `GET /api/videos/usage` | trainer | Video storage used / quota |
+| `POST /api/videos/uploads` | trainer | A one-time upload ticket for Annie's video (type, size and quota checked first) |
+| `POST /api/videos/uploads/:id/complete` | trainer | Confirm the stored file, record it, and attach it to the exercise |
+| `DELETE /api/exercises/:id/video` | trainer | Take the video off the exercise (the file is kept) |
 | `POST /api/publications/:id/republish` | trainer | "Publish again": the same frozen snapshot, a new audience and day. Idempotent on `idempotencyKey`. |
 | `GET /api/export` | trainer | Full JSON backup |
 | `POST /api/problems` | trainer | "Report a problem" note (time, screen, workout ID) |
