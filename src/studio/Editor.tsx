@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
-import { compile, equipmentOf, fmt, KIND_HINT, KIND_LABEL, total } from '../../shared/compile';
-import { classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
+import { compile, equipmentOf, fmt, total } from '../../shared/compile';
+import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { saveWorkout, useStore } from '../store';
 import { MoveThumb } from '../ui/Art';
@@ -19,7 +19,8 @@ export function Editor({ id }: { id: string }) {
   const [picker, setPicker] = useState<{ si: number; swap?: number } | null>(null);
   const [moveSheet, setMoveSheet] = useState<{ si: number; mi: number } | null>(null);
   const [timing, setTiming] = useState<{ si?: number; mi?: number } | null>(null);
-  const [blockSheet, setBlockSheet] = useState<{ si?: number } | null>(null);
+  const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean } | null>(null);
+  const [howSheet, setHowSheet] = useState<number | null>(null);
 
   if (!stored) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to workouts</a></div></main>;
   const w = stored;
@@ -29,7 +30,13 @@ export function Editor({ id }: { id: string }) {
   const equipment = equipmentOf(w, byId);
   const empty = w.sections.every((s) => s.moves.length === 0);
 
-  const sectionTime = (si: number) => total(steps.filter((s) => s.section === si && !s.block));
+  // compile() numbers only sets that have moves; map the builder's index onto that.
+  const sectionTime = (si: number) => {
+    const sec = w.sections[si]!;
+    if (!sec.moves.length) return 0;
+    const ci = w.sections.slice(0, si).filter((x) => x.moves.length).length;
+    return total(steps.filter((st) => st.section === ci && (!st.block || st.block === sec.betweenRounds?.name)));
+  };
 
   return (
     <div className="editor">
@@ -59,6 +66,8 @@ export function Editor({ id }: { id: string }) {
               onAdd={() => setPicker({ si })}
               onMove={(mi) => setMoveSheet({ si, mi })}
               onTiming={() => setTiming({ si })}
+              onHow={() => setHowSheet(si)}
+              onBetween={() => setBlockSheet({ si, between: true })}
             />
             {si < w.sections.length - 1 && (
               <BlockRow block={s.after} fallback={`Rest ${s.rest ?? w.rest}s, then ${w.sections[si + 1]!.name}`} onEdit={() => setBlockSheet({ si })} />
@@ -106,15 +115,38 @@ export function Editor({ id }: { id: string }) {
       })()}
 
       {timing && <TimingSheet w={w} at={timing} onClose={() => setTiming(null)} edit={edit} />}
-      {blockSheet && <BlockSheet w={w} si={blockSheet.si} onClose={() => setBlockSheet(null)} edit={edit} />}
+      {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} onClose={() => setBlockSheet(null)} edit={edit} />}
+      {howSheet !== null && w.sections[howSheet] && <HowSheet s={w.sections[howSheet]!} onClose={() => setHowSheet(null)} set={(fn) => edit((d) => fn(d.sections[howSheet]!))} />}
     </div>
   );
 }
 
-function SectionCard({ s, si, w, byId, seconds, edit, onAdd, onMove, onTiming }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void }) {
+/** "Circuit · 2× through" */
+export function howLabel(s: Section): string {
+  if (s.stations) return `Circuit · ${s.rounds} rounds`;
+  if (s.kind === 'once') return 'One pass';
+  return s.kind === 'circuit' ? `Circuit · ${s.rounds}× through` : `Straight sets · ${s.rounds}× each`;
+}
+const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+/** "Goes through these 4 moves 2 times" — what the set does, at a glance. */
+export function howSentence(s: Section): string {
+  const n = s.moves.length || s.slots || 0;
+  const moves = n ? `these ${plural(n, s.stations ? 'station' : 'move')}` : `its ${s.stations ? 'stations' : 'moves'}`;
+  if (s.kind === 'once') return `Does each move once, in order (A B).`;
+  if (s.kind === 'straight') return `Does each move ${plural(s.rounds, 'time')} in a row before the next (A A B B).`;
+  return `Goes through ${moves} ${plural(s.rounds, 'time')}${s.stations ? ', same order each round' : ''} (A B A B).`;
+}
+/** The timing chip on a set: "45s / 15s", or per round. */
+function timingLabel(w: Workout, s: Section): string {
+  const rest = s.stations ? 'switch' : 'rest';
+  if (s.roundTiming?.length) return s.roundTiming.slice(0, s.rounds).map((r) => `${fmt(r.work)}/${fmt(r.rest)}`).join(' · ') + ` ${rest}`;
+  return `${s.work ?? w.work}s / ${s.rest ?? w.rest}s${s.work !== undefined || s.rest !== undefined ? ' · custom' : ''}`;
+}
+
+function SectionCard({ s, si, w, byId, seconds, edit, onAdd, onMove, onTiming, onHow, onBetween }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void; onHow: () => void; onBetween: () => void }) {
   const set = (fn: (sec: Section) => void) => edit((d) => fn(d.sections[si]!));
-  const rounds = s.kind === 'once' ? 1 : s.rounds;
-  const overridden = s.work !== undefined || s.rest !== undefined;
+  const overridden = s.work !== undefined || s.rest !== undefined || !!s.roundTiming?.length;
+  const unit = s.stations ? 'station' : 'move';
   return (
     <section className="sec-card" aria-label={s.name} data-testid={`section-${si}`}>
       <div className="sec-head">
@@ -125,29 +157,31 @@ function SectionCard({ s, si, w, byId, seconds, edit, onAdd, onMove, onTiming }:
         <span className="sec-time">{s.moves.length ? fmt(seconds) : '—'}</span>
         {w.sections.length > 1 && <button className="icon-btn subtle" aria-label={`Remove ${s.name}`} onClick={() => { if (confirm(`Remove ${s.name}?`)) edit((d) => { d.sections.splice(si, 1); }); }}><Icon name="trash" size={18} /></button>}
       </div>
+      {s.unconfirmed && <p className="flag-note sec-flag"><span className="flag">Unconfirmed</span> {s.unconfirmed}</p>}
       <div className="sec-controls">
-        <div className="seg" role="radiogroup" aria-label="Section type">
-          {(['circuit', 'straight', 'once'] as SectionKind[]).map((k) => (
-            <button key={k} role="radio" aria-checked={s.kind === k} className={s.kind === k ? 'on' : ''} onClick={() => set((x) => { x.kind = k; })}>
-              <span>{KIND_LABEL[k]}</span><small>{KIND_HINT[k]}</small>
-            </button>
-          ))}
-        </div>
-        <div className="sec-row2">
-          {s.kind !== 'once' ? (
-            <div className="stepper" aria-label="Rounds">
-              <button aria-label="Fewer rounds" onClick={() => set((x) => { x.rounds = Math.max(1, x.rounds - 1); })}><Icon name="minus" size={16} /></button>
-              <span><strong>{rounds}×</strong> through</span>
-              <button aria-label="More rounds" onClick={() => set((x) => { x.rounds = Math.min(10, x.rounds + 1); })}><Icon name="plus" size={16} /></button>
-            </div>
-          ) : <span className="muted small">Each move once</span>}
-          <button className={'chip-btn' + (overridden ? ' on' : '')} onClick={onTiming}>{s.work ?? w.work}s / {s.rest ?? w.rest}s{overridden ? ' · custom' : ''}</button>
-        </div>
+        <button className="how-runs" onClick={onHow} data-testid={`how-${si}`}>
+          <span className="how-kicker">How it runs</span>
+          <strong data-testid={`how-label-${si}`}>{howLabel(s)}</strong>
+          <span className="how-sentence" data-testid={`how-sentence-${si}`}>{howSentence(s)}</span>
+        </button>
+        <button className={'chip-btn' + (overridden ? ' on' : '')} onClick={onTiming} data-testid={`timing-${si}`}>{timingLabel(w, s)}</button>
       </div>
       <ol className="move-list">
         {s.moves.map((m, mi) => <MoveRow key={m.id} m={m} n={mi + 1} e={byId.get(m.exerciseId)} w={w} s={s} onClick={() => onMove(mi)} />)}
       </ol>
-      <button className="add-btn" onClick={onAdd} data-testid={`add-${si}`}><Icon name="plus" size={18} /> Add exercises</button>
+      <button className="add-btn" onClick={onAdd} data-testid={`add-${si}`}>
+        <Icon name="plus" size={18} /> Add exercises
+        {s.slots ? <span className="slots">{s.moves.length} of {plural(s.slots, unit)}</span> : null}
+      </button>
+      {s.kind === 'circuit' && s.rounds > 1 && (
+        <BlockRow
+          block={s.betweenRounds ?? null}
+          kicker="Between rounds"
+          fallback={`Normal ${s.stations ? 'switch' : 'rest'} between rounds`}
+          onEdit={onBetween}
+          testId={`between-rounds-${si}`}
+        />
+      )}
     </section>
   );
 }
@@ -157,15 +191,54 @@ function MoveRow({ m, n, e, w, s, onClick }: { m: MoveRef; n: number; e?: Exerci
   return (
     <li>
       <button className="move-row" onClick={onClick} data-testid="move-row">
-        <span className="move-n">{n}</span>
+        <span className="move-n" aria-label={s.stations ? `Station ${n}` : undefined}>{n}</span>
         <MoveThumb e={e} size={40} />
         <span className="move-text">
           <strong>{e?.name ?? 'Unknown move'}</strong>
-          <span className="muted small">{e?.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>
+          <span className="muted small">{s.stations ? `Station ${n} · ` : ''}{e?.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>
         </span>
         <Icon name="more" size={20} className="muted" />
       </button>
     </li>
+  );
+}
+
+/** One control per set: how the moves run, with the number of rounds inline. */
+function HowSheet({ s, onClose, set }: { s: Section; onClose: () => void; set: (fn: (x: Section) => void) => void }) {
+  const setRounds = (n: number) => set((x) => {
+    x.rounds = Math.max(1, Math.min(10, n));
+    // Per-round timing follows the number of rounds: new rounds copy the last one.
+    if (x.roundTiming?.length) {
+      while (x.roundTiming.length < x.rounds) x.roundTiming.push({ ...x.roundTiming.at(-1)!, label: undefined });
+      x.roundTiming.length = x.rounds;
+    }
+  });
+  const Stepper = ({ word }: { word: string }) => (
+    <span className="stepper inline" aria-label="Rounds">
+      <button aria-label="Fewer rounds" onClick={(e) => { e.stopPropagation(); setRounds(s.rounds - 1); }}><Icon name="minus" size={16} /></button>
+      <span className="tnum"><strong>{s.rounds}×</strong> {word}</span>
+      <button aria-label="More rounds" onClick={(e) => { e.stopPropagation(); setRounds(s.rounds + 1); }}><Icon name="plus" size={16} /></button>
+    </span>
+  );
+  const opts: { kind: SectionKind; title: string; pattern: string; word?: string }[] = [
+    { kind: 'circuit', title: 'Circuit', pattern: 'A B A B', word: 'through' },
+    { kind: 'straight', title: 'Straight sets', pattern: 'A A B B', word: 'each' },
+    { kind: 'once', title: 'One pass', pattern: 'each move once' },
+  ];
+  return (
+    <Sheet open onClose={onClose} title={`How ${s.name} runs`} footer={<button className="btn primary block-btn" onClick={onClose}>Done</button>}>
+      <div className="how-options" role="radiogroup" aria-label="How it runs">
+        {opts.map((o) => (
+          <div key={o.kind} className={'how-opt' + (s.kind === o.kind ? ' on' : '')}>
+            <button role="radio" aria-checked={s.kind === o.kind} className="how-pick" onClick={() => set((x) => { x.kind = o.kind; })} data-testid={`how-${o.kind}`}>
+              <strong>{o.title}</strong><small>{o.pattern}</small>
+            </button>
+            {o.word && s.kind === o.kind && <Stepper word={o.word} />}
+          </div>
+        ))}
+      </div>
+      <p className="how-sentence big" role="status">{howSentence(s)}</p>
+    </Sheet>
   );
 }
 
@@ -181,11 +254,11 @@ export function MoveInfo({ e }: { e?: Exercise }) {
   );
 }
 
-function BlockRow({ block, fallback, closing, onEdit }: { block: Block | null; fallback: string; closing?: boolean; onEdit: () => void }) {
+function BlockRow({ block, fallback, closing, kicker, onEdit, testId }: { block: Block | null; fallback: string; closing?: boolean; kicker?: string; onEdit: () => void; testId?: string }) {
   const secs = block ? block.items.reduce((t, i) => t + i.seconds, 0) : 0;
   return (
-    <button className={'block-row' + (closing ? ' closing' : '') + (block ? '' : ' none')} onClick={onEdit} data-testid={closing ? 'closing-block' : 'between-block'}>
-      <span className="block-kicker">{closing ? 'Then, to finish' : 'Then'}</span>
+    <button className={'block-row' + (closing ? ' closing' : '') + (block ? '' : ' none') + (kicker ? ' inner' : '')} onClick={onEdit} data-testid={testId ?? (closing ? 'closing-block' : 'between-block')}>
+      <span className="block-kicker">{kicker ?? (closing ? 'Then, to finish' : 'Then')}</span>
       {block ? (
         <span className="block-main">
           <strong>{block.name} · {fmt(secs)}</strong>
@@ -224,12 +297,28 @@ function TimeField({ label, value, presets, min, onChange }: { label: string; va
   );
 }
 
+function RoundStepper({ label, value, min, onChange }: { label: string; value: number; min: number; onChange: (v: number) => void }) {
+  return (
+    <span className="round-field">
+      <span className="tf-label">{label}</span>
+      <span className="stepper">
+        <button aria-label={`${label} minus 5 seconds`} onClick={() => onChange(Math.max(min, value - 5))}><Icon name="minus" size={14} /></button>
+        <span className="tnum"><strong>{fmt(value)}</strong></span>
+        <button aria-label={`${label} plus 5 seconds`} onClick={() => onChange(Math.min(600, value + 5))}><Icon name="plus" size={14} /></button>
+      </span>
+    </span>
+  );
+}
+
 function TimingSheet({ w, at, onClose, edit }: { w: Workout; at: { si?: number; mi?: number }; onClose: () => void; edit: (fn: Patch) => void }) {
   const s = at.si !== undefined ? w.sections[at.si] : undefined;
   const m = s && at.mi !== undefined ? s.moves[at.mi] : undefined;
   const work = m?.work ?? s?.work ?? w.work;
   const rest = m?.rest ?? s?.rest ?? w.rest;
+  const restLabel = s?.stations ? 'Switch' : 'Rest';
   const scope = m ? 'this move' : s ? s.name : 'the whole workout';
+  const perRound = !m && !!s?.roundTiming?.length;
+  const canPerRound = !m && !!s && s.kind !== 'once' && s.rounds > 1;
   const apply = (k: 'work' | 'rest', v: number) => edit((d) => {
     if (at.si === undefined) d[k] = v;
     else if (at.mi === undefined) d.sections[at.si]![k] = v;
@@ -239,50 +328,101 @@ function TimingSheet({ w, at, onClose, edit }: { w: Workout; at: { si?: number; 
     if (at.si === undefined) return;
     const target = at.mi === undefined ? d.sections[at.si]! : d.sections[at.si]!.moves[at.mi]!;
     target.work = undefined; target.rest = undefined;
+    if (at.mi === undefined) delete (target as Section).roundTiming;
   });
+  const setPerRound = (on: boolean) => edit((d) => {
+    const x = d.sections[at.si!]!;
+    if (on) x.roundTiming = Array.from({ length: x.rounds }, () => ({ work: x.work ?? d.work, rest: x.rest ?? d.rest }));
+    else delete x.roundTiming;
+  });
+  const setRound = (r: number, k: 'work' | 'rest', v: number) => edit((d) => { d.sections[at.si!]!.roundTiming![r]![k] = v; });
   return (
     <Sheet open onClose={onClose} title={`Timing · ${scope}`} footer={<button className="btn primary block-btn" onClick={onClose}>Done</button>}>
-      <TimeField label="Work" value={work} presets={WORK_PRESETS} min={5} onChange={(v) => apply('work', v)} />
-      <TimeField label="Rest" value={rest} presets={REST_PRESETS} min={0} onChange={(v) => apply('rest', v)} />
+      {canPerRound && (
+        <div className="seg two" role="radiogroup" aria-label="Timing by round">
+          <button role="radio" aria-checked={!perRound} className={!perRound ? 'on' : ''} onClick={() => setPerRound(false)}>Same every round</button>
+          <button role="radio" aria-checked={perRound} className={perRound ? 'on' : ''} onClick={() => setPerRound(true)} data-testid="per-round">Different each round</button>
+        </div>
+      )}
+      {perRound ? (
+        <ol className="round-list" data-testid="round-list">
+          {s!.roundTiming!.slice(0, s!.rounds).map((r, i) => (
+            <li key={i}>
+              <span className="round-name">Round {i + 1}{r.label ? <small> · {r.label}</small> : null}</span>
+              <RoundStepper label="Work" value={r.work} min={5} onChange={(v) => setRound(i, 'work', v)} />
+              <RoundStepper label={restLabel} value={r.rest} min={0} onChange={(v) => setRound(i, 'rest', v)} />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <>
+          <TimeField label="Work" value={work} presets={WORK_PRESETS} min={5} onChange={(v) => apply('work', v)} />
+          <TimeField label={restLabel} value={rest} presets={REST_PRESETS} min={0} onChange={(v) => apply('rest', v)} />
+        </>
+      )}
       {at.si !== undefined && <button className="btn ghost" onClick={reset}>Use the workout’s {w.work}s / {w.rest}s</button>}
-      <p className="hint">{at.si === undefined ? 'Default for every move unless a section or move says otherwise.' : 'Overrides apply only here.'}</p>
+      <p className="hint">
+        {at.si === undefined ? 'Default for every move unless a set, round or move says otherwise.'
+          : m ? `Applies to this move only${s?.roundTiming?.length ? ', in every round' : ''}.`
+          : perRound ? 'Each round can have its own work and switch times. A move’s own timing still wins.'
+          : 'Applies to every move in this set unless a move says otherwise.'}
+      </p>
     </Sheet>
   );
 }
 
-function BlockSheet({ w, si, onClose, edit }: { w: Workout; si?: number; onClose: () => void; edit: (fn: Patch) => void }) {
+/** Between sets (`si`), between rounds (`si` + `between`), or the closing (no `si`). */
+function BlockSheet({ w, si, between, onClose, edit }: { w: Workout; si?: number; between?: boolean; onClose: () => void; edit: (fn: Patch) => void }) {
   const closing = si === undefined;
-  const block = closing ? w.closing : w.sections[si]!.after;
+  const sec = si !== undefined ? w.sections[si] : undefined;
+  const block = closing ? w.closing : between ? sec!.betweenRounds ?? null : sec!.after;
+  const target = (d: Workout) => (closing ? d.closing : between ? d.sections[si!]!.betweenRounds ?? null : d.sections[si!]!.after);
   const setBlock = (b: Block | null, all = false) => edit((d) => {
     if (closing) d.closing = b;
+    else if (between) d.sections[si!]!.betweenRounds = b;
     else if (all) d.sections.forEach((s, i) => { if (i < d.sections.length - 1) s.after = b ? { ...structuredClone(b), id: uid('blk') } : null; });
-    else d.sections[si]!.after = b;
+    else d.sections[si!]!.after = b;
   });
-  const setItems = (fn: (b: Block) => void) => edit((d) => { const b = closing ? d.closing : d.sections[si]!.after; if (b) { fn(b); b.preset = 'custom'; } });
+  const setItems = (fn: (b: Block) => void) => edit((d) => { const b = target(d); if (b) { fn(b); b.preset = 'custom'; } });
   const [applyAll, setApplyAll] = useState(true);
+  const roundRest = (sec?.stations ? 'switch' : 'rest');
+  const named = (b: Block, name: string) => ({ ...b, name });
   const presets: { label: string; sub: string; make: () => Block | null }[] = closing
     ? [
         { label: 'Plank & stretch', sub: summarizeItems(plankAndStretches()), make: plankAndStretches },
         { label: 'Stretch', sub: summarizeItems(stretchesOnly()), make: stretchesOnly },
         { label: 'None', sub: 'End after the last set', make: () => null },
       ]
-    : [
-        { label: 'Between sets (4x2 / 3x3)', sub: summarizeItems(classTransition()), make: classTransition },
-        { label: 'Rest 2:30', sub: 'As on Annie’s cards', make: () => plainRest(150) },
-        { label: 'Rest 2:00', sub: '', make: () => plainRest(120) },
-        { label: 'Rest 3:00', sub: '', make: () => plainRest(180) },
-        { label: 'Normal rest', sub: `Just the ${w.sections[si ?? 0]?.rest ?? w.rest}s rest`, make: () => null },
-      ];
+    : between
+      ? [
+          { label: 'Run & break (Friday Circuit)', sub: summarizeItems(betweenRounds()), make: betweenRounds },
+          { label: 'Rest 1:00', sub: '', make: () => named(plainRest(60), 'Between rounds') },
+          { label: 'Rest 2:00', sub: '', make: () => named(plainRest(120), 'Between rounds') },
+          { label: `Normal ${roundRest}`, sub: `Just the usual ${roundRest} between rounds`, make: () => null },
+        ]
+      : [
+          { label: 'Between sets (4x2 / 3x3)', sub: summarizeItems(classTransition()), make: classTransition },
+          { label: 'Rest 2:30', sub: 'As on Annie’s cards', make: () => plainRest(150) },
+          { label: 'Rest 2:00', sub: '', make: () => plainRest(120) },
+          { label: 'Rest 3:00', sub: '', make: () => plainRest(180) },
+          { label: 'Normal rest', sub: `Just the ${sec?.rest ?? w.rest}s rest`, make: () => null },
+        ];
+  const title = closing ? 'Closing' : between ? `Between rounds · ${sec!.name}` : `After ${sec!.name}`;
   return (
-    <Sheet open onClose={onClose} title={closing ? 'Closing' : `After ${w.sections[si!]!.name}`} footer={<button className="btn primary block-btn" onClick={onClose}>Done</button>}>
+    <Sheet open onClose={onClose} title={title} footer={<button className="btn primary block-btn" onClick={onClose}>Done</button>}>
       <div className="preset-list">
-        {presets.map((p) => (
-          <button key={p.label} className={'preset-card' + ((block?.preset ?? null) === (p.make()?.preset ?? null) && (p.make()?.items.length ?? 0) === (block?.items.length ?? 0) && (block?.items[0]?.seconds ?? 0) === (p.make()?.items[0]?.seconds ?? 0) ? ' on' : '')} onClick={() => setBlock(p.make(), !closing && applyAll)}>
-            <strong>{p.label}</strong>{p.sub && <span className="muted small">{p.sub}</span>}
-          </button>
-        ))}
+        {presets.map((p) => {
+          const made = p.make();
+          const on = (block?.preset ?? null) === (made?.preset ?? null) && (made?.items.length ?? 0) === (block?.items.length ?? 0) && (block?.items[0]?.seconds ?? 0) === (made?.items[0]?.seconds ?? 0);
+          return (
+            <button key={p.label} className={'preset-card' + (on ? ' on' : '')} onClick={() => setBlock(p.make(), !closing && !between && applyAll)}>
+              <strong>{p.label}</strong>{p.sub && <span className="muted small">{p.sub}</span>}
+            </button>
+          );
+        })}
       </div>
-      {!closing && <label className="check"><input type="checkbox" checked={applyAll} onChange={(e) => setApplyAll(e.target.checked)} /> Apply a preset between every set</label>}
+      {!closing && !between && <label className="check"><input type="checkbox" checked={applyAll} onChange={(e) => setApplyAll(e.target.checked)} /> Apply a preset between every set</label>}
+      {between && <p className="hint">Runs after every round except the last, in place of that round’s last {roundRest}.</p>}
       {block?.unconfirmed && <p className="flag-note"><strong>Unconfirmed:</strong> {block.unconfirmed}</p>}
       {block && (
         <ol className="item-list">

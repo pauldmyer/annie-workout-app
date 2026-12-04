@@ -94,9 +94,20 @@ test('mixed section types update the total live', async ({ page }) => {
   const totalTime = page.getByTestId('total-time');
   await expect(totalTime).toHaveText('7:45');
 
-  await page.getByTestId('section-0').getByRole('radio', { name: /Straight sets/ }).click();
+  // "How it runs": one control per set, stated as a sentence.
+  await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 2× through');
+  await expect(page.getByTestId('how-sentence-0')).toHaveText('Goes through these 2 moves 2 times (A B A B).');
+  const how = async (si: number, kind: 'circuit' | 'straight' | 'once') => {
+    await page.getByTestId(`how-${si}`).click();
+    await page.getByTestId(`how-${kind}`).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  };
+  await how(0, 'straight');
+  await expect(page.getByTestId('how-label-0')).toHaveText('Straight sets · 2× each');
+  await expect(page.getByTestId('how-sentence-0')).toHaveText('Does each move 2 times in a row before the next (A A B B).');
   await expect(totalTime).toHaveText('7:45'); // same intervals, different order
-  await page.getByTestId('section-1').getByRole('radio', { name: /One pass/ }).click();
+  await how(1, 'once');
+  await expect(page.getByTestId('how-label-1')).toHaveText('One pass');
   // (4×45 + 3×15) + 15 + (2×45 + 15) = 5:45
   await expect(totalTime).toHaveText('5:45');
 
