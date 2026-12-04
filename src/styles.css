@@ -316,7 +316,7 @@ a { color: var(--forest-3); }
 
 /* ── Player (phone portrait first) ── */
 .app.fullbleed { height: 100dvh; }
-.player { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; background: var(--paper); color: var(--ink); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); transition: background 0.4s; }
+.player { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; background: var(--paper); color: var(--ink); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); transition: background 0.15s; }
 .player.is-rest:not(.is-ready):not(.is-done) { background: var(--sage-soft); }
 .pl-top { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; }
 .pl-icon { width: 48px; height: 48px; border-radius: 14px; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: inherit; flex: none; }
@@ -368,6 +368,33 @@ a { color: var(--forest-3); }
   .pl-ctl { min-height: 52px; } .pl-ctl.main { min-height: 56px; }
   .pl-stage { padding: 0.25rem 2rem; }
 }
+
+/* Phone, tablet and laptop use the TV's colours (Dec 2026): a forest field during work and a
+   pale sage field during rest. Sizes and layout stay their own; the thumb controls stay bold. */
+.player.solo { background: var(--forest); color: #f4f7f1; }
+.player.solo.is-rest:not(.is-ready):not(.is-done) { background: #d9e6d3; color: var(--forest); }
+.player.solo .pl-clock, .player.solo .pl-move, .player.solo .pl-next { color: inherit; }
+.player.solo .pl-ready h1 { color: #fff; }
+.player.solo .pl-cue { color: inherit; opacity: 0.8; }
+.player.solo .pl-phase, .player.solo .pl-sub, .player.solo .pl-label, .player.solo .pl-meta,
+.player.solo .pl-fine, .player.solo .pl-status, .player.solo .kicker, .player.solo .cd-label { color: var(--sage-2); opacity: 1; }
+.player.solo.is-rest .pl-phase, .player.solo.is-rest .pl-sub, .player.solo.is-rest .pl-label, .player.solo.is-rest .pl-status { color: var(--forest-3); }
+.player.solo .pl-icon.off { color: #f0c38a; }
+.player.solo.is-rest .pl-icon.off { color: var(--warn); }
+.player.solo .pl-progress, .player.solo .pl-bar { background: rgba(255, 255, 255, 0.15); }
+.player.solo .pl-progress span, .player.solo .pl-bar span { background: var(--sage-2); }
+.player.solo.is-rest .pl-progress, .player.solo.is-rest .pl-bar { background: rgba(31, 43, 29, 0.12); }
+.player.solo.is-rest .pl-progress span { background: var(--forest-3); }
+.player.solo.is-rest .pl-bar span { background: var(--forest); }
+.player.solo .pl-ctl { background: transparent; border-color: rgba(255, 255, 255, 0.25); color: inherit; }
+.player.solo .pl-ctl.main { background: var(--sage-2); border-color: var(--sage-2); color: var(--forest); }
+.player.solo.is-rest .pl-ctl { border-color: rgba(31, 43, 29, 0.2); }
+.player.solo.is-rest .pl-ctl.main { background: var(--forest); border-color: var(--forest); color: #fff; }
+.player.solo .pl-start { background: var(--sage-2); color: var(--forest); box-shadow: none; }
+.player.solo .seg { background: rgba(255, 255, 255, 0.1); }
+.player.solo .seg button { color: var(--sage-2); }
+.player.solo .seg button.on { background: var(--sage-2); color: var(--forest); }
+.player.solo .btn.ghost { color: var(--sage-2); }
 
 /* TV: high contrast, readable across the room, controls quiet */
 .player.tv { background: var(--forest); color: #f4f7f1; }
