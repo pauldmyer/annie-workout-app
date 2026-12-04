@@ -468,3 +468,10 @@ a { color: var(--forest-3); }
 .player .cd-label { color: inherit; opacity: 0.8; }
 .cd-seg button { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .cd-seg small { font-size: 0.7rem; font-weight: 400; opacity: 0.75; }
+
+/* "That's halfway": a brief label (TV, sound off), alongside the spoken cue */
+.pl-clockwrap { position: relative; }
+.pl-halfway { position: absolute; top: -2.4rem; left: 50%; translate: -50% 0; white-space: nowrap; display: inline-block; padding: 0.2rem 0.75rem; border-radius: 999px; background: var(--sage-2); color: var(--forest); font-weight: 750; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; animation: pl-halfway-in 0.2s ease-out; }
+.player.tv .pl-halfway { font-size: clamp(0.9rem, 1.8vw, 1.8rem); padding: 0.3rem 1.1rem; }
+@keyframes pl-halfway-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .pl-halfway { animation: none; } }

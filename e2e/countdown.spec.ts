@@ -22,15 +22,18 @@ test('change the countdown to 3 s beeps mid-workout', async ({ page }) => {
   await signInAs(page, 'maya');
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
 
-  // Default is the approved spoken 10-second count.
+  // Default: a 3-second spoken count (shared/template-defaults.ts, pending Paul).
   const pill = page.getByTestId('countdown-settings');
-  await expect(pill).toHaveText('10s · Count');
+  await expect(pill).toHaveText('3s · Count');
+  await expect(page.getByTestId('countdown-3')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('style-voice')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('pl-start').click();
   await page.clock.runFor(10_000);
   await expect(page.getByTestId('clock')).toHaveText('0:35');
 
   await pill.click();
   const sheet = page.getByRole('dialog', { name: 'Countdown' });
+  await sheet.getByTestId('countdown-5').click();
   await sheet.getByTestId('countdown-3').click();
   await sheet.getByTestId('style-beeps').click();
   await expect(sheet.getByTestId('countdown-3')).toHaveAttribute('aria-checked', 'true');

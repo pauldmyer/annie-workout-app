@@ -137,3 +137,72 @@ describe('countdown options (10 / 5 / 3, changeable mid-workout)', () => {
     expect(Math.ceil(x.view().left / 1000)).toBe(8);
   });
 });
+
+describe('"That\'s halfway" (opt-in)', () => {
+  type S = { kind: 'work' | 'rest'; seconds: number; name: string; block?: string };
+  const rule = { eligible: (s: S) => s.kind === 'work' && !s.block, minSeconds: 10, clearOfCountdown: 1.5 };
+  const run = (steps: S[], countdown = 3) => {
+    let t = 0;
+    const m = createTimer(steps, () => t, countdown, rule);
+    const events: [number, string][] = [];
+    const at = (v: number) => { t = v; const e = m.tick(); if (e) events.push([v, e]); return e; };
+    return { m, at, events, halfways: () => events.filter(([, e]) => e === 'halfway').map(([v]) => v), setT: (v: number) => { t = v; } };
+  };
+  const walk = (x: ReturnType<typeof run>, to: number, step = 100) => { for (let v = step; v <= to; v += step) x.at(v); };
+
+  test('fires exactly once, at the midpoint of each work interval (22.5 s of 45)', () => {
+    const x = run([{ kind: 'work', seconds: 45, name: 'A' }, { kind: 'rest', seconds: 15, name: 'Rest' }, { kind: 'work', seconds: 60, name: 'B' }]);
+    x.m.start();
+    walk(x, 120_000);
+    expect(x.halfways()).toEqual([22_500, 45_000 + 15_000 + 30_000]);
+  });
+  test('never in rests or block items', () => {
+    const x = run([{ kind: 'rest', seconds: 40, name: 'Rest' }, { kind: 'work', seconds: 30, name: 'Cardio', block: 'Between sets' }]);
+    x.m.start();
+    walk(x, 70_000);
+    expect(x.halfways()).toEqual([]);
+  });
+  test('skipped under 10 s, and when the midpoint is within 1.5 s of the countdown', () => {
+    const short = run([{ kind: 'work', seconds: 9, name: 'A' }]);
+    short.m.start(); walk(short, 9_000);
+    expect(short.halfways()).toEqual([]);
+    // 20 s with a 10 s countdown: midpoint (10 s left) is exactly where the countdown starts.
+    const close = run([{ kind: 'work', seconds: 20, name: 'A' }], 10);
+    close.m.start(); walk(close, 20_000);
+    expect(close.halfways()).toEqual([]);
+    // 10 s with a 3 s countdown: midpoint at 5 s left, 2 s clear of the countdown → plays.
+    const ok = run([{ kind: 'work', seconds: 10, name: 'A' }], 3);
+    ok.m.start(); walk(ok, 10_000);
+    expect(ok.halfways()).toEqual([5_000]);
+    // 30 s lightning round with a 10 s countdown: 15 s left, 5 s clear → plays.
+    const lightning = run([{ kind: 'work', seconds: 30, name: 'A' }], 10);
+    lightning.m.start(); walk(lightning, 30_000);
+    expect(lightning.halfways()).toEqual([15_000]);
+  });
+  test('not replayed after pause/resume past the midpoint', () => {
+    const x = run([{ kind: 'work', seconds: 45, name: 'A' }]);
+    x.m.start(); walk(x, 23_000);
+    x.m.pause(); x.setT(60_000); x.m.start();
+    for (let v = 60_100; v <= 82_000; v += 100) x.at(v);
+    expect(x.halfways()).toEqual([22_500]);
+  });
+  test('pausing before the midpoint still plays it once, on time after resume', () => {
+    const x = run([{ kind: 'work', seconds: 45, name: 'A' }]);
+    x.m.start(); walk(x, 20_000);
+    x.m.pause(); x.setT(50_000); x.m.start();
+    for (let v = 50_100; v <= 60_000; v += 100) x.at(v);
+    expect(x.halfways()).toEqual([52_500]);
+  });
+  test('skip starts the next interval from now: its own midpoint, once', () => {
+    const x = run([{ kind: 'work', seconds: 45, name: 'A' }, { kind: 'work', seconds: 30, name: 'B' }]);
+    x.m.start(); walk(x, 25_000);
+    x.m.skip();
+    for (let v = 25_100; v <= 60_000; v += 100) x.at(v);
+    expect(x.halfways()).toEqual([22_500, 40_000]);
+  });
+  test('a late tick far past the midpoint stays quiet', () => {
+    const x = run([{ kind: 'work', seconds: 45, name: 'A' }]);
+    x.m.start(); x.at(1_000); x.at(30_000); x.at(30_100);
+    expect(x.halfways()).toEqual([]);
+  });
+});

@@ -90,6 +90,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
       {!ready && !done && cur && (
         <section className="pl-stage">
           <div className="pl-clockwrap">
+            {t.halfway && !resting && <span className="pl-halfway" role="status" data-testid="halfway">Halfway</span>}
             <span className="pl-phase" data-testid="phase">{paused ? 'Paused' : resting ? (cur.name === 'Rest' ? 'Rest' : cur.name) : cur.block ? cur.block : 'Work'}</span>
             <span className="pl-clock tnum" data-testid="clock" role="timer" aria-label={`${clock} remaining`}>{clock}</span>
             <span className="pl-bar" aria-hidden="true"><span style={{ width: `${100 * (1 - v.left / v.length)}%` }} /></span>

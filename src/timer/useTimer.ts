@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { countdownSeconds, createTimer, type CountdownSeconds, type Timer, type TimerView } from './engine';
+import { createTimer, type CountdownSeconds, type HalfwayRule, type Timer, type TimerView } from './engine';
+import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
-import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
+import { cuesFor, isAppleMobile, loadExtraClips, routeAudio, VoiceDriver } from './voice';
 import type { Step } from '../../shared/types';
 
 // React wiring for one running session. Follows reference app.js closely:
@@ -9,12 +10,21 @@ import type { Step } from '../../shared/types';
 // - countdown joins mid-way at a whole word (or whole-second beep), never mid-number
 // - natural ends go straight into the next opening cue (no "Time." since Dec 2026), queued, no overlap
 // - skip/pause stop the voice and beeps; +30 s fades the active countdown
+// - "That's halfway" once per work interval at its midpoint (rules: TIMER_DEFAULTS.halfway),
+//   queued behind any other cue, also shown on screen
 // - leaving the page pauses (decision: pause-and-offer-Resume; see docs/open-decisions.md)
 // - screen wake lock while running
 // Countdown length (10/5/3) and style (spoken count or beeps) are per device and can be
 // changed at any time, including mid-interval.
 
 export type CountdownStyle = 'voice' | 'beeps';
+
+const H = TIMER_DEFAULTS.halfway;
+/** Work intervals only; block items (cardio, run/carry, plank, stretches) only if configured. */
+const HALFWAY: HalfwayRule<Step> | undefined = H.enabled
+  ? { eligible: (s) => s.kind === 'work' && (!s.block || H.inBlocks), minSeconds: H.minIntervalSeconds, clearOfCountdown: H.clearOfCountdownSeconds }
+  : undefined;
+const validCountdown = (v: unknown): CountdownSeconds => (v === 10 || v === 5 || v === 3 ? v : TIMER_DEFAULTS.countdownSeconds);
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -30,9 +40,14 @@ function store(key: string, v: unknown) {
 
 export function useTimer(steps: readonly Step[]) {
   const [sound, setSoundState] = useState<boolean>(() => load('timer-sound', true));
-  const [countdown, setCountdownState] = useState<CountdownSeconds>(() => countdownSeconds(load<number>('timer-countdown', 10)));
-  const [style, setStyleState] = useState<CountdownStyle>(() => (load<string>('timer-countdown-style', 'voice') === 'beeps' ? 'beeps' : 'voice'));
-  const machine = useRef<Timer<Step>>(createTimer(steps, () => performance.now(), countdown));
+  const [countdown, setCountdownState] = useState<CountdownSeconds>(() => validCountdown(load<unknown>('timer-countdown', TIMER_DEFAULTS.countdownSeconds)));
+  const [style, setStyleState] = useState<CountdownStyle>(() => {
+    const s = load<string>('timer-countdown-style', TIMER_DEFAULTS.countdownStyle);
+    return s === 'beeps' || s === 'voice' ? s : TIMER_DEFAULTS.countdownStyle;
+  });
+  const machine = useRef<Timer<Step>>(createTimer(steps, () => performance.now(), countdown, HALFWAY));
+  const [halfway, setHalfway] = useState(false);
+  const halfwayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [view, setView] = useState<TimerView<Step>>(() => machine.current.view());
   const [message, setMessage] = useState('');
   const [wakeStatus, setWakeStatus] = useState('');
@@ -95,7 +110,14 @@ export function useTimer(steps: readonly Step[]) {
     const event = machine.current.tick();
     const v = machine.current.view();
     if (soundRef.current && !opening.current && event === 'count') countdownCue(v.left);
-    if (event === 'done' || event === 'intervalEnd') { opening.current = false; beeper.next(); announce(event, v); }
+    if (event === 'halfway') {
+      // On screen always (TV, sound off); spoken only with sound on, queued behind any cue.
+      setHalfway(true);
+      clearTimeout(halfwayTimer.current);
+      halfwayTimer.current = setTimeout(() => setHalfway(false), H.labelSeconds * 1000);
+      if (soundRef.current) driver.voice?.announce(['halfway']);
+    }
+    if (event === 'done' || event === 'intervalEnd') { opening.current = false; beeper.next(); setHalfway(false); announce(event, v); }
     if (event === 'done') { stopLoop(); releaseWake(); }
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,7 +157,7 @@ export function useTimer(steps: readonly Step[]) {
   };
   const toggle = () => (machine.current.view().phase === 'running' ? pause() : startOrResume());
   const skip = () => {
-    stopVoice(); machine.current.skip();
+    stopVoice(); setHalfway(false); machine.current.skip();
     const v = machine.current.view();
     if (v.phase === 'running') announce('start', v);
     if (v.phase === 'done') { stopLoop(); releaseWake(); }
@@ -144,7 +166,7 @@ export function useTimer(steps: readonly Step[]) {
   const addRest = () => { clearCountdown(); machine.current.addRest(); tick(); };
   const restart = () => {
     stopLoop(); stopVoice(); releaseWake();
-    machine.current = createTimer(steps, () => performance.now(), countdownRef.current);
+    machine.current = createTimer(steps, () => performance.now(), countdownRef.current, HALFWAY);
     draw();
   };
   const setSound = (on: boolean) => {
@@ -192,7 +214,9 @@ export function useTimer(steps: readonly Step[]) {
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', leave);
     routeAudio(soundRef.current);
+    void loadExtraClips(); // with the other clips, before Start (works offline after Start)
     return () => {
+      clearTimeout(halfwayTimer.current);
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pagehide', leave);
       stopLoop(); stopVoice(); releaseWake();
@@ -200,5 +224,5 @@ export function useTimer(steps: readonly Step[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { view, steps, sound, setSound, countdown, setCountdown, style, setStyle, toggle, skip, addRest, restart, preview, message, wakeStatus };
+  return { view, steps, sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, addRest, restart, preview, message, wakeStatus };
 }

@@ -29,7 +29,42 @@ declare global {
   }
 }
 
-export const assets = (): Assets => window.TimerVoiceAssets ?? {};
+/**
+ * Approved clips that live as their own files next to the reference voice (public/timer).
+ * Treated exactly like the reference clips: never edited or re-encoded, hash-checked by
+ * `npm run check:voice`, decoded by voice.js itself. Key → file.
+ */
+export const EXTRA_CLIPS: Record<string, string> = {
+  /** "That's halfway." Supertonic 3 · F2 · 24 kHz mono 16-bit, 0.898 s (Luke, Dec 2026). */
+  halfway: '/timer/thats-halfway.wav',
+};
+const extra: Assets = {};
+let extrasLoading: Promise<void> | null = null;
+
+function toBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+/**
+ * Fetch the extra clips once, when the timer screen opens (well before Start), so they are
+ * in memory with the rest of the voice and keep working if Wi-Fi drops after Start.
+ * A clip that fails to load is simply silent; the on-screen label still shows.
+ */
+export function loadExtraClips(): Promise<void> {
+  extrasLoading ??= Promise.all(Object.entries(EXTRA_CLIPS).map(async ([key, url]) => {
+    try {
+      const res = await fetch(url);
+      if (res.ok) extra[key] = toBase64(await res.arrayBuffer());
+    } catch { /* offline before first load: stays silent */ }
+  })).then(() => undefined);
+  return extrasLoading;
+}
+
+/** The reference clips plus the extra approved clips, as one assets object for TimerVoice.create. */
+export const assets = (): Assets => ({ ...(window.TimerVoiceAssets ?? {}), ...extra });
 
 /** Which moves have their own recorded opening cue. */
 export function hasNamedClip(name: string): boolean {
@@ -72,11 +107,19 @@ export class VoiceDriver {
         this.voice?.stop();
         if (this.ctx && this.ctx.state !== 'closed') void this.ctx.close().catch(() => {});
         this.ctx = new AC({ latencyHint: 'playback' });
-        this.voice = window.TimerVoice.create(this.ctx, assets());
+        this.voice = null;
       }
       const active = this.ctx;
+      // resume() must be called synchronously inside the tap (iOS); everything else can wait.
       const resume = active.state !== 'running' ? active.resume() : Promise.resolve();
-      const ready = Promise.all([resume, this.voice!.load()]).then(([, loaded]) => loaded && active.state === 'running');
+      const api = window.TimerVoice;
+      const ready = (async () => {
+        await loadExtraClips();
+        if (active !== this.ctx) return false;
+        this.voice ??= api.create(active, assets());
+        const [, loaded] = await Promise.all([resume, this.voice.load()]);
+        return loaded && active.state === 'running';
+      })();
       const ok = await Promise.race([ready, new Promise<boolean>((r) => { timeout = setTimeout(() => r(false), 2500); })]);
       if (active === this.ctx) this.retry = !ok;
       return ok && active === this.ctx;

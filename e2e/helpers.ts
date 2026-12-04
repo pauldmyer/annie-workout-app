@@ -60,3 +60,39 @@ export function pickRow(scope: Page | ReturnType<Page['locator']>, name: string)
   const page = 'page' in scope ? scope.page() : scope;
   return scope.getByTestId('pick-row').filter({ has: page.locator('strong').getByText(name, { exact: true }) });
 }
+
+/**
+ * Record every cue the app asks the approved voice to play (and any browser speech, which
+ * must stay at zero). Wraps TimerVoice.create as voice.js defines it; voice.js is unchanged.
+ * Call before the first page.goto.
+ */
+export async function recordCues(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cues: string[]; __spoken: number; TimerVoice: unknown };
+    w.__cues = [];
+    w.__spoken = 0;
+    if ('speechSynthesis' in window) window.speechSynthesis.speak = () => { w.__spoken++; };
+    let real: unknown;
+    Object.defineProperty(window, 'TimerVoice', {
+      configurable: true,
+      get: () => real,
+      set(api: { create: (ctx: AudioContext, assets: Record<string, string>) => { announce: (k: string[]) => boolean } }) {
+        real = {
+          ...api,
+          create(ctx: AudioContext, assets: Record<string, string>) {
+            const voice = api.create(ctx, assets);
+            const announce = voice.announce;
+            voice.announce = (keys: string[]) => { w.__cues.push(keys.join('+')); return announce(keys); };
+            (w as unknown as { __assetKeys: string[] }).__assetKeys = Object.keys(assets);
+            return voice;
+          },
+        };
+      },
+    });
+  });
+  return {
+    cues: () => page.evaluate(() => (window as unknown as { __cues: string[] }).__cues),
+    assetKeys: () => page.evaluate(() => (window as unknown as { __assetKeys?: string[] }).__assetKeys ?? []),
+    spoken: () => page.evaluate(() => (window as unknown as { __spoken: number }).__spoken),
+  };
+}
