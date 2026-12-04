@@ -83,5 +83,6 @@ describe('names', () => {
     expect(spokenFor('V-Sit / V-Sit Biceps Hold')).toBe('V-sit biceps hold');
     expect(spokenFor('Donkey Kick / Glute Kickback')).toBe('donkey kicks');
     expect(spokenFor('Lunge Pulse, Row to Triceps Kickback')).toBe('lunge pulse, row to triceps kickback');
+    expect(spokenFor('Reverse Lunge + Hammer Curl')).toBe('reverse lunge and hammer curl'); // never a spoken "+"
   });
 });

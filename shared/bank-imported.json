@@ -1800,7 +1800,7 @@
       "harder": "Heavier DBs, or add a knee drive",
       "sides": "alternating",
       "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
-      "spoken": "reverse lunge + hammer curl"
+      "spoken": "reverse lunge and hammer curl"
     },
     {
       "id": "reverse-lunge-curl",
@@ -1823,7 +1823,7 @@
       "easier": "Lighter DBs, hold a chair for balance",
       "harder": "Heavier DBs, or add a knee drive",
       "source": "Annie's Exercise Library (spreadsheet)",
-      "spoken": "reverse lunge + curl"
+      "spoken": "reverse lunge and curl"
     },
     {
       "id": "forward-lunge-straight-arm-cross-raise",
@@ -1846,7 +1846,7 @@
       "easier": "Reverse lunge instead, lighter DB",
       "harder": "Heavier DB, or pulse in the lunge",
       "source": "Annie's Exercise Library (spreadsheet)",
-      "spoken": "forward lunge + straight-arm cross raise"
+      "spoken": "forward lunge and straight-arm cross raise"
     },
     {
       "id": "thruster",

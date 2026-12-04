@@ -27,6 +27,16 @@ export const TIMER_DEFAULTS = {
     /** How long the on-screen "Halfway" label stays up, in seconds. */
     labelSeconds: 2.5,
   },
+  /** "Get ready" before the first exercise (on Start and Start again; not on Resume). Not part of the workout's time. */
+  leadIn: {
+    enabled: true,
+    /** The count: always the full approved "ten … one" (or 10 beeps), whatever the device's countdown setting. */
+    countSeconds: 10,
+    /** Room for "Starting in." before "ten", so the phrase finishes first (the clip is about 1 s). */
+    phraseSeconds: 1.5,
+  },
+  /** Show the NEXT move's animation during a rest (under "Up next"). (pending Paul) */
+  artDuringRest: true,
 };
 
 // ── Workouts ─────────────────────────────────────────────────────────────────

@@ -95,7 +95,7 @@ export function spokenFor(name: string): string {
     if (/^[A-Z]{2,}$/.test(w)) return w; // JM, DB
     if (/^[A-Z]-/.test(w)) return w[0] + w.slice(1).toLowerCase(); // V-Sit → V-sit
     return w.toLowerCase();
-  }).join(' ').replace(/\s*,\s*/g, ', ');
+  }).join(' ').replace(/\s*,\s*/g, ', ').replace(/\s*\+\s*/g, ' and ');
 }
 
 function equipmentOf(value: string, name: string, unknown: SheetReport['unknown']): { equipment: Equipment[]; either: boolean } {

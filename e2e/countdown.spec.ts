@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInAs } from './helpers';
+import { pastLeadIn, signInAs } from './helpers';
 
 // Countdown length (10/5/3) and style (spoken count or beeps): the client can change both
 // mid-workout, the timer keeps running, and the choice is remembered on this device.
@@ -28,6 +28,7 @@ test('change the countdown to 3 s beeps mid-workout', async ({ page }) => {
   await expect(page.getByTestId('countdown-3')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('style-voice')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('pl-start').click();
+  await pastLeadIn(page);
   await page.clock.runFor(10_000);
   await expect(page.getByTestId('clock')).toHaveText('0:35');
 

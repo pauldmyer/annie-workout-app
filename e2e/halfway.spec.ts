@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { recordCues, signInAs } from './helpers';
+import { pastLeadIn, recordCues, signInAs } from './helpers';
 
 // "That's halfway": once per work interval at exactly half its length, queued through the
 // approved voice, shown on screen, never in rests, never replayed after resume.
@@ -9,6 +9,7 @@ test('"That\'s halfway" at 22.5 s of a 45 s move, once', async ({ page }) => {
   await signInAs(page, 'maya');
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
   await page.getByTestId('pl-start').click();
+  await pastLeadIn(page);
   const halfway = page.getByTestId('halfway');
   await expect(page.getByTestId('clock')).toHaveText('0:45');
 
@@ -44,6 +45,7 @@ test('"Halfway" still shows with the sound off, and nothing is spoken', async ({
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
   await page.getByTestId('sound').click();
   await page.getByTestId('pl-start').click();
+  await pastLeadIn(page);
   await page.clock.runFor(22_700);
   await expect(page.getByTestId('halfway')).toHaveText('Halfway');
   expect(await rec.cues()).toEqual([]);

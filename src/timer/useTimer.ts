@@ -3,13 +3,15 @@ import { createTimer, type CountdownSeconds, type HalfwayRule, type Timer, type 
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
 import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
-import type { Step } from '../../shared/types';
+import { LEAD_IN, type RunStep } from './run-steps';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")
 // - countdown joins mid-way at a whole word (or whole-second beep), never mid-number
 // - natural ends go straight into the next opening cue (no "Time." since Dec 2026), queued, no overlap
 // - skip/pause stop the voice and beeps; +30 s fades the active countdown
+// - a "Get ready" lead-in on Start / Start again: "Starting in.", then the full count from 10
+//   (voice or beeps), then the first exercise's name; Skip jumps straight to the first exercise
 // - "That's halfway" once per work interval at its midpoint (rules: TIMER_DEFAULTS.halfway),
 //   queued behind any other cue, also shown on screen
 // - leaving the page pauses (decision: pause-and-offer-Resume; see docs/open-decisions.md)
@@ -21,8 +23,8 @@ export type CountdownStyle = 'voice' | 'beeps';
 
 const H = TIMER_DEFAULTS.halfway;
 /** Work intervals only; block items (cardio, run/carry, plank, stretches) only if configured. */
-const HALFWAY: HalfwayRule<Step> | undefined = H.enabled
-  ? { eligible: (s) => s.kind === 'work' && (!s.block || H.inBlocks), minSeconds: H.minIntervalSeconds, clearOfCountdown: H.clearOfCountdownSeconds }
+const HALFWAY: HalfwayRule<RunStep> | undefined = H.enabled
+  ? { eligible: (s) => s.kind === 'work' && !s.lead && (!s.block || H.inBlocks), minSeconds: H.minIntervalSeconds, clearOfCountdown: H.clearOfCountdownSeconds }
   : undefined;
 const validCountdown = (v: unknown): CountdownSeconds => (v === 10 || v === 5 || v === 3 ? v : TIMER_DEFAULTS.countdownSeconds);
 
@@ -38,17 +40,19 @@ function store(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ }
 }
 
-export function useTimer(steps: readonly Step[]) {
+export function useTimer(steps: readonly RunStep[]) {
   const [sound, setSoundState] = useState<boolean>(() => load('timer-sound', true));
   const [countdown, setCountdownState] = useState<CountdownSeconds>(() => validCountdown(load<unknown>('timer-countdown', TIMER_DEFAULTS.countdownSeconds)));
   const [style, setStyleState] = useState<CountdownStyle>(() => {
     const s = load<string>('timer-countdown-style', TIMER_DEFAULTS.countdownStyle);
     return s === 'beeps' || s === 'voice' ? s : TIMER_DEFAULTS.countdownStyle;
   });
-  const machine = useRef<Timer<Step>>(createTimer(steps, () => performance.now(), countdown, HALFWAY));
+  // The lead-in always counts from 10; the device's setting applies from the first exercise.
+  const firstCount = (c: CountdownSeconds) => (steps[0]?.lead ? LEAD_IN.countSeconds : c);
+  const machine = useRef<Timer<RunStep>>(createTimer(steps, () => performance.now(), firstCount(countdown), HALFWAY));
   const [halfway, setHalfway] = useState(false);
   const halfwayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [view, setView] = useState<TimerView<Step>>(() => machine.current.view());
+  const [view, setView] = useState<TimerView<RunStep>>(() => machine.current.view());
   const [message, setMessage] = useState('');
   const [wakeStatus, setWakeStatus] = useState('');
   const driver = useMemo(() => new VoiceDriver(steps), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -87,7 +91,7 @@ export function useTimer(steps: readonly Step[]) {
     } catch { setWakeStatus('Couldn’t keep the screen awake. Keep it visible.'); }
   };
 
-  const announce = (event: 'start' | 'intervalEnd' | 'done', v: TimerView<Step>) => {
+  const announce = (event: 'start' | 'intervalEnd' | 'done', v: TimerView<RunStep>) => {
     if (!soundRef.current) return;
     const keys = cuesFor(event, v.current, driver.assets());
     // With beeps, let the end-of-interval tone finish before the next cue speaks.
@@ -95,14 +99,22 @@ export function useTimer(steps: readonly Step[]) {
     if (wait > 0) later(wait + 30, () => driver.voice?.announce(keys));
     else driver.voice?.announce(keys);
   };
+  /** The countdown length for the current step: 10 in the lead-in, otherwise the device's setting. */
+  const effCountdown = () => (machine.current.view().current?.lead ? LEAD_IN.countSeconds : countdownRef.current);
   /** Start (or join) this interval's countdown in the chosen style. */
   const countdownCue = (leftMs: number) => {
-    if (styleRef.current === 'beeps') beeper.schedule(leftMs, countdownRef.current);
+    if (styleRef.current === 'beeps') beeper.schedule(leftMs, effCountdown());
     else driver.voice?.countdown(leftMs);
   };
   const joinCountdown = () => {
     const v = machine.current.view();
-    if (soundRef.current && !opening.current && v.phase === 'running' && v.left <= countdownRef.current * 1000) countdownCue(v.left);
+    if (soundRef.current && !opening.current && v.phase === 'running' && v.left <= effCountdown() * 1000) countdownCue(v.left);
+  };
+  /** The opening cue when Start is tapped: "Starting in." for the lead-in, else the first exercise's name. */
+  const openWith = (v: TimerView<RunStep>) => {
+    if (!soundRef.current) return;
+    if (v.current?.lead) { if (driver.hasLeadIn()) driver.voice?.announce(['startingIn']); }
+    else announce('start', v);
   };
   const clearCountdown = () => { driver.voice?.clearCountdown(); beeper.stop(); };
 
@@ -117,6 +129,7 @@ export function useTimer(steps: readonly Step[]) {
       halfwayTimer.current = setTimeout(() => setHalfway(false), H.labelSeconds * 1000);
       if (soundRef.current) driver.voice?.announce(['halfway']);
     }
+    if (event === 'intervalEnd') machine.current.setCountdown(effCountdown()); // out of the lead-in → the device's setting
     if (event === 'done' || event === 'intervalEnd') { opening.current = false; beeper.next(); setHalfway(false); announce(event, v); }
     if (event === 'done') { stopLoop(); releaseWake(); }
     draw();
@@ -140,7 +153,7 @@ export function useTimer(steps: readonly Step[]) {
         opening.current = false;
         const v = machine.current.view();
         if (ok) {
-          if (fresh && v.phase === 'running' && v.index === index) announce('start', v);
+          if (fresh && v.phase === 'running' && v.index === index) openWith(v);
           joinCountdown();
         } else setMessage(isAppleMobile() ? 'No sound? Turn off Silent Mode and raise the volume.' : 'Couldn’t start audio. Tap the sound button to retry.');
       });
@@ -158,6 +171,7 @@ export function useTimer(steps: readonly Step[]) {
   const toggle = () => (machine.current.view().phase === 'running' ? pause() : startOrResume());
   const skip = () => {
     stopVoice(); setHalfway(false); machine.current.skip();
+    machine.current.setCountdown(effCountdown());
     const v = machine.current.view();
     if (v.phase === 'running') announce('start', v);
     if (v.phase === 'done') { stopLoop(); releaseWake(); }
@@ -166,7 +180,7 @@ export function useTimer(steps: readonly Step[]) {
   const addRest = () => { clearCountdown(); machine.current.addRest(); tick(); };
   const restart = () => {
     stopLoop(); stopVoice(); releaseWake();
-    machine.current = createTimer(steps, () => performance.now(), countdownRef.current, HALFWAY);
+    machine.current = createTimer(steps, () => performance.now(), firstCount(countdownRef.current), HALFWAY);
     draw();
   };
   const setSound = (on: boolean) => {
@@ -177,7 +191,7 @@ export function useTimer(steps: readonly Step[]) {
   /** 10, 5 or 3 seconds. Works before and during a workout. */
   const setCountdown = (c: CountdownSeconds) => {
     setCountdownState(c); store('timer-countdown', c); countdownRef.current = c;
-    machine.current.setCountdown(c);
+    if (!machine.current.view().current?.lead) machine.current.setCountdown(c); // the lead-in keeps its 10
     clearCountdown();
     joinCountdown();
   };
@@ -224,5 +238,5 @@ export function useTimer(steps: readonly Step[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { view, steps, sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, addRest, restart, preview, message, wakeStatus };
+  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, addRest, restart, preview, message, wakeStatus };
 }

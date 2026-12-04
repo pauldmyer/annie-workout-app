@@ -3,6 +3,9 @@ import { fmt, fmtLong, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
 import { usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
+import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
+import { TIMER_DEFAULTS } from '../../shared/template-defaults';
+import { hasArt, PoseLoop } from '../ui/Art';
 import type { CountdownSeconds } from '../timer/engine';
 import { Sheet } from '../ui/Sheet';
 import { WatchHow } from '../client/Today';
@@ -24,23 +27,32 @@ export function Player({ pubId, mode }: { pubId: string; mode: 'solo' | 'tv' }) 
 }
 
 function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: string }) {
-  const steps = pub.snapshot.steps as Step[];
+  const workoutSteps = pub.snapshot.steps as Step[];
+  // Captured once with the snapshot: the "Get ready" lead-in, then the workout itself.
+  const [steps] = useState<RunStep[]>(() => withLeadIn(workoutSteps));
   const t = useTimer(steps);
   const v = t.view;
   const cur = v.current;
   const ready = v.phase === 'ready', running = v.phase === 'running', paused = v.phase === 'paused', done = v.phase === 'done';
   const resting = cur?.kind === 'rest';
-  const offsets = useMemo(() => { let a = 0; return steps.map((s) => { const o = a; a += s.seconds; return o; }); }, [steps]);
+  const lead = !!cur?.lead;
+  const offsets = useMemo(() => workoutOffsets(steps), [steps]);
   const totalSecs = pub.snapshot.totalSeconds;
-  const elapsed = done ? totalSecs : (offsets[v.index] ?? 0) + (v.length - v.left) / 1000;
+  // The lead-in isn't part of the workout: progress starts at the first exercise.
+  const elapsed = done ? totalSecs : lead ? 0 : (offsets[v.index] ?? 0) + (v.length - v.left) / 1000;
   const nextWork = steps.slice(v.index + 1).find((s) => s.kind === 'work');
   const demoFor = (exerciseId?: string) => (exerciseId ? pub.snapshot.sections.flatMap((x) => x.moves).find((m) => m.exerciseId === exerciseId)?.demoUrl : undefined);
   const sections = pub.snapshot.sections.length;
   // "Round 2 of 3 · Station 5 of 13" for circuits; during a switch, the station coming up.
-  const where = !cur ? '' : cur.kind === 'rest' && !cur.block && nextWork?.station && nextWork.section === cur.section
+  const where = !cur ? '' : lead ? 'Get ready' : cur.kind === 'rest' && !cur.block && nextWork?.station && nextWork.section === cur.section
     ? `${roundText(nextWork)} · Station ${nextWork.station} of ${nextWork.stations} next`
     : whereText(cur, sections);
-  const clock = fmt(Math.ceil(v.left / 1000));
+  // The lead-in shows the count itself ("10 … 1"); everything else shows m:ss.
+  const clock = lead ? String(Math.max(1, Math.min(LEAD_IN.countSeconds, Math.ceil(v.left / 1000)))) : fmt(Math.ceil(v.left / 1000));
+  // A move's animation shows only if it has a picture AND it's switched on for that move (frozen in the snapshot).
+  const artOf = (s?: RunStep) => (s && s.kind === 'work' && !s.lead && s.showArt !== false && hasArt(s.exerciseId) ? s.exerciseId : undefined);
+  const anyArt = useMemo(() => steps.some((s) => artOf(s)), [steps]); // reserve the space for the whole workout: no layout shift
+  const artId = lead ? artOf(nextWork) : resting ? (TIMER_DEFAULTS.artDuringRest ? artOf(nextWork) : undefined) : artOf(cur ?? undefined);
   const [online, setOnline] = useState(navigator.onLine);
   const [settings, setSettings] = useState(false);
 
@@ -81,8 +93,8 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
         <section className="pl-ready">
           <p className="kicker">{mode === 'tv' ? 'Class TV' : 'Ready when you are'}</p>
           <h1>{pub.snapshot.title}</h1>
-          <p className="pl-meta">{fmtLong(totalSecs)} · {steps.filter((s) => s.kind === 'work').length} intervals · {pub.snapshot.equipment.join(', ')}</p>
-          <p className="pl-first">First up: <strong>{steps[0]?.name}</strong></p>
+          <p className="pl-meta">{fmtLong(totalSecs)} · {workoutSteps.filter((s) => s.kind === 'work').length} intervals · {pub.snapshot.equipment.join(', ')}</p>
+          <p className="pl-first">First up: <strong>{workoutSteps[0]?.name}</strong></p>
           <div className="pl-options">
             <CountdownSettings t={t} />
             <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the sound</button>
@@ -96,12 +108,21 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
         <section className="pl-stage">
           <div className="pl-clockwrap">
             {t.halfway && !resting && <span className="pl-halfway" role="status" data-testid="halfway">Halfway</span>}
-            <span className="pl-phase" data-testid="phase">{paused ? 'Paused' : resting ? (cur.name === 'Rest' ? 'Rest' : cur.name) : cur.block ? cur.block : 'Work'}</span>
-            <span className="pl-clock tnum" data-testid="clock" role="timer" aria-label={`${clock} remaining`}>{clock}</span>
+            <span className="pl-phase" data-testid="phase">{paused ? 'Paused' : lead ? 'Starting in' : resting ? (cur.name === 'Rest' ? 'Rest' : cur.name) : cur.block ? cur.block : 'Work'}</span>
+            <span className={'pl-clock tnum' + (lead ? ' lead' : '')} data-testid="clock" role="timer" aria-label={lead ? `Starting in ${clock}` : `${clock} remaining`}>{clock}</span>
             <span className="pl-bar" aria-hidden="true"><span style={{ width: `${100 * (1 - v.left / v.length)}%` }} /></span>
           </div>
           <div className="pl-info">
-            {resting ? (
+            {anyArt && <div className="pl-art" data-testid="pl-art" aria-hidden="true">{artId && <PoseLoop key={artId} id={artId} size={180} />}</div>}
+            {lead ? (
+              <>
+                <p className="pl-label">First up · get set up</p>
+                <h1 className="pl-move" data-testid="move">{nextWork?.name}</h1>
+                {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
+                {nextWork?.cue && <p className="pl-cue">{nextWork.cue}</p>}
+                {demoFor(nextWork?.exerciseId) && <p className="pl-watch"><WatchHow url={demoFor(nextWork?.exerciseId)!} name={nextWork!.name} compact /></p>}
+              </>
+            ) : resting ? (
               <>
                 <p className="pl-label">Up next — grab your weights</p>
                 <h1 className="pl-move" data-testid="move">{nextWork?.name ?? 'Finish'}</h1>

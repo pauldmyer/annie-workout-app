@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
 import { compile, equipmentOf, fmt, fmtLong, groupsOf, roundText, total } from '../../shared/compile';
 import { uid } from '../../shared/templates';
+import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import type { Publication, Step } from '../../shared/types';
 import { dayLabel, publish, setViewer, useStore } from '../store';
 import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
@@ -107,6 +108,16 @@ export function Timeline({ steps }: { steps: Step[] }) {
   let t = 0;
   let lastHeader = '';
   const rows: React.ReactNode[] = [];
+  // The lead-in runs before the workout and is not part of its time.
+  if (TIMER_DEFAULTS.leadIn.enabled && steps.length) {
+    rows.push(
+      <li key="lead" className="tl-row lead" data-testid="tl-lead">
+        <span className="tl-at tnum">—</span>
+        <span className="tl-name">Get ready <small>· “Starting in” + count from {TIMER_DEFAULTS.leadIn.countSeconds} (not counted)</small></span>
+        <span className="tl-len tnum">{fmt(TIMER_DEFAULTS.leadIn.countSeconds)}</span>
+      </li>,
+    );
+  }
   steps.forEach((s, i) => {
     const header = s.block ?? `${s.sectionName}${s.rounds > 1 || s.roundLabel ? ` · ${roundText(s)}` : ''}`;
     if (header !== lastHeader && !(s.kind === 'rest' && !s.block)) {

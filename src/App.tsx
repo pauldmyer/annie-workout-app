@@ -7,6 +7,7 @@ import { BankPage } from './studio/Bank';
 import { ClientsPage } from './studio/Clients';
 import { PicturesPage } from './studio/Pictures';
 import { PastWorkout } from './studio/PastWorkout';
+import { VoiceCheck } from './studio/VoiceCheck';
 import { ReportProblem } from './studio/ReportProblem';
 import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
@@ -157,6 +158,7 @@ export function App() {
     else if (b === 'w' && c && route[3] === 'publish') page = <PublishPage id={c} />;
     else if (b === 'w' && c) page = <Editor id={c} />;
     else if (b === 'past' && c) page = <PastWorkout id={c} />;
+    else if (b === 'voice-check' && import.meta.env.DEV) page = <StudioFrame active="/studio/exercises"><VoiceCheck /></StudioFrame>;
     else if (b === 'exercises') page = <StudioFrame active="/studio/exercises"><BankPage /></StudioFrame>;
     else if (b === 'clients') page = <StudioFrame active="/studio/clients"><ClientsPage /></StudioFrame>;
     else if (b === 'art') page = <StudioFrame active="/studio/exercises"><PicturesPage /></StudioFrame>;

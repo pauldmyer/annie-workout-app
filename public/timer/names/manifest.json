@@ -1,0 +1,893 @@
+{
+  "clips": {
+    "21-curls": {
+      "file": "21-curls.wav",
+      "phrase": "Start twenty-one curls.",
+      "seed": 20501,
+      "sha256": "921d5f52e85477b4226e72f870dbfdc8a7a5d3cd8c776f4c33d798461fae529b",
+      "durationSec": 1.143
+    },
+    "5-push-ups-to-10-mountain-climbers": {
+      "file": "5-push-ups-to-10-mountain-climbers.wav",
+      "phrase": "Start five push-ups to ten mountain climbers.",
+      "seed": 39864,
+      "sha256": "1cd8da8b0570bfb659191ec21e715ceb1b28b3f433589f2ba65d25c7fa6f5c21",
+      "durationSec": 2.223
+    },
+    "alternating-cross-body-curl": {
+      "file": "alternating-cross-body-curl.wav",
+      "phrase": "Start alternating cross-body curl.",
+      "seed": 11145,
+      "sha256": "7bec4eeb02d4375484cf460edbad5793e7d1978523ae1fdd59f705f9f98289d8",
+      "durationSec": 1.722
+    },
+    "alternating-floor-chest-press": {
+      "file": "alternating-floor-chest-press.wav",
+      "phrase": "Start alternating floor chest press.",
+      "seed": 80148,
+      "sha256": "5bc48fe6d0e600bc72ea96921a87bc8ceca8b4286bd77f0eec72880614c2e053",
+      "durationSec": 1.687
+    },
+    "arnold-press": {
+      "file": "arnold-press.wav",
+      "phrase": "Start arnold press.",
+      "seed": 44276,
+      "sha256": "d0a3f174d1f40e0416d71cace9faa0624fc7140554a2e664d2e048ddf268e6a4",
+      "durationSec": 1.289
+    },
+    "bear-plank-hold": {
+      "file": "bear-plank-hold.wav",
+      "phrase": "Start bear plank hold.",
+      "seed": 50082,
+      "sha256": "62659f40a4d69f9d9fe34c530d4316e2e7b75c8713f5d722d662474d32fead07",
+      "durationSec": 1.139
+    },
+    "bent-over-reverse-fly": {
+      "file": "bent-over-reverse-fly.wav",
+      "phrase": "Start bent-over reverse fly.",
+      "seed": 33987,
+      "sha256": "c0ed097b006d118d719290c2a863ec75e86f9a3c83d7bbac04d5826aba0d914c",
+      "durationSec": 1.583
+    },
+    "bent-over-row": {
+      "file": "bent-over-row.wav",
+      "phrase": "Start bent-over row.",
+      "seed": 68431,
+      "sha256": "11f3cb940caf61e86f8943535f9562f84aa406be91589c5c3c8c1ceeef4852d5",
+      "durationSec": 1.14
+    },
+    "bicycle-crunch": {
+      "file": "bicycle-crunch.wav",
+      "phrase": "Start bicycle crunch.",
+      "seed": 68276,
+      "sha256": "ba4adc0268d6bab4aecc2d592ccdedb6980d3cb7a8ab48afd6aac9225d432ced",
+      "durationSec": 1.141
+    },
+    "bird-dog": {
+      "file": "bird-dog.wav",
+      "phrase": "Start bird dog.",
+      "seed": 22191,
+      "sha256": "4aca523283da7d70bff26f3da595f27e3feab0797cfa064c7477bebec3c52bed",
+      "durationSec": 0.991
+    },
+    "bird-dog-crunch": {
+      "file": "bird-dog-crunch.wav",
+      "phrase": "Start bird dog crunch.",
+      "seed": 96613,
+      "sha256": "5b6df3e4c8403fb1dac1b3fd0f64d1ce98672ec86d47a16af9d580b3b70e46a9",
+      "durationSec": 1.272
+    },
+    "block-cardio": {
+      "file": "block-cardio.wav",
+      "phrase": "Start cardio.",
+      "seed": 38491,
+      "sha256": "9b15bc7f28bf312a6bdbcd22c03bb760dbd7e5c64ac7d655b144abd73e4b5add",
+      "durationSec": 0.689,
+      "names": [
+        "Cardio"
+      ]
+    },
+    "block-plank": {
+      "file": "block-plank.wav",
+      "phrase": "Start plank.",
+      "seed": 20696,
+      "sha256": "e96cf77b6e686821bf6efbc8666dce84092bbc6e3d063572f897a07c23776208",
+      "durationSec": 0.886,
+      "names": [
+        "Plank"
+      ]
+    },
+    "block-run": {
+      "file": "block-run.wav",
+      "phrase": "Start run.",
+      "seed": 51678,
+      "sha256": "2fa753da77db670aaff852ae8137674113081a7a78ee4d680c12c49b7f6cec02",
+      "durationSec": 0.636,
+      "names": [
+        "Run"
+      ]
+    },
+    "block-run-or-farmer-carry": {
+      "file": "block-run-or-farmer-carry.wav",
+      "phrase": "Start run or farmer carry.",
+      "seed": 69725,
+      "sha256": "a2b3562e0dd56971bce56d8eb1642c8da3b45623f364d90d352bc983eb94b3f7",
+      "durationSec": 1.259,
+      "names": [
+        "Run or Farmer Carry"
+      ]
+    },
+    "boat-pose-hold": {
+      "file": "boat-pose-hold.wav",
+      "phrase": "Start boat pose hold.",
+      "seed": 44315,
+      "sha256": "67f0f0f1d34a4a8a6d36d030a2df013ae44cc32c469d105c2698648a9dc7b712",
+      "durationSec": 1.111
+    },
+    "bodyweight-squat": {
+      "file": "bodyweight-squat.wav",
+      "phrase": "Start bodyweight squat.",
+      "seed": 1596,
+      "sha256": "c567de57a3a893093d20f968203d3a9a62b0c10237239ba470bd6de18ed0d730",
+      "durationSec": 1.296
+    },
+    "bulgarian-split-squat": {
+      "file": "bulgarian-split-squat.wav",
+      "phrase": "Start bulgarian split squat.",
+      "seed": 81953,
+      "sha256": "9a0c26528c74bbbd9acd26618fdb59adfb1c1b77bf4ea18ae699fe67b78f531e",
+      "durationSec": 1.373
+    },
+    "burpees": {
+      "file": "burpees.wav",
+      "phrase": "Start burpees.",
+      "seed": 65226,
+      "sha256": "a50f12a11ec548670144c9397369966bd11339fecf831a5471d8c24587936c77",
+      "durationSec": 1.014
+    },
+    "close-grip-floor-press": {
+      "file": "close-grip-floor-press.wav",
+      "phrase": "Start close-grip floor press.",
+      "seed": 16895,
+      "sha256": "5a575ea45cefcdf8fb355dee46c182e21861c47504101f1d52b12da93cdb76a0",
+      "durationSec": 1.403
+    },
+    "concentration-curl": {
+      "file": "concentration-curl.wav",
+      "phrase": "Start concentration curl.",
+      "seed": 7870,
+      "sha256": "a601ab9b754bed83565dbb2c6f6f7b89e68e1c54f4afad2fd7f88bea916c6d25",
+      "durationSec": 1.344
+    },
+    "curl": {
+      "file": "curl.wav",
+      "phrase": "Start curl.",
+      "seed": 74146,
+      "sha256": "90f7b4b42c091eeceeb235e4ff2f6a0c4c49d2db7fffa6c15983b24bb174cc69",
+      "durationSec": 0.704
+    },
+    "curtsy-lunge": {
+      "file": "curtsy-lunge.wav",
+      "phrase": "Start curtsy lunge.",
+      "seed": 5446,
+      "sha256": "88e0b7caefc0ac44f3ff079ccf2c28983e82b32807c932f71a68b8c13041048f",
+      "durationSec": 0.936
+    },
+    "dead-bug": {
+      "file": "dead-bug.wav",
+      "phrase": "Start dead bug.",
+      "seed": 77896,
+      "sha256": "f4797bddaa3bd9ff141ebd7d0226cd1e564def5480f8f7da4ecdb19104874ee2",
+      "durationSec": 0.748
+    },
+    "deadlift": {
+      "file": "deadlift.wav",
+      "phrase": "Start deadlift.",
+      "seed": 93289,
+      "sha256": "29560e819f51e382c020fb8a6cd9ba8da242c6557f784c8f87cc02fd2236e899",
+      "durationSec": 0.793
+    },
+    "diamond-close-grip-push-up": {
+      "file": "diamond-close-grip-push-up.wav",
+      "phrase": "Start diamond push-up.",
+      "seed": 78269,
+      "sha256": "42dac2876861b5be318800c21521530860ebc6942deb979f1c48727d635b1658",
+      "durationSec": 1.175
+    },
+    "donkey-kick-glute-kickback": {
+      "file": "donkey-kick-glute-kickback.wav",
+      "phrase": "Start donkey kicks.",
+      "seed": 75921,
+      "sha256": "2729820ff3eb27cb2fc13b54301c6204e2540f930f746e74f95e514755dff3ca",
+      "durationSec": 1.224
+    },
+    "dumbbell-floor-fly": {
+      "file": "dumbbell-floor-fly.wav",
+      "phrase": "Start dumbbell floor chest fly.",
+      "seed": 35833,
+      "sha256": "702a5bfa7a91530a5347300bf554c3144c031caeb4d5a6b198f05059e673f972",
+      "durationSec": 1.632
+    },
+    "dumbbell-floor-press": {
+      "file": "dumbbell-floor-press.wav",
+      "phrase": "Start dumbbell floor chest press.",
+      "seed": 82466,
+      "sha256": "047fe3475045f9e3ea85cce742c6be97bfcf8bd88a257f9ceed94aad9c9ad4cb",
+      "durationSec": 1.608
+    },
+    "dumbbell-overhead-press": {
+      "file": "dumbbell-overhead-press.wav",
+      "phrase": "Start dumbbell overhead press.",
+      "seed": 42160,
+      "sha256": "6f597f2a3419de3351b733e6d32e8e06a0faa621dffb38fdd0f1d502613efea6",
+      "durationSec": 1.535
+    },
+    "dumbbell-squeeze-press": {
+      "file": "dumbbell-squeeze-press.wav",
+      "phrase": "Start dumbbell squeeze press.",
+      "seed": 66188,
+      "sha256": "676660261004a3503e5545ed7adea8f9959832100bff751bc7594dbeb74dc141",
+      "durationSec": 1.541
+    },
+    "fast-feet": {
+      "file": "fast-feet.wav",
+      "phrase": "Start fast feet.",
+      "seed": 86432,
+      "sha256": "a91712ed980e75313c7d68204b2353b45a6fa14a68834c7ca0dd3a3e19107bf6",
+      "durationSec": 0.868
+    },
+    "fire-hydrant": {
+      "file": "fire-hydrant.wav",
+      "phrase": "Start fire hydrant.",
+      "seed": 10019,
+      "sha256": "88defe90b82e2a9d6c833b3f2736fc1652983df68b36e58ef386c8ac8c7bcaf5",
+      "durationSec": 1.12
+    },
+    "flutter-kicks": {
+      "file": "flutter-kicks.wav",
+      "phrase": "Start flutter kicks.",
+      "seed": 39976,
+      "sha256": "675c83034fd74db7cd1f620accd35f9bbac17ad9d0182134a9798ff80bc834e1",
+      "durationSec": 1.066
+    },
+    "forearm-plank-hold": {
+      "file": "forearm-plank-hold.wav",
+      "phrase": "Start forearm plank hold.",
+      "seed": 17134,
+      "sha256": "bb504b5c9a9849f09a76a2808eb364e00fabae7cb6308948b17e2e29ba45988c",
+      "durationSec": 1.245
+    },
+    "forward-lunge": {
+      "file": "forward-lunge.wav",
+      "phrase": "Start forward lunge.",
+      "seed": 40077,
+      "sha256": "5864fdeda2ffbec3c4a52b7782c7e0a9491d7c8d797edaac4517271942d084d6",
+      "durationSec": 1.003
+    },
+    "forward-lunge-straight-arm-cross-raise": {
+      "file": "forward-lunge-straight-arm-cross-raise.wav",
+      "phrase": "Start forward lunge and straight-arm cross raise.",
+      "seed": 92214,
+      "sha256": "f27626c99a8f9b6359d23dfac550b0391666476c125fe25c97296f6523d172c2",
+      "durationSec": 2.5
+    },
+    "frog-pump": {
+      "file": "frog-pump.wav",
+      "phrase": "Start frog pump.",
+      "seed": 97657,
+      "sha256": "8745160a7c5734cde6bd8ce65172693e21ad08f72104993187787e5384008d18",
+      "durationSec": 0.819
+    },
+    "front-racked-squat": {
+      "file": "front-racked-squat.wav",
+      "phrase": "Start front-racked squat.",
+      "seed": 15933,
+      "sha256": "6988e36547c9daaf1a8a6e130c00feda0861be559f98a5ae49376787909d6d7d",
+      "durationSec": 1.37
+    },
+    "front-raise": {
+      "file": "front-raise.wav",
+      "phrase": "Start front raise.",
+      "seed": 21369,
+      "sha256": "69adce3b51d1a035524839b2441052a405ca25bb3bfd6daebadf395248120e7b",
+      "durationSec": 0.912
+    },
+    "full-sit-up-with-weight": {
+      "file": "full-sit-up-with-weight.wav",
+      "phrase": "Start full sit-up.",
+      "seed": 35402,
+      "sha256": "563fa88572384488f1c7a5a6a3df9ae7331f6b952bb64cb9ec6ed4d0ecb38f1e",
+      "durationSec": 0.943
+    },
+    "glute-bridge-floor-chest-press": {
+      "file": "glute-bridge-floor-chest-press.wav",
+      "phrase": "Start glute bridge floor chest press.",
+      "seed": 78784,
+      "sha256": "50132b4edab276017d4b7d64759eeb4edc1b45ff9b38227cecde9d1109105401",
+      "durationSec": 1.774
+    },
+    "glute-bridge-hip-taps": {
+      "file": "glute-bridge-hip-taps.wav",
+      "phrase": "Start glute bridge taps.",
+      "seed": 76254,
+      "sha256": "31c8db3a204ec62cd8577cff5117f8496c3cf07715dedfe20ab23e4555075aa9",
+      "durationSec": 1.268
+    },
+    "glute-bridge-march": {
+      "file": "glute-bridge-march.wav",
+      "phrase": "Start glute bridge march.",
+      "seed": 87644,
+      "sha256": "4921d7cc4c32939e9c80e8ffb7fc2c9459bdad2e5493754a94b677d422d54c38",
+      "durationSec": 1.164
+    },
+    "glute-bridge-skull-crusher": {
+      "file": "glute-bridge-skull-crusher.wav",
+      "phrase": "Start glute bridge skull crusher.",
+      "seed": 44830,
+      "sha256": "53a435d842112dd4d20eab8ce71fa6ac8a5caf279b2850a35dd873c36a376f61",
+      "durationSec": 1.706
+    },
+    "glute-bridge-straight-arm-pullover": {
+      "file": "glute-bridge-straight-arm-pullover.wav",
+      "phrase": "Start glute bridge straight-arm pullover.",
+      "seed": 77069,
+      "sha256": "d81babf4afbd03c8a6920dc4bc46bc7b21593f6e53dd146a286bdc1794222599",
+      "durationSec": 2.117
+    },
+    "goblet-squat": {
+      "file": "goblet-squat.wav",
+      "phrase": "Start goblet squat.",
+      "seed": 79534,
+      "sha256": "530180dc7c5dda80b4174f1aa01e54c9ef2fae5e5991abfd1a9190330a3aef01",
+      "durationSec": 1.142
+    },
+    "good-morning": {
+      "file": "good-morning.wav",
+      "phrase": "Start good morning.",
+      "seed": 29384,
+      "sha256": "5a4518bf6029ddf8512ee08bb75fff68dd0e161fe8248146229bca4ae8382b31",
+      "durationSec": 1.058
+    },
+    "gorilla-row": {
+      "file": "gorilla-row.wav",
+      "phrase": "Start gorilla row.",
+      "seed": 22698,
+      "sha256": "1410558ad8e67395fb7268ac0f6c08d51a88382376fc0367aab20511d363ecad",
+      "durationSec": 1.026
+    },
+    "heel-taps": {
+      "file": "heel-taps.wav",
+      "phrase": "Start heel taps.",
+      "seed": 85071,
+      "sha256": "3a061476e30caf1e4f069c071ef66d570b4e3ec2eb70a6a3791563bcb46c829e",
+      "durationSec": 1.017
+    },
+    "high-knees": {
+      "file": "high-knees.wav",
+      "phrase": "Start high knees.",
+      "seed": 21095,
+      "sha256": "858acb07caa1f6c642e7289af4cffc397dff0066b94a263a0b255769b6d45fed",
+      "durationSec": 1.044
+    },
+    "hollow-body-hold": {
+      "file": "hollow-body-hold.wav",
+      "phrase": "Start hollow body hold.",
+      "seed": 46645,
+      "sha256": "bbabf397cea8ea8903723a40f9cbaa095713f4917658f030a8fef403300697bc",
+      "durationSec": 1.109
+    },
+    "hollow-rock": {
+      "file": "hollow-rock.wav",
+      "phrase": "Start hollow rock.",
+      "seed": 74761,
+      "sha256": "0b35c5e517d60ed62eb2065dd7da4df0d863ed61561e9a5c662aca9b41561bf5",
+      "durationSec": 0.973
+    },
+    "incline-seated-curl": {
+      "file": "incline-seated-curl.wav",
+      "phrase": "Start incline curl.",
+      "seed": 99725,
+      "sha256": "1f9dcc446b20a60b7f81d2da86bdd656eaff86fb5c8e131112b914a9f14f6242",
+      "durationSec": 1.014
+    },
+    "jm-press": {
+      "file": "jm-press.wav",
+      "phrase": "Start J M press.",
+      "seed": 62688,
+      "sha256": "fb24ba86313add15b778d8edb47aee9d1a3de14a305566c12cfee3f693ab0347",
+      "durationSec": 1.06
+    },
+    "jumping-jacks": {
+      "file": "jumping-jacks.wav",
+      "phrase": "Start jumping jacks.",
+      "seed": 64342,
+      "sha256": "4769784c3e3844fe11d189509daf25b0439e52aa0ebfc7f51fc6e566d473149c",
+      "durationSec": 1.179
+    },
+    "kettlebell-high-pull": {
+      "file": "kettlebell-high-pull.wav",
+      "phrase": "Start kettlebell high pull.",
+      "seed": 84517,
+      "sha256": "c0e24c760d0d20da4c57909fbd885a736ef3cc0486b7b1f1f658a41add576df8",
+      "durationSec": 1.369
+    },
+    "kettlebell-swing": {
+      "file": "kettlebell-swing.wav",
+      "phrase": "Start kettlebell swing.",
+      "seed": 29585,
+      "sha256": "99bb44f781f12a21c97a3c72ace14a17ee7f4cc90261a7abc0431418072dfa2d",
+      "durationSec": 1.154
+    },
+    "knee-ins": {
+      "file": "knee-ins.wav",
+      "phrase": "Start knee-ins.",
+      "seed": 99350,
+      "sha256": "6f7cf603b4c2171fa0b67e13b5fd84ae4e4d190fdc7f381dcc120bff2371e6da",
+      "durationSec": 0.839
+    },
+    "kneeling-wood-chops": {
+      "file": "kneeling-wood-chops.wav",
+      "phrase": "Start kneeling wood chops.",
+      "seed": 14500,
+      "sha256": "f4e417aa83fee7c924cf382be72cdd096d55058016da9a9acc348a5d6c66a88c",
+      "durationSec": 1.28
+    },
+    "lateral-lunge": {
+      "file": "lateral-lunge.wav",
+      "phrase": "Start lateral lunge.",
+      "seed": 57183,
+      "sha256": "df86f6c8c2acee5812b1beeb1b2d5ba88724ca85897da23dd5aa99b552b402de",
+      "durationSec": 1.149
+    },
+    "lateral-raise": {
+      "file": "lateral-raise.wav",
+      "phrase": "Start lateral raise.",
+      "seed": 95808,
+      "sha256": "ed9aa5bb80cd2547137cf82f99a57b64c809ea1ac0d56be63f8bf87e08ce4b93",
+      "durationSec": 1.05
+    },
+    "lead-starting-in": {
+      "file": "lead-starting-in.wav",
+      "phrase": "Starting in.",
+      "seed": 51930,
+      "sha256": "300d74db37440fc05aa1a1e966910228e6d18ac74cc28ebce0a0d3ce5851c0b4",
+      "durationSec": 0.699
+    },
+    "leg-raises": {
+      "file": "leg-raises.wav",
+      "phrase": "Start leg raises.",
+      "seed": 73535,
+      "sha256": "31822750a03b64e497769f4632eb0725ef5ecbbf573f1be57260bd622165c271",
+      "durationSec": 1.013
+    },
+    "lunge-pulse-row-to-triceps-kickback": {
+      "file": "lunge-pulse-row-to-triceps-kickback.wav",
+      "phrase": "Start lunge pulse, row to triceps kickback.",
+      "seed": 17775,
+      "sha256": "0016670ce3ed62c1487cc084d80efd4dda587abc46ca6a237841a67234c5684b",
+      "durationSec": 2.248
+    },
+    "lunge-stance-concentration-curl": {
+      "file": "lunge-stance-concentration-curl.wav",
+      "phrase": "Start lunge-stance concentration curl.",
+      "seed": 55022,
+      "sha256": "eab911233f3c07568e0827cb12b69da6b6e57afc0f8977aefa4a01a86739a602",
+      "durationSec": 2.07
+    },
+    "lunge-stance-single-arm-row": {
+      "file": "lunge-stance-single-arm-row.wav",
+      "phrase": "Start lunge-stance single-arm row.",
+      "seed": 89280,
+      "sha256": "7b3834b10de3e3ae0054a18272f0e912a9c69544d6d31f53033c28ec7be9559a",
+      "durationSec": 1.671
+    },
+    "mountain-climbers": {
+      "file": "mountain-climbers.wav",
+      "phrase": "Start mountain climbers.",
+      "seed": 10632,
+      "sha256": "1515c9caa4659219fdb6e41b0a12a7a76b934c16762b3e79f097a5e8226a0cee",
+      "durationSec": 1.351
+    },
+    "overhead-press-to-triceps-extension": {
+      "file": "overhead-press-to-triceps-extension.wav",
+      "phrase": "Start overhead press to triceps extension.",
+      "seed": 77926,
+      "sha256": "0f0c5417b182e2ac6c5efcf558867f4b43dc616236768289123d5aab1b9f3f6d",
+      "durationSec": 2.153
+    },
+    "pike-push-up": {
+      "file": "pike-push-up.wav",
+      "phrase": "Start pike push-up.",
+      "seed": 74615,
+      "sha256": "4236911c87b938c30f71f5ec6ef45465cd1d1e97076f205d5fa40a233b6aecba",
+      "durationSec": 0.981
+    },
+    "plank-jacks": {
+      "file": "plank-jacks.wav",
+      "phrase": "Start plank jacks.",
+      "seed": 44693,
+      "sha256": "d2dc9cdfe7b383255bb6a5ce06f6e3b09ed261baa518da2ad50362a78413624b",
+      "durationSec": 1.155
+    },
+    "plank-row": {
+      "file": "plank-row.wav",
+      "phrase": "Start plank row.",
+      "seed": 7427,
+      "sha256": "228a910a20d337e1ae1dfe1e30b3d6d2393e5e8061bfe54e53ea377e53d1f42c",
+      "durationSec": 0.872
+    },
+    "plank-shoulder-taps": {
+      "file": "plank-shoulder-taps.wav",
+      "phrase": "Start plank shoulder taps.",
+      "seed": 18726,
+      "sha256": "a91fa7e68c7986f32cb39130e9e5c248ca78f16b9874dce43e5de4e69ae53065",
+      "durationSec": 1.505
+    },
+    "plank-up-downs": {
+      "file": "plank-up-downs.wav",
+      "phrase": "Start plank up-downs.",
+      "seed": 96839,
+      "sha256": "1076535ea6c687574977c6887f5d57671b9b0a1bac24b4f5d5743918a167a06e",
+      "durationSec": 1.373
+    },
+    "prone-cobra": {
+      "file": "prone-cobra.wav",
+      "phrase": "Start prone cobra.",
+      "seed": 91588,
+      "sha256": "ad10298148b9abf23b4001363fe835f44fef45781fb24929e6e32761c7f8c8cf",
+      "durationSec": 1.005
+    },
+    "push-press": {
+      "file": "push-press.wav",
+      "phrase": "Start push press.",
+      "seed": 94004,
+      "sha256": "3595c3b52624a07f7d9d2481eecdde724aba1fa3fdd398a71e87b352945176f5",
+      "durationSec": 0.949
+    },
+    "push-up": {
+      "file": "push-up.wav",
+      "phrase": "Start push-up.",
+      "seed": 36995,
+      "sha256": "7a28173e8fb6b0e6a8bef7505e832c769b6dfa1ff7cfccc746e9b5ddbd361b13",
+      "durationSec": 0.897
+    },
+    "push-up-to-superman": {
+      "file": "push-up-to-superman.wav",
+      "phrase": "Start push-up to superman.",
+      "seed": 34547,
+      "sha256": "f0c9a210d1a1da65def7b7293410f16be47d5fdbc34dcdf82af1023453e8c2e0",
+      "durationSec": 1.275
+    },
+    "reverse-crunch": {
+      "file": "reverse-crunch.wav",
+      "phrase": "Start reverse crunch.",
+      "seed": 48092,
+      "sha256": "aa4f3e9d2b6d7091b46903c8cd7137f0cee0003fea4ca3ca127fa0b64e7470ed",
+      "durationSec": 1.29
+    },
+    "reverse-grip-bent-over-row": {
+      "file": "reverse-grip-bent-over-row.wav",
+      "phrase": "Start reverse-grip bent-over row.",
+      "seed": 74621,
+      "sha256": "2cbeb1c65d979458da768cd813c3487f22b14c3b85f0bf8f86f2b119bd25d851",
+      "durationSec": 1.665
+    },
+    "reverse-lunge": {
+      "file": "reverse-lunge.wav",
+      "phrase": "Start reverse lunge.",
+      "seed": 50956,
+      "sha256": "0387b3d202b036b70e437ecaaea47eeaa898042823605de3d49d4ef5a8028277",
+      "durationSec": 1.028
+    },
+    "reverse-lunge-curl": {
+      "file": "reverse-lunge-curl.wav",
+      "phrase": "Start reverse lunge and curl.",
+      "seed": 88233,
+      "sha256": "317c41d0938da5ae550357208d0b8349c31c78a323b13178a19db3c1f52a67ec",
+      "durationSec": 1.603
+    },
+    "reverse-lunge-hammer-curl": {
+      "file": "reverse-lunge-hammer-curl.wav",
+      "phrase": "Start reverse lunge and hammer curl.",
+      "seed": 5780,
+      "sha256": "7262483e53d7c3f2928394dfd3b5d490a92012543ff9bcceb249f12a49ac92d9",
+      "durationSec": 1.632
+    },
+    "reverse-lunge-to-knee-drive": {
+      "file": "reverse-lunge-to-knee-drive.wav",
+      "phrase": "Start reverse lunge to knee drive.",
+      "seed": 82725,
+      "sha256": "4a9a4f2b15b1aef14b9eab1330a43e5d8ae7dab6530a67eb34c52f7490923982",
+      "durationSec": 1.638
+    },
+    "reverse-to-front-lunge": {
+      "file": "reverse-to-front-lunge.wav",
+      "phrase": "Start reverse-to-front lunge.",
+      "seed": 20415,
+      "sha256": "bee85477b337d3c17bd5a9bc62f48153d1cbb6feb6e5aa7a1a213438ca42c668",
+      "durationSec": 1.526
+    },
+    "rolling-triceps-extension": {
+      "file": "rolling-triceps-extension.wav",
+      "phrase": "Start rolling triceps extension.",
+      "seed": 74792,
+      "sha256": "fc6128afffe974f826d696aed4dda5f7660f391ad588fe2e1c83904fe24fba8e",
+      "durationSec": 1.782
+    },
+    "romanian-deadlift": {
+      "file": "romanian-deadlift.wav",
+      "phrase": "Start romanian deadlift.",
+      "seed": 76408,
+      "sha256": "cd7ad9946c6c45983acf1f736838fad25c0ff428cff9b0425ce970cd719b8a85",
+      "durationSec": 1.408
+    },
+    "russian-twist": {
+      "file": "russian-twist.wav",
+      "phrase": "Start russian twist.",
+      "seed": 90763,
+      "sha256": "35f6258c540711ef7096b70da38c77206c8d19f86e6c04056a7332145d3c703e",
+      "durationSec": 1.117
+    },
+    "scissor-kicks": {
+      "file": "scissor-kicks.wav",
+      "phrase": "Start scissor kicks.",
+      "seed": 66280,
+      "sha256": "9c6553d47cb9cb514d720cdd1c1b402263e1ae6cc18b7479889bb9c10050b54e",
+      "durationSec": 1.167
+    },
+    "side-plank": {
+      "file": "side-plank.wav",
+      "phrase": "Start side plank.",
+      "seed": 49588,
+      "sha256": "aa4da6d4f4a674ac55d86b8841e0fecea91da3b399123b0b2c5789afc50be374",
+      "durationSec": 1.154
+    },
+    "side-v-ups": {
+      "file": "side-v-ups.wav",
+      "phrase": "Start side V-ups.",
+      "seed": 4544,
+      "sha256": "9835656c670fa2d5a4bc4e80d71f648377f944817212b399fde2412c05668bd7",
+      "durationSec": 1.226
+    },
+    "single-arm-overhead-triceps-extension": {
+      "file": "single-arm-overhead-triceps-extension.wav",
+      "phrase": "Start single-arm overhead triceps extension.",
+      "seed": 33627,
+      "sha256": "25d3edd0f020354470ef6bafb6c44a4317f7085c60a754453c2c7e5bc9f00f1f",
+      "durationSec": 2.431
+    },
+    "single-arm-row": {
+      "file": "single-arm-row.wav",
+      "phrase": "Start single-arm row.",
+      "seed": 4434,
+      "sha256": "13840fdae38af2b6402cbcc1238107c00d9ba043ace59278cef73d596ca918e1",
+      "durationSec": 1.258
+    },
+    "single-leg-glute-bridge": {
+      "file": "single-leg-glute-bridge.wav",
+      "phrase": "Start single-leg glute bridge.",
+      "seed": 5125,
+      "sha256": "d6ff6e52cf42af4fac06d32aae0c5ed524ebc0267b78da74c56d34aea0917f32",
+      "durationSec": 1.356
+    },
+    "single-leg-romanian-deadlift": {
+      "file": "single-leg-romanian-deadlift.wav",
+      "phrase": "Start single-leg romanian deadlift.",
+      "seed": 14577,
+      "sha256": "3352160044921b8f862c8f9e80f3b8451d2d6583ccda2a6cf19b4ee188183ac8",
+      "durationSec": 1.837
+    },
+    "sit-up-to-twist": {
+      "file": "sit-up-to-twist.wav",
+      "phrase": "Start sit-up to twist.",
+      "seed": 85518,
+      "sha256": "672a22bc07e50efcb07bfb2ab5cf6c45bf14ba6fd20d0facc1424653002a7e48",
+      "durationSec": 1.245
+    },
+    "skaters": {
+      "file": "skaters.wav",
+      "phrase": "Start skaters.",
+      "seed": 51908,
+      "sha256": "6ad6e5c2ba1380cbe707a8adfea56fdf74d5d635694df7e44b1f0645a2bf0beb",
+      "durationSec": 0.886
+    },
+    "skull-crusher": {
+      "file": "skull-crusher.wav",
+      "phrase": "Start skull crusher.",
+      "seed": 57927,
+      "sha256": "fb5937cfb545c7af2e6771687de2190e3c8c9af0f3b0d2e4c0738736af2f8aa1",
+      "durationSec": 1.165
+    },
+    "split-squat": {
+      "file": "split-squat.wav",
+      "phrase": "Start split squat.",
+      "seed": 12053,
+      "sha256": "da2c73b0c42d4ec6103e56a2125725017a9c203f5be28cbc17603734398d6de2",
+      "durationSec": 1.048
+    },
+    "squat-curl": {
+      "file": "squat-curl.wav",
+      "phrase": "Start squat to curl.",
+      "seed": 25717,
+      "sha256": "d9db286071798f58e4c735c88df0973707732e8127c1b4593516ab696fbdcdeb",
+      "durationSec": 1.233
+    },
+    "squat-jumps": {
+      "file": "squat-jumps.wav",
+      "phrase": "Start squat jumps.",
+      "seed": 80468,
+      "sha256": "e5ccacc379b662f44a6ea58844952e1baccf2271b144275b2a48ee7de0e6203b",
+      "durationSec": 1.103
+    },
+    "squat-pulses": {
+      "file": "squat-pulses.wav",
+      "phrase": "Start squat pulses.",
+      "seed": 99006,
+      "sha256": "da8d75c4ee31f8c79a4a6922616549dfb16a1ba97b173f40fb2622699d922061",
+      "durationSec": 1.116
+    },
+    "straight-arm-opposite-leg-cross-raise": {
+      "file": "straight-arm-opposite-leg-cross-raise.wav",
+      "phrase": "Start straight-arm opposite-leg cross raise.",
+      "seed": 14123,
+      "sha256": "384993614e7f4b7393f877e95ec400b6c7e1ca15e80dacdee2e3da8e1877cf58",
+      "durationSec": 2.263
+    },
+    "sumo-deadlift": {
+      "file": "sumo-deadlift.wav",
+      "phrase": "Start sumo deadlift.",
+      "seed": 67848,
+      "sha256": "51e0a2eaa13f5f5f486502a10a89c1114d1daf45b7aba7f685ffa7093e7bed5a",
+      "durationSec": 1.026
+    },
+    "sumo-squat": {
+      "file": "sumo-squat.wav",
+      "phrase": "Start sumo squat.",
+      "seed": 3775,
+      "sha256": "f528827c0bcd4dc54816e94e7731f065a8560d3348e6799171357a96cc83b550",
+      "durationSec": 1.05
+    },
+    "superman": {
+      "file": "superman.wav",
+      "phrase": "Start superman.",
+      "seed": 6984,
+      "sha256": "787130782b3a5a63705a4fb2271f09bcd70bc6de07f28f74e4c6b022a7dd8f79",
+      "durationSec": 0.991
+    },
+    "swimmers": {
+      "file": "swimmers.wav",
+      "phrase": "Start swimmers.",
+      "seed": 67769,
+      "sha256": "b7e501677f601e1c8d21212a9c29f2ebbf31b6e5cc0d1538c63d4ee0e3598902",
+      "durationSec": 0.914
+    },
+    "tate-press": {
+      "file": "tate-press.wav",
+      "phrase": "Start tate press.",
+      "seed": 49204,
+      "sha256": "087b9469cf9101d1fad3b74a9899ccfb54a3351f2db01f7fdff1260d7257b106",
+      "durationSec": 1.031
+    },
+    "thruster": {
+      "file": "thruster.wav",
+      "phrase": "Start squat to press.",
+      "seed": 5570,
+      "sha256": "c4b5070c173d7191b09ea3464a67fad6341d753758de7e4ae7c8114d6651ad68",
+      "durationSec": 1.256
+    },
+    "toe-touches-toe-tap-crunches": {
+      "file": "toe-touches-toe-tap-crunches.wav",
+      "phrase": "Start toe touches.",
+      "seed": 6984,
+      "sha256": "90f6408e247306210e0344249e312dab21df0f438d6675d6ed0f11237a558679",
+      "durationSec": 1.12
+    },
+    "triceps-kickback": {
+      "file": "triceps-kickback.wav",
+      "phrase": "Start triceps kickback.",
+      "seed": 10269,
+      "sha256": "41073f6a899754c0408010d29563b1a5f316618f1888c41c1954e2d3ab2ea626",
+      "durationSec": 1.291
+    },
+    "triceps-push-up": {
+      "file": "triceps-push-up.wav",
+      "phrase": "Start triceps push-up.",
+      "seed": 15334,
+      "sha256": "b6a2d87fac1c4cca0728a4b2ba87ea13742f0bfbb25ce09787c6a6fe14f849ea",
+      "durationSec": 1.252
+    },
+    "tripods": {
+      "file": "tripods.wav",
+      "phrase": "Start tripods.",
+      "seed": 97062,
+      "sha256": "cefde96ec2ee902b4299bdd7d11494cb6bd206693c57cf5c1817b23ab708652c",
+      "durationSec": 0.932
+    },
+    "upright-row": {
+      "file": "upright-row.wav",
+      "phrase": "Start upright row.",
+      "seed": 94017,
+      "sha256": "a74b6bab1926bf79765014a8db9c5aae7f2806dab67b5e324c9a4c8feea10fa1",
+      "durationSec": 0.946
+    },
+    "v-sit-biceps-hold": {
+      "file": "v-sit-biceps-hold.wav",
+      "phrase": "Start V-sit biceps hold.",
+      "seed": 55483,
+      "sha256": "027d7309cb79942083317072af573ee23b55a51fcbb63c402d75353b7daa1606",
+      "durationSec": 1.362
+    },
+    "v-ups": {
+      "file": "v-ups.wav",
+      "phrase": "Start V-ups.",
+      "seed": 66700,
+      "sha256": "df472ac43c709ad90957ad28398c3ca30251055288774eb831fbd0074e6de66f",
+      "durationSec": 0.786
+    },
+    "wall-sit": {
+      "file": "wall-sit.wav",
+      "phrase": "Start wall sit.",
+      "seed": 42939,
+      "sha256": "ad70faba0043c6fd8bd6f306643874022525612160be218bc17ed1638cc68b9f",
+      "durationSec": 0.829
+    },
+    "wall-sit-biceps-hold": {
+      "file": "wall-sit-biceps-hold.wav",
+      "phrase": "Start wall-sit biceps hold.",
+      "seed": 20671,
+      "sha256": "b0d88e82be6566c7e9f9246b032e62ef8f8a9663bac964cf3f4d6b00eed62012",
+      "durationSec": 1.461
+    },
+    "weighted-glute-bridge": {
+      "file": "weighted-glute-bridge.wav",
+      "phrase": "Start weighted glute bridge.",
+      "seed": 75095,
+      "sha256": "c5d5a682bdf88429aa4880d4cf4d992d6973b120d3440786edc393b3ea031e03",
+      "durationSec": 1.211
+    },
+    "wide-curl": {
+      "file": "wide-curl.wav",
+      "phrase": "Start wide curl.",
+      "seed": 19324,
+      "sha256": "fc19f6dd897a701f78c8b486ff8acf77a3fa683a9bfd9bcf005508e3f06030df",
+      "durationSec": 0.915
+    },
+    "wide-push-up": {
+      "file": "wide-push-up.wav",
+      "phrase": "Start wide push-up.",
+      "seed": 14858,
+      "sha256": "cf6914710f25804bd1e6e417b06a786489663e1ee229774ba54b77f8cc66ac3e",
+      "durationSec": 1.012
+    },
+    "wide-row": {
+      "file": "wide-row.wav",
+      "phrase": "Start wide row.",
+      "seed": 21828,
+      "sha256": "6887115cad0e884d2742997118528c38206d14d5bf947cac3c7b31fca23225ab",
+      "durationSec": 1.021
+    },
+    "windshield-wipers": {
+      "file": "windshield-wipers.wav",
+      "phrase": "Start windshield wipers.",
+      "seed": 47892,
+      "sha256": "2499f05e21fd9fe7509780681b9f71ec3448fef22e8c6f733506a0f61bd5d575",
+      "durationSec": 1.27
+    },
+    "zottman-curl": {
+      "file": "zottman-curl.wav",
+      "phrase": "Start zottman curl.",
+      "seed": 77182,
+      "sha256": "b6d59a9be8249420e2e1703f1d54c45d8abe5e06bd62374e631275f2e0a47d40",
+      "durationSec": 1.06
+    }
+  },
+  "model": {
+    "name": "Supertone/supertonic-3",
+    "revision": "3cadd1ee6394adea1bd021217a0e650ede09a323",
+    "style": "F2",
+    "speed": 1.03,
+    "rate": 24000,
+    "peak": 0.68,
+    "processing": "render() and encode() from reference/annie-timer/tools/render-countdown.py"
+  }
+}

@@ -89,6 +89,8 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await page.goto('/' + tv);
   await page.reload();
   await page.getByTestId('pl-start').click();
+  await expect(page.getByTestId('where')).toHaveText('Get ready');
+  await page.getByTestId('skip').click(); // Skip during the lead-in starts the first station now
   await expect(page.getByTestId('where')).toHaveText('Round 1 of 3 · Station 1 of 13');
   await page.clock.runFor(60_000);
   await expect(page.getByTestId('phase')).toHaveText('Switch');

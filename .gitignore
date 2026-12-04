@@ -9,3 +9,5 @@ private/
 .DS_Store
 test-results/
 playwright-report/
+__pycache__/
+*.pyc

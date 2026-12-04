@@ -29,7 +29,7 @@ test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) =>
   await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Back, Biceps & Legs');
   // The timeline is compile() output: the 4x2 runs 51:00 and swapping keeps the shape.
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('51:00');
-  await expect(page.locator('.tl-name').first()).toContainText('Forward Lunge');
+  await expect(page.locator('.tl-row.work .tl-name').first()).toContainText('Forward Lunge');
 
   await t.tap(page.getByTestId('publish'));
   await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();

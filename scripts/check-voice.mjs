@@ -15,6 +15,9 @@ const EXTRA = {
   // "That's halfway." 24 kHz mono 16-bit, 0.898 s. Added by Luke, Dec 2026.
   'thats-halfway.wav': 'e4a43334997b9ed10122054f5f5b2f113fe78e5477218b3c11ffa6861b393b46',
 };
+// "Start <name>." clips (tools/render-names.py). Each file must match its manifest entry, and the
+// manifest itself is pinned: after an approved re-render, update this hash in the same change.
+const NAMES_MANIFEST = '996f335a55afc04f8b62bf048e5a8f17bbef81e722c0e2aa33d22886744258af';
 const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
 
 let ok = true;
@@ -30,6 +33,19 @@ for (const [f, expected] of Object.entries(EXTRA)) {
   ok &&= good;
   console.log(`${good ? 'ok  ' : 'FAIL'} ${f} ${got}`);
 }
+const manifestPath = 'public/timer/names/manifest.json';
+const manifestHash = sha(manifestPath);
+const manifestOk = manifestHash === NAMES_MANIFEST;
+ok &&= manifestOk;
+console.log(`${manifestOk ? 'ok  ' : 'FAIL'} names/manifest.json ${manifestHash}`);
+const clips = JSON.parse(readFileSync(manifestPath, 'utf8')).clips;
+let bad = 0;
+for (const [id, c] of Object.entries(clips)) {
+  if (!c.file) continue;
+  if (sha(`public/timer/names/${c.file}`) !== c.sha256) { bad++; console.log(`FAIL names/${c.file} (${id}) differs from its manifest entry`); }
+}
+ok &&= bad === 0;
+console.log(`${bad ? 'FAIL' : 'ok  '} ${Object.keys(clips).length} name clips match their manifest`);
 if (!ok) {
   console.error('Approved audio differs. Do not edit, re-encode or replace files in public/timer/.');
   process.exit(1);

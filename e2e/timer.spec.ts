@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInAs } from './helpers';
+import { pastLeadIn, signInAs } from './helpers';
 
 // Timer on a real snapshot with a fake clock: work → rest → +30 → pause → skip → done.
 // The engine is deadline-based, so a single big jump must land on "done" (late-tick catch-up).
@@ -18,6 +18,11 @@ test('timer: work → rest → +30 → pause → skip → done', async ({ page }
   await expect(page.getByTestId('player')).toBeVisible();
   await expect(page.locator('.pl-first')).toContainText('Kettlebell High Pull');
   await page.getByTestId('pl-start').click();
+
+  // "Get ready": the count from 10 and the first move, before the workout's own time starts.
+  await expect(page.getByTestId('clock')).toHaveText('10');
+  await expect(page.getByTestId('move')).toHaveText('Kettlebell High Pull');
+  await pastLeadIn(page);
 
   const phase = page.getByTestId('phase');
   const clock = page.getByTestId('clock');

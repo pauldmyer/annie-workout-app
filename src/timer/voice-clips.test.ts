@@ -46,3 +46,55 @@ describe('named clips survive renames', () => {
     expect(workoutAssets(BASE, [], m, { [LEAD_IN_ID]: 'L' })[LEAD_IN_KEY]).toBe('L');
   });
 });
+
+// ── The real manifest (public/timer/names) and the real bank ──
+import { readFileSync } from 'node:fs';
+import { compile } from '../../shared/compile';
+import { blankFrom, CIRCUITS, exampleFrom } from '../../shared/templates';
+import type { Workout } from '../../shared/types';
+import { createTimer } from './engine';
+
+const MANIFEST = withBuiltins(JSON.parse(readFileSync(new URL('../../public/timer/names/manifest.json', import.meta.url), 'utf8')) as ClipManifest);
+const FILES = Object.fromEntries(Object.entries(MANIFEST.clips).filter(([, c]) => c.file).map(([id]) => [id, `audio:${id}`]));
+const byId = new Map(BANK.map((e) => [e.id, e]));
+
+describe('every exercise says its name', () => {
+  test('every bank exercise has a recorded "Start <name>." clip', () => {
+    const missing = BANK.filter((e) => !MANIFEST.clips[e.id]).map((e) => e.name);
+    expect(missing).toEqual([]);
+  });
+  test('block items and the lead-in have clips; rests keep the approved "Rest."', () => {
+    for (const name of ['Cardio', 'Run or Farmer Carry', 'Plank', 'Run']) expect(clipIdsFor([{ kind: 'work', name }], MANIFEST), name).not.toEqual([LEAD_IN_ID]);
+    expect(MANIFEST.clips[LEAD_IN_ID]?.phrase).toBe('Starting in.');
+    expect(TimerVoice.cuesFor('intervalEnd', { kind: 'rest', name: 'Break' }, workoutAssets(BASE, [], MANIFEST, FILES))).toEqual(['time', 'rest']);
+  });
+
+  const filled = (w: Workout) => { let n = 0; for (const s of w.sections) if (!s.moves.length) s.moves = Array.from({ length: s.slots ?? 3 }, () => ({ id: `m${n}`, exerciseId: BANK[n++ % BANK.length]!.id })); return w; };
+  const workouts: [string, Workout][] = [
+    ['4x2', filled(blankFrom('4x2'))], ['3x3', filled(blankFrom('3x3'))], ['Friday Circuit', filled(blankFrom('friday'))],
+    ['4x2 example', exampleFrom('4x2')!], ['3x3 example', exampleFrom('3x3')!], ...CIRCUITS.map((c) => [c.title, c.build()] as [string, Workout]),
+  ];
+
+  test.each(workouts)('%s: every work interval opens with its own name (first, after a rest, after a block, every station and round, after Skip)', (_, w) => {
+    const steps = compile(w, byId);
+    const assets = workoutAssets(BASE, steps, MANIFEST, FILES);
+    // Walk the timer through the whole workout, as the app does, checking every opening cue.
+    let t = 0;
+    const m = createTimer(steps, () => t, 3);
+    m.start();
+    const opening = (s: typeof steps[number]) => TimerVoice.cuesFor('intervalEnd', s, assets).filter((k) => k !== 'time')[0];
+    expect(TimerVoice.cuesFor('start', steps[0], assets)).toEqual([`start:${steps[0]!.name}`]); // the first exercise
+    for (let i = 1; i < steps.length; i++) {
+      t += steps[i - 1]!.seconds * 1000;
+      expect(m.tick()).toBe('intervalEnd');
+      const s = m.view().current!;
+      const key = opening(s);
+      if (s.kind === 'work' && !/^Stretch \d+$/.test(s.name)) {
+        expect(key, `${s.name} (${s.sectionName}, round ${s.round})`).toBe(`start:${s.name}`);
+        expect(assets[key!]).toMatch(/^audio:|^OTE$|^NS$|^HC$/);
+        // After Skip the same step opens the same way.
+        expect(TimerVoice.cuesFor('start', s, assets)).toEqual([`start:${s.name}`]);
+      }
+    }
+  });
+});
