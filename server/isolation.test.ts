@@ -94,6 +94,8 @@ describe('R3: a client cookie gets nothing from the Studio', () => {
     ['GET', '/api/publications'],
     ['POST', `/api/publications/${x.cls.id}/unpublish`, {}],
     ['POST', `/api/publications/${x.mayaPub.id}/unpublish`, {}],
+    ['POST', `/api/publications/${x.cls.id}/republish`, { audience: { type: 'class' }, date: '2026-12-09', idempotencyKey: 'client-repeat' }],
+    ['POST', `/api/publications/${x.mayaPub.id}/republish`, { audience: { type: 'person', clientId: x.jordan.id }, date: '2026-12-09', idempotencyKey: 'client-steal' }],
     ['GET', '/api/exercises'],
     ['PUT', '/api/exercises/curl', { id: 'curl', name: 'Hacked', aliases: [], groups: [], focus: '', equipment: [], cue: '', source: '' }],
     ['GET', '/api/clients'],
@@ -163,7 +165,7 @@ describe('R4: client payloads carry no drafts, roster or other people’s assign
       (await w.jordan.agent.get('/api/me')).text,
     ];
     for (const text of payloads) {
-      for (const secret of [w.draft.id, w.secretDraft.id, 'Secret draft', w.mayaPub.id, maya.id, maya.email, maya.name, 'workoutId', 'idempotencyKey', 'k-class']) {
+      for (const secret of [w.draft.id, w.secretDraft.id, 'Secret draft', w.mayaPub.id, maya.id, maya.email, maya.name, 'workoutId', 'idempotencyKey', 'k-class', '"source"', 'repeatOf']) {
         expect(text, secret).not.toContain(secret);
       }
     }

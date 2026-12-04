@@ -11,10 +11,10 @@ import { keys } from './db/keys';
 import type { RedisLike } from './db/redis';
 import { parseStored, Repo } from './db/repo';
 import { MemoryOutbox, type EmailSender } from './email';
-import { publishWorkout } from './publish';
+import { publishWorkout, republish } from './publish';
 import { CodeRecord, User } from './records';
 import { Session, Invite } from '../shared/schema';
-import { ensureBank, ensureTrainers, seedDemo } from './seed';
+import { ensureBank, ensurePastCards, ensureTrainers, seedDemo } from './seed';
 
 // Annie's Workout App API (docs/product-spec.md §API). One Hono app, mounted at /api.
 // Roles are enforced here and only here: the UI hiding a screen is a convenience, not a control.
@@ -62,7 +62,7 @@ const ProblemBody = z.object({
 });
 
 /** Strip what a client must never receive: the draft id and the idempotency key. */
-const publicView = ({ workoutId: _w, idempotencyKey: _k, ...p }: Publication): PublicPublication => p;
+const publicView = ({ workoutId: _w, idempotencyKey: _k, source: _s, repeatOf: _r, ...p }: Publication): PublicPublication => p;
 
 export function createApp(deps: Deps) {
   const { redis, email, now, config } = deps;
@@ -74,6 +74,7 @@ export function createApp(deps: Deps) {
   const setup = () => (ready ??= (async () => {
     await ensureBank(repo);
     await ensureTrainers(repo, config.trainerEmails, now());
+    if (config.seedPastCards) await ensurePastCards(repo);
   })().catch((e) => { ready = null; throw e; }));
 
   // Health check for Paul, uptime monitors and Claude sessions. No sign-in, no data, no setup:
@@ -309,6 +310,14 @@ export function createApp(deps: Deps) {
     const list = await repo.listPublications(keys.publications(), (d) => !from || d >= from);
     return c.json(list.sort((a, b) => a.date.localeCompare(b.date) || a.publishedAt.localeCompare(b.publishedAt)));
   });
+  /** "Publish again" from Past workouts: the same frozen workout, a new audience and day. */
+  app.post('/publications/:id/republish', trainerOnly, async (c) => {
+    const body = PublishBody.omit({ revision: true }).parse(await c.req.json());
+    const r = await republish(repo, now(), { ...body, publicationId: Id.parse(c.req.param('id')) });
+    if (!r.ok) return err(c, r.status, r.error);
+    return c.json(r.publication, r.created ? 201 : 200);
+  });
+
   /** Sets status only. The stored snapshot is never rewritten; running sessions keep theirs. */
   app.post('/publications/:id/unpublish', trainerOnly, async (c) => {
     const id = Id.parse(c.req.param('id'));

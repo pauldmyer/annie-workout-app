@@ -6,6 +6,7 @@ import { PublishPage } from './studio/Publish';
 import { BankPage } from './studio/Bank';
 import { ClientsPage } from './studio/Clients';
 import { ArtConcepts } from './studio/ArtConcepts';
+import { PastWorkout } from './studio/PastWorkout';
 import { ReportProblem } from './studio/ReportProblem';
 import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
@@ -155,6 +156,7 @@ export function App() {
     if (viewer.role !== 'trainer') page = <NotForClients />;
     else if (b === 'w' && c && route[3] === 'publish') page = <PublishPage id={c} />;
     else if (b === 'w' && c) page = <Editor id={c} />;
+    else if (b === 'past' && c) page = <PastWorkout id={c} />;
     else if (b === 'exercises') page = <StudioFrame active="/studio/exercises"><BankPage /></StudioFrame>;
     else if (b === 'clients') page = <StudioFrame active="/studio/clients"><ClientsPage /></StudioFrame>;
     else if (b === 'art') page = <StudioFrame active="/studio/exercises"><ArtConcepts /></StudioFrame>;

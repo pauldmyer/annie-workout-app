@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { pickRow, signInAs, tapCounter } from './helpers';
 
-// S1: copy circuit #01, swap two moves, preview, publish to the whole class. 9 taps.
-test('copy #01 → swap two → publish in 9 taps', async ({ page }) => {
+// S1: start from an example (card #01 in the 4x2), swap two moves, preview, publish to the whole class. 9 taps.
+test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) => {
   await signInAs(page, 'annie');
   const t = tapCounter();
 
-  await t.tap(page.getByTestId('copy-c01'));
+  await t.tap(page.getByTestId('example-4x2'));
   await expect(page.getByLabel('Workout title')).toHaveValue('Back, Biceps & Legs');
   const set1 = page.getByTestId('section-0');
   await expect(set1.getByTestId('move-row').first()).toContainText('Curtsy Lunge');
@@ -26,8 +26,8 @@ test('copy #01 → swap two → publish in 9 taps', async ({ page }) => {
 
   await t.tap(page.getByTestId('preview-publish'));
   await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Back, Biceps & Legs');
-  // The timeline is compile() output: card #01 runs 38:30 and swapping keeps the shape.
-  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('38:30');
+  // The timeline is compile() output: the 4x2 runs 51:00 and swapping keeps the shape.
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('51:00');
   await expect(page.locator('.tl-name').first()).toContainText('Goblet Squat');
 
   await t.tap(page.getByTestId('publish'));
@@ -42,7 +42,7 @@ test('copy #01 → swap two → publish in 9 taps', async ({ page }) => {
 // S2: picking several moves adds them in tap order; a chip removes one first.
 test('multi-pick adds moves in tap order', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByRole('button', { name: 'Blank' }).click();
+  await page.getByTestId('start-blank').click();
   await page.getByTestId('add-0').click();
   const dialog = page.getByRole('dialog', { name: 'Add to Set 1' });
   await expect(dialog).toBeVisible();
@@ -78,7 +78,7 @@ test('multi-pick adds moves in tap order', async ({ page }) => {
 // S4: one workout mixes section types; the total and the timeline follow compile().
 test('mixed section types update the total live', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByRole('button', { name: 'Blank' }).click();
+  await page.getByTestId('start-blank').click();
 
   const addTwo = async (si: number, names: string[]) => {
     await page.getByTestId(`add-${si}`).click();

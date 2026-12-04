@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
 import { compile, equipmentOf, fmt, fmtLong, groupsOf, roundText, total } from '../../shared/compile';
 import { uid } from '../../shared/templates';
-import type { Audience, Publication, Step } from '../../shared/types';
-import { dayLabel, localDate, nextClassDay, publish, setViewer, useStore } from '../store';
+import type { Publication, Step } from '../../shared/types';
+import { dayLabel, publish, setViewer, useStore } from '../store';
+import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
 import { hasNamedClip, recordedNames } from '../timer/voice';
 import { Icon } from '../ui/icons';
 
@@ -11,13 +12,9 @@ export function PublishPage({ id }: { id: string }) {
   const w = useStore((s) => s.workouts.find((x) => x.id === id));
   const bank = useStore((s) => s.bank);
   const clients = useStore((s) => s.clients);
-  const pubs = useStore((s) => s.publications);
   const byId = useMemo(() => new Map(bank.map((e) => [e.id, e])), [bank]);
-  const today = localDate();
-  const [audType, setAudType] = useState<'class' | 'person'>('class');
-  const [person, setPerson] = useState('');
-  const [date, setDate] = useState(nextClassDay(today));
-  const [note, setNote] = useState('');
+  const [choice, setChoice] = usePublishChoice();
+  const { audType, person, date, note } = choice;
   // One key per visit to this page: a double tap or a retry publishes once.
   const [idemKey] = useState(() => uid('idem'));
   const [done, setDone] = useState<Publication | null>(null);
@@ -27,11 +24,8 @@ export function PublishPage({ id }: { id: string }) {
 
   const steps = compile(w, byId);
   const secs = total(steps);
-  const joined = clients.filter((c) => c.status !== 'expired');
-  const audience: Audience | null = audType === 'class' ? { type: 'class' } : person ? { type: 'person', clientId: person } : null;
+  const audience = audienceOf(choice);
   const personName = clients.find((c) => c.id === person)?.name;
-  const who = audType === 'class' ? 'Whole class' : personName ?? 'one person';
-  const sameDay = pubs.find((p) => p.status === 'live' && p.audience.type === 'class' && p.date === date && p.workoutId !== w.id);
   const workNames = [...new Set(steps.filter((s) => s.kind === 'work').map((s) => s.name))];
   const named = workNames.filter(hasNamedClip);
 
@@ -70,32 +64,7 @@ export function PublishPage({ id }: { id: string }) {
           </div>
 
           <div className="card">
-            <h2 className="card-title">Who gets it</h2>
-            <div className="seg two" role="radiogroup" aria-label="Audience">
-              <button role="radio" aria-checked={audType === 'class'} className={audType === 'class' ? 'on' : ''} onClick={() => setAudType('class')}><Icon name="users" size={18} /><span>Whole class</span><small>{joined.length} people</small></button>
-              <button role="radio" aria-checked={audType === 'person'} className={audType === 'person' ? 'on' : ''} onClick={() => setAudType('person')}><Icon name="user" size={18} /><span>One person</span><small>Private</small></button>
-            </div>
-            {audType === 'person' && (
-              <label className="field"><span>Person</span>
-                <select value={person} onChange={(e) => setPerson(e.target.value)} data-testid="person-select">
-                  <option value="">Choose…</option>
-                  {joined.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === 'invited' ? ' (invited)' : ''}</option>)}
-                </select>
-              </label>
-            )}
-            {audType === 'person' && <p className="hint">Shows only to them, under “Just for you”. It doesn’t replace the class workout.</p>}
-
-            <h2 className="card-title">Which day</h2>
-            <div className="filter-row wrap">
-              <button className={'chip-btn' + (date === today ? ' on' : '')} onClick={() => setDate(today)}>{dayLabel(today)}</button>
-              <button className={'chip-btn' + (date === nextClassDay(today) ? ' on' : '')} onClick={() => setDate(nextClassDay(today))}>{dayLabel(nextClassDay(today))}</button>
-              <label className="chip-btn date"><Icon name="calendar" size={14} /><input type="date" value={date} min={today} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Pick a date" /></label>
-            </div>
-            {audType === 'class' && sameDay && <p className="warn-text small">“{sameDay.snapshot.title}” is already the class workout for this day. Both will show; unpublish one from Workouts if needed.</p>}
-
-            <label className="field"><span>Note to {audType === 'class' ? 'the class' : personName ?? 'them'} (optional)</span><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Grab a kettlebell today." /></label>
-
-            <p className="confirm-line" data-testid="confirm-line"><strong>{who}</strong> will see <strong>{w.title}</strong> for <strong>{dayLabel(date)}</strong>.</p>
+            <PublishChoice c={choice} set={setChoice} title={w.title} workoutId={w.id} />
             {error && <p className="warn-text" role="alert">{error}</p>}
             <button className="btn primary block-btn big" disabled={!audience || busy} onClick={async () => {
               setBusy(true); setError('');

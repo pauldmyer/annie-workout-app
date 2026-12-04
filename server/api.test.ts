@@ -4,6 +4,7 @@ import { compile } from '../shared/compile';
 import { localDate } from '../shared/dates';
 import { CIRCUITS } from '../shared/templates';
 import type { Publication, Workout } from '../shared/types';
+import { createApp } from './app';
 import { keys, PREFIX } from './db/keys';
 import { inviteAndJoin, makeServer, signIn, TRAINER_EMAIL, type Agent, type Server } from './test-kit';
 
@@ -238,3 +239,50 @@ describe('health and problem reports', () => {
     expect(r.body).toMatchObject({ at: s.now().toISOString(), screen: `#/studio/w/${draft.id}`, workoutId: draft.id, by: 'Annie' });
   });
 });
+
+describe('Past workouts', () => {
+  test('"Publish again" repeats the same frozen workout for a new audience and day, once per key', async () => {
+    const first = (await publish('k1')).body;
+    await annie.put(`/api/workouts/${draft.id}`, { ...draft, title: 'Edited since' }); // must not leak into the repeat
+    const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    const body = { audience: { type: 'person', clientId: maya.id }, date: '2026-12-12', idempotencyKey: 'again-1' };
+    const [a, b] = await Promise.all([annie.post(`/api/publications/${first.id}/republish`, body), annie.post(`/api/publications/${first.id}/republish`, body)]);
+    expect(a.body.id).toBe(b.body.id);
+    expect(a.body.id).not.toBe(first.id);
+    expect(a.body.snapshot).toEqual(first.snapshot);
+    expect(a.body.snapshot.title).toBe('Back, Biceps & Legs');
+    expect(a.body).toMatchObject({ version: first.version, date: '2026-12-12', repeatOf: first.id, audience: { type: 'person', clientId: maya.id } });
+    expect((await maya.agent.get('/api/today')).body.mine.map((p: Publication) => p.id)).toEqual([a.body.id]);
+  });
+
+  test('clients never receive the source workout', async () => {
+    const p = (await publish('k1')).body;
+    expect(p.source?.id).toBe(draft.id); // the trainer gets it, for "Edit a copy"
+    const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    const r = await maya.agent.get(`/api/publications/${p.id}`);
+    expect(r.text).not.toContain('"source"');
+    expect(r.text).not.toContain(draft.id);
+  });
+
+  test('Annie’s five card workouts are seeded once as past class workouts, two with approximate dates', async () => {
+    const seeded = makeServer({ seedPastCards: true });
+    const a = await signIn(seeded, TRAINER_EMAIL);
+    const pubs = (await a.get<Publication[]>('/api/publications')).body;
+    expect(pubs.map((p) => [p.date, p.snapshot.title, p.dateNote ?? ''])).toEqual([
+      ['2026-10-02', 'Back, Biceps & Legs', ''],
+      ['2026-10-15', 'Chest, Shoulders & Legs', 'mid-October 2026'],
+      ['2026-11-02', 'Lower Back, Triceps & Glutes', 'early November 2026'],
+      ['2026-11-15', 'Upper Back, Shoulders & Legs', ''],
+      ['2026-11-30', 'Upper Back, Biceps & Quads 3×3', ''],
+    ]);
+    expect(pubs.every((p) => p.audience.type === 'class' && p.source)).toBe(true);
+    expect(pubs[0]!.snapshot.totalSeconds).toBe(38 * 60 + 30); // as printed
+    const again = createAppAgain(seeded);
+    const res = await again.request('/api/publications', { headers: { cookie: a.cookie } });
+    expect(((await res.json()) as unknown[]).length).toBe(5); // not seeded twice
+  });
+});
+
+function createAppAgain(x: Server) {
+  return createApp({ redis: x.redis, email: x.outbox, now: x.now, config: x.config });
+}

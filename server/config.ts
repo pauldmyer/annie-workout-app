@@ -26,6 +26,8 @@ export interface Config {
   recentClassWorkouts: number;
   /** Open decision #13: how far back "Just for you" reaches, in days. */
   justForYouDaysBack: number;
+  /** Load Annie's five card workouts into Past workouts once (her real content; safe in production). */
+  seedPastCards: boolean;
 }
 
 export const DEFAULTS = {
@@ -38,6 +40,7 @@ export const DEFAULTS = {
   codeRequestWindowSeconds: 15 * 60,
   recentClassWorkouts: 5,
   justForYouDaysBack: 7,
+  seedPastCards: true,
 } satisfies Partial<Config>;
 
 const DEV_SECRET = 'dev-only-secret-not-for-production';

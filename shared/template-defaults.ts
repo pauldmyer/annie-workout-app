@@ -143,3 +143,10 @@ export const EXAMPLES: Partial<Record<TemplateId, { card: string; note: string; 
     coreFlag: '3 or 4 core exercises? The card prints 3; the 3x3 template has 4.',
   },
 };
+
+// ── Publishing ───────────────────────────────────────────────────────────────
+
+export const PUBLISH_DEFAULTS = {
+  /** The day Preview & publish starts on: 1 = tomorrow (weekends included). (pending Paul) */
+  daysAhead: 1,
+};

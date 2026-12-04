@@ -1,3 +1,4 @@
+import { compile, total } from './compile';
 import {
   BETWEEN_SETS, CLOSING_PLANK_AND_STRETCH, DEFAULT_REST_SECONDS, DEFAULT_WORK_SECONDS, EXAMPLES, FRIDAY_CIRCUIT, STRETCHES, TEMPLATES,
   type ItemDefault, type TemplateId,
@@ -192,4 +193,11 @@ export function blankWorkout(): Workout {
 }
 export function newSection(index: number): Section {
   return sec(`Set ${index + 1}`, 'circuit', 2, []);
+}
+
+/** A template's running time once its sets are filled to their move counts (for the Workouts home). */
+export function templateSeconds(id: TemplateId): number {
+  const w = blankFrom(id);
+  w.sections.forEach((s, i) => { s.moves = Array.from({ length: s.slots ?? 0 }, (_, k) => ({ id: `m${i}-${k}`, exerciseId: `slot-${i}-${k}` })); });
+  return total(compile(w, new Map()));
 }

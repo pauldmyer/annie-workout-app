@@ -57,9 +57,54 @@ export async function publishWorkout(repo: Repo, now: Date, input: PublishInput)
     idempotencyKey: input.idempotencyKey,
     status: 'live',
     snapshot,
+    source: w,
   };
   await repo.createPublication(publication);
   await repo.markPublished(w.id, { version, revision: w.revision });
+  return { ok: true, created: true, publication };
+}
+
+export interface RepublishInput {
+  publicationId: string;
+  audience: Audience;
+  date: string;
+  note?: string;
+  idempotencyKey: string;
+}
+
+/**
+ * "Publish again": a new publication of the same frozen workout (snapshot, version and source
+ * copied, never recompiled), for a new audience and day. Idempotent like publishing.
+ */
+export async function republish(repo: Repo, now: Date, input: RepublishInput): Promise<PublishResult> {
+  const idemKey = keys.idempotency(input.idempotencyKey);
+  const existing = await findExisting(repo, idemKey);
+  if (existing) return existing;
+  const from = await repo.getPublication(input.publicationId);
+  if (!from) return { ok: false, status: 404, error: 'Not found' };
+  if (input.audience.type === 'person') {
+    const person = await repo.getUser(input.audience.clientId);
+    if (!person || person.role !== 'client') return { ok: false, status: 400, error: 'That person is not on the roster.' };
+  }
+  const id = newId('pub');
+  if (!(await repo.redis.set(idemKey, id, { nx: true, ex: 30 * 24 * 3600 }))) {
+    return (await findExisting(repo, idemKey)) ?? { ok: false, status: 409, error: 'Already publishing. Try again in a moment.' };
+  }
+  const publication: Publication = {
+    id,
+    workoutId: from.workoutId,
+    version: from.version,
+    audience: input.audience,
+    date: input.date,
+    note: input.note,
+    publishedAt: now.toISOString(),
+    idempotencyKey: input.idempotencyKey,
+    status: 'live',
+    snapshot: from.snapshot,
+    source: from.source,
+    repeatOf: from.repeatOf ?? from.id,
+  };
+  await repo.createPublication(publication);
   return { ok: true, created: true, publication };
 }
 

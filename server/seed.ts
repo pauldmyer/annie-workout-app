@@ -1,6 +1,8 @@
 import { BANK } from '../shared/bank';
 import { addDays, localDate } from '../shared/dates';
+import { snapshotOf } from '../shared/compile';
 import { CIRCUITS } from '../shared/templates';
+import type { TemplateId } from '../shared/template-defaults';
 import type { Audience } from '../shared/types';
 import { newId } from './auth';
 import { keys } from './db/keys';
@@ -23,6 +25,42 @@ export async function ensureTrainers(repo: Repo, emails: string[], now: Date) {
       ...(u ?? { id: newId('u'), email, name: 'Annie', inMainClass: false, createdAt: now.toISOString() }),
       role: 'trainer',
       joinedAt: u?.joinedAt ?? now.toISOString(),
+    });
+  }
+}
+
+/**
+ * Annie's five card workouts as past class workouts, dated by the newsletters they were sent in.
+ * Production-safe and run once: they're her real workouts, published as printed (2:30 between
+ * sets). Two dates are approximate and say so.
+ */
+export const PAST_CARDS: { key: string; date: string; dateNote?: string; template: TemplateId }[] = [
+  { key: 'c01', date: '2026-10-02', template: '4x2' },
+  { key: 'c02', date: '2026-10-15', dateNote: 'mid-October 2026', template: '4x2' },
+  { key: 'lbtg', date: '2026-11-02', dateNote: 'early November 2026', template: '4x2' },
+  { key: 'ubsl', date: '2026-11-15', template: '4x2' },
+  { key: 'ubbq', date: '2026-11-30', template: '3x3' },
+];
+
+export async function ensurePastCards(repo: Repo) {
+  if (!(await repo.redis.set(keys.seeded('past-cards'), new Date().toISOString(), { nx: true }))) return;
+  const byId = new Map((await repo.listExercises()).map((e) => [e.id, e]));
+  for (const c of PAST_CARDS) {
+    const w = CIRCUITS.find((x) => x.key === c.key)!.build();
+    w.id = `card-${c.key}`;
+    w.template = c.template;
+    await repo.createPublication({
+      id: `pub_card-${c.key}`,
+      workoutId: w.id,
+      version: 1,
+      audience: { type: 'class' },
+      date: c.date,
+      dateNote: c.dateNote,
+      publishedAt: `${c.date}T12:00:00.000Z`,
+      idempotencyKey: `seed-card-${c.key}`,
+      status: 'live',
+      snapshot: snapshotOf(w, byId),
+      source: w,
     });
   }
 }

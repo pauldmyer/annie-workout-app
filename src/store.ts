@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Audience, Client, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
-import { localDate } from '../shared/dates';
+import { dayLabel, localDate } from '../shared/dates';
 import { api, ApiError, whenSignedOut } from './api';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -300,4 +300,31 @@ export async function reinvite(id: string): Promise<Client> {
 export function reportProblem(r: { note: string; screen: string; workoutId?: string; publicationId?: string; userAgent?: string; appVersion?: string }) {
   requireTrainer();
   return api<{ id: string; at: string }>('POST', '/api/problems', r);
+}
+
+// ── Past workouts ──
+
+/** "Publish again": the same frozen workout, a new audience and day. Idempotent on the key. */
+export async function republishPublication(pubId: string, audience: Audience, date: string, idempotencyKey: string, note?: string): Promise<Publication> {
+  requireTrainer();
+  const p = await api<Publication>('POST', `/api/publications/${encodeURIComponent(pubId)}/republish`, { audience, date, idempotencyKey, note });
+  mutate((d) => { if (!d.publications.some((x) => x.id === p.id)) d.publications.push(p); });
+  return p;
+}
+
+/** "Edit a copy": a new draft rebuilt from the workout as it was published. Returns its id. */
+export function editCopyOf(p: Pub): string | null {
+  requireTrainer();
+  const src = (p as Publication).source;
+  if (!src) return null;
+  const when = p.dateNote ?? dayLabel(p.date);
+  return createWorkout({
+    ...structuredClone(src),
+    id: `w_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+    revision: 0,
+    publishedVersion: 0,
+    dirty: true,
+    updatedAt: new Date().toISOString(),
+    origin: `Copied from “${p.snapshot.title}” (published ${when})`,
+  });
 }

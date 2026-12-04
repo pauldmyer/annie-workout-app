@@ -187,6 +187,8 @@ export const PublicPublication = z.object({
   /** Intended day, YYYY-MM-DD. */
   date: IsoDate,
   note: text(500).optional(),
+  /** For dates only known roughly, e.g. "mid-October 2026" (the seeded card workouts). */
+  dateNote: text(80).optional(),
   publishedAt: IsoDateTime,
   status: z.enum(['live', 'unpublished']),
   snapshot: Snapshot,
@@ -196,6 +198,10 @@ export const PublicPublication = z.object({
 export const Publication = PublicPublication.extend({
   workoutId: Id,
   idempotencyKey: z.string(),
+  /** The workout as it was published, so "Edit a copy" can rebuild it. Trainer only. */
+  source: Workout.optional(),
+  /** Set on "Publish again": the publication this one repeats. */
+  repeatOf: Id.optional(),
 });
 
 /** Annie's roster view of one person. */

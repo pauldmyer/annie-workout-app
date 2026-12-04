@@ -57,7 +57,7 @@ test('sign in with an emailed code, sign out', async ({ page }) => {
 // S11 (one device): drafts live on the server, not in this browser.
 test('draft edits autosave to the server and survive a reload', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('copy-c02').click();
+  await page.getByTestId('example-3x3').click();
   const title = page.getByLabel('Workout title');
   await title.fill('Chest day for Monday');
   await expect(page.getByTestId('save-status')).toHaveText('saved');
@@ -69,7 +69,7 @@ test('draft edits autosave to the server and survive a reload', async ({ page })
 
 test('Report a problem records the time, screen and workout', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('copy-c01').click();
+  await page.getByTestId('example-4x2').click();
   await expect(page.getByLabel('Workout title')).toHaveValue('Back, Biceps & Legs');
   const workoutId = /#\/studio\/w\/([^/]+)/.exec(page.url())![1]!;
   await page.getByTestId('report-problem').click();
@@ -88,6 +88,6 @@ test('Download a backup gives one JSON file with everything', async ({ page }) =
   expect(download.suggestedFilename()).toMatch(/^annie-workouts-\d{4}-\d{2}-\d{2}\.json$/);
   const data = JSON.parse(await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8'));
   expect(data.exercises.length).toBeGreaterThan(50);
-  expect(data.publications.length).toBe(3);
+  expect(data.publications.length).toBe(8); // 3 demo + Annie's 5 card workouts
   expect(data.clients.length).toBe(7);
 });

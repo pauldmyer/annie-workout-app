@@ -1,0 +1,58 @@
+import { useState } from 'react';
+import { addDays } from '../../shared/dates';
+import { PUBLISH_DEFAULTS } from '../../shared/template-defaults';
+import type { Audience } from '../../shared/types';
+import { dayLabel, localDate, useStore } from '../store';
+import { Icon } from '../ui/icons';
+
+// "Who gets it" and "Which day", shared by Preview & publish and Past workouts → Publish again.
+// The day defaults to tomorrow (weekends included); choices are Today, Tomorrow, or a date.
+
+export interface Choice { audType: 'class' | 'person'; person: string; date: string; note: string }
+
+export function usePublishChoice() {
+  return useState<Choice>(() => ({ audType: 'class', person: '', date: addDays(localDate(), PUBLISH_DEFAULTS.daysAhead), note: '' }));
+}
+export const audienceOf = (c: Choice): Audience | null => (c.audType === 'class' ? { type: 'class' } : c.person ? { type: 'person', clientId: c.person } : null);
+
+export function PublishChoice({ c, set, title, workoutId }: { c: Choice; set: (c: Choice) => void; title: string; workoutId?: string }) {
+  const clients = useStore((s) => s.clients);
+  const pubs = useStore((s) => s.publications);
+  const today = localDate();
+  const tomorrow = addDays(today, 1);
+  const joined = clients.filter((x) => x.status !== 'expired');
+  const personName = clients.find((x) => x.id === c.person)?.name;
+  const who = c.audType === 'class' ? 'Whole class' : personName ?? 'one person';
+  const sameDay = pubs.find((p) => p.status === 'live' && p.audience.type === 'class' && p.date === c.date && p.workoutId !== workoutId);
+  const up = (patch: Partial<Choice>) => set({ ...c, ...patch });
+  return (
+    <>
+      <h2 className="card-title">Who gets it</h2>
+      <div className="seg two" role="radiogroup" aria-label="Audience">
+        <button role="radio" aria-checked={c.audType === 'class'} className={c.audType === 'class' ? 'on' : ''} onClick={() => up({ audType: 'class' })}><Icon name="users" size={18} /><span>Whole class</span><small>{joined.length} people</small></button>
+        <button role="radio" aria-checked={c.audType === 'person'} className={c.audType === 'person' ? 'on' : ''} onClick={() => up({ audType: 'person' })}><Icon name="user" size={18} /><span>One person</span><small>Private</small></button>
+      </div>
+      {c.audType === 'person' && (
+        <label className="field"><span>Person</span>
+          <select value={c.person} onChange={(e) => up({ person: e.target.value })} data-testid="person-select">
+            <option value="">Choose…</option>
+            {joined.map((x) => <option key={x.id} value={x.id}>{x.name}{x.status === 'invited' ? ' (invited)' : ''}</option>)}
+          </select>
+        </label>
+      )}
+      {c.audType === 'person' && <p className="hint">Shows only to them, under “Just for you”. It doesn’t replace the class workout.</p>}
+
+      <h2 className="card-title">Which day</h2>
+      <div className="filter-row wrap" role="group" aria-label="Which day">
+        <button className={'chip-btn' + (c.date === today ? ' on' : '')} aria-pressed={c.date === today} onClick={() => up({ date: today })} data-testid="day-today">{dayLabel(today)}</button>
+        <button className={'chip-btn' + (c.date === tomorrow ? ' on' : '')} aria-pressed={c.date === tomorrow} onClick={() => up({ date: tomorrow })} data-testid="day-tomorrow">{dayLabel(tomorrow)}</button>
+        <label className={'chip-btn date' + (c.date !== today && c.date !== tomorrow ? ' on' : '')}><Icon name="calendar" size={14} /><input type="date" value={c.date} min={today} onChange={(e) => e.target.value && up({ date: e.target.value })} aria-label="Pick a date" data-testid="day-pick" /></label>
+      </div>
+      {c.audType === 'class' && sameDay && <p className="warn-text small">“{sameDay.snapshot.title}” is already the class workout for this day. Both will show; unpublish one from Workouts if needed.</p>}
+
+      <label className="field"><span>Note to {c.audType === 'class' ? 'the class' : personName ?? 'them'} (optional)</span><input value={c.note} onChange={(e) => up({ note: e.target.value })} placeholder="e.g. Grab a kettlebell today." /></label>
+
+      <p className="confirm-line" data-testid="confirm-line"><strong>{who}</strong> will see <strong>{title}</strong> for <strong>{dayLabel(c.date)}</strong>.</p>
+    </>
+  );
+}

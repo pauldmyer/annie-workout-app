@@ -15,7 +15,8 @@ export function makeServer(overrides: Partial<Config> = {}) {
   let t = T0;
   const redis = new MemoryRedis(() => t);
   const outbox = new MemoryOutbox();
-  const config = devConfig({ devTools: false, ...overrides });
+  // API tests start with no past card workouts unless a test asks for them.
+  const config = devConfig({ devTools: false, seedPastCards: false, ...overrides });
   const app = createApp({ redis, email: outbox, now: () => new Date(t), config });
   return {
     app, redis, outbox, config,
