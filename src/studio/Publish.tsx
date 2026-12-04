@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
 import { compile, equipmentOf, fmt, fmtLong, groupsOf, roundText, total } from '../../shared/compile';
 import { uid } from '../../shared/templates';
 import type { Publication, Step } from '../../shared/types';
 import { dayLabel, publish, setViewer, useStore } from '../store';
 import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
-import { hasNamedClip, recordedNames } from '../timer/voice';
+import { loadManifest } from '../timer/voice';
+import { clipIdFor, LEAD_IN_ID, withBuiltins, type ClipManifest } from '../timer/voice-clips';
 import { Icon } from '../ui/icons';
 
 export function PublishPage({ id }: { id: string }) {
@@ -26,8 +27,10 @@ export function PublishPage({ id }: { id: string }) {
   const secs = total(steps);
   const audience = audienceOf(choice);
   const personName = clients.find((c) => c.id === person)?.name;
-  const workNames = [...new Set(steps.filter((s) => s.kind === 'work').map((s) => s.name))];
-  const named = workNames.filter(hasNamedClip);
+  const manifest = useClipManifest();
+  const work = [...new Map(steps.filter((s) => s.kind === 'work').map((s) => [s.exerciseId ?? s.name, s])).values()];
+  const named = work.filter((s) => clipIdFor(s, manifest));
+  const unnamed = work.filter((s) => !clipIdFor(s, manifest)).map((s) => s.name);
 
   if (done) {
     return (
@@ -77,8 +80,9 @@ export function PublishPage({ id }: { id: string }) {
 
           <div className="card subtle">
             <h2 className="card-title">Voice</h2>
-            <p className="small">{named.length} of {workNames.length} moves have their own recorded “Start …” cue{named.length ? ` (${named.join(', ')})` : ''}. The rest open with the approved recorded “Start.” — never a browser voice.</p>
-            <p className="hint">Recorded names available: {recordedNames().join(', ') || '—'}. New names can be rendered in the same voice (docs/timing-rules.md §Voice).</p>
+            <p className="small" data-testid="voice-summary">{named.length} of {work.length} moves say their own name (“Start goblet squat.”).{unnamed.length ? ` These open with the recorded “Start.”: ${unnamed.join(', ')}.` : ''} Never a browser voice.</p>
+            {!manifest.clips[LEAD_IN_ID] && <p className="hint" data-testid="lead-in-missing">“Starting in.” isn’t recorded yet: the lead-in counts down without it.</p>}
+            <p className="hint">New names are recorded in the same voice with tools/render-names.py (docs/timing-rules.md §Voice).</p>
           </div>
         </section>
 
@@ -90,6 +94,13 @@ export function PublishPage({ id }: { id: string }) {
       <StudioFooter />
     </div>
   );
+}
+
+/** The name-clip manifest (with the built-in clips), loaded once. */
+function useClipManifest(): ClipManifest {
+  const [m, setM] = useState<ClipManifest>(() => withBuiltins(null));
+  useEffect(() => { let live = true; void loadManifest().then((x) => { if (live) setM(x); }); return () => { live = false; }; }, []);
+  return m;
 }
 
 export function Timeline({ steps }: { steps: Step[] }) {

@@ -11,12 +11,13 @@ test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) =>
   const set1 = page.getByTestId('section-0');
   await expect(set1.getByTestId('move-row').first()).toContainText('Curtsy Lunge');
 
-  // Swap 1: Curtsy Lunge → Goblet Squat (picker opens on Legs; single tap swaps).
+  // Swap 1: Curtsy Lunge → Forward Lunge (picker opens on its category, Lunge; single tap swaps).
   await t.tap(set1.getByTestId('move-row').nth(0));
   await t.tap(page.getByTestId('swap'));
   await expect(page.getByRole('dialog', { name: 'Swap Curtsy Lunge' })).toBeVisible();
-  await t.tap(pickRow(page, 'Goblet Squat'));
-  await expect(set1.getByTestId('move-row').nth(0)).toContainText('Goblet Squat');
+  await expect(page.getByRole('dialog').getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Lunge' })).toHaveClass(/on/);
+  await t.tap(pickRow(page, 'Forward Lunge'));
+  await expect(set1.getByTestId('move-row').nth(0)).toContainText('Forward Lunge');
 
   // Swap 2: Curl → Hammer Curl.
   await t.tap(set1.getByTestId('move-row').nth(2));
@@ -28,7 +29,7 @@ test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) =>
   await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Back, Biceps & Legs');
   // The timeline is compile() output: the 4x2 runs 51:00 and swapping keeps the shape.
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('51:00');
-  await expect(page.locator('.tl-name').first()).toContainText('Goblet Squat');
+  await expect(page.locator('.tl-name').first()).toContainText('Forward Lunge');
 
   await t.tap(page.getByTestId('publish'));
   await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
@@ -50,28 +51,29 @@ test('multi-pick adds moves in tap order', async ({ page }) => {
   // Search covers names, aliases, muscle groups and shorthand.
   const search = dialog.getByLabel('Search exercises');
   await search.fill('rdl');
-  await expect(dialog.getByTestId('pick-row')).toHaveCount(1);
-  await expect(dialog.getByTestId('pick-row')).toContainText('Romanian Deadlift');
+  await expect(dialog.getByTestId('pick-row').first().locator('strong')).toHaveText('Romanian Deadlift'); // best match first
+  await search.fill('hamstrings'); // muscles from Annie's sheet are searchable
+  await expect(dialog.getByTestId('pick-row').filter({ hasText: 'Good Morning' })).toHaveCount(1);
   await search.fill('renegade');
   await expect(dialog.getByTestId('pick-row').first()).toContainText('Plank Row');
   await search.fill('zzzz');
   await expect(dialog.getByText('No moves match.')).toBeVisible();
   await search.fill('');
 
-  for (const name of ['Plank Row', 'Deadlift', 'Arnold Press']) {
+  for (const name of ['Plank Row (Renegade Row)', 'Deadlift', 'Arnold Press']) {
     await pickRow(dialog, name).click();
   }
   const strip = dialog.getByLabel('Selected, in order');
-  await expect(strip.locator('.picked-chip')).toHaveText(['1Plank Row', '2Deadlift', '3Arnold Press']);
+  await expect(strip.locator('.picked-chip')).toHaveText(['1Plank Row (Renegade Row)', '2Deadlift', '3Arnold Press']);
 
   await strip.getByRole('button', { name: 'Remove Deadlift' }).click();
-  await expect(strip.locator('.picked-chip')).toHaveText(['1Plank Row', '2Arnold Press']);
+  await expect(strip.locator('.picked-chip')).toHaveText(['1Plank Row (Renegade Row)', '2Arnold Press']);
 
   await page.getByTestId('add-picked').click();
   await expect(page.getByTestId('add-picked')).toBeHidden();
   const rows = page.getByTestId('section-0').getByTestId('move-row');
   await expect(rows).toHaveCount(2);
-  await expect(rows.nth(0)).toContainText('Plank Row');
+  await expect(rows.nth(0)).toContainText('Plank Row (Renegade Row)');
   await expect(rows.nth(1)).toContainText('Arnold Press');
 });
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { EQUIPMENT, GROUPS, searchBank } from '../../shared/bank';
+import { CATEGORIES, EQUIPMENT, GROUPS, searchBank } from '../../shared/bank';
 import { uid } from '../../shared/templates';
-import type { Equipment, Exercise, Group } from '../../shared/types';
+import type { Category, Equipment, Exercise, Group } from '../../shared/types';
 import { saveExercise, useStore } from '../store';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
@@ -14,7 +14,8 @@ import { Sheet } from '../ui/Sheet';
 export function Picker({ open, onClose, onPick, swapFor, already, sectionName }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; already: string[]; sectionName: string }) {
   const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
   const [q, setQ] = useState('');
-  const [group, setGroup] = useState<Group | 'all'>(swapFor?.groups[0] ?? 'all');
+  // Swap opens on the swapped move's category; search still looks through everything.
+  const [group, setGroup] = useState<Category | 'all'>(swapFor?.category ?? 'all');
   const [equip, setEquip] = useState<Equipment | 'all'>('all');
   const [picked, setPicked] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
@@ -22,7 +23,7 @@ export function Picker({ open, onClose, onPick, swapFor, already, sectionName }:
 
   const results = useMemo(() => {
     // A search looks through everything; the suggested group only frames browsing (as in Setwise).
-    const scoped = bank.filter((e) => (q.trim() || group === 'all' || e.groups.includes(group)) && (equip === 'all' || e.equipment.includes(equip)));
+    const scoped = bank.filter((e) => (q.trim() || group === 'all' || e.category === group) && (equip === 'all' || e.equipment.includes(equip)));
     return searchBank(scoped, q);
   }, [bank, q, group, equip]);
 
@@ -67,13 +68,13 @@ export function Picker({ open, onClose, onPick, swapFor, already, sectionName }:
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Annie’s moves, muscles, equipment" aria-label="Search exercises" />
         {q && <button className="icon-btn subtle" aria-label="Clear search" onClick={() => setQ('')}><Icon name="x" size={16} /></button>}
       </div>
-      <div className="filter-row" role="group" aria-label="Muscle group">
+      <div className="filter-row" role="group" aria-label="Category">
         <button className={'chip-btn' + (group === 'all' ? ' on' : '')} onClick={() => setGroup('all')}>All</button>
-        {GROUPS.map((g) => <button key={g} className={'chip-btn' + (group === g ? ' on' : '')} onClick={() => setGroup(g)}>{g}</button>)}
+        {CATEGORIES.filter((c) => bank.some((e) => e.category === c)).map((g) => <button key={g} className={'chip-btn' + (group === g ? ' on' : '')} onClick={() => setGroup(g)}>{g}</button>)}
       </div>
       <div className="filter-row" role="group" aria-label="Equipment">
         <button className={'chip-btn small' + (equip === 'all' ? ' on' : '')} onClick={() => setEquip('all')}>Any equipment</button>
-        {EQUIPMENT.map((g) => <button key={g} className={'chip-btn small' + (equip === g ? ' on' : '')} onClick={() => setEquip(g)}>{g}</button>)}
+        {EQUIPMENT.filter((q) => bank.some((e) => e.equipment.includes(q))).map((g) => <button key={g} className={'chip-btn small' + (equip === g ? ' on' : '')} onClick={() => setEquip(g)}>{g}</button>)}
         <button className="chip-btn small accent" onClick={() => setCreating(true)}><Icon name="plus" size={14} /> New move</button>
       </div>
       {!swapping && <p className="hint">Tap moves to select them — they’re added in the order you tap.</p>}
@@ -109,6 +110,7 @@ export function Picker({ open, onClose, onPick, swapFor, already, sectionName }:
 export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: { initialName?: string; onSaved: (e: Exercise) => void; onCancel: () => void; existing?: Exercise }) {
   const [name, setName] = useState(existing?.name ?? initialName);
   const [groups, setGroups] = useState<Group[]>(existing?.groups ?? []);
+  const [category, setCategory] = useState<Category | undefined>(existing?.category);
   const [equipment, setEquipment] = useState<Equipment[]>(existing?.equipment ?? ['Dumbbells']);
   const [cue, setCue] = useState(existing?.cue ?? '');
   const [aliases, setAliases] = useState(existing?.aliases.join(', ') ?? '');
@@ -117,14 +119,14 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
   const [demo, setDemo] = useState(existing?.demoUrl ?? '');
   const [toBank, setToBank] = useState(true);
   const demoOk = !demo || /^https:\/\/\S+$/i.test(demo.trim());
-  const ok = name.trim().length > 1 && groups.length > 0 && demoOk;
+  const ok = name.trim().length > 1 && !!category && groups.length > 0 && demoOk;
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
     <form className="form" onSubmit={(ev) => {
       ev.preventDefault();
       if (!ok) return;
       const e: Exercise = {
-        id: existing?.id ?? uid('ex'), name: name.trim(), aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean), groups, focus: existing?.focus ?? groups.join(' + '), equipment,
+        ...existing, id: existing?.id ?? uid('ex'), name: name.trim(), aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean), groups, category, focus: existing?.focus ?? groups.join(' + '), equipment,
         cue: cue.trim(), easier: easier.trim() || undefined, harder: harder.trim() || undefined, demoUrl: demo.trim() || undefined,
         source: existing?.source ?? 'Added by Annie in the app', custom: existing ? existing.custom : true, oneOff: existing ? existing.oneOff : !toBank, artReview: existing?.artReview, sides: existing?.sides, switchNote: existing?.switchNote,
       };
@@ -133,6 +135,7 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
     }}>
       <label className="field"><span>Name (Annie’s name for it)</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plank Row" autoFocus /></label>
       <label className="field"><span>Other names people search for</span><input value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="e.g. Renegade Row" /></label>
+      <fieldset className="field"><legend>Category</legend><div className="filter-row wrap" role="radiogroup" aria-label="Category">{CATEGORIES.map((c) => <button type="button" role="radio" aria-checked={category === c} key={c} className={'chip-btn' + (category === c ? ' on' : '')} onClick={() => setCategory(c)}>{c}</button>)}</div></fieldset>
       <fieldset className="field"><legend>Muscle groups</legend><div className="filter-row wrap">{GROUPS.map((g) => <button type="button" key={g} className={'chip-btn' + (groups.includes(g) ? ' on' : '')} onClick={() => setGroups(toggle(groups, g))}>{g}</button>)}</div></fieldset>
       <fieldset className="field"><legend>Equipment</legend><div className="filter-row wrap">{EQUIPMENT.map((g) => <button type="button" key={g} className={'chip-btn' + (equipment.includes(g) ? ' on' : '')} onClick={() => setEquipment(toggle(equipment, g))}>{g}</button>)}</div></fieldset>
       <label className="field"><span>Coaching cue (one line)</span><input value={cue} onChange={(e) => setCue(e.target.value)} placeholder="e.g. Plank on the dumbbells, row without rocking." /></label>

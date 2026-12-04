@@ -93,12 +93,17 @@ export const CARD_BANK: Exercise[] = [
  * fills for card exercises (only fields that were empty). Stored in ./bank-imported.json.
  */
 export const ImportedBank = z.object({
+  /** Where the bank came from, e.g. "Annie Exercise Library (spreadsheet)". */
+  source: z.string().optional(),
+  /** True once Annie's spreadsheet is imported: `exercises` IS the whole bank (cards matched in). */
+  replaceCards: z.boolean().optional(),
   exercises: z.array(ExerciseSchema),
   fills: z.record(z.string(), ExerciseSchema.partial()),
 });
 export type ImportedBank = z.infer<typeof ImportedBank>;
 
 export function applyImport(cards: Exercise[], imp: ImportedBank): Exercise[] {
+  if (imp.replaceCards) return imp.exercises.map((e) => (imp.fills[e.id] ? { ...e, ...imp.fills[e.id] } : e));
   const merged = cards.map((e) => {
     const f = imp.fills[e.id];
     return f ? { ...e, ...f, aliases: [...new Set([...e.aliases, ...(f.aliases ?? [])])] } : e;
@@ -110,9 +115,11 @@ export function applyImport(cards: Exercise[], imp: ImportedBank): Exercise[] {
 export const BANK: Exercise[] = applyImport(CARD_BANK, ImportedBank.parse(imported));
 
 export const GROUPS = ['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Chest', 'Shoulders', 'Core'] as const;
-export const EQUIPMENT = ['Dumbbells', 'Kettlebell', 'Mat', 'Bodyweight', 'Wall'] as const;
+export const EQUIPMENT = ['Dumbbells', 'Kettlebell', 'Bench', 'Bodyweight', 'Mat', 'Wall'] as const;
+/** Annie's categories (her spreadsheet's order): the bank's and picker's main filter. */
+export { CATEGORIES } from './schema';
 
-/** Search Annie's bank: every word must match name, alias, focus, group or equipment. Name matches rank first. */
+/** Search Annie's bank: every word must match name, alias, focus, category, muscles, group or equipment. Name matches rank first. */
 export function searchBank(list: Exercise[], query: string): Exercise[] {
   const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const short: Record<string, string> = { db: 'dumbbells', kb: 'kettlebell', rdl: 'romanian deadlift', abs: 'core', tris: 'triceps', bis: 'biceps', shoulder: 'shoulders', glute: 'glutes', quads: 'legs', quad: 'legs', hamstrings: 'legs', delts: 'shoulders', ohp: 'overhead press', renegade: 'renegade' };
@@ -121,7 +128,7 @@ export function searchBank(list: Exercise[], query: string): Exercise[] {
   const scored: [Exercise, number][] = [];
   for (const e of list) {
     const name = norm([e.name, ...e.aliases].join(' '));
-    const all = norm([name, e.focus, ...e.groups, ...e.equipment].join(' '));
+    const all = norm([name, e.focus, e.category ?? '', e.primaryMuscle ?? '', ...(e.secondaryMuscles ?? []), ...e.groups, ...e.equipment].join(' '));
     const compact = all.replace(/ /g, '');
     let score = 0;
     let ok = true;

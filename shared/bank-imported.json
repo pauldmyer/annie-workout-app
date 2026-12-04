@@ -1,4 +1,2774 @@
 {
-  "exercises": [],
+  "source": "Annie Exercise Library (spreadsheet)",
+  "replaceCards": true,
+  "exercises": [
+    {
+      "id": "goblet-squat",
+      "name": "Goblet Squat",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Legs",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "DB at the chest, sit straight down, chest tall.",
+      "easier": "Bodyweight squat to a chair or bench",
+      "harder": "Heavier DB with a 3-second lower, or add a pulse at the bottom",
+      "source": "Card #02 Chest, Shoulders & Legs; Card: Upper Back, Shoulders & Legs (Nov 2026); Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "goblet squat"
+    },
+    {
+      "id": "narrow-squat",
+      "name": "Narrow Squat",
+      "aliases": [],
+      "groups": [
+        "Legs"
+      ],
+      "focus": "Legs",
+      "equipment": [
+        "Dumbbells",
+        "Bodyweight"
+      ],
+      "equipmentEither": true,
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "cue": "Feet close together, sit straight down; more quad.",
+      "easier": "Bodyweight only, squat to a chair",
+      "harder": "Hold heavier DBs, or pause 2 seconds at the bottom",
+      "source": "Paul's questionnaire (example set); Annie's Exercise Library (spreadsheet)",
+      "spoken": "narrow squat"
+    },
+    {
+      "id": "sumo-squat",
+      "name": "Sumo Squat",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Legs"
+      ],
+      "focus": "Legs",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Inner thigh",
+        "Quads"
+      ],
+      "cue": "Wide stance, toes out, sit straight down.",
+      "easier": "Bodyweight, shorter range of motion",
+      "harder": "Heavier DB, or add a pulse at the bottom",
+      "source": "Card #02 Chest, Shoulders & Legs; Card: Lower Back, Triceps & Glutes (Nov 2026); Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "sumo squat"
+    },
+    {
+      "id": "front-racked-squat",
+      "name": "Front-Racked Squat",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Core"
+      ],
+      "focus": "Quads + Core",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "cue": "DBs at the shoulders, upright torso, sit down.",
+      "easier": "Lighter DBs, or a single DB goblet hold",
+      "harder": "Heavier DBs with a 3-second lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "front-racked squat"
+    },
+    {
+      "id": "squat-pulses",
+      "name": "Squat Pulses",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Quads + Glutes",
+      "equipment": [
+        "Bodyweight",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Hold the bottom of a squat and pulse small and fast.",
+      "easier": "Bodyweight, pulse higher (not as deep)",
+      "harder": "Hold DBs and stay low the whole time",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "squat pulses"
+    },
+    {
+      "id": "squat-jumps",
+      "name": "Squat Jumps",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Quads + Glutes + Conditioning",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes",
+        "Conditioning"
+      ],
+      "cue": "Explode up; step it out low-impact if needed.",
+      "easier": "Squat and rise to the toes, no jump",
+      "harder": "Hold light DBs, or jump higher and land softly",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "squat jumps"
+    },
+    {
+      "id": "bodyweight-squat",
+      "name": "Bodyweight Squat",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Quads + Glutes",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Sit straight down, chest tall, drive through the heels.",
+      "easier": "Squat to a chair or bench",
+      "harder": "Add a jump, or a 3-second lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "bodyweight squat"
+    },
+    {
+      "id": "wall-sit",
+      "name": "Wall Sit",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Core"
+      ],
+      "focus": "Quads + Core",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "cue": "Hold a 90-degree seated position against the wall.",
+      "easier": "Sit higher on the wall (less than 90 degrees)",
+      "harder": "Hold a DB on the lap, or lift one foot",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "wall sit"
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "Reverse Lunge",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Legs · alternating",
+      "equipment": [
+        "Dumbbells",
+        "Bodyweight"
+      ],
+      "equipmentEither": true,
+      "category": "Lunge",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Long step back, front knee over the toe; alternate.",
+      "easier": "Bodyweight, hold a wall or chair for balance",
+      "harder": "Heavier DBs, or add a pulse at the bottom",
+      "sides": "alternating",
+      "source": "Card #02 Chest, Shoulders & Legs; Card: Lower Back, Triceps & Glutes (Nov 2026); Card: Upper Back, Shoulders & Legs (Nov 2026); Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "reverse lunge"
+    },
+    {
+      "id": "forward-lunge",
+      "name": "Forward Lunge",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Quads + Glutes",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Lunge",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Step forward, sink to 90 degrees, drive back up.",
+      "easier": "Do a reverse lunge instead (easier on the knees)",
+      "harder": "Heavier DBs, or add a pulse at the bottom",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "forward lunge"
+    },
+    {
+      "id": "curtsy-lunge",
+      "name": "Curtsy Lunge",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Legs"
+      ],
+      "focus": "Legs · alternating",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Lunge",
+      "primaryMuscle": "Glutes (medius)",
+      "secondaryMuscles": [
+        "Quads"
+      ],
+      "cue": "Cross behind, drop down, drive up; alternate.",
+      "easier": "Bodyweight, hold a chair, shorter step",
+      "harder": "Heavier DBs, or add a lateral lunge between reps",
+      "sides": "alternating",
+      "source": "Card #01 Back, Biceps & Legs; Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "curtsy lunge"
+    },
+    {
+      "id": "lateral-lunge",
+      "name": "Lateral Lunge",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Legs"
+      ],
+      "focus": "Glutes + Adductors + Quads",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Lunge",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Adductors",
+        "Quads"
+      ],
+      "cue": "Step wide, sit into one hip, push back to center.",
+      "easier": "Bodyweight, shorter step, shallower sit",
+      "harder": "Hold a heavier DB at the chest",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "lateral lunge"
+    },
+    {
+      "id": "split-squat",
+      "name": "Split Squat",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Legs · switch each round",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Lunge",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Rear foot planted, drop straight down; switch each round.",
+      "easier": "Bodyweight, hold a wall or chair",
+      "harder": "Heavier DBs with a 3-second lower",
+      "sides": "switch-each-round",
+      "source": "Card #01 Back, Biceps & Legs; Card #02 Chest, Shoulders & Legs; Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "split squat"
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Bulgarian Split Squat",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Quads + Glutes",
+      "equipment": [
+        "Dumbbells",
+        "Bench"
+      ],
+      "category": "Lunge",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Rear foot elevated, drop straight down.",
+      "easier": "Rear foot on the floor (regular split squat)",
+      "harder": "Heavier DBs, or add a pulse at the bottom",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "bulgarian split squat"
+    },
+    {
+      "id": "reverse-lunge-to-knee-drive",
+      "name": "Reverse Lunge to Knee Drive",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Quads + Glutes + Balance",
+      "equipment": [
+        "Dumbbells",
+        "Bodyweight"
+      ],
+      "equipmentEither": true,
+      "category": "Lunge",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes",
+        "Balance"
+      ],
+      "cue": "Step back to a lunge, then drive the knee up and balance.",
+      "easier": "Bodyweight, tap the toe down instead of balancing",
+      "harder": "Hold DBs, or hop on the knee drive",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "reverse lunge to knee drive"
+    },
+    {
+      "id": "reverse-to-front-lunge",
+      "name": "Reverse-to-Front Lunge",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Legs"
+      ],
+      "focus": "Glutes + Quads",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Lunge",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Quads"
+      ],
+      "cue": "Reverse lunge then front lunge, same leg; switch at 22s.",
+      "easier": "Bodyweight, hold a chair for balance",
+      "harder": "Heavier DBs, no foot tap between lunges",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "reverse-to-front lunge"
+    },
+    {
+      "id": "romanian-deadlift",
+      "name": "Romanian Deadlift",
+      "aliases": [
+        "RDL"
+      ],
+      "groups": [
+        "Legs",
+        "Glutes",
+        "Back"
+      ],
+      "focus": "Legs · hamstrings/glutes",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Hinge",
+      "primaryMuscle": "Hamstrings",
+      "secondaryMuscles": [
+        "Glutes",
+        "Lower back"
+      ],
+      "cue": "Soft knees, push the hips back, flat back.",
+      "easier": "Lighter DBs, shorter range (to the knees)",
+      "harder": "Heavier DBs with a 3-second lower",
+      "source": "Card #02 Chest, Shoulders & Legs; Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "romanian deadlift"
+    },
+    {
+      "id": "single-leg-romanian-deadlift",
+      "name": "Single-Leg Romanian Deadlift",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Hamstrings + Glutes + Balance",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Hinge",
+      "primaryMuscle": "Hamstrings",
+      "secondaryMuscles": [
+        "Glutes",
+        "Balance"
+      ],
+      "cue": "Hinge over one leg, flat back; switch each round.",
+      "easier": "Kickstand stance (back toe down), or hold a chair",
+      "harder": "Heavier DB, no toe tap between reps",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "single-leg romanian deadlift"
+    },
+    {
+      "id": "deadlift",
+      "name": "Deadlift",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Legs",
+        "Back"
+      ],
+      "focus": "Legs · posterior chain",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Hinge",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Lower back"
+      ],
+      "cue": "Flat back, push the hips back, stand tall.",
+      "easier": "Lighter DBs, shorter range of motion",
+      "harder": "Heavier DBs, or pause at the bottom",
+      "source": "Card #01 Back, Biceps & Legs; Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "deadlift"
+    },
+    {
+      "id": "sumo-deadlift",
+      "name": "Sumo Deadlift",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Back",
+        "Legs"
+      ],
+      "focus": "Glutes + Lower back + Hamstrings",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Hinge",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Lower back",
+        "Hamstrings"
+      ],
+      "cue": "Wide stance, flat back, drive through the heels to stand.",
+      "easier": "Lighter DB, shorter range of motion",
+      "harder": "Heavier DB with a 3-second lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "sumo deadlift"
+    },
+    {
+      "id": "good-morning",
+      "name": "Good Morning",
+      "aliases": [],
+      "groups": [
+        "Back",
+        "Legs"
+      ],
+      "focus": "Lower back + hamstrings",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Hinge",
+      "primaryMuscle": "Lower back",
+      "secondaryMuscles": [
+        "Hamstrings"
+      ],
+      "cue": "DB on the shoulders, hinge back, flat back.",
+      "easier": "Bodyweight, hands behind the head",
+      "harder": "Heavier DB with a slow lower",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "good morning"
+    },
+    {
+      "id": "kettlebell-swing",
+      "name": "Kettlebell Swing",
+      "aliases": [
+        "KB swing"
+      ],
+      "groups": [
+        "Glutes",
+        "Back",
+        "Legs"
+      ],
+      "focus": "Legs · posterior chain",
+      "equipment": [
+        "Kettlebell",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Hinge",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Lower back",
+        "Hamstrings"
+      ],
+      "cue": "Hinge at the hips, snap the glutes to swing to eye level.",
+      "easier": "Lighter bell, swing to hip height",
+      "harder": "Heavier bell, or single-arm swings",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "kettlebell swing"
+    },
+    {
+      "id": "weighted-glute-bridge",
+      "name": "Weighted Glute Bridge",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Legs"
+      ],
+      "focus": "Glutes + Hamstrings",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Glutes",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Hamstrings"
+      ],
+      "cue": "Weight on the hips, drive through the heels, squeeze at the top.",
+      "easier": "Bodyweight only",
+      "harder": "Heavier DB with a 3-second hold at the top",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "weighted glute bridge"
+    },
+    {
+      "id": "glute-bridge-hip-taps",
+      "name": "Glute Bridge Taps (wt on hip)",
+      "aliases": [
+        "Glute Bridge Taps",
+        "wt on hip",
+        "Glute Bridge Hip Taps (wt on hip)",
+        "Glute bridge taps",
+        "Hip taps"
+      ],
+      "groups": [
+        "Glutes"
+      ],
+      "focus": "Glutes",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Glutes",
+      "primaryMuscle": "Glutes",
+      "cue": "Hold the bridge, tap the hips down and drive back up.",
+      "easier": "Bodyweight only",
+      "harder": "Heavier DB, or feet closer together",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "glute bridge taps"
+    },
+    {
+      "id": "glute-bridge-march",
+      "name": "Glute Bridge March",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Core"
+      ],
+      "focus": "Glutes + Core",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Glutes",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "cue": "Hold a bridge, march the knees up one at a time.",
+      "easier": "Hold the bridge without marching",
+      "harder": "Weight on the hips, or a slow 2-second march",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "glute bridge march"
+    },
+    {
+      "id": "single-leg-glute-bridge",
+      "name": "Single-Leg Glute Bridge",
+      "aliases": [],
+      "groups": [
+        "Glutes",
+        "Legs"
+      ],
+      "focus": "Glutes + Hamstrings",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Glutes",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Hamstrings"
+      ],
+      "cue": "Keep the hips level, drive through the heel; switch each round.",
+      "easier": "Two-leg bridge, or keep the free foot lightly on the floor",
+      "harder": "DB on the hip, or a 2-second hold at the top",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "single-leg glute bridge"
+    },
+    {
+      "id": "frog-pump",
+      "name": "Frog Pump",
+      "aliases": [],
+      "groups": [
+        "Glutes"
+      ],
+      "focus": "Glutes",
+      "equipment": [
+        "Bodyweight",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Glutes",
+      "primaryMuscle": "Glutes",
+      "cue": "Heels together, knees wide, pump the hips up and squeeze.",
+      "easier": "Bodyweight, smaller range",
+      "harder": "Heavier DB on the hips, pause at the top",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "frog pump"
+    },
+    {
+      "id": "fire-hydrant",
+      "name": "Fire Hydrant",
+      "aliases": [],
+      "groups": [
+        "Glutes"
+      ],
+      "focus": "Glutes (medius)",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Glutes",
+      "primaryMuscle": "Glutes (medius)",
+      "cue": "On all fours, lift the knee out to the side; switch at 22s.",
+      "easier": "Smaller lift, slower pace",
+      "harder": "Add a light DB behind the knee, or pulse at the top",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "fire hydrant"
+    },
+    {
+      "id": "donkey-kick-glute-kickback",
+      "name": "Donkey Kick / Glute Kickback",
+      "aliases": [
+        "Donkey Kick",
+        "Glute Kickback"
+      ],
+      "groups": [
+        "Glutes"
+      ],
+      "focus": "Glutes",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Glutes",
+      "primaryMuscle": "Glutes",
+      "cue": "On all fours, kick the heel to the ceiling; switch at 22s.",
+      "easier": "Smaller range, slower pace",
+      "harder": "Light DB behind the knee, or pulse at the top",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "donkey kicks"
+    },
+    {
+      "id": "dumbbell-floor-press",
+      "name": "Dumbbell Floor Chest Press",
+      "aliases": [
+        "Dumbbell Floor Press",
+        "Floor press"
+      ],
+      "groups": [
+        "Chest",
+        "Triceps"
+      ],
+      "focus": "Chest",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Triceps"
+      ],
+      "cue": "Press from the mat; the floor caps the elbow drop.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or do it in a glute bridge",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "dumbbell floor chest press"
+    },
+    {
+      "id": "dumbbell-floor-fly",
+      "name": "Dumbbell Floor Chest Fly",
+      "aliases": [
+        "Dumbbell Floor Fly",
+        "Floor fly"
+      ],
+      "groups": [
+        "Chest"
+      ],
+      "focus": "Chest",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "cue": "Soft elbows, open wide, squeeze back together.",
+      "easier": "Lighter DBs, bend the elbows more",
+      "harder": "Heavier DBs with a 3-second lower",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "dumbbell floor chest fly"
+    },
+    {
+      "id": "alternating-floor-chest-press",
+      "name": "Alternating Floor Chest Press",
+      "aliases": [],
+      "groups": [
+        "Chest",
+        "Triceps",
+        "Core"
+      ],
+      "focus": "Chest + Triceps + Core",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Triceps",
+        "Core"
+      ],
+      "cue": "On the mat, press one arm at a time.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or hold a glute bridge",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "alternating floor chest press"
+    },
+    {
+      "id": "dumbbell-squeeze-press",
+      "name": "Dumbbell Squeeze Press",
+      "aliases": [],
+      "groups": [
+        "Chest",
+        "Triceps"
+      ],
+      "focus": "Chest + Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Triceps"
+      ],
+      "cue": "Press two DBs together over the chest, squeeze hard.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or pause and squeeze at the top",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "dumbbell squeeze press"
+    },
+    {
+      "id": "glute-bridge-floor-chest-press",
+      "name": "Glute Bridge Floor Chest Press",
+      "aliases": [],
+      "groups": [
+        "Chest",
+        "Glutes"
+      ],
+      "focus": "Chest + Glutes",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Hold a glute bridge, press the DBs from the mat.",
+      "easier": "Hips down on the mat (regular floor press)",
+      "harder": "Heavier DBs, or single-leg bridge",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "glute bridge floor chest press"
+    },
+    {
+      "id": "push-up",
+      "name": "Push-Up",
+      "aliases": [
+        "Pushup"
+      ],
+      "groups": [
+        "Chest",
+        "Triceps",
+        "Core"
+      ],
+      "focus": "Chest · knees to scale",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Triceps",
+        "Core"
+      ],
+      "cue": "Straight line from hips to shoulders; knees down to scale.",
+      "easier": "Knees down, or hands on a bench or wall",
+      "harder": "Slow 3-second lower, or feet elevated",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "push-up"
+    },
+    {
+      "id": "wide-push-up",
+      "name": "Wide Push-Up",
+      "aliases": [],
+      "groups": [
+        "Chest"
+      ],
+      "focus": "Chest",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "cue": "Hands wider than the shoulders; knees down to scale.",
+      "easier": "Knees down, or hands on a bench",
+      "harder": "Slow 3-second lower, or feet elevated",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "wide push-up"
+    },
+    {
+      "id": "dumbbell-overhead-press",
+      "name": "Dumbbell Overhead Press",
+      "aliases": [
+        "Shoulder press",
+        "OHP"
+      ],
+      "groups": [
+        "Shoulders",
+        "Triceps"
+      ],
+      "focus": "Shoulders",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Shoulders",
+      "primaryMuscle": "Shoulders",
+      "secondaryMuscles": [
+        "Triceps"
+      ],
+      "cue": "Ribs down, press overhead, don't arch the low back.",
+      "easier": "Lighter DBs, or press one arm at a time",
+      "harder": "Heavier DBs, or stand on one leg",
+      "source": "Card #02 Chest, Shoulders & Legs; Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "dumbbell overhead press"
+    },
+    {
+      "id": "push-press",
+      "name": "Push Press",
+      "aliases": [],
+      "groups": [
+        "Shoulders",
+        "Legs",
+        "Triceps"
+      ],
+      "focus": "Shoulders + Legs + Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Shoulders",
+      "primaryMuscle": "Shoulders",
+      "secondaryMuscles": [
+        "Legs",
+        "Triceps"
+      ],
+      "cue": "Small dip in the knees, then drive the DBs overhead.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or slow 3-second lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "push press"
+    },
+    {
+      "id": "lateral-raise",
+      "name": "Lateral Raise",
+      "aliases": [
+        "Side raise"
+      ],
+      "groups": [
+        "Shoulders"
+      ],
+      "focus": "Shoulders",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Shoulders",
+      "primaryMuscle": "Shoulders",
+      "cue": "Lead with the elbows, go lighter than you think.",
+      "easier": "Lighter DBs, or bend the elbows",
+      "harder": "Heavier DBs, or a 2-second hold at the top",
+      "source": "Card #02 Chest, Shoulders & Legs; Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "lateral raise"
+    },
+    {
+      "id": "front-raise",
+      "name": "Front Raise",
+      "aliases": [],
+      "groups": [
+        "Shoulders"
+      ],
+      "focus": "Shoulders",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Shoulders",
+      "primaryMuscle": "Shoulders",
+      "cue": "Raise the DBs to eye level, lower slow and controlled.",
+      "easier": "Lighter DBs, or one arm at a time",
+      "harder": "Heavier DBs, or a 2-second hold at the top",
+      "source": "Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "front raise"
+    },
+    {
+      "id": "arnold-press",
+      "name": "Arnold Press",
+      "aliases": [],
+      "groups": [
+        "Shoulders",
+        "Triceps"
+      ],
+      "focus": "Shoulders · go light",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Shoulders",
+      "primaryMuscle": "Shoulders",
+      "secondaryMuscles": [
+        "Triceps"
+      ],
+      "cue": "Rotate the palms as you press up; go light.",
+      "easier": "Lighter DBs, seated",
+      "harder": "Heavier DBs, standing",
+      "source": "Card #02 Chest, Shoulders & Legs; Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "arnold press"
+    },
+    {
+      "id": "upright-row",
+      "name": "Upright Row",
+      "aliases": [],
+      "groups": [
+        "Shoulders",
+        "Back"
+      ],
+      "focus": "Shoulders + Traps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Shoulders",
+      "primaryMuscle": "Shoulders",
+      "secondaryMuscles": [
+        "Traps"
+      ],
+      "cue": "Pull the DBs up to the chest, lead with the elbows.",
+      "easier": "Lighter DBs, pull only to the ribs",
+      "harder": "Heavier DBs with a slow lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "upright row"
+    },
+    {
+      "id": "pike-push-up",
+      "name": "Pike Push-Up",
+      "aliases": [],
+      "groups": [
+        "Shoulders",
+        "Triceps"
+      ],
+      "focus": "Shoulders + Triceps",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Shoulders",
+      "primaryMuscle": "Shoulders",
+      "secondaryMuscles": [
+        "Triceps"
+      ],
+      "cue": "Hips high in an inverted V, lower the head toward the floor.",
+      "easier": "Hands on a bench, smaller range",
+      "harder": "Feet on a bench",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "pike push-up"
+    },
+    {
+      "id": "bent-over-row",
+      "name": "Bent-Over Row",
+      "aliases": [
+        "DB row"
+      ],
+      "groups": [
+        "Back",
+        "Biceps"
+      ],
+      "focus": "Back",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Back",
+      "secondaryMuscles": [
+        "Biceps"
+      ],
+      "cue": "Hinge to ~45 degrees, pull to the hip, squeeze.",
+      "easier": "Lighter DBs, or brace a hand on a bench (single-arm)",
+      "harder": "Heavier DBs, or a 2-second squeeze at the top",
+      "source": "Card #01 Back, Biceps & Legs; Card: Lower Back, Triceps & Glutes (Nov 2026); Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "bent-over row"
+    },
+    {
+      "id": "reverse-grip-bent-over-row",
+      "name": "Reverse-Grip Bent-Over Row",
+      "aliases": [
+        "Underhand row"
+      ],
+      "groups": [
+        "Back",
+        "Biceps"
+      ],
+      "focus": "Back + Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Back",
+      "secondaryMuscles": [
+        "Biceps"
+      ],
+      "cue": "Underhand grip, pull to the hip, squeeze.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or a 2-second squeeze at the top",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "reverse-grip bent-over row"
+    },
+    {
+      "id": "single-arm-row",
+      "name": "Single-Arm Row",
+      "aliases": [],
+      "groups": [
+        "Back",
+        "Biceps"
+      ],
+      "focus": "Back + Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Back",
+      "secondaryMuscles": [
+        "Biceps"
+      ],
+      "cue": "Brace on your knee, row one arm; switch at 22s.",
+      "easier": "Lighter DB, hand on a bench for support",
+      "harder": "Heavier DB with a slow 3-second lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "single-arm row"
+    },
+    {
+      "id": "lunge-stance-single-arm-row",
+      "name": "Lunge-Stance Single-Arm Row",
+      "aliases": [
+        "Staggered row"
+      ],
+      "groups": [
+        "Back",
+        "Core",
+        "Biceps"
+      ],
+      "focus": "Back · switch at 22s",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Back",
+      "secondaryMuscles": [
+        "Core",
+        "Biceps"
+      ],
+      "cue": "Staggered stance, row one arm, resist the twist.",
+      "easier": "Lighter DB, hand on the front knee",
+      "harder": "Heavier DB, or pulse in the lunge",
+      "sides": "switch-midway",
+      "switchNote": "switch at 22s",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "lunge-stance single-arm row"
+    },
+    {
+      "id": "wide-row",
+      "name": "Wide Row (pull to the chest)",
+      "aliases": [
+        "Wide Row",
+        "pull to the chest",
+        "Wide row"
+      ],
+      "groups": [
+        "Back",
+        "Shoulders"
+      ],
+      "focus": "Upper back",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Upper back",
+      "secondaryMuscles": [
+        "Rear delts"
+      ],
+      "cue": "Elbows flared, pull high to the ribs, squeeze.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or a 2-second squeeze at the top",
+      "source": "Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "wide row"
+    },
+    {
+      "id": "gorilla-row",
+      "name": "Gorilla Row",
+      "aliases": [],
+      "groups": [
+        "Back"
+      ],
+      "focus": "Back + lower-back hinge",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Back",
+      "secondaryMuscles": [
+        "Lower back"
+      ],
+      "cue": "Hinge over two DBs, row one arm at a time.",
+      "easier": "Lighter DBs, smaller range",
+      "harder": "Heavier DBs, or row both and hold",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "gorilla row"
+    },
+    {
+      "id": "plank-row",
+      "name": "Plank Row (Renegade Row)",
+      "aliases": [
+        "Plank Row",
+        "Renegade Row",
+        "Renegade / Plank Row"
+      ],
+      "groups": [
+        "Back",
+        "Core"
+      ],
+      "focus": "Upper back + core",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Back",
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "cue": "Plank on the dumbbells, row without rocking the hips.",
+      "easier": "Knees down, or just hold the plank on the DBs",
+      "harder": "Heavier DBs, or add a push-up between rows",
+      "source": "Card #01 Back, Biceps & Legs (as \"Renegade / Plank Row\"); Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "plank row"
+    },
+    {
+      "id": "bent-over-reverse-fly",
+      "name": "Bent-Over Reverse Fly",
+      "aliases": [
+        "Rear delt fly"
+      ],
+      "groups": [
+        "Back",
+        "Shoulders"
+      ],
+      "focus": "Rear delts / upper back",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Rear delts",
+      "secondaryMuscles": [
+        "Upper back"
+      ],
+      "cue": "Soft elbows, lead with the elbows, squeeze.",
+      "easier": "Lighter DBs, or seated and leaning forward",
+      "harder": "Heavier DBs, or a 2-second hold at the top",
+      "source": "Card #01 Back, Biceps & Legs; Card: Upper Back, Shoulders & Legs (Nov 2026); Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "bent-over reverse fly"
+    },
+    {
+      "id": "prone-cobra",
+      "name": "Prone Cobra",
+      "aliases": [],
+      "groups": [
+        "Back"
+      ],
+      "focus": "Upper back / posture",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Upper back",
+      "secondaryMuscles": [
+        "Posture"
+      ],
+      "cue": "Lift the chest, sweep the arms back, squeeze.",
+      "easier": "Smaller lift, hands by the hips",
+      "harder": "Hold light DBs, or hold the top longer",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "prone cobra"
+    },
+    {
+      "id": "superman",
+      "name": "Superman",
+      "aliases": [],
+      "groups": [
+        "Back"
+      ],
+      "focus": "Lower back",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Lower back",
+      "cue": "Lift arms and legs, squeeze; go easy on the neck.",
+      "easier": "Lift arms only, then legs only",
+      "harder": "Hold the top 3 seconds each rep",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "superman"
+    },
+    {
+      "id": "swimmers",
+      "name": "Swimmers",
+      "aliases": [],
+      "groups": [
+        "Back"
+      ],
+      "focus": "Lower back",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Lower back",
+      "cue": "Lie face down, flutter opposite arm and leg.",
+      "easier": "Slower pace, smaller lift",
+      "harder": "Faster pace, keep everything off the floor",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "swimmers"
+    },
+    {
+      "id": "glute-bridge-straight-arm-pullover",
+      "name": "Glute Bridge Straight-Arm Pullover",
+      "aliases": [
+        "Bridge pullover"
+      ],
+      "groups": [
+        "Back",
+        "Glutes",
+        "Core"
+      ],
+      "focus": "Upper back + glutes",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Back",
+      "primaryMuscle": "Upper back",
+      "secondaryMuscles": [
+        "Glutes",
+        "Core"
+      ],
+      "cue": "Hold a glute bridge; sweep straight arms overhead and back.",
+      "easier": "Hips down on the mat, lighter DB",
+      "harder": "Heavier DB, or single-leg bridge",
+      "source": "Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "glute bridge straight-arm pullover"
+    },
+    {
+      "id": "curl",
+      "name": "Curl",
+      "aliases": [
+        "Bicep curl",
+        "Biceps curl"
+      ],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "cue": "Elbows pinned to your sides, slow and controlled, no swinging.",
+      "easier": "Lighter DBs, or alternate arms",
+      "harder": "Heavier DBs with a 3-second lower",
+      "source": "Card #01 Back, Biceps & Legs; Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "curl"
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Hammer Curl",
+      "aliases": [],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "secondaryMuscles": [
+        "Forearms"
+      ],
+      "cue": "Neutral grip, elbows pinned, no swinging.",
+      "easier": "Lighter DBs, or alternate arms",
+      "harder": "Heavier DBs with a 3-second lower",
+      "source": "Paul's questionnaire (example set); Annie's Exercise Library (spreadsheet)",
+      "spoken": "hammer curl"
+    },
+    {
+      "id": "alternating-cross-body-curl",
+      "name": "Alternating Cross-Body Curl",
+      "aliases": [
+        "Cross-body curl"
+      ],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "secondaryMuscles": [
+        "Forearms"
+      ],
+      "cue": "Curl one DB across toward the opposite shoulder, alternate.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or both arms together",
+      "sides": "alternating",
+      "source": "Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "alternating cross-body curl"
+    },
+    {
+      "id": "incline-seated-curl",
+      "name": "Incline / Seated Curl",
+      "aliases": [
+        "Incline",
+        "Seated Curl"
+      ],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "cue": "Lean back, arms behind the body for a bigger stretch.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs with a 3-second lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "incline curl"
+    },
+    {
+      "id": "concentration-curl",
+      "name": "Concentration Curl",
+      "aliases": [],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "cue": "Brace the elbow on the thigh, squeeze at the top.",
+      "easier": "Lighter DB",
+      "harder": "Heavier DB, or hold at the top 2 seconds",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "concentration curl"
+    },
+    {
+      "id": "lunge-stance-concentration-curl",
+      "name": "Lunge-Stance Concentration Curl",
+      "aliases": [],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "cue": "Split stance, brace the elbow on the thigh, curl.",
+      "easier": "Lighter DB, or seated",
+      "harder": "Heavier DB, or pulse in the lunge",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "lunge-stance concentration curl"
+    },
+    {
+      "id": "21-curls",
+      "name": "21 Curls",
+      "aliases": [
+        "Twenty-ones"
+      ],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "cue": "7 bottom-half, 7 top-half, 7 full; go light.",
+      "easier": "Lighter DBs, or 5-5-5 instead of 7-7-7",
+      "harder": "Heavier DBs, or 10-10-10",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "twenty-one curls"
+    },
+    {
+      "id": "zottman-curl",
+      "name": "Zottman Curl",
+      "aliases": [],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps + Forearms",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "secondaryMuscles": [
+        "Forearms"
+      ],
+      "cue": "Curl palms up, rotate at the top, lower slow palms down.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs with a slower lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "zottman curl"
+    },
+    {
+      "id": "wide-curl",
+      "name": "Wide Curl",
+      "aliases": [],
+      "groups": [
+        "Biceps"
+      ],
+      "focus": "Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Biceps",
+      "primaryMuscle": "Biceps",
+      "cue": "Hands wider than the shoulders, elbows pinned; inner biceps.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs with a 3-second lower",
+      "source": "Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "wide curl"
+    },
+    {
+      "id": "overhead-tricep-extensions",
+      "name": "Overhead Triceps Extension",
+      "aliases": [
+        "Overhead Tricep Extensions"
+      ],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "cue": "One heavy DB in both hands or two medium; elbows tight.",
+      "easier": "Lighter DB, or seated",
+      "harder": "Heavier DB with a slow lower",
+      "source": "Paul's questionnaire (example set); Annie's Exercise Library (spreadsheet)",
+      "spoken": "overhead triceps extension"
+    },
+    {
+      "id": "single-arm-overhead-triceps-extension",
+      "name": "Single-Arm Overhead Triceps Extension",
+      "aliases": [],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "cue": "Elbow tight and pointing up, extend overhead; switch at 22s.",
+      "easier": "Lighter DB, support the elbow with the other hand",
+      "harder": "Heavier DB, or pause at the bottom",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "single-arm overhead triceps extension"
+    },
+    {
+      "id": "triceps-kickback",
+      "name": "Triceps Kickback",
+      "aliases": [
+        "Kickback"
+      ],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "cue": "Hinge over, upper arm still, extend fully.",
+      "easier": "Lighter DBs, or one arm at a time with a hand on a bench",
+      "harder": "Heavier DBs, or a 2-second hold at the top",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "triceps kickback"
+    },
+    {
+      "id": "skull-crusher",
+      "name": "Skull Crusher",
+      "aliases": [],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "cue": "Lying down, lower the DBs toward the forehead, elbows still.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or do it in a glute bridge",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "skull crusher"
+    },
+    {
+      "id": "close-grip-floor-press",
+      "name": "Close-Grip Floor Press",
+      "aliases": [],
+      "groups": [
+        "Triceps",
+        "Chest"
+      ],
+      "focus": "Triceps + Chest",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "secondaryMuscles": [
+        "Chest"
+      ],
+      "cue": "Dumbbells narrow, press from the mat.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs, or pause just above the mat",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "close-grip floor press"
+    },
+    {
+      "id": "tate-press",
+      "name": "Tate Press",
+      "aliases": [],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "cue": "Lying down, elbows flared, lower the DBs toward the chest, press up.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs with a slow lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "tate press"
+    },
+    {
+      "id": "rolling-triceps-extension",
+      "name": "Rolling Triceps Extension",
+      "aliases": [],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "cue": "Lying down, roll the DBs back past your head, then extend up.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs with a slow lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "rolling triceps extension"
+    },
+    {
+      "id": "jm-press",
+      "name": "JM Press",
+      "aliases": [],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "cue": "On the mat, lower toward the chin with elbows forward, press up.",
+      "easier": "Lighter DBs",
+      "harder": "Heavier DBs with a slow lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "J M press"
+    },
+    {
+      "id": "glute-bridge-skull-crusher",
+      "name": "Glute Bridge Skull Crusher",
+      "aliases": [],
+      "groups": [
+        "Triceps",
+        "Glutes"
+      ],
+      "focus": "Triceps + glutes",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Hold the bridge up, lower the DBs to the forehead, press up.",
+      "easier": "Hips down on the mat (regular skull crusher)",
+      "harder": "Heavier DBs, or single-leg bridge",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "glute bridge skull crusher"
+    },
+    {
+      "id": "triceps-push-up",
+      "name": "Triceps Push-Up",
+      "aliases": [],
+      "groups": [
+        "Triceps",
+        "Chest"
+      ],
+      "focus": "Triceps · knees to scale",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "secondaryMuscles": [
+        "Chest"
+      ],
+      "cue": "Elbows tucked straight back, hands under the chest; knees to scale.",
+      "easier": "Knees down, or hands on a bench or wall",
+      "harder": "Slow 3-second lower",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "triceps push-up"
+    },
+    {
+      "id": "diamond-close-grip-push-up",
+      "name": "Diamond / Close-Grip Push-Up",
+      "aliases": [
+        "Diamond",
+        "Close-Grip Push-Up"
+      ],
+      "groups": [
+        "Triceps",
+        "Chest"
+      ],
+      "focus": "Triceps + Chest",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "secondaryMuscles": [
+        "Chest"
+      ],
+      "cue": "Hands close, elbows tucked tight; knees to scale.",
+      "easier": "Knees down, or hands on a bench",
+      "harder": "Slow 3-second lower, or feet elevated",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "diamond push-up"
+    },
+    {
+      "id": "overhead-press-to-triceps-extension",
+      "name": "Overhead Press to Triceps Extension",
+      "aliases": [],
+      "groups": [
+        "Shoulders",
+        "Triceps"
+      ],
+      "focus": "Shoulders + Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Shoulders",
+      "secondaryMuscles": [
+        "Triceps"
+      ],
+      "cue": "Press overhead, then lower into a triceps extension.",
+      "easier": "Lighter DBs, seated",
+      "harder": "Heavier DBs",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "overhead press to triceps extension"
+    },
+    {
+      "id": "squat-curl",
+      "name": "Squat to Curl",
+      "aliases": [
+        "Squat - Curl",
+        "Squat curl"
+      ],
+      "groups": [
+        "Legs",
+        "Biceps"
+      ],
+      "focus": "Legs + Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Biceps"
+      ],
+      "cue": "Squat holding the DBs, curl at the top of each rep.",
+      "easier": "Lighter DBs, squat to a chair",
+      "harder": "Heavier DBs, or pause at the bottom of the squat",
+      "source": "Paul's questionnaire (example set); Annie's Exercise Library (spreadsheet)",
+      "spoken": "squat to curl"
+    },
+    {
+      "id": "reverse-lunge-hammer-curl",
+      "name": "Reverse Lunge + Hammer Curl",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Biceps"
+      ],
+      "focus": "Legs + Biceps · alt",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Biceps"
+      ],
+      "cue": "Step back, curl with palms facing in as you drive up; alternate.",
+      "easier": "Lighter DBs, hold a chair for balance",
+      "harder": "Heavier DBs, or add a knee drive",
+      "sides": "alternating",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "reverse lunge + hammer curl"
+    },
+    {
+      "id": "reverse-lunge-curl",
+      "name": "Reverse Lunge + Curl",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Biceps"
+      ],
+      "focus": "Quads + Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Biceps"
+      ],
+      "cue": "Step back, curl as you drive up; alternate.",
+      "easier": "Lighter DBs, hold a chair for balance",
+      "harder": "Heavier DBs, or add a knee drive",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "reverse lunge + curl"
+    },
+    {
+      "id": "forward-lunge-straight-arm-cross-raise",
+      "name": "Forward Lunge + Straight-Arm Cross Raise",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Chest"
+      ],
+      "focus": "Quads + Chest",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Chest"
+      ],
+      "cue": "Lunge and raise a DB across toward the far shoulder.",
+      "easier": "Reverse lunge instead, lighter DB",
+      "harder": "Heavier DB, or pulse in the lunge",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "forward lunge + straight-arm cross raise"
+    },
+    {
+      "id": "thruster",
+      "name": "Squat to Press (Thruster)",
+      "aliases": [
+        "Squat to Press",
+        "Thruster",
+        "Squat to press"
+      ],
+      "groups": [
+        "Legs",
+        "Shoulders"
+      ],
+      "focus": "Legs + Shoulders",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Legs",
+      "secondaryMuscles": [
+        "Shoulders"
+      ],
+      "cue": "Squat, then drive the DBs overhead in one motion.",
+      "easier": "Lighter DBs, shallower squat",
+      "harder": "Heavier DBs, or a squat jump before each press",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "squat to press"
+    },
+    {
+      "id": "lunge-pulse-row-to-triceps-kickback",
+      "name": "Lunge Pulse, Row to Triceps Kickback",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Back",
+        "Triceps"
+      ],
+      "focus": "Legs + Back + Triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Legs",
+      "secondaryMuscles": [
+        "Back",
+        "Triceps"
+      ],
+      "cue": "In a lunge pulse, row then kick back; switch sides halfway.",
+      "easier": "Lighter DBs, stand instead of pulsing",
+      "harder": "Heavier DBs, lower lunge",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "lunge pulse, row to triceps kickback"
+    },
+    {
+      "id": "push-up-to-superman",
+      "name": "Push-Up to Superman",
+      "aliases": [
+        "3 Push-Ups to Superman"
+      ],
+      "groups": [
+        "Chest",
+        "Back",
+        "Triceps"
+      ],
+      "focus": "Chest/tri + back ext",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Back",
+        "Triceps"
+      ],
+      "cue": "3 push-ups, then lift into a superman and hold a couple seconds.",
+      "easier": "Knee push-ups, lift arms only on the superman",
+      "harder": "More push-ups, or hold the superman longer",
+      "source": "Card #01 Back, Biceps & Legs; Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "push-up to superman"
+    },
+    {
+      "id": "5-push-ups-to-10-mountain-climbers",
+      "name": "5 Push-Ups to 10 Mountain Climbers",
+      "aliases": [],
+      "groups": [
+        "Chest",
+        "Cardio",
+        "Core"
+      ],
+      "focus": "Chest + Cardio + Core",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Cardio",
+        "Core"
+      ],
+      "cue": "5 push-ups, then 10 fast climbers; repeat.",
+      "easier": "Knee push-ups, step the climbers slowly",
+      "harder": "Full push-ups, faster climbers",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "five push-ups to ten mountain climbers"
+    },
+    {
+      "id": "wall-sit-biceps-hold",
+      "name": "Wall-Sit Biceps Hold",
+      "aliases": [
+        "Wall sit curl"
+      ],
+      "groups": [
+        "Legs",
+        "Biceps",
+        "Core"
+      ],
+      "focus": "Quads + Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Biceps",
+        "Core"
+      ],
+      "cue": "Hold a 90-degree wall sit while you curl.",
+      "easier": "Sit higher on the wall, lighter DBs",
+      "harder": "Heavier DBs, or hold the curl halfway up",
+      "source": "Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "wall-sit biceps hold"
+    },
+    {
+      "id": "bird-dog",
+      "name": "Bird Dog",
+      "aliases": [],
+      "groups": [
+        "Core",
+        "Back",
+        "Glutes"
+      ],
+      "focus": "Core + upper back",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Lower back",
+        "Glutes"
+      ],
+      "cue": "Extend opposite arm/leg, reach long, slow and controlled.",
+      "easier": "Arm only, or leg only",
+      "harder": "Hold 3 seconds each rep, or add a light ankle weight",
+      "source": "Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "bird dog"
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead Bug",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Core stability + low back",
+      "equipment": [
+        "Bodyweight",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "cue": "Low back flat, lower opposite arm and leg.",
+      "easier": "Move arms only or legs only, knees bent",
+      "harder": "Hold light DBs, straighter legs",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "dead bug"
+    },
+    {
+      "id": "bicycle-crunch",
+      "name": "Bicycle Crunch",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Core · obliques",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Obliques",
+      "cue": "Slow, elbow to opposite knee, easy on the neck.",
+      "easier": "Keep the feet on the floor, elbow to knee",
+      "harder": "Slower pace, legs lower to the floor",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "bicycle crunch"
+    },
+    {
+      "id": "reverse-crunch",
+      "name": "Reverse Crunch",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Lower abs",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Lower abs",
+      "cue": "Knees to chest, curl the hips off the mat.",
+      "easier": "Smaller range, feet tap the floor",
+      "harder": "Lift higher, slower lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "reverse crunch"
+    },
+    {
+      "id": "forearm-plank-hold",
+      "name": "Forearm Plank Hold",
+      "aliases": [
+        "Plank",
+        "Forearm plank"
+      ],
+      "groups": [
+        "Core",
+        "Shoulders"
+      ],
+      "focus": "Full core + brace",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Full core",
+      "secondaryMuscles": [
+        "Shoulders"
+      ],
+      "cue": "Elbows under the shoulders, squeeze, hips level.",
+      "easier": "Knees down, or hands on a bench",
+      "harder": "Lift one foot, or add shoulder taps",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Card: Upper Back, Shoulders & Legs (Nov 2026); Card: Upper Back, Biceps & Quads 3×3; Annie's Exercise Library (spreadsheet)",
+      "spoken": "forearm plank hold"
+    },
+    {
+      "id": "side-plank",
+      "name": "Side Plank",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Obliques",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Obliques",
+      "cue": "Stack the feet, lift the hips, hold a straight line; switch each round.",
+      "easier": "Bottom knee down",
+      "harder": "Lift the top leg, or add hip dips",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "side plank"
+    },
+    {
+      "id": "russian-twist",
+      "name": "Russian Twist",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Core · obliques",
+      "equipment": [
+        "Bodyweight",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Core",
+      "primaryMuscle": "Obliques",
+      "cue": "Rotate side to side, tap the floor each side.",
+      "easier": "Feet on the floor, no weight",
+      "harder": "Feet up, hold a DB",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "russian twist"
+    },
+    {
+      "id": "hollow-body-hold",
+      "name": "Hollow Body Hold",
+      "aliases": [
+        "Hollow hold"
+      ],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Core · isometric",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Full core",
+      "cue": "Low back flat, lift shoulders and legs; bend knees to scale.",
+      "easier": "Bend the knees, arms by the sides",
+      "harder": "Arms overhead, legs lower",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "hollow body hold"
+    },
+    {
+      "id": "hollow-rock",
+      "name": "Hollow Rock",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Full core",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Full core",
+      "cue": "Hold the dish shape and rock gently; bend the knees to scale.",
+      "easier": "Hollow hold with bent knees (no rocking)",
+      "harder": "Arms overhead, legs straight",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "hollow rock"
+    },
+    {
+      "id": "mountain-climbers",
+      "name": "Mountain Climbers",
+      "aliases": [],
+      "groups": [
+        "Core",
+        "Cardio"
+      ],
+      "focus": "Core + Cardio",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Cardio"
+      ],
+      "cue": "Plank position, drive the knees in fast, hips low.",
+      "easier": "Slow step-ins, or hands on a bench",
+      "harder": "Faster pace, or cross-body climbers",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "mountain climbers"
+    },
+    {
+      "id": "flutter-kicks",
+      "name": "Flutter Kicks",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Lower abs",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Lower abs",
+      "cue": "Legs straight, small fast kicks, keep the low back flat.",
+      "easier": "Hands under the hips, legs higher",
+      "harder": "Lift the shoulders, legs lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "flutter kicks"
+    },
+    {
+      "id": "scissor-kicks",
+      "name": "Scissor Kicks",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Lower abs",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Lower abs",
+      "cue": "Legs straight, cross one over the other; low back flat.",
+      "easier": "Hands under the hips, legs higher",
+      "harder": "Lift the shoulders, legs lower",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "scissor kicks"
+    },
+    {
+      "id": "leg-raises",
+      "name": "Leg Raises",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Lower abs",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Lower abs",
+      "cue": "Legs straight, lower slow, keep the low back flat; knees to scale.",
+      "easier": "Bend the knees, smaller range",
+      "harder": "Lower slower, hover the heels at the bottom",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "leg raises"
+    },
+    {
+      "id": "knee-ins",
+      "name": "Knee-Ins",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Lower abs",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Lower abs",
+      "cue": "Sit back slightly, pull both knees to the chest, extend out.",
+      "easier": "Lean back on the forearms",
+      "harder": "Lean back further, hands off the floor",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "knee-ins"
+    },
+    {
+      "id": "toe-touches-toe-tap-crunches",
+      "name": "Toe Touches / Toe Tap Crunches",
+      "aliases": [
+        "Toe Touches",
+        "Toe Tap Crunches"
+      ],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Upper abs",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Upper abs",
+      "cue": "Legs up, reach toward the toes, curl the shoulders up.",
+      "easier": "Bend the knees",
+      "harder": "Hold a light DB, reach higher",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "toe touches"
+    },
+    {
+      "id": "heel-taps",
+      "name": "Heel Taps",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Obliques",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Obliques",
+      "cue": "Crunch up slightly, tap each heel side to side.",
+      "easier": "Head down on the mat, smaller reach",
+      "harder": "Faster pace, shoulders higher off the mat",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "heel taps"
+    },
+    {
+      "id": "v-ups",
+      "name": "V-Ups",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Full core",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Full core",
+      "cue": "Lift arms and legs to meet; tuck the knees to scale.",
+      "easier": "Tuck-ups with bent knees",
+      "harder": "Hold a light DB",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "V-ups"
+    },
+    {
+      "id": "v-sit-biceps-hold",
+      "name": "V-Sit / V-Sit Biceps Hold",
+      "aliases": [
+        "V-Sit",
+        "V-Sit Biceps Hold",
+        "V-sit curl"
+      ],
+      "groups": [
+        "Core",
+        "Biceps"
+      ],
+      "focus": "Core + Biceps · iso",
+      "equipment": [
+        "Bodyweight",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Biceps"
+      ],
+      "cue": "Hold the V, chest tall; curl light DBs for the biceps version.",
+      "easier": "Hold behind the thighs, feet on the floor",
+      "harder": "Straighter legs, heavier DBs",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "V-sit biceps hold"
+    },
+    {
+      "id": "windshield-wipers",
+      "name": "Windshield Wipers",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Obliques",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Obliques",
+      "cue": "Legs up, rotate side to side under control; bend knees to scale.",
+      "easier": "Bend the knees, smaller range",
+      "harder": "Straight legs, lower to the floor",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "windshield wipers"
+    },
+    {
+      "id": "plank-shoulder-taps",
+      "name": "Plank Shoulder Taps",
+      "aliases": [
+        "Shoulder taps"
+      ],
+      "groups": [
+        "Core",
+        "Shoulders"
+      ],
+      "focus": "Core + shoulder stability",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Shoulders"
+      ],
+      "cue": "Tap the opposite shoulder, keep the hips still.",
+      "easier": "Knees down, or feet wider apart",
+      "harder": "Feet closer together, slower taps",
+      "source": "Card #02 Chest, Shoulders & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "plank shoulder taps"
+    },
+    {
+      "id": "plank-up-downs",
+      "name": "Plank Up-Downs",
+      "aliases": [],
+      "groups": [
+        "Core",
+        "Shoulders"
+      ],
+      "focus": "Core + Shoulders + Arms",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Shoulders",
+        "Arms"
+      ],
+      "cue": "Plank to push-up position and back; alternate the lead arm.",
+      "easier": "Knees down",
+      "harder": "Faster pace, feet closer together",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "plank up-downs"
+    },
+    {
+      "id": "plank-jacks",
+      "name": "Plank Jacks",
+      "aliases": [],
+      "groups": [
+        "Core",
+        "Cardio"
+      ],
+      "focus": "Full core + Cardio",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Full core",
+      "secondaryMuscles": [
+        "Cardio"
+      ],
+      "cue": "Hold a plank, jump the feet wide and back together.",
+      "easier": "Step the feet out one at a time",
+      "harder": "Faster pace",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "plank jacks"
+    },
+    {
+      "id": "bear-plank-hold",
+      "name": "Bear Plank Hold",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Core",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "cue": "Hands down, knees hovering just off the floor, flat back.",
+      "easier": "Knees on the floor (tabletop)",
+      "harder": "Add shoulder taps, or lift one foot",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "bear plank hold"
+    },
+    {
+      "id": "boat-pose-hold",
+      "name": "Boat Pose Hold",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Full core",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Full core",
+      "cue": "Balance in a V, chest tall, hold and breathe.",
+      "easier": "Hold behind the thighs, feet on the floor",
+      "harder": "Straighten the legs, arms overhead",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "boat pose hold"
+    },
+    {
+      "id": "full-sit-up-with-weight",
+      "name": "Full Sit-Up (with weight)",
+      "aliases": [
+        "Full Sit-Up",
+        "with weight"
+      ],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Abs",
+      "equipment": [
+        "Bodyweight",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Core",
+      "primaryMuscle": "Abs",
+      "cue": "All the way up, control the descent; hold a DB to load it.",
+      "easier": "Bodyweight, half sit-up (crunch)",
+      "harder": "Heavier DB, or hold it overhead",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "full sit-up"
+    },
+    {
+      "id": "sit-up-to-twist",
+      "name": "Sit-Up to Twist",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Abs + Obliques",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Abs",
+      "secondaryMuscles": [
+        "Obliques"
+      ],
+      "cue": "Full sit-up, rotate to one side at the top, alternate.",
+      "easier": "Crunch with a small twist",
+      "harder": "Hold a light DB",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "sit-up to twist"
+    },
+    {
+      "id": "side-v-ups",
+      "name": "Side V-Ups",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Obliques",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Obliques",
+      "cue": "Lie on your side, crunch legs and torso together; switch each round.",
+      "easier": "Lift the legs only (side leg raise)",
+      "harder": "Hold the top for 2 seconds",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "side V-ups"
+    },
+    {
+      "id": "bird-dog-crunch",
+      "name": "Bird Dog Crunch",
+      "aliases": [],
+      "groups": [
+        "Core",
+        "Back"
+      ],
+      "focus": "Core + low back",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Lower back"
+      ],
+      "cue": "Extend opposite arm/leg, then draw elbow to knee under you.",
+      "easier": "Arm only or leg only",
+      "harder": "Hold 2 seconds at full reach",
+      "source": "Card: Lower Back, Triceps & Glutes (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "bird dog crunch"
+    },
+    {
+      "id": "straight-arm-opposite-leg-cross-raise",
+      "name": "Straight-Arm Opposite-Leg Cross Raise",
+      "aliases": [
+        "Cross raise"
+      ],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Core · contralateral",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "cue": "Reach arm and opposite leg up to meet.",
+      "easier": "Bend the knee, smaller reach",
+      "harder": "Hold a light DB",
+      "source": "Card #01 Back, Biceps & Legs; Annie's Exercise Library (spreadsheet)",
+      "spoken": "straight-arm opposite-leg cross raise"
+    },
+    {
+      "id": "kneeling-wood-chops",
+      "name": "Kneeling Wood Chops",
+      "aliases": [
+        "Wood chop"
+      ],
+      "groups": [
+        "Core",
+        "Shoulders",
+        "Back"
+      ],
+      "focus": "Obliques + rotation",
+      "equipment": [
+        "Dumbbells",
+        "Kettlebell"
+      ],
+      "equipmentEither": true,
+      "category": "Core",
+      "primaryMuscle": "Obliques",
+      "secondaryMuscles": [
+        "Shoulders",
+        "Back"
+      ],
+      "cue": "Tall kneeling, pull across the body hip to opposite shoulder; switch.",
+      "easier": "Lighter weight, smaller range",
+      "harder": "Heavier weight, or half-kneeling",
+      "source": "Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "kneeling wood chops"
+    },
+    {
+      "id": "tripods",
+      "name": "Tripods",
+      "aliases": [],
+      "groups": [
+        "Core",
+        "Shoulders"
+      ],
+      "focus": "Core + shoulders",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Shoulders"
+      ],
+      "cue": "From a bear position, lift one hand and reach, hips square.",
+      "easier": "Knees down (tabletop), reach one hand",
+      "harder": "Reach a hand and the opposite foot",
+      "source": "Card: Upper Back, Shoulders & Legs (Nov 2026); Annie's Exercise Library (spreadsheet)",
+      "spoken": "tripods"
+    },
+    {
+      "id": "jumping-jacks",
+      "name": "Jumping Jacks",
+      "aliases": [],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "Jump feet wide and arms overhead; step out to scale.",
+      "easier": "Step-out jacks",
+      "harder": "Faster pace, or star jumps",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "jumping jacks"
+    },
+    {
+      "id": "high-knees",
+      "name": "High Knees",
+      "aliases": [],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "Drive the knees up, pump the arms, quick tempo.",
+      "easier": "Marching high knees",
+      "harder": "Faster pace, knees higher",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "high knees"
+    },
+    {
+      "id": "skaters",
+      "name": "Skaters",
+      "aliases": [],
+      "groups": [
+        "Cardio",
+        "Glutes"
+      ],
+      "focus": "Cardio + Glutes",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Bound side to side, landing soft on one leg; step to scale.",
+      "easier": "Step side to side, no bound",
+      "harder": "Bigger bound, touch the floor",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "skaters"
+    },
+    {
+      "id": "fast-feet",
+      "name": "Fast Feet",
+      "aliases": [],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "Quick light feet in place, stay low and athletic.",
+      "easier": "Slower pace, stand taller",
+      "harder": "Faster pace, drop to the floor and pop up",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "fast feet"
+    },
+    {
+      "id": "burpees",
+      "name": "Burpees",
+      "aliases": [],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio + Full body",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "secondaryMuscles": [
+        "Full body"
+      ],
+      "cue": "Chest toward the floor, jump or step back, stand and reach up.",
+      "easier": "Hands on a bench, step back and up",
+      "harder": "Add a push-up and a jump",
+      "source": "Annie's Exercise Library (spreadsheet)",
+      "spoken": "burpees"
+    },
+    {
+      "id": "kettlebell-high-pull",
+      "name": "Kettlebell High Pull",
+      "aliases": [
+        "KB high pull"
+      ],
+      "groups": [
+        "Back",
+        "Shoulders"
+      ],
+      "focus": "Upper back + shoulders",
+      "equipment": [
+        "Kettlebell"
+      ],
+      "category": "Back",
+      "cue": "Hinge and drive the hips, pull the KB high, elbow leading wide.",
+      "source": "Card: Upper Back, Shoulders & Legs (Nov 2026)",
+      "spoken": "kettlebell high pull",
+      "flag": "On a card, not in the spreadsheet"
+    }
+  ],
   "fills": {}
 }

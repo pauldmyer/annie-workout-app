@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { GROUPS, searchBank } from '../../shared/bank';
-import type { Exercise, Group } from '../../shared/types';
+import { CATEGORIES, searchBank } from '../../shared/bank';
+import { equipmentText } from '../../shared/compile';
+import type { Category, Exercise } from '../../shared/types';
 import { useStore } from '../store';
 import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
@@ -10,11 +11,11 @@ import { NewMoveForm } from './Picker';
 export function BankPage() {
   const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
   const [q, setQ] = useState('');
-  const [group, setGroup] = useState<Group | 'all'>('all');
+  const [group, setGroup] = useState<Category | 'all'>('all');
   const [open, setOpen] = useState<Exercise | null>(null);
   const [editing, setEditing] = useState(false);
   const [creating, setCreating] = useState(false);
-  const list = searchBank(bank.filter((e) => q.trim() || group === 'all' || e.groups.includes(group)), q);
+  const list = searchBank(bank.filter((e) => q.trim() || group === 'all' || e.category === group), q);
   const missingCue = bank.filter((e) => !e.cue).length;
   return (
     <div className="page">
@@ -33,14 +34,15 @@ export function BankPage() {
       </div>
       <div className="filter-row">
         <button className={'chip-btn' + (group === 'all' ? ' on' : '')} onClick={() => setGroup('all')}>All</button>
-        {GROUPS.map((g) => <button key={g} className={'chip-btn' + (group === g ? ' on' : '')} onClick={() => setGroup(g)}>{g}</button>)}
+        {CATEGORIES.map((g) => <button key={g} className={'chip-btn' + (group === g ? ' on' : '')} aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
       </div>
       <ul className="list-card">
         {list.map((e) => (
           <li key={e.id}>
             <button className="pick-row" onClick={() => { setOpen(e); setEditing(false); }} data-testid="bank-row">
               <MoveThumb e={e} size={40} />
-              <span className="move-text"><strong>{e.name}</strong><span className="muted small">{e.focus} · {e.equipment.join(', ')}</span></span>
+              <span className="move-text"><strong>{e.name}</strong><span className="muted small">{[e.category, e.primaryMuscle ?? e.focus, equipmentText(e)].filter(Boolean).join(' · ')}</span></span>
+              {e.flag && <span className="tag warn" title={e.flag}>Not in spreadsheet</span>}
               {!e.cue && <span className="tag warn">Cue needed</span>}
               {e.custom && <span className="tag">Yours</span>}
             </button>
@@ -57,8 +59,10 @@ export function BankPage() {
               <p className="muted small">{open.focus}</p>
               {open.cue ? <p className="cue">“{open.cue}”</p> : <p className="warn-text">No coaching cue yet.</p>}
               <dl className="facts">
-                <dt>Muscle groups</dt><dd>{open.groups.join(', ')}</dd>
-                <dt>Equipment</dt><dd>{open.equipment.join(', ')} <span className="muted small">(check)</span></dd>
+                {open.flag && <><dt>Note</dt><dd className="warn-text">{open.flag}</dd></>}
+                <dt>Category</dt><dd>{open.category ?? <span className="muted">—</span>}</dd>
+                <dt>Muscles</dt><dd>{[open.primaryMuscle, ...(open.secondaryMuscles ?? [])].filter(Boolean).join(', ') || open.groups.join(', ')}</dd>
+                <dt>Equipment</dt><dd>{equipmentText(open)}</dd>
                 {open.aliases.length > 0 && <><dt>Also called</dt><dd>{open.aliases.join(', ')}</dd></>}
                 <dt>Easier</dt><dd>{open.easier ?? <span className="muted">—</span>}</dd>
                 <dt>Harder</dt><dd>{open.harder ?? <span className="muted">—</span>}</dd>

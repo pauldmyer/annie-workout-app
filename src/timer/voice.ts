@@ -1,3 +1,4 @@
+import { clipIdsFor, LEAD_IN_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
 // Thin typed adapter over the approved reference voice (public/timer/*.js, byte-identical
 // to AnnieTimerReference/dist). Nothing here synthesizes speech: if a move has no
 // recorded "Start <name>" clip, voice.js's own fallback plays the generic "Start." clip.
@@ -66,22 +67,31 @@ export function loadExtraClips(): Promise<void> {
 /** The reference clips plus the extra approved clips, as one assets object for TimerVoice.create. */
 export const assets = (): Assets => ({ ...(window.TimerVoiceAssets ?? {}), ...extra });
 
-/** Which moves have their own recorded opening cue. */
-export function hasNamedClip(name: string): boolean {
-  return Object.hasOwn(assets(), 'start:' + name);
+let manifestLoading: Promise<ClipManifest> | null = null;
+/** The name-clip manifest (public/timer/names/manifest.json) plus the three built-in clips. */
+export function loadManifest(): Promise<ClipManifest> {
+  manifestLoading ??= fetch('/timer/names/manifest.json')
+    .then((r) => (r.ok ? (r.json() as Promise<ClipManifest>) : null))
+    .catch(() => null)
+    .then(withBuiltins);
+  return manifestLoading;
 }
-export function recordedNames(): string[] {
-  return Object.keys(assets()).filter((k) => k.startsWith('start:')).map((k) => k.slice(6));
+async function fetchBase64(url: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(url);
+    return res.ok ? toBase64(await res.arrayBuffer()) : undefined;
+  } catch { return undefined; }
 }
 
 /**
  * The cues for a timer event, from the approved voice.js, minus its "Time." clip.
+ * Pass the WORKOUT's assets (VoiceDriver.assets()), so voice.js sees its "start:<name>" clips.
  * Decision (Luke, Dec 4 2026): an interval ends straight into the next opening cue
  * ("Rest." / "Start <name>." / "Start."), and the workout ends with "You are all done."
  * voice.js itself stays byte-identical; the `time` clip is simply no longer requested.
  */
-export function cuesFor(event: 'start' | 'intervalEnd' | 'done', step: { kind: string; name: string } | null): string[] {
-  return (window.TimerVoice?.cuesFor(event, step, assets()) ?? []).filter((key) => key !== 'time');
+export function cuesFor(event: 'start' | 'intervalEnd' | 'done', step: { kind: string; name: string } | null, workoutAssets: Assets = assets()): string[] {
+  return (window.TimerVoice?.cuesFor(event, step, workoutAssets) ?? []).filter((key) => key !== 'time');
 }
 
 export function isAppleMobile(): boolean {
@@ -96,6 +106,36 @@ export class VoiceDriver {
   ctx: AudioContext | null = null;
   voice: VoiceInstance | null = null;
   private retry = false;
+  private manifest: ClipManifest = withBuiltins(null);
+  private files: Record<string, string> = {};
+  private preloading: Promise<void> | null = null;
+  /** `steps`: this workout's steps, so only the name clips it uses are loaded. */
+  constructor(private steps: readonly { kind: string; name: string; exerciseId?: string }[] = []) {}
+
+  /**
+   * Fetch, when the timer screen opens (before Start), the extra approved clips and the name
+   * clips this workout uses. Everything is then in memory: Wi-Fi can drop after Start.
+   */
+  preload(): Promise<void> {
+    this.preloading ??= (async () => {
+      const [, manifest] = await Promise.all([loadExtraClips(), loadManifest()]);
+      this.manifest = manifest;
+      await Promise.all(clipIdsFor(this.steps, manifest).map(async (id) => {
+        const file = manifest.clips[id]?.file;
+        const audio = file ? await fetchBase64(`/timer/names/${file}`) : undefined;
+        if (audio) this.files[id] = audio;
+      }));
+    })();
+    return this.preloading;
+  }
+
+  /** This workout's assets: reference clips + extras + "start:<name>" for each step that has a clip. */
+  assets(): Assets {
+    return workoutAssets(assets(), this.steps, this.manifest, this.files);
+  }
+  hasLeadIn(): boolean {
+    return Object.hasOwn(this.assets(), LEAD_IN_KEY);
+  }
 
   async ensure(): Promise<boolean> {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -114,9 +154,9 @@ export class VoiceDriver {
       const resume = active.state !== 'running' ? active.resume() : Promise.resolve();
       const api = window.TimerVoice;
       const ready = (async () => {
-        await loadExtraClips();
+        await this.preload();
         if (active !== this.ctx) return false;
-        this.voice ??= api.create(active, assets());
+        this.voice ??= api.create(active, this.assets());
         const [, loaded] = await Promise.all([resume, this.voice.load()]);
         return loaded && active.state === 'running';
       })();

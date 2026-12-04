@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createTimer, type CountdownSeconds, type HalfwayRule, type Timer, type TimerView } from './engine';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
-import { cuesFor, isAppleMobile, loadExtraClips, routeAudio, VoiceDriver } from './voice';
+import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
 import type { Step } from '../../shared/types';
 
 // React wiring for one running session. Follows reference app.js closely:
@@ -51,7 +51,7 @@ export function useTimer(steps: readonly Step[]) {
   const [view, setView] = useState<TimerView<Step>>(() => machine.current.view());
   const [message, setMessage] = useState('');
   const [wakeStatus, setWakeStatus] = useState('');
-  const driver = useMemo(() => new VoiceDriver(), []);
+  const driver = useMemo(() => new VoiceDriver(steps), []); // eslint-disable-line react-hooks/exhaustive-deps
   const beeper = useMemo(() => new Beeper(() => driver.ctx), [driver]);
   const loop = useRef<ReturnType<typeof setInterval> | null>(null);
   const opening = useRef(false);
@@ -89,7 +89,7 @@ export function useTimer(steps: readonly Step[]) {
 
   const announce = (event: 'start' | 'intervalEnd' | 'done', v: TimerView<Step>) => {
     if (!soundRef.current) return;
-    const keys = cuesFor(event, v.current);
+    const keys = cuesFor(event, v.current, driver.assets());
     // With beeps, let the end-of-interval tone finish before the next cue speaks.
     const wait = styleRef.current === 'beeps' ? beeper.msUntilQuiet() : 0;
     if (wait > 0) later(wait + 30, () => driver.voice?.announce(keys));
@@ -214,7 +214,7 @@ export function useTimer(steps: readonly Step[]) {
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', leave);
     routeAudio(soundRef.current);
-    void loadExtraClips(); // with the other clips, before Start (works offline after Start)
+    void driver.preload(); // this workout's clips, before Start (works offline after Start)
     return () => {
       clearTimeout(halfwayTimer.current);
       document.removeEventListener('visibilitychange', onVis);

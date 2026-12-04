@@ -6,6 +6,7 @@ import type * as S from './schema';
 
 export type Group = z.infer<typeof S.Group>;
 export type Equipment = z.infer<typeof S.Equipment>;
+export type Category = z.infer<typeof S.Category>;
 export type Sides = z.infer<typeof S.Sides>;
 export type ArtPose = z.infer<typeof S.ArtPose>;
 export type ArtData = z.infer<typeof S.ArtData>;

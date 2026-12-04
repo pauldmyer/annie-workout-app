@@ -204,7 +204,7 @@ a { color: var(--forest-3); }
 .preset-card { display: flex; flex-direction: column; gap: 0.15rem; text-align: left; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid var(--line-2); background: var(--paper); }
 .preset-card.on { border-color: var(--forest); box-shadow: inset 0 0 0 1px var(--forest); background: var(--sage-soft); }
 .item-list { list-style: none; padding: 0; margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
-.item-list li { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.4rem; border-radius: 10px; background: var(--mist); }
+.item-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.3rem 0.4rem; border-radius: 10px; background: var(--mist); }
 .item-list li.rest { background: var(--sage-soft); }
 .item-list input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0.3rem; border-radius: 6px; }
 .item-list .stepper span { min-width: 3.2rem; }
@@ -528,3 +528,5 @@ a { color: var(--forest-3); }
 .review-state { font-size: 0.8rem; font-weight: 650; }
 .review-state.mine { color: var(--forest-3); }
 .review-state.change { color: var(--warn); }
+.cardio-pick { flex-basis: 100%; display: flex; align-items: center; gap: 0.5rem; }
+.cardio-pick select { min-height: 44px; flex: 1; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.5rem; font-size: 16px; background: var(--paper); }

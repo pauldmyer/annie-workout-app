@@ -295,12 +295,12 @@ describe('shipping an imported bank', () => {
     // Annie edits a cue in the app.
     const curl = (await annie.get('/api/exercises')).body.find((e: { id: string }) => e.id === 'curl');
     await annie.put('/api/exercises/curl', { ...curl, cue: 'Annie’s own cue' });
-    // A later deploy ships an import: a cue for Narrow Squat (empty today), a different Curl cue, a new move.
-    const shipped = BANK.map((e) => (e.id === 'narrow-squat' ? { ...e, cue: 'From her notes.' } : e.id === 'curl' ? { ...e, cue: 'Imported cue' } : e));
+    // A later deploy ships an import: a demo link for Narrow Squat (empty today), a different Curl cue, a new move.
+    const shipped = BANK.map((e) => (e.id === 'narrow-squat' ? { ...e, demoUrl: 'https://youtu.be/narrow' } : e.id === 'curl' ? { ...e, cue: 'Imported cue' } : e));
     shipped.push({ id: 'imported-move', name: 'Imported Move', aliases: [], groups: ['Core'], focus: 'Core', equipment: ['Mat'], cue: '', source: "Annie's exercise notes (test.md)" });
     await ensureBank(repo, shipped);
-    const after = (await annie.get('/api/exercises')).body as { id: string; cue: string }[];
-    expect(after.find((e) => e.id === 'narrow-squat')!.cue).toBe('From her notes.');
+    const after = (await annie.get('/api/exercises')).body as { id: string; cue: string; demoUrl?: string }[];
+    expect(after.find((e) => e.id === 'narrow-squat')!.demoUrl).toBe('https://youtu.be/narrow');
     expect(after.find((e) => e.id === 'curl')!.cue).toBe('Annie’s own cue');
     expect(after.some((e) => e.id === 'imported-move')).toBe(true);
     expect(after).toHaveLength(BANK.length + 1);

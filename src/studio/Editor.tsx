@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
-import { compile, equipmentOf, fmt, total } from '../../shared/compile';
+import { compile, equipmentOf, equipmentText, fmt, total } from '../../shared/compile';
 import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { saveWorkout, useStore } from '../store';
@@ -116,7 +116,7 @@ export function Editor({ id }: { id: string }) {
       })()}
 
       {timing && <TimingSheet w={w} at={timing} onClose={() => setTiming(null)} edit={edit} />}
-      {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} onClose={() => setBlockSheet(null)} edit={edit} />}
+      {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} bank={bank} onClose={() => setBlockSheet(null)} edit={edit} />}
       {howSheet !== null && w.sections[howSheet] && <HowSheet s={w.sections[howSheet]!} onClose={() => setHowSheet(null)} set={(fn) => edit((d) => fn(d.sections[howSheet]!))} />}
     </div>
   );
@@ -247,7 +247,7 @@ export function MoveInfo({ e }: { e?: Exercise }) {
   if (!e) return null;
   return (
     <div className="move-info">
-      <p className="muted small">{e.focus} · {e.equipment.join(', ')}</p>
+      <p className="muted small">{[e.category, e.focus, equipmentText(e)].filter(Boolean).join(' · ')}</p>
       {e.cue ? <p className="cue">“{e.cue}”</p> : <p className="warn-text">No coaching cue yet.</p>}
       {(e.easier || e.harder) && <p className="small">{e.easier && <>Easier: {e.easier}. </>}{e.harder && <>Harder: {e.harder}.</>}</p>}
       {e.demoUrl && <WatchHow url={e.demoUrl} name={e.name} />}
@@ -373,7 +373,8 @@ function TimingSheet({ w, at, onClose, edit }: { w: Workout; at: { si?: number; 
 }
 
 /** Between sets (`si`), between rounds (`si` + `between`), or the closing (no `si`). */
-function BlockSheet({ w, si, between, onClose, edit }: { w: Workout; si?: number; between?: boolean; onClose: () => void; edit: (fn: Patch) => void }) {
+function BlockSheet({ w, si, between, bank, onClose, edit }: { w: Workout; si?: number; between?: boolean; bank: Exercise[]; onClose: () => void; edit: (fn: Patch) => void }) {
+  const cardio = bank.filter((e) => e.category === 'Cardio');
   const closing = si === undefined;
   const sec = si !== undefined ? w.sections[si] : undefined;
   const block = closing ? w.closing : between ? sec!.betweenRounds ?? null : sec!.after;
@@ -437,6 +438,20 @@ function BlockSheet({ w, si, between, onClose, edit }: { w: Workout; si?: number
                 <button aria-label="plus 5 seconds" onClick={() => setItems((b) => { b.items[k]!.seconds = it.seconds + 5; })}><Icon name="plus" size={14} /></button>
               </div>
               <button className="icon-btn subtle" aria-label={`Remove ${it.name}`} onClick={() => setItems((b) => { b.items.splice(k, 1); })}><Icon name="x" size={16} /></button>
+              {it.kind === 'work' && (it.name === 'Cardio' || cardio.some((c) => c.id === it.exerciseId)) && cardio.length > 0 && (
+                <label className="cardio-pick">
+                  <span className="muted small">Cardio move</span>
+                  <select value={it.exerciseId ?? ''} data-testid="cardio-pick" onChange={(ev) => setItems((b) => {
+                    const item = b.items[k]!;
+                    const pick = cardio.find((c) => c.id === ev.target.value);
+                    if (pick) { item.exerciseId = pick.id; item.name = pick.name; item.cue = pick.cue; }
+                    else { delete item.exerciseId; item.name = 'Cardio'; item.cue = 'Annie calls the cardio move.'; }
+                  })}>
+                    <option value="">Annie calls it (plain “Cardio”)</option>
+                    {cardio.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </label>
+              )}
             </li>
           ))}
         </ol>

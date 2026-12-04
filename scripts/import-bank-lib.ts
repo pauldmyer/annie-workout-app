@@ -225,6 +225,7 @@ export function mergeIntoBank(bank: Exercise[], raws: RawExercise[], files: stri
 
 /** Combine a new import with what earlier imports already added (shared/bank-imported.json). */
 export function combineImports(prev: ImportedBank, next: ImportedBank): ImportedBank {
+  const keep = { ...(prev.source ? { source: prev.source } : {}), ...(prev.replaceCards ? { replaceCards: true } : {}) };
   const exercises = prev.exercises.map((e) => (next.fills[e.id] ? { ...e, ...next.fills[e.id], aliases: [...new Set([...e.aliases, ...(next.fills[e.id]!.aliases ?? [])])] } : e));
   const prevIds = new Set(prev.exercises.map((e) => e.id));
   const fills = { ...prev.fills };
@@ -232,7 +233,7 @@ export function combineImports(prev: ImportedBank, next: ImportedBank): Imported
     if (prevIds.has(id)) continue;
     fills[id] = { ...fills[id], ...f, ...(f.aliases ? { aliases: [...new Set([...(fills[id]?.aliases ?? []), ...f.aliases])] } : {}) };
   }
-  return { exercises: [...exercises, ...next.exercises], fills };
+  return { ...keep, exercises: [...exercises, ...next.exercises], fills };
 }
 
 export function formatReport(r: ImportReport, applied: boolean): string {

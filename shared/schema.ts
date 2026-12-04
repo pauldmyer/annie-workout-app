@@ -13,7 +13,10 @@ export const Seconds = z.number().int().min(0).max(3600);
 const text = (max: number) => z.string().max(max);
 
 export const Group = z.enum(['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Chest', 'Shoulders', 'Core', 'Cardio', 'Stretch']);
-export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Mat', 'Bodyweight', 'Wall']);
+export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Bench', 'Mat', 'Bodyweight', 'Wall']);
+/** Annie's categories, in the order of her spreadsheet's "By Category" sheet. The bank's and picker's main filter. */
+export const CATEGORIES = ['Squat', 'Lunge', 'Hinge', 'Glutes', 'Chest', 'Shoulders', 'Back', 'Biceps', 'Triceps', 'Combo', 'Core', 'Cardio'] as const;
+export const Category = z.enum(CATEGORIES);
 /** How a one-sided move is handled. Taken from the card labels. */
 export const Sides = z.enum(['alternating', 'switch-each-round', 'switch-midway']);
 /** One point on the 120 × 112 drawing grid. */
@@ -41,6 +44,13 @@ export const Exercise = z.object({
   /** The small label under the name on Annie's cards, e.g. "Legs · posterior chain". */
   focus: text(200),
   equipment: z.array(Equipment).max(10),
+  /** "Dumbbell / Bodyweight" on the sheet: any one of `equipment` works. Otherwise all are needed ("Dumbbell + Bench"). */
+  equipmentEither: z.boolean().optional(),
+  /** Annie's category (spreadsheet column "Category"). */
+  category: Category.optional(),
+  /** Spreadsheet "Primary Muscle Group" and "Secondary", as she wrote them. Searchable. */
+  primaryMuscle: text(80).optional(),
+  secondaryMuscles: z.array(text(80)).max(10).optional(),
   cue: text(500),
   easier: text(300).optional(),
   harder: text(300).optional(),
@@ -55,6 +65,20 @@ export const Exercise = z.object({
   custom: z.boolean().optional(),
   /** Created inline for one workout without saving to the bank (hidden from bank and picker). */
   oneOff: z.boolean().optional(),
+  /** "Show this picture in workouts": the default new workouts inherit. Missing = on. */
+  showArt: z.boolean().optional(),
+  /** How the voice says the name: "Start <spoken>." e.g. "goblet squat". */
+  spoken: text(120).optional(),
+  /** Shown as a tag in the bank, e.g. "On a card, not in the spreadsheet". */
+  flag: text(120).optional(),
+  /** Annie's own form video (uploaded from her phone). Replacing it never deletes the old file. */
+  video: z.object({
+    url: z.url({ protocol: /^https?$/ }).max(1000),
+    contentType: z.enum(['video/mp4', 'video/quicktime']),
+    sizeBytes: z.number().int().min(1),
+    durationSec: z.number().min(0).max(36000).optional(),
+    uploadedAt: IsoDateTime,
+  }).optional(),
   /** Annie's review of this move's picture (shared/art/<id>.json), if it has one. */
   artReview: z.object({ status: z.enum(['mine', 'change']), note: text(300).optional(), at: IsoDateTime }).optional(),
 });
@@ -65,6 +89,8 @@ export const MoveRef = z.object({
   /** Per-move overrides, seconds. */
   work: Seconds.optional(),
   rest: Seconds.optional(),
+  /** "Show animation in the timer" for this move in this workout. Missing = the exercise's default. */
+  showArt: z.boolean().optional(),
 });
 
 export const BlockItem = z.object({
@@ -73,6 +99,8 @@ export const BlockItem = z.object({
   kind: z.enum(['work', 'rest']),
   seconds: Seconds,
   cue: text(500).optional(),
+  /** Optional: a specific move from the bank (e.g. a Cardio pick such as Jumping Jacks). */
+  exerciseId: Id.optional(),
 });
 
 /** A named, editable run of timed items: "Between sets", "Closing". */
@@ -158,6 +186,8 @@ export const Step = z.object({
   stations: z.number().int().min(1).optional(),
   /** e.g. "Lightning round". */
   roundLabel: z.string().optional(),
+  /** The move's picture shows in the timer (resolved when compiled, frozen in the snapshot). */
+  showArt: z.boolean().optional(),
 });
 
 export const Audience = z.discriminatedUnion('type', [
@@ -184,6 +214,10 @@ export const Snapshot = z.object({
       focus: z.string(),
       exerciseId: z.string(),
       demoUrl: z.string().optional(),
+      /** Annie's own form video, frozen at publish time. */
+      video: z.object({ url: z.string(), contentType: z.string() }).optional(),
+      /** Whether this move's picture shows (frozen at publish time). */
+      showArt: z.boolean().optional(),
       easier: z.string().optional(),
       harder: z.string().optional(),
     })),

@@ -47,6 +47,16 @@ function sideNote(e: Exercise | undefined, work: number, round: number): string 
   return `Switch sides at ${fmt(Math.floor(work / 2))}`;
 }
 
+/** "Show animation in the timer": the move's own setting, else the exercise's default, else on. */
+export function showArtFor(mv: { showArt?: boolean } | undefined, e: Exercise | undefined): boolean {
+  return mv?.showArt ?? e?.showArt ?? true;
+}
+
+/** "Dumbbells or Bodyweight" / "Dumbbells + Bench" (the spreadsheet's "/" and "+"). */
+export function equipmentText(e: Pick<Exercise, 'equipment' | 'equipmentEither'>): string {
+  return e.equipment.join(e.equipmentEither ? ' or ' : ' + ');
+}
+
 /** Work/rest for one move in one round: move → round → section → workout (most specific wins). */
 export function timingFor(w: Workout, s: Section, mi: number, round: number): { work: number; rest: number } {
   const mv = s.moves[mi];
@@ -59,7 +69,7 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
   const sections = w.sections.filter((s) => s.moves.length > 0);
   const blockSteps = (b: NonNullable<Section['after']>, si: number, round: number, rounds: number) => {
     for (const it of b.items) {
-      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: si, sectionName: b.name, round, rounds, block: b.name });
+      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: si, sectionName: b.name, round, rounds, block: b.name, ...(it.exerciseId ? { exerciseId: it.exerciseId } : {}) });
     }
   };
   sections.forEach((s, si) => {
@@ -84,6 +94,7 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
         rounds,
         exerciseId: mv.exerciseId,
         sideNote: sideNote(e, work, round),
+        showArt: showArtFor(mv, e),
         ...(s.stations ? { station: mi + 1, stations: s.moves.length } : {}),
         ...(roundLabel ? { roundLabel } : {}),
       });
@@ -119,8 +130,12 @@ export function sectionSeconds(w: Workout, si: number, byId: Map<string, Exercis
 
 export function equipmentOf(w: Workout, byId: Map<string, Exercise>): Equipment[] {
   const set = new Set<Equipment>();
-  for (const s of w.sections) for (const m of s.moves) for (const q of byId.get(m.exerciseId)?.equipment ?? []) set.add(q);
-  const order: Equipment[] = ['Dumbbells', 'Kettlebell', 'Mat', 'Wall', 'Bodyweight'];
+  for (const s of w.sections) for (const m of s.moves) {
+    const e = byId.get(m.exerciseId);
+    // "Either works" counts as its first option; "needs both" counts every item.
+    for (const q of e?.equipmentEither ? e.equipment.slice(0, 1) : e?.equipment ?? []) set.add(q);
+  }
+  const order: Equipment[] = ['Dumbbells', 'Kettlebell', 'Bench', 'Mat', 'Wall', 'Bodyweight'];
   return order.filter((q) => set.has(q));
 }
 
@@ -151,7 +166,11 @@ export function snapshotOf(w: Workout, byId: Map<string, Exercise>): Publication
         stations: s.stations,
         moves: s.moves.map((m) => {
           const e = byId.get(m.exerciseId);
-          return { name: e?.name ?? '?', cue: e?.cue ?? '', focus: e?.focus ?? '', exerciseId: m.exerciseId, demoUrl: e?.demoUrl, easier: e?.easier, harder: e?.harder };
+          return {
+            name: e?.name ?? '?', cue: e?.cue ?? '', focus: e?.focus ?? '', exerciseId: m.exerciseId, demoUrl: e?.demoUrl, easier: e?.easier, harder: e?.harder,
+            ...(e?.video ? { video: { url: e.video.url, contentType: e.video.contentType } } : {}),
+            showArt: showArtFor(m, e),
+          };
         }),
       })),
     steps,
