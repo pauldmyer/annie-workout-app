@@ -81,3 +81,13 @@ test('Report a problem records the time, screen and workout', async ({ page }) =
   await expect(text).toContainText('Report ID: prob_');
   await expect(text).toContainText('What happened: Total looks too long');
 });
+
+test('Download a backup gives one JSON file with everything', async ({ page }) => {
+  await signInAs(page, 'annie');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-backup').click()]);
+  expect(download.suggestedFilename()).toMatch(/^annie-workouts-\d{4}-\d{2}-\d{2}\.json$/);
+  const data = JSON.parse(await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8'));
+  expect(data.exercises.length).toBeGreaterThan(50);
+  expect(data.publications.length).toBe(3);
+  expect(data.clients.length).toBe(7);
+});

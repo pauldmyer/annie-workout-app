@@ -31,6 +31,8 @@
 
 ## First implementation steps (after approval)
 
+**Progress (Dec 4 2026):** steps 1–4 are done (see `git log` and `CHANGELOG.md`). All services belong to **Paul**, and Luke is a collaborator: `docs/ACCOUNTS.md`. After launch Paul maintains the app with Claude: `MAINTAINING.md` and "Maintainer mode" in `CLAUDE.md`.
+
 1. **Git and CI.**
    - Run `git init`.
    - Add a CI workflow with typecheck, vitest, the reference tests and Playwright (iPhone WebKit and desktop).
@@ -48,9 +50,11 @@
 6. **Voice extension.**
    - Extend `render-countdown.py` with `Start <name>.` prompts, render them, and listen to each one.
    - Move to one file per clip with a manifest. Keep the existing 8 clips byte-identical.
-7. **Provisioning (only with Luke):**
-   - a **new** Vercel project and a **new** Upstash database
+7. **Provisioning (only with Luke; Paul owns and creates every account, per `docs/ACCOUNTS.md`):**
+   - add the Upstash driver behind `RedisLike` and the Vercel function entry for `/api`
+   - a **new** Vercel project (Pro) and a **new** Upstash database (Vercel Marketplace), both under Paul
    - production-only environment variables
-   - a Resend domain
+   - a Resend domain and the Resend `EmailSender`
+   - GitHub branch protection on `main` requiring the `check` and `e2e` CI jobs
    - nothing shared with Setwise
 8. **Real-device QA** per `docs/acceptance-tests.md`, then a rehearsal with Annie: her class TV and one travel workout.

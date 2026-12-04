@@ -1,0 +1,11 @@
+# What's changed
+
+Plain-English notes on each change to Annie's app, newest first. Claude adds a line with every change it ships.
+
+## Not live yet (being built)
+
+- **Dec 4, 2026:** Behind the scenes, the app is ready to be looked after by Paul with Claude: automatic checks on every change, trial versions before anything goes live, a one-tap backup and a "Report a problem" button in the Studio, and a health check page.
+- **Dec 4, 2026:** Annie and her clients now sign in with a 6-digit code sent by email. New clients join from a personal invite link. It works once, only for their email, and lasts 7 days.
+- **Dec 4, 2026:** Annie's workouts, exercises and clients are now stored on the app's own server instead of on one device. Drafts save automatically. If Annie edits the same workout on two devices, the app asks which version to keep.
+- **Dec 4, 2026:** Clients can only see the class workout and their own workouts, even from a typed-in link. This is checked by automatic tests.
+- **Dec 4, 2026:** Started from the design Luke approved.

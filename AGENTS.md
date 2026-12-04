@@ -34,13 +34,15 @@ Annie's Workout App is for Annie Myer, a personal trainer. She builds a workout 
 - **Off limits:**
   - Don't open `/Users/lukemyer/Documents/AnnieMyerWorkoutApp`, which is the old project.
   - Don't commit family source materials such as workout card images or emails.
-- **No real sends or deploys without Luke:** creating accounts, sending invites or emails, provisioning services, pushing to a remote and deploying all need Luke's explicit go-ahead.
+- **No real sends or deploys without a go-ahead:** creating accounts, sending invites or emails, provisioning services, pushing to a remote and deploying all need Luke's explicit go-ahead during the build. After launch, Paul's (see Maintainer mode in `CLAUDE.md`). All accounts belong to Paul (`docs/ACCOUNTS.md`). Never ask for or store credentials.
 
 ## Commands
 
 ```bash
 npm run dev        # http://localhost:5173 (also on the LAN for iPhone testing)
+npm run check      # voice hashes + typecheck + vitest (incl. API and role isolation) + reference tests + build
 npm test           # vitest + reference timer tests
+npx playwright test # e2e on iPhone (WebKit) and desktop, against the dev server's memory store
 npm run typecheck
 npm run build
 ```

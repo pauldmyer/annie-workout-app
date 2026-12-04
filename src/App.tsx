@@ -92,6 +92,8 @@ export function StudioFooter() {
     <footer className="studio-foot">
       <button className="link" onClick={() => setOpen(true)} data-testid="report-problem">Report a problem</button>
       <span aria-hidden="true"> · </span>
+      <a className="link" href="/api/export" download data-testid="download-backup">Download a backup</a>
+      <span aria-hidden="true"> · </span>
       <button className="link" onClick={() => void signOut()}>Sign out</button>
       {open && <ReportProblem onClose={() => setOpen(false)} />}
     </footer>
