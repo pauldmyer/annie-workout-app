@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+import { signInAs } from './helpers';
+
+// Timer on a real snapshot with a fake clock: work → rest → +30 → pause → skip → done.
+// The engine is deadline-based, so a single big jump must land on "done" (late-tick catch-up).
+test('timer: work → rest → +30 → pause → skip → done', async ({ page }) => {
+  // Browser speech must never be used. Spy on it before any app code runs.
+  await page.addInitScript(() => {
+    (window as unknown as { __spoken: number }).__spoken = 0;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.speak = () => { (window as unknown as { __spoken: number }).__spoken++; };
+    }
+  });
+  await page.clock.install();
+  await signInAs(page, 'maya');
+
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
+  await expect(page.getByTestId('player')).toBeVisible();
+  await expect(page.locator('.pl-first')).toContainText('Kettlebell High Pull');
+  await page.getByTestId('pl-start').click();
+
+  const phase = page.getByTestId('phase');
+  const clock = page.getByTestId('clock');
+  const move = page.getByTestId('move');
+  const addRest = page.getByTestId('add-rest');
+
+  await expect(phase).toHaveText('Work');
+  await expect(clock).toHaveText('0:45');
+  await expect(move).toHaveText('Kettlebell High Pull');
+  await expect(addRest).toBeDisabled(); // +30 only during a rest
+
+  await page.clock.runFor(10_000);
+  await expect(clock).toHaveText('0:35');
+
+  // Natural end of work → rest, showing the next move large.
+  await page.clock.runFor(35_000);
+  await expect(phase).toHaveText('Rest');
+  await expect(clock).toHaveText('0:15');
+  await expect(move).toHaveText('Dumbbell Overhead Press');
+  await expect(page.locator('.pl-label')).toHaveText('Up next — grab your weights');
+
+  // +30 extends the rest.
+  await expect(addRest).toBeEnabled();
+  await addRest.click();
+  await expect(clock).toHaveText('0:45');
+
+  // Pause keeps the remaining time.
+  await page.clock.runFor(5_000);
+  await expect(clock).toHaveText('0:40');
+  await page.getByTestId('toggle').click();
+  await expect(phase).toHaveText('Paused');
+  await page.clock.runFor(60_000);
+  await expect(clock).toHaveText('0:40');
+  await page.getByTestId('toggle').click();
+  await expect(phase).toHaveText('Rest');
+
+  // Skip starts the next step from now.
+  await page.getByTestId('skip').click();
+  await expect(phase).toHaveText('Work');
+  await expect(move).toHaveText('Dumbbell Overhead Press');
+  await expect(clock).toHaveText('0:45');
+
+  // One late jump past the end of the workout catches up and finishes.
+  await page.clock.fastForward('01:00:00');
+  await expect(page.getByRole('heading', { name: 'All done!' })).toBeVisible();
+
+  expect(await page.evaluate(() => (window as unknown as { __spoken: number }).__spoken)).toBe(0);
+});

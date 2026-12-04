@@ -1,0 +1,96 @@
+import { expect, test } from '@playwright/test';
+import { pickRow, signInAs, tapCounter } from './helpers';
+
+// S1: copy circuit #01, swap two moves, preview, publish to the whole class. 9 taps.
+test('copy #01 → swap two → publish in 9 taps', async ({ page }) => {
+  await signInAs(page, 'annie');
+  const t = tapCounter();
+
+  await t.tap(page.getByTestId('copy-c01'));
+  await expect(page.getByLabel('Workout title')).toHaveValue('Back, Biceps & Legs');
+  const set1 = page.getByTestId('section-0');
+  await expect(set1.getByTestId('move-row').first()).toContainText('Curtsy Lunge');
+
+  // Swap 1: Curtsy Lunge → Goblet Squat (picker opens on Legs; single tap swaps).
+  await t.tap(set1.getByTestId('move-row').nth(0));
+  await t.tap(page.getByTestId('swap'));
+  await expect(page.getByRole('dialog', { name: 'Swap Curtsy Lunge' })).toBeVisible();
+  await t.tap(pickRow(page, 'Goblet Squat'));
+  await expect(set1.getByTestId('move-row').nth(0)).toContainText('Goblet Squat');
+
+  // Swap 2: Curl → Hammer Curl.
+  await t.tap(set1.getByTestId('move-row').nth(2));
+  await t.tap(page.getByTestId('swap'));
+  await t.tap(pickRow(page, 'Hammer Curl'));
+  await expect(set1.getByTestId('move-row').nth(2)).toContainText('Hammer Curl');
+
+  await t.tap(page.getByTestId('preview-publish'));
+  await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Back, Biceps & Legs');
+  // The timeline is compile() output: card #01 runs 38:30 and swapping keeps the shape.
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('38:30');
+  await expect(page.locator('.tl-name').first()).toContainText('Goblet Squat');
+
+  await t.tap(page.getByTestId('publish'));
+  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('v1');
+  expect(t.count).toBe(9);
+
+  await page.goto('/#/studio');
+  await expect(page.locator('.pub-row').filter({ hasText: 'Back, Biceps & Legs' })).toContainText('Whole class');
+});
+
+// S2: picking several moves adds them in tap order; a chip removes one first.
+test('multi-pick adds moves in tap order', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByRole('button', { name: 'Blank' }).click();
+  await page.getByTestId('add-0').click();
+  const dialog = page.getByRole('dialog', { name: 'Add to Set 1' });
+  await expect(dialog).toBeVisible();
+
+  for (const name of ['Plank Row', 'Deadlift', 'Arnold Press']) {
+    await pickRow(dialog, name).click();
+  }
+  const strip = dialog.getByLabel('Selected, in order');
+  await expect(strip.locator('.picked-chip')).toHaveText(['1Plank Row', '2Deadlift', '3Arnold Press']);
+
+  await strip.getByRole('button', { name: 'Remove Deadlift' }).click();
+  await expect(strip.locator('.picked-chip')).toHaveText(['1Plank Row', '2Arnold Press']);
+
+  await page.getByTestId('add-picked').click();
+  await expect(page.getByTestId('add-picked')).toBeHidden();
+  const rows = page.getByTestId('section-0').getByTestId('move-row');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('Plank Row');
+  await expect(rows.nth(1)).toContainText('Arnold Press');
+});
+
+// S4: one workout mixes section types; the total and the timeline follow compile().
+test('mixed section types update the total live', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByRole('button', { name: 'Blank' }).click();
+
+  const addTwo = async (si: number, names: string[]) => {
+    await page.getByTestId(`add-${si}`).click();
+    for (const n of names) await pickRow(page, n).click();
+    await page.getByTestId('add-picked').click();
+    await expect(page.getByTestId(`section-${si}`).getByTestId('move-row')).toHaveCount(names.length);
+  };
+  await addTwo(0, ['Deadlift', 'Curl']);
+  await page.getByRole('button', { name: 'Add a section' }).click();
+  await addTwo(1, ['Push-Up', 'Bird Dog']);
+
+  // Two circuits, 2× through: (4×45 + 3×15) + 15 + (4×45 + 3×15) = 7:45
+  const totalTime = page.getByTestId('total-time');
+  await expect(totalTime).toHaveText('7:45');
+
+  await page.getByTestId('section-0').getByRole('radio', { name: /Straight sets/ }).click();
+  await expect(totalTime).toHaveText('7:45'); // same intervals, different order
+  await page.getByTestId('section-1').getByRole('radio', { name: /One pass/ }).click();
+  // (4×45 + 3×15) + 15 + (2×45 + 15) = 5:45
+  await expect(totalTime).toHaveText('5:45');
+
+  await page.getByTestId('preview-publish').click();
+  const work = page.locator('.tl-row.work .tl-name');
+  await expect(work).toHaveText(['Deadlift', 'Deadlift', 'Curl', 'Curl', 'Push-Up', 'Bird Dog']);
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('5:45');
+});
