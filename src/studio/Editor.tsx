@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { go } from '../App';
+import { go, StudioFooter } from '../App';
 import { compile, equipmentOf, fmt, KIND_HINT, KIND_LABEL, total } from '../../shared/compile';
 import { classTransition, newSection, plainRest, plankAndStretches, uid } from '../../shared/templates';
 import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
@@ -13,6 +13,7 @@ type Patch = (w: Workout) => void;
 
 export function Editor({ id }: { id: string }) {
   const stored = useStore((s) => s.workouts.find((w) => w.id === id));
+  const saving = useStore((s) => s.saving);
   const bank = useStore((s) => s.bank);
   const byId = useMemo(() => new Map(bank.map((e) => [e.id, e])), [bank]);
   const [picker, setPicker] = useState<{ si: number; swap?: number } | null>(null);
@@ -36,7 +37,7 @@ export function Editor({ id }: { id: string }) {
         <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to workouts"><Icon name="back" /></button>
         <div className="editor-title">
           <input aria-label="Workout title" value={w.title} onChange={(e) => edit((d) => { d.title = e.target.value; })} />
-          <span className="muted small">{w.publishedVersion ? `Published v${w.publishedVersion}${w.dirty ? ' · draft changes' : ''}` : 'Draft'} · saved</span>
+          <span className="muted small">{w.publishedVersion ? `Published v${w.publishedVersion}${w.dirty ? ' · draft changes' : ''}` : 'Draft'} · <span data-testid="save-status">{saving === 'saving' ? 'saving…' : saving === 'retrying' ? 'not saved yet, retrying' : 'saved'}</span></span>
         </div>
         <button className="btn primary" disabled={empty} onClick={() => go(`/studio/w/${w.id}/publish`)} data-testid="preview-publish">Preview &amp; publish</button>
       </header>
@@ -66,6 +67,7 @@ export function Editor({ id }: { id: string }) {
         ))}
         <button className="btn ghost wide-btn" onClick={() => edit((d) => { d.sections.push(newSection(d.sections.length)); })}><Icon name="plus" size={18} /> Add a section</button>
         <BlockRow block={w.closing} fallback="No closing block" closing onEdit={() => setBlockSheet({})} />
+        <StudioFooter />
       </main>
 
       {picker && (

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { go } from '../App';
+import { go, StudioFooter } from '../App';
 import { compile, equipmentOf, fmt, fmtLong, groupsOf, total } from '../../shared/compile';
 import { uid } from '../../shared/templates';
 import type { Audience, Publication, Step } from '../../shared/types';
@@ -21,6 +21,8 @@ export function PublishPage({ id }: { id: string }) {
   // One key per visit to this page: a double tap or a retry publishes once.
   const [idemKey] = useState(() => uid('idem'));
   const [done, setDone] = useState<Publication | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   if (!w) return null;
 
   const steps = compile(w, byId);
@@ -44,7 +46,7 @@ export function PublishPage({ id }: { id: string }) {
           <p className="hint">It now appears in the app under {done.audience.type === 'class' ? 'Today' : '“Just for you”'}. No email or push notification is sent.</p>
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
-            <button className="btn" onClick={() => { const cid = done.audience.type === 'person' ? done.audience.clientId : 'c_jordan'; setViewer({ role: 'client', clientId: cid }); go('/today'); }}><Icon name="eye" size={18} /> See it as a client</button>
+            {import.meta.env.DEV && <button className="btn" onClick={() => { const cid = done.audience.type === 'person' ? done.audience.clientId : 'c_jordan'; void setViewer({ role: 'client', clientId: cid }).then(() => go('/today')); }}><Icon name="eye" size={18} /> See it as a client (dev)</button>}
             <a className="btn ghost" href="#/studio">Back to workouts</a>
           </div>
         </div>
@@ -94,8 +96,12 @@ export function PublishPage({ id }: { id: string }) {
             <label className="field"><span>Note to {audType === 'class' ? 'the class' : personName ?? 'them'} (optional)</span><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Grab a kettlebell today." /></label>
 
             <p className="confirm-line" data-testid="confirm-line"><strong>{who}</strong> will see <strong>{w.title}</strong> for <strong>{dayLabel(date)}</strong>.</p>
-            <button className="btn primary block-btn big" disabled={!audience} onClick={() => setDone(publish(w.id, audience!, date, idemKey, note.trim() || undefined))} data-testid="publish">
-              Publish to {audType === 'class' ? 'whole class' : personName ?? '…'}
+            {error && <p className="warn-text" role="alert">{error}</p>}
+            <button className="btn primary block-btn big" disabled={!audience || busy} onClick={async () => {
+              setBusy(true); setError('');
+              try { setDone(await publish(w.id, audience!, date, idemKey, note.trim() || undefined)); } catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t publish. Try again.'); } finally { setBusy(false); }
+            }} data-testid="publish">
+              {busy ? 'Publishing…' : <>Publish to {audType === 'class' ? 'whole class' : personName ?? '…'}</>}
             </button>
             <p className="hint">Publishing saves a frozen copy. Later edits become a new version; anyone mid-workout keeps the copy they started.</p>
           </div>
@@ -112,6 +118,7 @@ export function PublishPage({ id }: { id: string }) {
           <Timeline steps={steps} />
         </section>
       </div>
+      <StudioFooter />
     </div>
   );
 }

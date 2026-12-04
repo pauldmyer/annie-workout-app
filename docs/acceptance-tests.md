@@ -18,20 +18,20 @@ Status key:
 | S6 | The between-sets preset changes one set or all sets. The closing block can be added, removed and edited. | P |
 | S7 | The preview timeline matches the timer step for step: same names, durations and order. | U (compile is the only source) |
 | S8 | The audience (Whole class / one named person) and the day are stated in a sentence before Publish. | P |
-| S9 | Double-tapping Publish creates one publication (idempotency key). | U (store) · B (API retry test) |
+| S9 | Double-tapping Publish creates one publication (idempotency key). | U (API, concurrent retry test) |
 | S10 | Editing a published workout makes a new version. Unpublishing hides it from Today. **A session already running is unaffected.** | P (snapshot captured on mount) · B |
-| S11 | Drafts sync between Annie's phone and laptop, and a conflict is surfaced. | B |
+| S11 | Drafts sync between Annie's phone and laptop, and a conflict is surfaced. | U (API compare-and-set) · P (autosave survives reload) · D (two devices) |
 
 ## Clients and role isolation
 
 | ID | Test | Status |
 | --- | --- | --- |
 | R1 | A client sees today's class (or the next one), their own "Just for you", and recent class workouts, and nothing else. | P |
-| R2 | Client B can't see client A's private workout on Today, by direct `#/workout/:id`, or by `#/play/:id`. The response is the same "not found" as for a missing ID. | P (mock) · B: API returns 404, and a test calls every route with a client cookie |
-| R3 | A client opening any Studio URL gets "not available". In production, every `/api/workouts`, `/api/exercises`, `/api/clients`, `/api/invites`, publish and unpublish route returns 403/404 to a client cookie. | P (mock) · B |
-| R4 | The client bundle receives no drafts, roster or other people's assignments (check the network payloads). | B |
-| R5 | An invite is one-use, tied to its email, and expires after 7 days. Reusing it, using it from another email, or using it after expiry fails. Recovery is by email code. | B |
-| R6 | Unpublishing removes the workout from Today on the next load. A client already mid-workout finishes it. | B |
+| R2 | Client B can't see client A's private workout on Today, by direct `#/workout/:id`, or by `#/play/:id`. The response is the same "not found" as for a missing ID. | U (API: identical 404 body) · P |
+| R3 | A client opening any Studio URL gets "not available". In production, every `/api/workouts`, `/api/exercises`, `/api/clients`, `/api/invites`, publish and unpublish route returns 403/404 to a client cookie. | U (every route, and nothing changes) · P |
+| R4 | The client bundle receives no drafts, roster or other people's assignments (check the network payloads). | U (payload scan) |
+| R5 | An invite is one-use, tied to its email, and expires after 7 days. Reusing it, using it from another email, or using it after expiry fails. Recovery is by email code. | U · P (invite → code → Today) |
+| R6 | Unpublishing removes the workout from Today on the next load. A client already mid-workout finishes it. | U (API) · D (mid-workout) |
 
 ## Timer and voice (unit)
 

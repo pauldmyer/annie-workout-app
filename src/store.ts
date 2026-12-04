@@ -1,83 +1,45 @@
-import { useSyncExternalStore } from 'react';
-import { BANK } from '../shared/bank';
-import { snapshotOf } from '../shared/compile';
-import { CIRCUITS, uid } from '../shared/templates';
-import type { Audience, Client, Exercise, Publication, Viewer, Workout } from '../shared/types';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { Audience, Client, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
+import { localDate } from '../shared/dates';
+import { api, ApiError, whenSignedOut } from './api';
 
 // ─────────────────────────────────────────────────────────────────────────
-// PROTOTYPE DATA LAYER. Everything lives in this browser's localStorage.
-// The functions below are shaped like the production API (docs/product-spec.md §API)
-// and apply the same access rules the server will enforce:
-//   - Studio reads/writes require the trainer role.
-//   - A client sees live class publications plus publications addressed to them, nothing else.
+// DATA LAYER. A cache in front of the API (docs/product-spec.md §API), with the same
+// function names the prototype's localStorage store had, so the screens barely changed.
+//   - The server decides what each person may see; this cache only holds what it was sent.
+//   - Draft edits apply instantly here, then autosave (debounced) with revision compare-and-set.
+//     A conflict surfaces as "Edited on another device: keep mine / use theirs".
 //   - Publishing is idempotent on idempotencyKey; publications are frozen snapshots.
-// No email is sent, no account is created, nothing leaves the device.
 // ─────────────────────────────────────────────────────────────────────────
-
-export interface State {
-  bank: Exercise[];
-  workouts: Workout[];
-  publications: Publication[];
-  clients: Client[];
-  viewer: Viewer;
-}
-
-const KEY = 'annie-prototype-v1';
 
 export { localDate, addDays, nextClassDay, dayLabel } from '../shared/dates';
-import { localDate, addDays } from '../shared/dates';
+export { ApiError } from './api';
 
-const CLIENTS: Client[] = [
-  { id: 'c_maya', name: 'Maya Chen', email: 'maya@example.com', status: 'joined', inMainClass: true },
-  { id: 'c_jordan', name: 'Jordan Ellis', email: 'jordan@example.com', status: 'joined', inMainClass: true },
-  { id: 'c_priya', name: 'Priya Shah', email: 'priya@example.com', status: 'joined', inMainClass: true },
-  { id: 'c_tom', name: 'Tom Becker', email: 'tom@example.com', status: 'joined', inMainClass: true },
-  { id: 'c_rosa', name: 'Rosa Alvarez', email: 'rosa@example.com', status: 'joined', inMainClass: true },
-  { id: 'c_dana', name: 'Dana Kim', email: 'dana@example.com', status: 'invited', inMainClass: true, inviteExpires: addDays(localDate(), 6) },
-  { id: 'c_chris', name: 'Chris Wu', email: 'chris@example.com', status: 'expired', inMainClass: true, inviteExpires: addDays(localDate(), -2) },
-];
+/** What a client may receive (no draft id); the trainer also gets workoutId. */
+export type Pub = PublicPublication & Partial<Pick<Publication, 'workoutId' | 'idempotencyKey'>>;
+type Me = { role: 'trainer'; id: string; name: string } | { role: 'client'; id: string; clientId: string; name: string };
 
-function publishInto(s: State, w: Workout, audience: Audience, date: string, note?: string, at = new Date()): Publication {
-  const byId = new Map(s.bank.map((e) => [e.id, e]));
-  w.publishedVersion += 1;
-  w.dirty = false;
-  const p: Publication = { id: uid('pub'), workoutId: w.id, version: w.publishedVersion, audience, date, note, publishedAt: at.toISOString(), idempotencyKey: uid('idem'), status: 'live', snapshot: snapshotOf(w, byId) };
-  s.publications.push(p);
-  return p;
+export interface State {
+  status: 'loading' | 'signed-out' | 'ready' | 'error';
+  bank: Exercise[];
+  workouts: Workout[];
+  publications: Pub[];
+  clients: Client[];
+  viewer: Viewer;
+  /** Draft autosave status, for the editor's "saved" label. */
+  saving: 'idle' | 'saving' | 'saved' | 'retrying';
+  /** A draft save refused because another device saved first. */
+  conflict: { mine: Workout; theirs: Workout | null } | null;
+  /** A short message for problems that aren't tied to one screen. */
+  notice: string | null;
 }
 
-function seed(): State {
-  const today = localDate();
-  const s: State = { bank: BANK.map((e) => ({ ...e })), workouts: [], publications: [], clients: CLIENTS.map((c) => ({ ...c })), viewer: { role: 'trainer' } };
-  // Today's class: Upper Back, Shoulders & Legs (from the Nov card)
-  const ubsl = CIRCUITS.find((c) => c.key === 'ubsl')!.build();
-  s.workouts.push(ubsl);
-  publishInto(s, ubsl, { type: 'class' }, today, 'Grab a kettlebell and two sets of dumbbells.');
-  // Earlier this week: Lower Back, Triceps & Glutes
-  const lbtg = CIRCUITS.find((c) => c.key === 'lbtg')!.build();
-  s.workouts.push(lbtg);
-  publishInto(s, lbtg, { type: 'class' }, addDays(today, -2));
-  // A private travel assignment for Maya
-  const travel = CIRCUITS.find((c) => c.key === 'ubbq')!.build();
-  travel.title = 'Hotel gym: Upper Back, Biceps & Quads';
-  s.workouts.push(travel);
-  publishInto(s, travel, { type: 'person', clientId: 'c_maya' }, today, 'For your Denver trip — dumbbells only. Wall sit works against any wall.');
-  return s;
-}
+const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null };
 
-function read(): State {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as State;
-  } catch { /* ignore */ }
-  return seed();
-}
-
-let state: State = read();
+let state: State = EMPTY;
 const listeners = new Set<() => void>();
 function commit(next: State) {
   state = next;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
   listeners.forEach((l) => l());
 }
 function mutate(fn: (draft: State) => void) {
@@ -85,80 +47,257 @@ function mutate(fn: (draft: State) => void) {
   fn(draft);
   commit(draft);
 }
-
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+function getSnapshot() { return state; }
 /** Subscribe to the (immutable) state snapshot and select in render, so selectors may return fresh arrays. */
 export function useStore<T>(select: (s: State) => T): T {
   return select(useSyncExternalStore(subscribe, getSnapshot));
 }
-function getSnapshot() { return state; }
 export const getState = () => state;
 
 export class Forbidden extends Error {}
 function requireTrainer() {
   if (state.viewer.role !== 'trainer') throw new Forbidden('Studio is only available to Annie.');
 }
+const notify = (e: unknown) => mutate((d) => { d.notice = e instanceof Error ? e.message : 'Something went wrong.'; });
+export const clearNotice = () => mutate((d) => { d.notice = null; });
 
-// ── Viewer (prototype role switcher only) ──
-export function setViewer(v: Viewer) { mutate((d) => { d.viewer = v; }); }
-export function resetDemo() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } commit(seed()); }
+// ── Loading and signing in ──
 
-// ── Client-facing reads (server-enforced in production) ──
-export function canSee(viewer: Viewer, p: Publication): boolean {
+whenSignedOut(() => { if (state.status === 'ready') commit({ ...EMPTY, status: 'signed-out' }); });
+
+async function load(me: Me) {
+  const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId, name: me.name };
+  if (me.role === 'trainer') {
+    const [bank, workouts, publications, clients] = await Promise.all([
+      api<Exercise[]>('GET', '/api/exercises'),
+      api<Workout[]>('GET', '/api/workouts'),
+      api<Publication[]>('GET', '/api/publications'),
+      api<Client[]>('GET', '/api/clients'),
+    ]);
+    for (const w of workouts) serverRev.set(w.id, w.revision);
+    commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients });
+  } else {
+    const t = await api<{ class: PublicPublication[]; mine: PublicPublication[] }>('GET', `/api/today?date=${localDate()}`);
+    commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine] });
+  }
+}
+
+/** Called once at start-up: who is signed in on this device? */
+export async function boot() {
+  try {
+    await load(await api<Me>('GET', '/api/me'));
+  } catch (e) {
+    commit({ ...EMPTY, status: e instanceof ApiError && e.status === 401 ? 'signed-out' : 'error', notice: e instanceof ApiError && e.status !== 401 ? e.message : null });
+  }
+}
+export const reload = () => boot();
+
+export async function requestCode(email: string) { await api('POST', '/api/auth/code', { email }); }
+export async function verifyCode(email: string, code: string) { await load(await api<Me>('POST', '/api/auth/verify', { email, code })); }
+export async function signOut() {
+  await flushAll().catch(() => {});
+  await api('POST', '/api/auth/logout').catch(() => {});
+  commit({ ...EMPTY, status: 'signed-out' });
+}
+export const getInvite = (token: string) => api<{ name: string }>('GET', `/api/invites/${encodeURIComponent(token)}`);
+export async function acceptInvite(token: string, email: string) { await api('POST', `/api/invites/${encodeURIComponent(token)}/accept`, { email }); }
+
+// ── Dev only: the "View as" switcher (fictional demo people, memory store) ──
+
+export const devUsers = () => api<{ id: string; name: string; role: 'trainer' | 'client' }[]>('GET', '/api/dev/users');
+export async function setViewer(v: Viewer | { userId: string }) {
+  if (!import.meta.env.DEV) return;
+  await flushAll().catch(() => {});
+  const userId = 'userId' in v ? v.userId : v.role === 'client' ? v.clientId : (await devUsers()).find((u) => u.role === 'trainer')!.id;
+  await load(await api<Me>('POST', '/api/dev/login', { userId }));
+}
+export async function resetDemo() {
+  if (!import.meta.env.DEV) return;
+  pending.clear();
+  serverRev.clear();
+  await api('POST', '/api/dev/seed');
+  await setViewer({ role: 'trainer' });
+}
+
+// ── Client-facing reads (the server already filtered these) ──
+
+export function canSee(viewer: Viewer, p: Pub): boolean {
   if (viewer.role === 'trainer') return true;
   if (p.status !== 'live') return false;
   return p.audience.type === 'class' || p.audience.clientId === viewer.clientId;
 }
-export function visiblePublications(s: State): Publication[] {
+export function visiblePublications(s: State): Pub[] {
   return s.publications.filter((p) => canSee(s.viewer, p));
 }
-export function getPublication(id: string): Publication {
+/** From the cache only. Throws Forbidden for "missing" and "not yours" alike. */
+export function getPublication(id: string): Pub {
   const p = state.publications.find((x) => x.id === id);
-  if (!p || !canSee(state.viewer, p)) throw new Forbidden('Not found'); // same answer for "missing" and "not yours"
+  if (!p || !canSee(state.viewer, p)) throw new Forbidden('Not found');
   return p;
+}
+/**
+ * One publication for Workout detail and the timer: from the cache when it's there, otherwise
+ * from the server (direct links, older class workouts). Captured once; later changes to the
+ * cache never alter what a running session holds.
+ */
+export function usePublication(id: string): { state: 'loading' } | { state: 'missing' } | { state: 'ok'; pub: Pub } {
+  const [r, setR] = useState<ReturnType<typeof usePublication>>(() => {
+    try { return { state: 'ok', pub: getPublication(id) }; } catch { return { state: 'loading' }; }
+  });
+  useEffect(() => {
+    if (r.state !== 'loading') return;
+    let live = true;
+    api<Pub>('GET', `/api/publications/${encodeURIComponent(id)}`)
+      .then((pub) => { if (live) setR({ state: 'ok', pub }); })
+      .catch(() => { if (live) setR({ state: 'missing' }); });
+    return () => { live = false; };
+  }, [id, r.state]);
+  return r;
+}
+
+// ── Draft autosave with revision compare-and-set ──
+
+const SAVE_DELAY = 600;
+/** The latest local version of each draft that the server hasn't confirmed yet. */
+const pending = new Map<string, Workout>();
+/** The revision the server last confirmed for each draft: the base for the next save. */
+const serverRev = new Map<string, number>();
+const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const inflight = new Map<string, Promise<void>>();
+
+function schedule(id: string, delay = SAVE_DELAY) {
+  clearTimeout(timers.get(id));
+  timers.set(id, setTimeout(() => { void flush(id); }, delay));
+}
+
+/** Send the newest local version of one draft. Saves for one draft never overlap. */
+async function flush(id: string): Promise<void> {
+  clearTimeout(timers.get(id));
+  timers.delete(id);
+  while (inflight.has(id)) await inflight.get(id);
+  const w = pending.get(id);
+  if (!w || state.conflict?.mine.id === id) return;
+  pending.delete(id);
+  mutate((d) => { d.saving = 'saving'; });
+  const run = (async () => {
+    try {
+      const saved = await api<Workout>('PUT', `/api/workouts/${encodeURIComponent(id)}`, { ...w, revision: serverRev.get(id) ?? 0 });
+      serverRev.set(id, saved.revision);
+      mutate((d) => {
+        const i = d.workouts.findIndex((x) => x.id === id);
+        // Keep newer local edits; take the server's bookkeeping fields.
+        if (i >= 0) d.workouts[i] = pending.has(id) ? { ...d.workouts[i]!, revision: saved.revision, publishedVersion: saved.publishedVersion } : saved;
+        d.saving = pending.size ? 'saving' : 'saved';
+      });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        const theirs = ((e.body as { current?: Workout | null }) ?? {}).current ?? null;
+        mutate((d) => { d.conflict = { mine: pending.get(id) ?? w, theirs }; d.saving = 'idle'; });
+        pending.set(id, pending.get(id) ?? w);
+      } else if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
+        if (!pending.has(id)) pending.set(id, w);
+        mutate((d) => { d.saving = 'retrying'; });
+        schedule(id, 5000);
+      } else {
+        notify(e);
+        mutate((d) => { d.saving = 'idle'; });
+      }
+    }
+  })();
+  inflight.set(id, run.finally(() => inflight.delete(id)));
+  await run;
+}
+async function flushAll() { await Promise.all([...pending.keys()].map(flush)); }
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => { void flushAll(); });
+  window.addEventListener('online', () => { void flushAll(); });
+}
+
+/** Resolve "Edited on another device". */
+export async function resolveConflict(choice: 'mine' | 'theirs') {
+  const c = state.conflict;
+  if (!c) return;
+  if (c.theirs) serverRev.set(c.mine.id, c.theirs.revision);
+  if (choice === 'theirs' && c.theirs) {
+    pending.delete(c.mine.id);
+    const theirs = c.theirs;
+    mutate((d) => { d.conflict = null; const i = d.workouts.findIndex((x) => x.id === theirs.id); if (i >= 0) d.workouts[i] = theirs; else d.workouts.unshift(theirs); });
+  } else {
+    pending.set(c.mine.id, c.mine);
+    mutate((d) => { d.conflict = null; });
+    await flush(c.mine.id);
+  }
 }
 
 // ── Studio writes ──
-export function createWorkout(w: Workout): string { requireTrainer(); mutate((d) => { d.workouts.unshift(w); }); return w.id; }
+
+export function createWorkout(w: Workout): string {
+  requireTrainer();
+  const fresh = { ...w, revision: 0, dirty: true, publishedVersion: 0 };
+  serverRev.set(w.id, 0);
+  mutate((d) => { d.workouts.unshift(fresh); });
+  pending.set(w.id, fresh);
+  void flush(w.id);
+  return w.id;
+}
 export function saveWorkout(w: Workout) {
   requireTrainer();
+  const next = { ...w, updatedAt: new Date().toISOString(), dirty: true };
   mutate((d) => {
     const i = d.workouts.findIndex((x) => x.id === w.id);
-    const next = { ...w, updatedAt: new Date().toISOString(), dirty: true };
     if (i >= 0) d.workouts[i] = next; else d.workouts.unshift(next);
+    d.saving = 'saving';
   });
+  pending.set(w.id, next);
+  schedule(w.id);
 }
-export function deleteWorkout(id: string) { requireTrainer(); mutate((d) => { d.workouts = d.workouts.filter((w) => w.id !== id); }); }
+export function deleteWorkout(id: string) {
+  requireTrainer();
+  pending.delete(id);
+  mutate((d) => { d.workouts = d.workouts.filter((w) => w.id !== id); });
+  api('DELETE', `/api/workouts/${encodeURIComponent(id)}`).catch(notify);
+}
 
 /** Idempotent: the same key always returns the same publication (double-tap, retry, flaky Wi-Fi). */
-export function publish(workoutId: string, audience: Audience, date: string, idempotencyKey: string, note?: string): Publication {
+export async function publish(workoutId: string, audience: Audience, date: string, idempotencyKey: string, note?: string): Promise<Publication> {
   requireTrainer();
-  const existing = state.publications.find((p) => p.idempotencyKey === idempotencyKey);
-  if (existing) return existing;
-  let out!: Publication;
+  await flush(workoutId);
+  if (state.conflict?.mine.id === workoutId) throw new ApiError(409, 'This workout was edited on another device. Choose which version to keep first.');
+  const p = await api<Publication>('POST', `/api/workouts/${encodeURIComponent(workoutId)}/publish`, { audience, date, idempotencyKey, note, revision: serverRev.get(workoutId) });
   mutate((d) => {
-    const w = d.workouts.find((x) => x.id === workoutId)!;
-    const byId = new Map(d.bank.map((e) => [e.id, e]));
-    w.publishedVersion += 1;
-    w.dirty = false;
-    out = { id: uid('pub'), workoutId, version: w.publishedVersion, audience, date, note, publishedAt: new Date().toISOString(), idempotencyKey, status: 'live', snapshot: snapshotOf(w, byId) };
-    d.publications.push(out);
+    if (!d.publications.some((x) => x.id === p.id)) d.publications.push(p);
+    const w = d.workouts.find((x) => x.id === workoutId);
+    if (w && !pending.has(workoutId)) { w.publishedVersion = p.version; w.dirty = false; }
   });
-  return out;
+  return p;
 }
 export function unpublish(pubId: string) {
   requireTrainer();
   mutate((d) => { const p = d.publications.find((x) => x.id === pubId); if (p) p.status = 'unpublished'; });
+  api('POST', `/api/publications/${encodeURIComponent(pubId)}/unpublish`).catch((e) => { notify(e); void reload(); });
 }
 export function saveExercise(e: Exercise) {
   requireTrainer();
   mutate((d) => { const i = d.bank.findIndex((x) => x.id === e.id); if (i >= 0) d.bank[i] = e; else d.bank.push(e); });
+  api('PUT', `/api/exercises/${encodeURIComponent(e.id)}`, e).catch((err) => { notify(err); void reload(); });
 }
-export function inviteClient(name: string, email: string) {
+/** Adds them to the roster and sends the invite email (printed to the terminal in development). */
+export async function inviteClient(name: string, email: string): Promise<Client> {
   requireTrainer();
-  mutate((d) => { d.clients.push({ id: uid('c'), name, email, status: 'invited', inMainClass: true, inviteExpires: addDays(localDate(), 7) }); });
+  const c = await api<Client>('POST', '/api/clients', { name, email });
+  mutate((d) => { d.clients.push(c); });
+  return c;
 }
-export function reinvite(id: string) {
+export async function reinvite(id: string): Promise<Client> {
   requireTrainer();
-  mutate((d) => { const c = d.clients.find((x) => x.id === id); if (c) { c.status = 'invited'; c.inviteExpires = addDays(localDate(), 7); } });
+  const c = await api<Client>('POST', '/api/invites', { clientId: id });
+  mutate((d) => { const i = d.clients.findIndex((x) => x.id === id); if (i >= 0) d.clients[i] = c; });
+  return c;
+}
+
+/** Studio "Report a problem": recorded on the server (and its log) for Paul to paste into Claude. */
+export function reportProblem(r: { note: string; screen: string; workoutId?: string; publicationId?: string; userAgent?: string; appVersion?: string }) {
+  requireTrainer();
+  return api<{ id: string; at: string }>('POST', '/api/problems', r);
 }

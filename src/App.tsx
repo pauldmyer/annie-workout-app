@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { resetDemo, setViewer, useStore } from './store';
+import { boot, clearNotice, devUsers, resetDemo, resolveConflict, setViewer, signOut, useStore } from './store';
 import { StudioHome } from './studio/StudioHome';
 import { Editor } from './studio/Editor';
 import { PublishPage } from './studio/Publish';
 import { BankPage } from './studio/Bank';
 import { ClientsPage } from './studio/Clients';
 import { ArtConcepts } from './studio/ArtConcepts';
+import { ReportProblem } from './studio/ReportProblem';
 import { Today, WorkoutDetail } from './client/Today';
+import { InvitePage, SignIn } from './client/SignIn';
 import { Player } from './player/Player';
 import { Icon, type IconName } from './ui/icons';
+import { Sheet } from './ui/Sheet';
 
 export function useRoute(): string[] {
   const get = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -22,26 +25,28 @@ export function useRoute(): string[] {
 }
 export const go = (path: string) => { location.hash = path; };
 
-function ProtoBar() {
+/** Development only: switch between Annie and the fictional demo clients. Not in production builds. */
+function DevBar() {
   const viewer = useStore((s) => s.viewer);
-  const clients = useStore((s) => s.clients.filter((c) => c.status === 'joined'));
-  const value = viewer.role === 'trainer' ? 'trainer' : viewer.clientId;
+  const [users, setUsers] = useState<{ id: string; name: string; role: string }[]>([]);
+  useEffect(() => { devUsers().then(setUsers).catch(() => setUsers([])); }, [viewer]);
+  const value = viewer.role === 'trainer' ? users.find((u) => u.role === 'trainer')?.id ?? '' : viewer.clientId;
   return (
     <div className="proto-bar" role="region" aria-label="Prototype controls">
-      <span className="proto-tag">Prototype</span>
-      <span className="proto-note">Mock data · nothing is sent</span>
+      <span className="proto-tag">Dev</span>
+      <span className="proto-note">Memory store · demo people · emails print in the terminal</span>
       <label className="proto-view">
         <span>View as</span>
         <select value={value} onChange={(e) => {
-          const v = e.target.value;
-          setViewer(v === 'trainer' ? { role: 'trainer' } : { role: 'client', clientId: v });
-          go(v === 'trainer' ? '/studio' : '/today');
+          const u = users.find((x) => x.id === e.target.value);
+          if (!u) return;
+          void setViewer({ userId: u.id }).then(() => go(u.role === 'trainer' ? '/studio' : '/today'));
         }}>
-          <option value="trainer">Annie (trainer)</option>
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.name} (client)</option>)}
+          {!value && <option value="">Signed out</option>}
+          {users.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.role})</option>)}
         </select>
       </label>
-      <button className="proto-reset" onClick={() => { if (confirm('Reset the prototype to its starting data?')) { resetDemo(); go('/'); } }}>Reset</button>
+      <button className="proto-reset" onClick={() => { if (confirm('Reset the demo data?')) void resetDemo().then(() => go('/')); }}>Reset</button>
     </div>
   );
 }
@@ -73,8 +78,23 @@ function StudioFrame({ active, children }: { active: string; children: React.Rea
           </a>
         ))}
       </nav>
-      <main className="studio-main">{children}</main>
+      <main className="studio-main">
+        {children}
+        <StudioFooter />
+      </main>
     </div>
+  );
+}
+
+export function StudioFooter() {
+  const [open, setOpen] = useState(false);
+  return (
+    <footer className="studio-foot">
+      <button className="link" onClick={() => setOpen(true)} data-testid="report-problem">Report a problem</button>
+      <span aria-hidden="true"> · </span>
+      <button className="link" onClick={() => void signOut()}>Sign out</button>
+      {open && <ReportProblem onClose={() => setOpen(false)} />}
+    </footer>
   );
 }
 
@@ -83,21 +103,52 @@ function NotForClients() {
     <main className="center-page">
       <div className="empty-card">
         <h1>This page isn’t available</h1>
-        <p>Annie’s Studio is only for Annie. In the real app the server refuses this request too, even from a typed-in link.</p>
+        <p>Annie’s Studio is only for Annie.</p>
         <a className="btn primary" href="#/today">Go to Today</a>
       </div>
     </main>
   );
 }
 
+function Notice() {
+  const notice = useStore((s) => s.notice);
+  if (!notice) return null;
+  return (
+    <div className="notice" role="alert">
+      <span>{notice}</span>
+      <button className="icon-btn subtle" aria-label="Dismiss" onClick={clearNotice}><Icon name="x" size={16} /></button>
+    </div>
+  );
+}
+
+function ConflictSheet() {
+  const conflict = useStore((s) => s.conflict);
+  if (!conflict) return null;
+  return (
+    <Sheet open onClose={() => {}} title="Edited on another device">
+      <p><strong>{conflict.mine.title}</strong> was changed on another device while you were editing here.</p>
+      <div className="stack">
+        <button className="btn primary" onClick={() => void resolveConflict('mine')} data-testid="keep-mine">Keep mine</button>
+        <button className="btn" onClick={() => void resolveConflict('theirs')} disabled={!conflict.theirs}>Use theirs</button>
+      </div>
+    </Sheet>
+  );
+}
+
 export function App() {
   const route = useRoute();
+  const status = useStore((s) => s.status);
   const viewer = useStore((s) => s.viewer);
   const [a, b, c] = route;
+  useEffect(() => { void boot(); }, []);
   const isTv = a === 'tv';
   let page: React.ReactNode;
 
-  if (!a) page = viewer.role === 'trainer' ? <StudioFrame active="/studio"><StudioHome /></StudioFrame> : <Today />;
+  if (a === 'invite' && b) page = <InvitePage token={b} />;
+  else if (status === 'loading') page = <main className="center-page" aria-busy="true"><Brand /></main>;
+  else if (status === 'signed-out') page = <SignIn />;
+  else if (status === 'error') page = <main className="center-page"><div className="empty-card"><h1>Can’t reach the app</h1><p className="muted">Check your connection and try again.</p><button className="btn primary" onClick={() => void boot()}>Try again</button></div></main>;
+  else if (!a) page = viewer.role === 'trainer' ? <StudioFrame active="/studio"><StudioHome /></StudioFrame> : <Today />;
   else if (a === 'studio') {
     if (viewer.role !== 'trainer') page = <NotForClients />;
     else if (b === 'w' && c && route[3] === 'publish') page = <PublishPage id={c} />;
@@ -114,8 +165,10 @@ export function App() {
 
   return (
     <div className={'app' + (isTv || a === 'play' ? ' fullbleed' : '')}>
-      {!isTv && a !== 'play' && <ProtoBar />}
+      {import.meta.env.DEV && !isTv && a !== 'play' && <DevBar />}
+      <Notice />
       {page}
+      <ConflictSheet />
     </div>
   );
 }

@@ -6,24 +6,41 @@ export type Who = 'annie' | 'maya' | 'jordan';
 
 const CLIENT_IDS: Record<Exclude<Who, 'annie'>, string> = { maya: 'c_maya', jordan: 'c_jordan' };
 
-/** Fresh seed data, signed in as `who`, landing on their home screen. */
+/** Dev-only API (mounted by `npm run dev` / the Playwright server, never in production). */
+async function devLogin(page: Page, who: Who) {
+  let userId: string;
+  if (who === 'annie') {
+    const users = (await (await page.request.get('/api/dev/users')).json()) as { id: string; role: string }[];
+    userId = users.find((u) => u.role === 'trainer')!.id;
+  } else userId = CLIENT_IDS[who];
+  const r = await page.request.post('/api/dev/login', { data: { userId } });
+  expect(r.ok()).toBe(true);
+}
+
+/** Fresh demo data, signed in as `who`, landing on their home screen. */
 export async function signInAs(page: Page, who: Who) {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.goto('/#/');
+  expect((await page.request.post('/api/dev/seed', { data: {} })).ok()).toBe(true);
+  await devLogin(page, who);
   if (who === 'annie') {
     await page.goto('/#/studio');
     await expect(page.getByRole('heading', { name: 'Workouts' })).toBeVisible();
     return;
   }
-  await page.getByRole('region', { name: 'Prototype controls' }).locator('select').selectOption(CLIENT_IDS[who]);
+  await page.goto('/#/today');
   await expect(page.getByTestId('workout-card').first()).toBeVisible();
 }
 
-/** Switch to another person in the same browser (prototype only needs the bar). */
+/** Switch to another person in the same browser (replaces the session cookie). */
 export async function switchTo(page: Page, who: Who) {
-  const select = page.getByRole('region', { name: 'Prototype controls' }).locator('select');
-  await select.selectOption(who === 'annie' ? 'trainer' : CLIENT_IDS[who]);
+  await devLogin(page, who);
+  await page.goto('/#/today');
+  await page.reload();
+}
+
+/** The last email the dev server "sent" to `to` (printed to the terminal, never sent). */
+export async function lastEmail(page: Page, to: string) {
+  const sent = (await (await page.request.get('/api/dev/outbox')).json()) as { to: string; text: string }[];
+  return [...sent].reverse().find((e) => e.to === to)!;
 }
 
 /** Counts real taps so the "copy, swap two, publish in 9 taps" claim stays honest. */

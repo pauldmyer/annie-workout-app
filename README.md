@@ -2,7 +2,7 @@
 
 Annie builds a workout once. Her class runs it on the studio TV, and each client can run the same workout on an iPhone, iPad or laptop.
 
-**Status:** design prototype (Cowork phase). All data is mock data kept in the browser's `localStorage`. There is no server, no accounts and no email. Nothing is sent anywhere. Read `HANDOFF.md` before starting the production build.
+**Status:** production build in progress (HANDOFF steps 1–4 done). The app talks to its own API (`/api`, Hono). Locally the API uses an in-memory store with fictional demo people, and emails are printed in the terminal, never sent. No accounts, secrets or services are needed to run it. Read `HANDOFF.md` and `MAINTAINING.md`.
 
 ## Run it
 
@@ -21,14 +21,16 @@ To try it on an iPhone on the same Wi-Fi, use the "Network" address that `npm ru
 ## Other commands
 
 ```bash
-npm test               # Vitest (engine + compiler) and the original AnnieTimerReference tests
+npm run check          # everything CI runs except the browser tests: voice hashes, types, unit + API tests, build
+npm test               # Vitest (engine, compiler, schemas, API, role isolation) and the original AnnieTimerReference tests
+npm run test:e2e       # Playwright: iPhone (WebKit) and desktop flows against the dev server
 npm run typecheck
 npm run build          # type-check + production bundle in dist/
 ```
 
 ## Using the prototype
 
-A yellow bar at the top has **View as**. Switch between Annie (trainer) and a fictional client (Maya, Jordan, Priya, Tom, Rosa). **Reset** restores the starting data.
+In development only, a yellow bar at the top has **View as**. It signs you in as Annie (trainer) or a fictional client (Maya, Jordan, Priya, Tom, Rosa) through a dev-only endpoint. **Reset** reloads the demo data. The bar and its endpoints don't exist in production builds. To try the real sign-in, sign out and use `maya@example.com`: the 6-digit code is printed in the terminal.
 
 | Try this | Where |
 | --- | --- |
@@ -45,12 +47,17 @@ A yellow bar at the top has **View as**. Switch between Annie (trainer) and a fi
 ## Layout
 
 ```
+shared/         zod schemas (schema.ts) + inferred types, Annie's bank, circuits + Format A/B, dates,
+                compile() = the one source of timer steps. Used by both the app and the API.
+server/         Hono API: app.ts (routes, roles), db/ (RedisLike, memory driver, keys.ts, repo), auth,
+                publish (idempotent, write-once), seed, dev-plugin (serves /api inside `npm run dev`)
+e2e/            Playwright flows (iPhone WebKit + desktop)
 src/
-  domain/       types, Annie's bank (from her cards), circuits + Format A/B, compile() = the one source of timer steps
+  store.ts      API-backed cache with the prototype's function names; draft autosave with compare-and-set
+  api.ts        fetch helper
   timer/        engine.ts (TS port of the reference engine), voice.ts (adapter), useTimer.ts (React wiring)
-  store.ts      PROTOTYPE data layer (localStorage) shaped like the production API, with role checks
   studio/       Annie's Studio: workouts home, editor, picker, preview & publish, bank, clients, art concepts
-  client/       Today and workout detail
+  client/       Today, workout detail, sign-in and invite
   player/       One timer for phone, tablet/laptop and TV
   ui/           icons, bottom sheet, movement illustrations
 public/timer/   Approved voice + audio routing, byte-identical to AnnieTimerReference/dist

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fmt, fmtLong } from '../../shared/compile';
-import type { Publication, Step } from '../../shared/types';
-import { getPublication, Forbidden, useStore } from '../store';
+import type { Step } from '../../shared/types';
+import { usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
 import { Icon } from '../ui/icons';
 
@@ -12,12 +12,15 @@ import { Icon } from '../ui/icons';
 
 export function Player({ pubId, mode }: { pubId: string; mode: 'solo' | 'tv' }) {
   const viewer = useStore((s) => s.viewer);
-  const [pub] = useState<Publication | null>(() => { try { return getPublication(pubId); } catch (e) { if (e instanceof Forbidden) return null; throw e; } });
+  // Captured once: usePublication never swaps the snapshot under a running session.
+  const r = usePublication(pubId);
+  if (r.state === 'loading') return <main className="center-page" aria-busy="true"><p className="muted">Loading…</p></main>;
+  const pub = r.state === 'ok' ? r.pub : null;
   if (!pub) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href={viewer.role === 'trainer' ? '#/studio' : '#/today'}>Go back</a></div></main>;
   return <Run pub={pub} mode={mode} exitTo={viewer.role === 'trainer' ? '#/studio' : '#/today'} />;
 }
 
-function Run({ pub, mode, exitTo }: { pub: Publication; mode: 'solo' | 'tv'; exitTo: string }) {
+function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: string }) {
   const steps = pub.snapshot.steps as Step[];
   const t = useTimer(steps);
   const v = t.view;

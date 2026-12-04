@@ -1,7 +1,6 @@
 import { Brand } from '../App';
 import { fmtLong, KIND_LABEL } from '../../shared/compile';
-import type { Publication } from '../../shared/types';
-import { addDays, dayLabel, getPublication, localDate, useStore, visiblePublications, Forbidden } from '../store';
+import { addDays, dayLabel, localDate, signOut, usePublication, useStore, visiblePublications, type Pub } from '../store';
 import { BANK } from '../../shared/bank';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
@@ -12,13 +11,11 @@ import { Icon } from '../ui/icons';
 
 export function Today() {
   const viewer = useStore((s) => s.viewer);
-  const clients = useStore((s) => s.clients);
   const all = useStore(visiblePublications);
   const today = localDate();
   if (viewer.role === 'trainer') {
-    return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>Switch “View as” to a client to see it.</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
+    return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>{import.meta.env.DEV ? 'Switch “View as” to a client to see it.' : 'This is what your clients see. To run a class, use Run on TV from Workouts.'}</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
   }
-  const me = clients.find((c) => c.id === viewer.clientId);
   const live = all.filter((p) => p.status === 'live');
   const cls = live.filter((p) => p.audience.type === 'class');
   const mine = live.filter((p) => p.audience.type === 'person');
@@ -32,7 +29,7 @@ export function Today() {
     <div className="client">
       <header className="client-head">
         <Brand />
-        <span className="hello">Hi, {me?.name.split(' ')[0]}</span>
+        <span className="hello">Hi, {viewer.name?.split(' ')[0]}</span>
       </header>
       <main className="client-main">
         {lead ? (
@@ -63,12 +60,13 @@ export function Today() {
           </section>
         )}
         <p className="hint center">Tip: in Safari, tap Share → Add to Home Screen to keep this one tap away.</p>
+        <p className="hint center"><button className="link" onClick={() => void signOut()}>Sign out</button></p>
       </main>
     </div>
   );
 }
 
-function WorkoutCard({ p, kicker, big }: { p: Publication; kicker: string; big?: boolean }) {
+function WorkoutCard({ p, kicker, big }: { p: Pub; kicker: string; big?: boolean }) {
   const s = p.snapshot;
   return (
     <article className={'wo-card' + (big ? ' big' : '')} data-testid="workout-card">
@@ -86,12 +84,10 @@ function WorkoutCard({ p, kicker, big }: { p: Publication; kicker: string; big?:
 }
 
 export function WorkoutDetail({ id }: { id: string }) {
-  useStore((s) => s.viewer); // re-render on viewer change
-  let p: Publication;
-  try { p = getPublication(id); } catch (e) {
-    if (e instanceof Forbidden) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href="#/today">Go to Today</a></div></main>;
-    throw e;
-  }
+  const r = usePublication(id);
+  if (r.state === 'loading') return <main className="center-page" aria-busy="true"><Brand /></main>;
+  if (r.state === 'missing') return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href="#/today">Go to Today</a></div></main>;
+  const p = r.pub;
   const s = p.snapshot;
   return (
     <div className="client">
