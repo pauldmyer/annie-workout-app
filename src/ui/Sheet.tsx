@@ -1,0 +1,58 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon } from './icons';
+
+// Bottom sheet on phones, centered dialog on wider screens (pattern borrowed from
+// Setwise: Escape closes, focus moves in and back, iOS keyboard inset lifts the sheet).
+
+function useKeyboardInset(active: boolean) {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!active || !vv) return;
+    const update = () => {
+      const el = document.activeElement;
+      const editing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+      setInset(editing ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0);
+    };
+    update();
+    vv.addEventListener('resize', update);
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      document.removeEventListener('focusin', update);
+      document.removeEventListener('focusout', update);
+    };
+  }, [active]);
+  return inset;
+}
+
+export function Sheet({ open, onClose, title, children, footer, wide, back }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; back?: () => void }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const inset = useKeyboardInset(open);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    panel.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); prev?.focus?.(); };
+  }, [open, onClose]);
+  if (!open) return null;
+  return createPortal(
+    <div className="sheet-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={'sheet' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1} style={{ marginBottom: inset }}>
+        <div className="sheet-head">
+          {back ? <button className="icon-btn" onClick={back} aria-label="Back"><Icon name="back" /></button> : <span className="sheet-grab" aria-hidden="true" />}
+          <h2 id={titleId}>{title}</h2>
+          <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="x" /></button>
+        </div>
+        <div className="sheet-body">{children}</div>
+        {footer && <div className="sheet-foot">{footer}</div>}
+      </div>
+    </div>,
+    document.body,
+  );
+}

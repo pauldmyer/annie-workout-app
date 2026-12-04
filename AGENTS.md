@@ -1,0 +1,53 @@
+# AGENTS.md
+
+This file guides coding agents (Claude Code, Codex) working in this repository.
+
+Annie's Workout App is for Annie Myer, a personal trainer. She builds a workout once, then publishes it to her whole class or to one person. The class runs it on a mirrored TV. Clients run it on their own phones. The approved design prototype is in this folder. **Continue from it in place. Do not recreate it in another repo.**
+
+## Read first
+
+- `HANDOFF.md`: what is done, what is mocked, and the first implementation steps.
+- `docs/product-spec.md`: the product, the design decisions, the data model, the API and the stack.
+- `docs/timing-rules.md`: how a workout compiles into timer steps, and the voice cue rules. **This is the contract.**
+- `docs/open-decisions.md`: anything not yet confirmed by Annie or Paul. Don't lock in defaults that are marked unconfirmed.
+- `docs/acceptance-tests.md`: what "done" means, including role isolation and real-device timer QA.
+
+## Hard constraints
+
+- **Voice:** `public/timer/voice.js`, `phone-audio.js` and `voice-track-time.js` are byte-identical to `AnnieTimerReference/dist` (check with `sha256sum`). They hold Annie's approved recording.
+  - Don't edit, re-encode or "clean up" them.
+  - Never fall back to `speechSynthesis` or any browser voice.
+  - New spoken names come only from rendering in the same voice (Supertonic 3, style F2) via `reference/annie-timer/tools/render-countdown.py`, followed by a listening check.
+- **Timer semantics:** `src/timer/engine.ts` is a port of the reference `timer()`. Keep these behaviours, and keep the tests in `engine.test.ts` and `reference/annie-timer/tests` green:
+  - it is deadline-based and catches up after late ticks
+  - pause keeps the remaining time
+  - skip starts the next step from "now"
+  - +30 s applies only during a rest
+- **One expansion:** only `compile()` in `src/domain/compile.ts` turns a workout into steps. Preview, Today's duration, phone and TV all read its output.
+- **Snapshots are immutable:** a running session uses the publication snapshot it loaded. Editing or unpublishing never changes a session that is already running.
+- **Roles are enforced on the server:** clients get the class workout plus their own assignments, and nothing else, even from a direct URL. "Not yours" and "doesn't exist" return the same 404.
+- **Content:** the exercise bank comes only from Annie's materials. Don't add moves, cues or modifications that she didn't write. Leave a field empty and flag it instead.
+- **Isolation from Setwise:**
+  - Setwise (`/Users/lukemyer/Documents/Setwise`) is a read-only reference. Don't import its code, assets, exercise bank or data.
+  - Use a separate Vercel project and a separate Upstash database, with no shared environment files or credentials.
+  - Never read `.env*` files in other projects.
+- **Off limits:**
+  - Don't open `/Users/lukemyer/Documents/AnnieMyerWorkoutApp`, which is the old project.
+  - Don't commit family source materials such as workout card images or emails.
+- **No real sends or deploys without Luke:** creating accounts, sending invites or emails, provisioning services, pushing to a remote and deploying all need Luke's explicit go-ahead.
+
+## Commands
+
+```bash
+npm run dev        # http://localhost:5173 (also on the LAN for iPhone testing)
+npm test           # vitest + reference timer tests
+npm run typecheck
+npm run build
+```
+
+## Conventions
+
+- TypeScript strict mode. React 19 function components. No UI framework. Plain CSS in `src/styles.css` with the tokens at the top (forest/sage from Annie's cards).
+- Phone first. Every tap target is at least 44 px. Bottom sheets on phones, dialogs at 720 px and up, and a side nav at 960 px and up.
+- Keep Annie's names exactly as written ("Plank Row", "Squat - Curl"). Put alternate names in `aliases`.
+- Commit subject: `Area: what changed for Annie or her clients`.

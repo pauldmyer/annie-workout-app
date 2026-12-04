@@ -1,0 +1,81 @@
+import { useState } from 'react';
+import { GROUPS, searchBank } from '../domain/bank';
+import type { Exercise, Group } from '../domain/types';
+import { useStore } from '../store';
+import { MoveThumb, PoseLoop } from '../ui/Art';
+import { Icon } from '../ui/icons';
+import { Sheet } from '../ui/Sheet';
+import { NewMoveForm } from './Picker';
+
+export function BankPage() {
+  const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
+  const [q, setQ] = useState('');
+  const [group, setGroup] = useState<Group | 'all'>('all');
+  const [open, setOpen] = useState<Exercise | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const list = searchBank(bank.filter((e) => q.trim() || group === 'all' || e.groups.includes(group)), q);
+  const missingCue = bank.filter((e) => !e.cue).length;
+  return (
+    <div className="page">
+      <header className="page-head">
+        <div><p className="kicker">Annie’s Studio</p><h1>Exercises</h1></div>
+        <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={18} /> New move</button>
+      </header>
+      <a className="banner" href="#/studio/art">
+        <span><strong>Movement illustration concepts</strong><span className="muted small">Six original start → end drawings for Annie to check before we draw the rest.</span></span>
+        <Icon name="chevron" />
+      </a>
+      <p className="hint">{bank.length} moves from Annie’s cards and Paul’s questionnaire{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}.</p>
+      <div className="search">
+        <Icon name="search" size={18} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, alias, muscle, equipment" aria-label="Search exercises" />
+      </div>
+      <div className="filter-row">
+        <button className={'chip-btn' + (group === 'all' ? ' on' : '')} onClick={() => setGroup('all')}>All</button>
+        {GROUPS.map((g) => <button key={g} className={'chip-btn' + (group === g ? ' on' : '')} onClick={() => setGroup(g)}>{g}</button>)}
+      </div>
+      <ul className="list-card">
+        {list.map((e) => (
+          <li key={e.id}>
+            <button className="pick-row" onClick={() => { setOpen(e); setEditing(false); }}>
+              <MoveThumb e={e} size={40} />
+              <span className="move-text"><strong>{e.name}</strong><span className="muted small">{e.focus} · {e.equipment.join(', ')}</span></span>
+              {!e.cue && <span className="tag warn">Cue needed</span>}
+              {e.custom && <span className="tag">Yours</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && (
+        <Sheet open onClose={() => setOpen(null)} title={editing ? `Edit ${open.name}` : open.name}>
+          {editing ? (
+            <NewMoveForm existing={open} onCancel={() => setEditing(false)} onSaved={(e) => { setOpen(e); setEditing(false); }} />
+          ) : (
+            <div className="ex-detail">
+              {open.art && <div className="ex-art"><PoseLoop id={open.art} size={150} /></div>}
+              <p className="muted small">{open.focus}</p>
+              {open.cue ? <p className="cue">“{open.cue}”</p> : <p className="warn-text">No coaching cue yet.</p>}
+              <dl className="facts">
+                <dt>Muscle groups</dt><dd>{open.groups.join(', ')}</dd>
+                <dt>Equipment</dt><dd>{open.equipment.join(', ')} <span className="muted small">(check)</span></dd>
+                {open.aliases.length > 0 && <><dt>Also called</dt><dd>{open.aliases.join(', ')}</dd></>}
+                <dt>Easier</dt><dd>{open.easier ?? <span className="muted">—</span>}</dd>
+                <dt>Harder</dt><dd>{open.harder ?? <span className="muted">—</span>}</dd>
+                <dt>Form demo</dt><dd>{open.demoUrl ? <a href={open.demoUrl} target="_blank" rel="noreferrer">{open.demoUrl}</a> : <span className="muted">—</span>}</dd>
+                {open.switchNote && <><dt>Sides</dt><dd>{open.switchNote}</dd></>}
+                <dt>Source</dt><dd className="small">{open.source}</dd>
+              </dl>
+              <button className="btn" onClick={() => setEditing(true)}>Edit</button>
+            </div>
+          )}
+        </Sheet>
+      )}
+      {creating && (
+        <Sheet open onClose={() => setCreating(false)} title="New move">
+          <NewMoveForm onCancel={() => setCreating(false)} onSaved={() => setCreating(false)} />
+        </Sheet>
+      )}
+    </div>
+  );
+}

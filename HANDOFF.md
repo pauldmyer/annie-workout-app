@@ -1,0 +1,56 @@
+# Handoff: Cowork design → Claude Code build
+
+**Folder:** `/Users/lukemyer/Documents/AnnieMyerWorkoutApp-V2`. Open this folder in Claude Code and continue here.
+**Gate:** the production build starts only after Luke approves the design.
+
+## Done (design phase)
+
+- A clickable prototype in React + TypeScript + Vite. Run it with `npm install && npm run dev`.
+  - **Studio:** copy a circuit / Format A / Format B / Blank; editor with mixed section types, rounds, timing overrides, Add exercises in every section, swap / reorder / remove, and editable between-set and closing blocks; Preview & publish (exact timeline, audience, day, note, idempotent publish); exercise bank; clients and invites; six illustration concepts.
+  - **Client:** Today (class, Just for you, recent) and workout detail.
+  - **Timer:** phone portrait, landscape/tablet/laptop, and TV, with the approved voice.
+- Annie's bank: 55 moves taken from her five cards and Paul's example set, with sources recorded for each move.
+- Timer engine ported to TypeScript with the reference semantics. 12 unit tests, plus the 18 original reference tests, all pass.
+- Checked with Playwright on iPhone 13 portrait and landscape, a 1440-wide laptop, and a 1280/1920 TV:
+  - copy → swap 2 → publish took 9 taps
+  - client isolation held
+  - timer work → rest → +30 → pause → skip → done all behaved correctly
+
+## Mocked (prototype only; replace in the build)
+
+| Mock | Production |
+| --- | --- |
+| `src/store.ts`: localStorage, a role switcher, mock role checks | Hono API on Vercel + Upstash Redis with server-enforced roles (`docs/product-spec.md` §API) |
+| "View as" bar, fictional clients | Real accounts via email invite and email-code sign-in |
+| Invite "sent" | A real email via Resend. Needs Luke's approval before the first send. |
+| Drafts saved locally | Server drafts with revision compare-and-set (cross-device sync) |
+| No service worker | A PWA service worker precaching the shell and voice. Snapshot kept in IndexedDB. |
+| Text wordmark | Annie's logo file (Luke to supply) |
+| "Stretch 1–14", class transition order | Confirmed from a real Seconds Pro timer (`docs/open-decisions.md` #1–4) |
+| 3 named voice clips | Rendered clips for every name in the same voice (`docs/timing-rules.md` §Voice) |
+
+## First implementation steps (after approval)
+
+1. **Git and CI.**
+   - Run `git init`.
+   - Add a CI workflow with typecheck, vitest, the reference tests and Playwright (iPhone WebKit and desktop).
+   - Do **not** add a remote until Luke says so.
+2. **Shared schemas.** Move `src/domain/*` to `shared/` as zod schemas. Keep `compile()` and `engine.ts` pure, and keep their tests.
+3. **API with a memory driver first.**
+   - Hono app with a `RedisLike` interface (memory + Upstash), `keys.ts`, auth (email code + session cookie), and roles.
+   - Routes as in the spec, with idempotent publish (`SET NX idem:{key}`) and immutable publication snapshots.
+   - Write role-isolation tests R2–R5 before writing any UI wiring.
+4. **Swap `store.ts` for API hooks** (TanStack Query or a thin fetch layer). Keep the same function names so the screens barely change.
+5. **PWA and offline.**
+   - Service worker precache (app shell + voice).
+   - Save the snapshot to IndexedDB when the timer opens.
+   - Manifest, icons and the Home Screen install prompt.
+6. **Voice extension.**
+   - Extend `render-countdown.py` with `Start <name>.` prompts, render them, and listen to each one.
+   - Move to one file per clip with a manifest. Keep the existing 8 clips byte-identical.
+7. **Provisioning (only with Luke):**
+   - a **new** Vercel project and a **new** Upstash database
+   - production-only environment variables
+   - a Resend domain
+   - nothing shared with Setwise
+8. **Real-device QA** per `docs/acceptance-tests.md`, then a rehearsal with Annie: her class TV and one travel workout.

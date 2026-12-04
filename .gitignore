@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.vercel/
+# Family source materials (workout card images, email exports) stay out of git.
+private/
+*.log
+.DS_Store

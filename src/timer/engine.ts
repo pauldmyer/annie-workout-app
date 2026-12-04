@@ -1,0 +1,100 @@
+// TypeScript port of AnnieTimerReference/dist/engine.js `timer()`.
+// The state machine is unchanged: deadline-based (survives late ticks and background
+// throttling), catches up across several intervals in one tick, pause keeps remaining
+// time, skip advances from "now", +30 s applies only to a rest. The only change is that
+// steps come from compile() instead of the reference's three hard-coded moves.
+// Reference tests are ported in engine.test.ts; the originals still run via
+// `npm run test:reference`.
+
+export interface TimerStep {
+  kind: 'work' | 'rest';
+  seconds: number;
+}
+
+export type Phase = 'ready' | 'running' | 'paused' | 'done';
+export type TickEvent = null | 'count' | 'intervalEnd' | 'done';
+
+export interface TimerView<S> {
+  phase: Phase;
+  index: number;
+  left: number;
+  length: number;
+  current: S | null;
+  next: S | null;
+}
+
+export interface Timer<S> {
+  start(): void;
+  pause(): void;
+  skip(): void;
+  addRest(): void;
+  tick(): TickEvent;
+  view(): TimerView<S>;
+}
+
+export function createTimer<S extends TimerStep>(steps: readonly S[], now: () => number, countdownOption = 10): Timer<S> {
+  const countdown = countdownOption === 5 ? 5 : 10;
+  let index = 0;
+  let phase: Phase = steps.length ? 'ready' : 'done';
+  let end = 0;
+  let left = (steps[0]?.seconds ?? 0) * 1000;
+  let length = left;
+  let count = -1;
+
+  function advance(anchor: number) {
+    index++;
+    if (index === steps.length) {
+      phase = 'done';
+      left = 0;
+      return;
+    }
+    length = left = steps[index]!.seconds * 1000;
+    end = anchor + left;
+    count = -1;
+  }
+
+  function update(): TickEvent {
+    if (phase !== 'running') return null;
+    const t = now();
+    const previousIndex = index;
+    while (phase === 'running' && t >= end) advance(end);
+    if ((phase as Phase) === 'done') return 'done';
+    left = end - t;
+    if (index !== previousIndex) return 'intervalEnd';
+    const second = Math.ceil(left / 1000);
+    if (second <= countdown && second > 0 && count !== second) {
+      count = second;
+      return 'count';
+    }
+    return null;
+  }
+
+  return {
+    start() {
+      if (phase !== 'ready' && phase !== 'paused') return;
+      end = now() + left;
+      phase = 'running';
+    },
+    pause() {
+      if (phase !== 'running') return;
+      update();
+      if (phase === 'running') phase = 'paused';
+    },
+    skip() {
+      if (phase !== 'running' && phase !== 'paused') return;
+      advance(now());
+    },
+    addRest() {
+      if ((phase === 'running' || phase === 'paused') && steps[index]!.kind === 'rest') {
+        left += 30000;
+        length += 30000;
+        end += 30000;
+        count = -1;
+      }
+    },
+    tick: update,
+    view() {
+      return { phase, index, left, length, current: steps[index] ?? null, next: steps[index + 1] ?? null };
+    },
+  };
+}

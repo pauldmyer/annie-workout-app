@@ -1,0 +1,135 @@
+import { Brand } from '../App';
+import { fmtLong, KIND_LABEL } from '../domain/compile';
+import type { Publication } from '../domain/types';
+import { addDays, dayLabel, getPublication, localDate, useStore, visiblePublications, Forbidden } from '../store';
+import { BANK } from '../domain/bank';
+import { MoveThumb } from '../ui/Art';
+import { Icon } from '../ui/icons';
+
+// Clients see only: live class workouts, and workouts addressed to them. No bank, drafts,
+// roster or publishing controls exist on these screens. In production the API returns
+// only these records; the client bundle never receives anything else.
+
+export function Today() {
+  const viewer = useStore((s) => s.viewer);
+  const clients = useStore((s) => s.clients);
+  const all = useStore(visiblePublications);
+  const today = localDate();
+  if (viewer.role === 'trainer') {
+    return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>Switch “View as” to a client to see it.</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
+  }
+  const me = clients.find((c) => c.id === viewer.clientId);
+  const live = all.filter((p) => p.status === 'live');
+  const cls = live.filter((p) => p.audience.type === 'class');
+  const mine = live.filter((p) => p.audience.type === 'person');
+  const todayClass = cls.filter((p) => p.date === today).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const upcoming = cls.filter((p) => p.date > today).sort((a, b) => a.date.localeCompare(b.date));
+  const recent = cls.filter((p) => p.date < today).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const lead = todayClass[0] ?? upcoming[0];
+  const justForYou = mine.filter((p) => p.date >= addDays(today, -7)).sort((a, b) => a.date.localeCompare(b.date));
+
+  return (
+    <div className="client">
+      <header className="client-head">
+        <Brand />
+        <span className="hello">Hi, {me?.name.split(' ')[0]}</span>
+      </header>
+      <main className="client-main">
+        {lead ? (
+          <WorkoutCard p={lead} kicker={lead.date === today ? `Today’s class · ${dayLabel(lead.date).replace('Today · ', '')}` : `Next class · ${dayLabel(lead.date)}`} big />
+        ) : (
+          <div className="card empty-today"><h2 className="serif">No class workout yet</h2><p className="muted">Annie hasn’t published today’s workout. Recent ones are below for travel days.</p></div>
+        )}
+
+        {justForYou.length > 0 && (
+          <section className="block" aria-labelledby="jfy">
+            <h2 id="jfy" className="section-title"><Icon name="user" size={16} /> Just for you</h2>
+            {justForYou.map((p) => <WorkoutCard key={p.id} p={p} kicker={`From Annie · ${dayLabel(p.date)}`} />)}
+          </section>
+        )}
+
+        {todayClass.length > 1 && (
+          <section className="block"><h2 className="section-title">Also today</h2>{todayClass.slice(1).map((p) => <WorkoutCard key={p.id} p={p} kicker="Class" />)}</section>
+        )}
+
+        {recent.length > 0 && (
+          <section className="block" aria-labelledby="recent">
+            <h2 id="recent" className="section-title">Recent class workouts</h2>
+            <ul className="list-card">
+              {recent.map((p) => (
+                <li key={p.id}><a className="row-link" href={`#/workout/${p.id}`}><div><strong>{p.snapshot.title}</strong><span className="muted">{dayLabel(p.date)} · {fmtLong(p.snapshot.totalSeconds)}</span></div><Icon name="chevron" /></a></li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <p className="hint center">Tip: in Safari, tap Share → Add to Home Screen to keep this one tap away.</p>
+      </main>
+    </div>
+  );
+}
+
+function WorkoutCard({ p, kicker, big }: { p: Publication; kicker: string; big?: boolean }) {
+  const s = p.snapshot;
+  return (
+    <article className={'wo-card' + (big ? ' big' : '')} data-testid="workout-card">
+      <p className="kicker">{kicker}</p>
+      <h2 className="serif">{s.title}</h2>
+      <p className="meta-line"><Icon name="clock" size={16} /> {fmtLong(s.totalSeconds)} <span className="dot" /> {s.equipment.join(', ')}</p>
+      <div className="chips">{s.focus.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+      {p.note && <p className="note">“{p.note}” <span className="muted">— Annie</span></p>}
+      <div className="wo-actions">
+        <a className="btn primary big" href={`#/play/${p.id}`} data-testid="start"><Icon name="play" size={18} /> Start</a>
+        <a className="btn ghost" href={`#/workout/${p.id}`}>See the moves</a>
+      </div>
+    </article>
+  );
+}
+
+export function WorkoutDetail({ id }: { id: string }) {
+  useStore((s) => s.viewer); // re-render on viewer change
+  let p: Publication;
+  try { p = getPublication(id); } catch (e) {
+    if (e instanceof Forbidden) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href="#/today">Go to Today</a></div></main>;
+    throw e;
+  }
+  const s = p.snapshot;
+  return (
+    <div className="client">
+      <header className="client-head"><a className="icon-btn" href="#/today" aria-label="Back to Today"><Icon name="back" /></a><span className="hello">{dayLabel(p.date)}</span></header>
+      <main className="client-main">
+        <p className="kicker">{s.kicker ?? 'Workout'}</p>
+        <h1 className="serif">{s.title}</h1>
+        <p className="meta-line"><Icon name="clock" size={16} /> {fmtLong(s.totalSeconds)} <span className="dot" /> {s.equipment.join(', ')}</p>
+        <div className="chips">{s.focus.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+        {p.note && <p className="note">“{p.note}” <span className="muted">— Annie</span></p>}
+        {s.sections.map((sec, i) => (
+          <section key={i} className="detail-sec">
+            <h2><span>{sec.name}</span><small>{sec.label ? sec.label + ' · ' : ''}{KIND_LABEL[sec.kind]}{sec.rounds > 1 ? ` · ${sec.rounds}× through` : ''}</small></h2>
+            <ol className="detail-moves">
+              {sec.moves.map((m, k) => (
+                <li key={k}>
+                  <MoveThumb e={{ name: m.name, ...artFor(m.exerciseId) }} size={40} />
+                  <div>
+                    <strong>{m.name}</strong>
+                    <span className="muted small">{m.focus}</span>
+                    {m.cue && <p className="small">{m.cue}</p>}
+                    {(m.easier || m.harder) && <p className="small muted">{m.easier && `Easier: ${m.easier}. `}{m.harder && `Harder: ${m.harder}.`}</p>}
+                    {m.demoUrl && <a className="small" href={m.demoUrl} target="_blank" rel="noreferrer"><Icon name="link" size={14} /> Watch the form demo</a>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </main>
+      <div className="sticky-cta"><a className="btn primary big block-btn" href={`#/play/${p.id}`}><Icon name="play" size={18} /> Start · {fmtLong(s.totalSeconds)}</a></div>
+    </div>
+  );
+}
+
+const ART = new Map(BANK.filter((e) => e.art).map((e) => [e.id, e.art!]));
+function artFor(exerciseId: string) {
+  const art = ART.get(exerciseId);
+  const groups = BANK.find((e) => e.id === exerciseId)?.groups ?? [];
+  return { art, groups };
+}

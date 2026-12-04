@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useState } from 'react';
+import { fmt, fmtLong } from '../domain/compile';
+import type { Publication, Step } from '../domain/types';
+import { getPublication, Forbidden, useStore } from '../store';
+import { useTimer } from '../timer/useTimer';
+import { Icon } from '../ui/icons';
+
+// One timer for every screen. `mode="tv"` is the high-contrast landscape view Annie
+// mirrors to the class TV (AirPlay, or HDMI from a laptop). The session runs from the
+// publication's frozen snapshot, captured once on mount: editing or unpublishing the
+// workout later never changes a session that is already running.
+
+export function Player({ pubId, mode }: { pubId: string; mode: 'solo' | 'tv' }) {
+  const viewer = useStore((s) => s.viewer);
+  const [pub] = useState<Publication | null>(() => { try { return getPublication(pubId); } catch (e) { if (e instanceof Forbidden) return null; throw e; } });
+  if (!pub) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href={viewer.role === 'trainer' ? '#/studio' : '#/today'}>Go back</a></div></main>;
+  return <Run pub={pub} mode={mode} exitTo={viewer.role === 'trainer' ? '#/studio' : '#/today'} />;
+}
+
+function Run({ pub, mode, exitTo }: { pub: Publication; mode: 'solo' | 'tv'; exitTo: string }) {
+  const steps = pub.snapshot.steps as Step[];
+  const t = useTimer(steps);
+  const v = t.view;
+  const cur = v.current;
+  const ready = v.phase === 'ready', running = v.phase === 'running', paused = v.phase === 'paused', done = v.phase === 'done';
+  const resting = cur?.kind === 'rest';
+  const offsets = useMemo(() => { let a = 0; return steps.map((s) => { const o = a; a += s.seconds; return o; }); }, [steps]);
+  const totalSecs = pub.snapshot.totalSeconds;
+  const elapsed = done ? totalSecs : (offsets[v.index] ?? 0) + (v.length - v.left) / 1000;
+  const nextWork = steps.slice(v.index + 1).find((s) => s.kind === 'work');
+  const sections = pub.snapshot.sections.length;
+  const where = !cur ? '' : cur.block ? cur.block : `${cur.sectionName} of ${sections} · Round ${cur.round} of ${cur.rounds}`;
+  const clock = fmt(Math.ceil(v.left / 1000));
+  const [online, setOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const on = () => setOnline(navigator.onLine);
+    addEventListener('online', on); addEventListener('offline', on);
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); t.toggle(); }
+      else if (e.key === 'ArrowRight') t.skip();
+      else if (e.key === '+' || e.key === '=') t.addRest();
+      else if (e.key.toLowerCase() === 'm') t.setSound(!t.sound);
+    };
+    addEventListener('keydown', key);
+    return () => { removeEventListener('online', on); removeEventListener('offline', on); removeEventListener('keydown', key); };
+  });
+
+  const exit = () => { if ((running || paused) && !confirm('Leave this workout? Your place won’t be saved.')) return; t.restart(); location.hash = exitTo.slice(1); };
+
+  return (
+    <div className={`player ${mode} ${resting ? 'is-rest' : 'is-work'} ${ready ? 'is-ready' : ''} ${done ? 'is-done' : ''}`} data-testid="player">
+      <header className="pl-top">
+        <button className="pl-icon" onClick={exit} aria-label="Close timer"><Icon name="x" size={22} /></button>
+        <div className="pl-where" aria-live="polite">
+          <span className="pl-title">{pub.snapshot.title}</span>
+          {!ready && !done && <span className="pl-sub" data-testid="where">{where}</span>}
+        </div>
+        <button className={'pl-icon' + (t.sound ? '' : ' off')} onClick={() => t.setSound(!t.sound)} aria-label={t.sound ? 'Turn sound off' : 'Turn sound on'} aria-pressed={t.sound} data-testid="sound">
+          <Icon name={t.sound ? 'soundOn' : 'soundOff'} size={22} />
+        </button>
+      </header>
+      <div className="pl-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, (100 * elapsed) / totalSecs)}%` }} /></div>
+
+      {ready && (
+        <section className="pl-ready">
+          <p className="kicker">{mode === 'tv' ? 'Class TV' : 'Ready when you are'}</p>
+          <h1>{pub.snapshot.title}</h1>
+          <p className="pl-meta">{fmtLong(totalSecs)} · {steps.filter((s) => s.kind === 'work').length} intervals · {pub.snapshot.equipment.join(', ')}</p>
+          <p className="pl-first">First up: <strong>{steps[0]?.name}</strong></p>
+          <div className="pl-options">
+            <div className="seg small" role="radiogroup" aria-label="Spoken countdown">
+              {[10, 5].map((c) => <button key={c} role="radio" aria-checked={t.countdown === c} className={t.countdown === c ? 'on' : ''} onClick={() => t.setCountdown(c as 5 | 10)}>{c}-second countdown</button>)}
+            </div>
+            <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the voice</button>
+          </div>
+          <button className="pl-start" onClick={t.toggle} data-testid="pl-start"><Icon name="play" size={28} /> Start</button>
+          <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · → = skip · + = add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
+        </section>
+      )}
+
+      {!ready && !done && cur && (
+        <section className="pl-stage">
+          <div className="pl-clockwrap">
+            <span className="pl-phase" data-testid="phase">{paused ? 'Paused' : resting ? (cur.name === 'Rest' ? 'Rest' : cur.name) : cur.block ? cur.block : 'Work'}</span>
+            <span className="pl-clock tnum" data-testid="clock" role="timer" aria-label={`${clock} remaining`}>{clock}</span>
+            <span className="pl-bar" aria-hidden="true"><span style={{ width: `${100 * (1 - v.left / v.length)}%` }} /></span>
+          </div>
+          <div className="pl-info">
+            {resting ? (
+              <>
+                <p className="pl-label">Up next — grab your weights</p>
+                <h1 className="pl-move" data-testid="move">{nextWork?.name ?? 'Finish'}</h1>
+                {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
+                {nextWork?.cue && <p className="pl-cue">{nextWork.cue}</p>}
+              </>
+            ) : (
+              <>
+                <h1 className="pl-move" data-testid="move">{cur.name}</h1>
+                {cur.sideNote && <p className="pl-side">{cur.sideNote}</p>}
+                {cur.cue && <p className="pl-cue">{cur.cue}</p>}
+                <p className="pl-next">Next: {v.next ? `${v.next.kind === 'rest' && v.next.name === 'Rest' ? 'Rest' : v.next.name} · ${fmt(v.next.seconds)}` : 'Finish'}{v.next?.kind === 'rest' && nextWork ? ` → ${nextWork.name}` : ''}</p>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      {done && (
+        <section className="pl-ready">
+          <h1>All done!</h1>
+          <p className="pl-meta">{pub.snapshot.title} · {fmtLong(totalSecs)}</p>
+          <div className="pl-options">
+            <a className="btn" href={exitTo}>{exitTo.includes('studio') ? 'Back to Studio' : 'Back to Today'}</a>
+            <button className="btn ghost" onClick={t.restart}><Icon name="restart" size={16} /> Start again</button>
+          </div>
+        </section>
+      )}
+
+      {!ready && !done && (
+        <footer className="pl-controls">
+          <button className="pl-ctl" onClick={t.skip} aria-label="Skip to next interval" data-testid="skip"><Icon name="skip" size={24} /><span>Skip</span></button>
+          <button className="pl-ctl main" onClick={t.toggle} aria-label={running ? 'Pause' : 'Resume'} data-testid="toggle"><Icon name={running ? 'pause' : 'play'} size={34} /><span>{running ? 'Pause' : 'Resume'}</span></button>
+          <button className="pl-ctl" onClick={t.addRest} disabled={!resting} aria-label="Add 30 seconds of rest" data-testid="add-rest"><span className="plus30">+30</span><span>Rest</span></button>
+        </footer>
+      )}
+      {(t.message || !online || (t.wakeStatus && mode === 'solo' && running)) && (
+        <p className="pl-status" role="status">{!online ? 'Offline — this workout is loaded and keeps running. ' : ''}{t.message} {mode === 'solo' && running ? t.wakeStatus : ''}</p>
+      )}
+    </div>
+  );
+}

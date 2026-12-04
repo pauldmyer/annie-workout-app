@@ -1,0 +1,157 @@
+# Product & design spec
+
+## The job
+
+Today Annie juggles three tools:
+- She builds a workout (with Claude) and turns it into an emailed image or a whiteboard.
+- She programs Seconds Pro by hand for the class TV.
+- She sends clients a separate timer link.
+
+This app replaces all three. **Annie builds a workout once. It runs on the class TV, and the same workout runs on each client's phone.** The class is 6–8 people, plus clients who are travelling or training remotely.
+
+Success at launch:
+- Annie can copy a circuit, swap two moves and publish in **under 3 minutes**, without coaching. The prototype path is 9 taps.
+- A client can start a workout unaided: open the Home Screen icon, tap Start.
+- The timer runs hands-free with the approved voice, shows the next move during rest, and keeps running if Wi-Fi drops.
+- It looks like Annie: calm, polished, sage and forest green, her names, her logo.
+
+## Two separate experiences
+
+### Annie's Studio (trainer only)
+
+**Workouts** (home)
+- **Start a workout:** her circuit cards (#01, #02, …), each one tap to copy. Also **Format A**, **Format B** and **Blank**. Copying creates a draft and opens the editor.
+- **Published:** what is live today and later, with an audience chip (Whole class / a person's name), the day, total time and version. Actions: **Run on TV**, Edit, Unpublish.
+- **Drafts:** unpublished work, including drafts edited since they were last published. Drafts sync across Annie's devices in production.
+
+**Editor**
+- A sticky bar holds the title and **Preview & publish**.
+- A summary strip shows the live total runtime, the number of work intervals, the default *Work 45s · Rest 15s* (tap to change) and the equipment.
+- Each section card has:
+  - a forest header with the name, an optional label ("Core finisher · on the floor") and the section's time
+  - a type switch: Circuit A B A B / Straight sets A A B B / One pass A B
+  - a rounds stepper
+  - a timing chip that shows "custom" when overridden
+  - a numbered move list with a thumbnail and Annie's focus label
+  - **Add exercises**
+- Tapping a move opens a sheet with its cue and **Swap** (primary), Timing, Move up/down and Remove.
+- Between sections there is a **Then** row: the named between-sets block (Rest 2:30, Class transition, custom…). The workout ends with a **Then, to finish** row for the closing block. Unconfirmed blocks carry a flag.
+
+**Picker** (borrowed from Setwise's interaction pattern; the content is Annie's)
+- Search covers names, aliases, focus, muscle groups and equipment. Shorthand like "db", "kb" and "rdl" works.
+- Muscle-group and equipment chips filter the list.
+- **Multi-select numbers moves in tap order**, with a strip at the bottom showing the order. A chip removes a move. One button says **Add N exercises**.
+- Swap mode is a single tap and opens on the swapped move's muscle group. Search still looks through everything.
+- **New move** (or "Create '<query>'" when nothing matches) opens an inline form: name, aliases, groups, equipment, cue, easier/harder, an https demo link, and **Save to my exercise bank** (on by default; off makes it a one-off for this workout).
+
+**Preview & publish**
+- The left side holds the summary, **Who gets it** (Whole class / One person + picker) and **Which day** (Today / next class day / pick a date). Below those come an optional note and a sentence that states everything: *"Whole class will see Back, Biceps & Legs for Mon, Dec 7."* Then **Publish to whole class**.
+- The right side is **Exactly what the timer runs**: every step with its start time, grouped by set and round, including blocks, side notes, and the final "You are all done."
+- A voice panel shows how many moves have their own recorded "Start …" clip, and names the fallback.
+- A one-person publish appears under "Just for you" and never replaces the class workout.
+- When a class workout already exists on the chosen day, a warning appears.
+
+**Exercises:** the bank list. Tags flag "Cue needed" and "Yours". The detail view shows cue, groups, equipment ("check"), aliases, easier/harder, demo link and **source** (which card it came from). The **illustration concepts** page lives here.
+
+**Clients:** the roster with Joined / Invited (with expiry) / Invite expired, plus **Invite someone**. Everyone joins the main class by default.
+
+### Client app
+
+- **Today:** the brand header and "Hi, Maya". Then:
+  - **Today's class** (or **Next class · Mon Dec 7** if Annie published ahead), with title, duration, equipment, muscle-group chips, Annie's note, a large **Start**, and **See the moves**
+  - **Just for you**: private assignments
+  - **Recent class workouts** for travel days
+  - an Add to Home Screen tip
+- **Workout detail:** the sets, each with its type and rounds. Each move shows its cue, easier/harder and demo link. A sticky **Start · 39 min** button stays at the bottom.
+- Clients never see the bank, drafts, the roster or publishing controls. These screens don't exist in the client experience, and the server refuses the data.
+
+### Timer (one component, three layouts)
+
+- **Phone portrait:** the title and "Set 2 of 4 · Round 1 of 2" at the top, an overall progress bar, then the **WORK/REST** label and the **big clock** with an interval bar.
+  - During work: the move name, side note, cue, and "Next: Rest · 0:15 → Bent-Over Row".
+  - During rest: a sage background, **"Up next — grab your weights"**, and the next move large.
+  - Controls are large thumb buttons: **Skip · Pause/Resume · +30 Rest** (+30 is enabled only during rest). A sound toggle sits top right.
+- **Landscape phone, tablet and laptop:** the clock on the left, the move on the right.
+- **TV:** high contrast (a forest field during work, a pale sage field during rest), with the clock up to about 22 rem and move names up to 7 rem. Controls are quiet. On a laptop driving the TV over HDMI: Space pauses, → skips, + adds rest, M mutes.
+- **Ready screen:** the first move, a 10/5-second countdown option, **Test the voice**, and Start. **Done:** "All done!"
+
+## Design decisions
+
+1. **The fastest path is the home screen.** The circuit cards sit at the top of Workouts. One tap copies a card into a draft. There is no wizard.
+2. **Swap is the main action on a move.** It is the primary button in the move sheet, and it opens the picker on the same muscle group.
+3. **Blocks are named and editable.** Cardio, run/carry, recovery, plank and stretches are items in named blocks, not special cases. Presets fill them, and Annie can rename or retime any item. This keeps unconfirmed details changeable with one tap.
+4. **The preview is the program.** The timeline is the compile() output itself, not a description of it.
+5. **The audience and the day are stated in plain words** right above the Publish button, and the button repeats the audience.
+6. **The design is phone-first and native-feeling.** Bottom sheets on phones (a dialog from 720 px), 44 px or larger targets, a 16 px input font (no iOS zoom), a sticky primary action, and a bottom tab bar that becomes a side nav from 960 px.
+7. **Brand:** forest headers and a sage finisher band, as on Annie's cards. Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. A text wordmark until the logo file arrives.
+8. **Thumbnails show the actual move** where an approved illustration exists. Otherwise they show a calm muscle-group monogram. No anatomy heat maps.
+9. **Illustrations** are six original start → end concepts on one 120-unit grid: side view, rounded limbs, near limbs in forest, far limbs in sage, solid dumbbells. Annie marks each one "That's my version" or "Needs a change" before the remaining ~45 are drawn.
+
+## Data model (production)
+
+These are the same shapes as `src/domain/types.ts`, as zod schemas shared by the client and the server:
+- `Exercise`
+- `Workout` (draft, with `revision` for compare-and-set)
+- `Section` and `MoveRef`
+- `Block` and `BlockItem`
+- `Publication`: an immutable `snapshot` that includes the compiled `steps`
+- `Client`, `Invite` and `Session`
+
+## API (production sketch; Hono on one Vercel function, as in Setwise)
+
+| Route | Role | Notes |
+| --- | --- | --- |
+| `POST /api/auth/code`, `POST /api/auth/verify` | anyone | Email a 6-digit code; verify it and set an HttpOnly session cookie |
+| `GET /api/invites/:token`, `POST /api/invites/:token/accept` | anyone | One-use token, tied to an email, expires after 7 days |
+| `GET /api/today` | client | Live class publications and the caller's own. Server filters. |
+| `GET /api/publications/:id` | client/trainer | 404 unless visible to the caller ("missing" and "not yours" look the same) |
+| `GET/PUT /api/workouts[/:id]` | trainer | Draft autosave with a `revision` compare-and-set |
+| `POST /api/workouts/:id/publish` | trainer | Body: audience, date, note, `idempotencyKey`. `SET NX idem:{key}` returns the existing publication on retry. |
+| `POST /api/publications/:id/unpublish` | trainer | Sets status only. The snapshot is never rewritten. |
+| `GET/PUT /api/exercises` | trainer | The bank |
+| `GET/POST /api/clients`, `POST /api/invites` | trainer | Roster and invites. Sending an email is a real send, so Luke must approve. |
+| `GET /api/export` | trainer | Full JSON backup |
+
+## Auth (proposal)
+
+**Email one-time codes, not magic links.** On iOS, a Home Screen web app keeps its storage (and cookies) separate from Safari. A magic link opens in Safari and signs the user in there, not in the Home Screen app. A 6-digit code typed into the app signs in the place where it will be used.
+
+The flow:
+1. Annie adds a name and email. The server creates a one-use invite token (expires after 7 days) and emails the link.
+2. The client opens the link, confirms the email with a code, sees "Add to Home Screen" steps, then signs in once more inside the Home Screen app with a code.
+3. The session is a rolling ~180-day HttpOnly cookie, stored in Redis.
+4. Recovery is the same code flow.
+
+Roles are stored on the user record. Every Studio route checks `role === 'trainer'`. Client routes filter by the caller's ID.
+
+Implementation options:
+- **(a, recommended)** A small auth layer modelled on Setwise's session and code patterns: HMAC-hashed codes with a 10-minute TTL, attempt limits and rate limits, using **Resend** for email.
+- **(b)** Better Auth with the email-OTP plugin and Redis as secondary storage.
+
+Either works with Upstash. Option (a) keeps us off a framework's account model.
+
+## Stack
+
+- **App:** React 19 + TypeScript + Vite. A PWA with a service worker (Workbox or `vite-plugin-pwa`) that precaches the app shell and voice clips.
+- **API:** Hono in one Vercel function.
+- **Data:** Upstash Redis. Keys come only from a `keys.ts` (prefix `aw:v1:`). Documents are validated with zod when read.
+- **Hosting:** Vercel. Use a **separate Vercel project and a separate Upstash database from Setwise**, with no shared environment files. Production-only environment variables, so previews can't touch real data.
+- **Email:** Resend, or an equivalent transactional email service.
+
+## Offline, sync, backup
+
+- Once loaded, a session's snapshot and clips live in memory and IndexedDB. Wi-Fi can drop after Start without interrupting anything.
+- Drafts autosave (debounced) with revision compare-and-set. A conflict shows "Edited on another device: keep mine / use theirs".
+- Backups:
+  - `GET /api/export` (one JSON file) for Annie or Luke
+  - a nightly Vercel Cron export to a private Vercel Blob store in the same new project
+  - Upstash's own backups, if the plan includes them
+- Restores merge and never replace.
+
+## Later (not at launch)
+
+- Completion ("Done" plus an optional note) and an opt-in "who finished today" for community
+- Video uploads and hosting
+- A monthly schedule view
+- Google/Apple sign-in
+- Push notifications, payments, haptics, native apps and locked-screen audio

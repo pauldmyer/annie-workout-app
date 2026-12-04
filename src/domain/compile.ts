@@ -1,0 +1,150 @@
+import type { Equipment, Exercise, Group, Publication, Section, Step, Workout } from './types';
+
+// The single source of truth for "what the timer will run". Preview, Today's duration,
+// TV and phone all read the output of compile(); nothing else expands a workout.
+// Rules: docs/timing-rules.md.
+
+export const KIND_LABEL: Record<Section['kind'], string> = {
+  circuit: 'Circuit',
+  straight: 'Straight sets',
+  once: 'One pass',
+};
+export const KIND_HINT: Record<Section['kind'], string> = {
+  circuit: 'A B A B',
+  straight: 'A A B B',
+  once: 'A B',
+};
+
+export function fmt(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+}
+export function fmtLong(seconds: number): string {
+  const m = Math.round(seconds / 60);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+}
+
+/** Work intervals of one section in run order: [moveIndex, round]. */
+export function order(section: Section): [number, number][] {
+  const n = section.moves.length;
+  const rounds = section.kind === 'once' ? 1 : section.rounds;
+  const out: [number, number][] = [];
+  if (section.kind === 'straight') {
+    for (let m = 0; m < n; m++) for (let r = 1; r <= rounds; r++) out.push([m, r]);
+  } else {
+    for (let r = 1; r <= rounds; r++) for (let m = 0; m < n; m++) out.push([m, r]);
+  }
+  return out;
+}
+
+function sideNote(e: Exercise | undefined, work: number, round: number): string | undefined {
+  if (!e?.sides) return undefined;
+  if (e.sides === 'alternating') return 'Alternate sides';
+  if (e.sides === 'switch-each-round') return round % 2 ? 'Right side this round' : 'Left side this round';
+  return `Switch sides at ${fmt(Math.floor(work / 2))}`;
+}
+
+export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
+  const steps: Step[] = [];
+  const sections = w.sections.filter((s) => s.moves.length > 0);
+  sections.forEach((s, si) => {
+    const rounds = s.kind === 'once' ? 1 : s.rounds;
+    const seq = order(s);
+    seq.forEach(([mi, round], k) => {
+      const mv = s.moves[mi]!;
+      const e = byId.get(mv.exerciseId);
+      const work = mv.work ?? s.work ?? w.work;
+      const rest = mv.rest ?? s.rest ?? w.rest;
+      steps.push({
+        kind: 'work',
+        name: e?.name ?? 'Unknown move',
+        cue: e?.cue ?? '',
+        seconds: work,
+        section: si,
+        sectionName: s.name,
+        round,
+        rounds,
+        exerciseId: mv.exerciseId,
+        sideNote: sideNote(e, work, round),
+      });
+      const lastInSection = k === seq.length - 1;
+      const lastSection = si === sections.length - 1;
+      if (!lastInSection) {
+        if (rest > 0) steps.push({ kind: 'rest', name: 'Rest', cue: '', seconds: rest, section: si, sectionName: s.name, round, rounds });
+      } else if (!lastSection) {
+        if (s.after && s.after.items.length) {
+          for (const it of s.after.items) {
+            if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: si, sectionName: s.after.name, round, rounds, block: s.after.name });
+          }
+        } else if (rest > 0) {
+          steps.push({ kind: 'rest', name: 'Rest', cue: '', seconds: rest, section: si, sectionName: s.name, round, rounds });
+        }
+      }
+    });
+  });
+  if (w.closing && sections.length) {
+    for (const it of w.closing.items) {
+      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: -1, sectionName: w.closing.name, round: 1, rounds: 1, block: w.closing.name });
+    }
+  }
+  // A program never ends on a rest: drop trailing rests.
+  while (steps.length && steps[steps.length - 1]!.kind === 'rest') steps.pop();
+  return steps;
+}
+
+export const total = (steps: Step[]) => steps.reduce((t, s) => t + s.seconds, 0);
+
+export function sectionSeconds(w: Workout, si: number, byId: Map<string, Exercise>): number {
+  return total(compile(w, byId).filter((s) => s.section === si && !s.block));
+}
+
+export function equipmentOf(w: Workout, byId: Map<string, Exercise>): Equipment[] {
+  const set = new Set<Equipment>();
+  for (const s of w.sections) for (const m of s.moves) for (const q of byId.get(m.exerciseId)?.equipment ?? []) set.add(q);
+  const order: Equipment[] = ['Dumbbells', 'Kettlebell', 'Mat', 'Wall', 'Bodyweight'];
+  return order.filter((q) => set.has(q));
+}
+
+export function groupsOf(w: Workout, byId: Map<string, Exercise>): Group[] {
+  if (w.focus.length) return w.focus;
+  const count = new Map<Group, number>();
+  for (const s of w.sections) for (const m of s.moves) for (const g of byId.get(m.exerciseId)?.groups ?? []) count.set(g, (count.get(g) ?? 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g);
+}
+
+/** Workout → immutable snapshot used by every running session. */
+export function snapshotOf(w: Workout, byId: Map<string, Exercise>): Publication['snapshot'] {
+  const steps = compile(w, byId);
+  const snap: Publication['snapshot'] = {
+    title: w.title,
+    kicker: w.kicker,
+    focus: groupsOf(w, byId),
+    equipment: equipmentOf(w, byId),
+    totalSeconds: total(steps),
+    sections: w.sections
+      .filter((s) => s.moves.length)
+      .map((s) => ({
+        name: s.name,
+        label: s.label,
+        kind: s.kind,
+        rounds: s.kind === 'once' ? 1 : s.rounds,
+        moves: s.moves.map((m) => {
+          const e = byId.get(m.exerciseId);
+          return { name: e?.name ?? '?', cue: e?.cue ?? '', focus: e?.focus ?? '', exerciseId: m.exerciseId, demoUrl: e?.demoUrl, easier: e?.easier, harder: e?.harder };
+        }),
+      })),
+    steps,
+  };
+  return deepFreeze(snap);
+}
+
+export function deepFreeze<T>(o: T): T {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    for (const v of Object.values(o as object)) deepFreeze(v);
+  }
+  return o;
+}
