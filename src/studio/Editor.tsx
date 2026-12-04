@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
-import { compile, equipmentOf, equipmentText, fmt, total } from '../../shared/compile';
+import { compile, equipmentOf, equipmentText, fmt, showArtFor, total } from '../../shared/compile';
 import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { saveWorkout, useStore } from '../store';
-import { MoveThumb } from '../ui/Art';
+import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Picker } from './Picker';
@@ -103,6 +103,16 @@ export function Editor({ id }: { id: string }) {
         const close = () => setMoveSheet(null);
         return (
           <Sheet open onClose={close} title={e?.name ?? 'Move'}>
+            {e && hasArt(e.id) && (
+              <div className="move-sheet-art">
+                <PoseLoop id={e.id} size={150} />
+                <label className="switch-row">
+                  <input type="checkbox" role="switch" checked={showArtFor(mv, e)} data-testid="show-art"
+                    onChange={(ev) => edit((d) => { d.sections[moveSheet.si]!.moves[moveSheet.mi]!.showArt = ev.target.checked; })} />
+                  <span>Show animation in the timer<small className="muted"> · this move, in this workout</small></span>
+                </label>
+              </div>
+            )}
             <MoveInfo e={e} />
             <div className="action-grid">
               <button className="btn primary" onClick={() => { close(); setPicker({ si: moveSheet.si, swap: moveSheet.mi }); }} data-testid="swap"><Icon name="swap" size={18} /> Swap</button>
@@ -193,7 +203,7 @@ function MoveRow({ m, n, e, w, s, onClick }: { m: MoveRef; n: number; e?: Exerci
     <li>
       <button className="move-row" onClick={onClick} data-testid="move-row">
         <span className="move-n" aria-label={s.stations ? `Station ${n}` : undefined}>{n}</span>
-        <MoveThumb e={e} size={40} />
+        <MoveThumb e={e} size={44} animate={showArtFor(m, e)} />
         <span className="move-text">
           <strong>{e?.name ?? 'Unknown move'}</strong>
           <span className="muted small">{s.stations ? `Station ${n} · ` : ''}{e?.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>

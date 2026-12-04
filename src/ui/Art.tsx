@@ -74,8 +74,9 @@ export function PoseLoop({ id, size = 120 }: { id: string; size?: number }) {
 const GLYPH: Partial<Record<Group, string>> = { Legs: 'L', Glutes: 'G', Back: 'B', Biceps: 'Bi', Triceps: 'Tr', Chest: 'C', Shoulders: 'S', Core: 'Co', Cardio: '♥', Stretch: '~' };
 
 /** List thumbnail: the move's picture where one exists, else a calm muscle-group monogram. */
-export function MoveThumb({ e, size = 44 }: { e?: Pick<Exercise, 'id' | 'groups' | 'name'>; size?: number }) {
-  if (e && hasArt(e.id)) return <span className="thumb art" style={{ width: size, height: size }}><PoseArt id={e.id} phase="end" size={size + 6} /></span>;
+export function MoveThumb({ e, size = 44, animate }: { e?: Pick<Exercise, 'id' | 'groups' | 'name'>; size?: number; animate?: boolean }) {
+  // `animate`: the start ↔ end loop (the end pose, still, with reduced motion).
+  if (e && hasArt(e.id)) return <span className="thumb art" style={{ width: size, height: size }} data-testid="move-art">{animate ? <PoseLoop id={e.id} size={size + 6} /> : <PoseArt id={e.id} phase="end" size={size + 6} />}</span>;
   const g = e?.groups[0];
   return <span className="thumb" style={{ width: size, height: size }} aria-hidden="true">{g ? GLYPH[g] : '·'}</span>;
 }

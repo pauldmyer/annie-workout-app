@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CATEGORIES, searchBank } from '../../shared/bank';
 import { equipmentText } from '../../shared/compile';
 import type { Category, Exercise } from '../../shared/types';
-import { useStore } from '../store';
+import { saveExercise, useStore } from '../store';
 import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
@@ -55,7 +55,16 @@ export function BankPage() {
             <NewMoveForm existing={open} onCancel={() => setEditing(false)} onSaved={(e) => { setOpen(e); setEditing(false); }} />
           ) : (
             <div className="ex-detail">
-              {hasArt(open.id) && <div className="ex-art"><PoseLoop id={open.id} size={150} /></div>}
+              {hasArt(open.id) && (
+                <div className="ex-art">
+                  <PoseLoop id={open.id} size={150} />
+                  <label className="switch-row">
+                    <input type="checkbox" role="switch" checked={open.showArt !== false} data-testid="bank-show-art"
+                      onChange={(ev) => { const next = { ...open, showArt: ev.target.checked }; saveExercise(next); setOpen(next); }} />
+                    <span>Show this picture in workouts<small className="muted"> · new workouts start with this</small></span>
+                  </label>
+                </div>
+              )}
               <p className="muted small">{open.focus}</p>
               {open.cue ? <p className="cue">“{open.cue}”</p> : <p className="warn-text">No coaching cue yet.</p>}
               <dl className="facts">

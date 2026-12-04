@@ -3,6 +3,7 @@ import { fmtLong, KIND_LABEL } from '../../shared/compile';
 import { addDays, dayLabel, localDate, signOut, usePublication, useStore, visiblePublications, type Pub } from '../store';
 import { BANK } from '../../shared/bank';
 import { MoveThumb } from '../ui/Art';
+import { MoveMedia } from './MoveMedia';
 import { Icon } from '../ui/icons';
 
 // Clients see only: live class workouts, and workouts addressed to them. No bank, drafts,
@@ -104,13 +105,13 @@ export function WorkoutDetail({ id }: { id: string }) {
             <ol className="detail-moves">
               {sec.moves.map((m, k) => (
                 <li key={k}>
-                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: groupsFor(m.exerciseId) }} size={40} />
+                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: groupsFor(m.exerciseId) }} size={72} animate />
                   <div>
                     <strong>{m.name}</strong>
                     <span className="muted small">{m.focus}</span>
                     {m.cue && <p className="small">{m.cue}</p>}
                     {(m.easier || m.harder) && <p className="small muted">{m.easier && `Easier: ${m.easier}. `}{m.harder && `Harder: ${m.harder}.`}</p>}
-                    {m.demoUrl && <WatchHow url={m.demoUrl} name={m.name} />}
+                    <MoveMedia name={m.name} demoUrl={m.demoUrl} video={m.video} />
                   </div>
                 </li>
               ))}

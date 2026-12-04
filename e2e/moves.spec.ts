@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test';
+import { signInAs, switchTo } from './helpers';
+
+const publishTodayFrom3x3 = async (page: import('@playwright/test').Page, before?: () => Promise<void>) => {
+  await page.goto('/#/studio');
+  await page.getByTestId('example-3x3').click();
+  if (before) await before();
+  await page.getByTestId('preview-publish').click();
+  await page.getByTestId('day-today').click();
+  await page.getByTestId('publish').click();
+  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+};
+
+test('See the moves: looping animation, and YouTube plays inline', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/exercises');
+  await page.getByTestId('bank-row').filter({ has: page.locator('strong').getByText('Goblet Squat', { exact: true }) }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Edit' }).click();
+  await page.getByTestId('demo-link').fill('https://youtu.be/AbCdEf12345');
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await page.keyboard.press('Escape');
+  await publishTodayFrom3x3(page);
+
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByRole('link', { name: 'See the moves' }).click();
+  const goblet = page.locator('.detail-moves li').filter({ hasText: 'Goblet Squat' }).first();
+  await expect(goblet.getByTestId('move-art').locator('.pose-loop')).toHaveCount(1); // start ↔ end loop
+  const curtsy = page.locator('.detail-moves li').filter({ hasText: 'Wide Curl' }).first();
+  await expect(curtsy.getByTestId('move-art')).toHaveCount(0); // no picture yet: monogram
+  await goblet.getByTestId('watch-how').click();
+  await expect(goblet.getByTestId('yt-embed')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/AbCdEf12345\?/);
+  await expect(goblet.getByRole('link', { name: 'Open in YouTube' })).toHaveAttribute('href', 'https://youtu.be/AbCdEf12345');
+});
+
+test('turning a move’s animation off hides it in the timer', async ({ page }) => {
+  await page.clock.install();
+  await signInAs(page, 'annie');
+  await publishTodayFrom3x3(page, async () => {
+    await page.getByTestId('section-0').getByTestId('move-row').first().click(); // Goblet Squat
+    const sw = page.getByTestId('show-art');
+    await expect(sw).toBeChecked(); // on by default: it has a picture
+    await sw.uncheck();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('section-0').getByTestId('move-row').first().locator('.pose-loop')).toHaveCount(0);
+  });
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByTestId('start').click();
+  await page.getByTestId('pl-start').click();
+  const art = page.getByTestId('pl-art');
+  await expect(art).toBeVisible(); // the space is kept (other moves have pictures): no layout shift
+  await expect(art.locator('.pose-loop')).toHaveCount(0); // lead-in: Goblet Squat is off
+  await page.getByTestId('skip').click();
+  await expect(page.getByTestId('move')).toHaveText('Goblet Squat');
+  await expect(art.locator('.pose-loop')).toHaveCount(0);
+  await page.getByTestId('skip').click(); // into the rest: up next is Bent-Over Row, which has a picture
+  await expect(page.getByTestId('phase')).toHaveText('Rest');
+  await expect(page.getByTestId('move')).toHaveText('Bent-Over Row');
+  await expect(art.locator('.pose-loop')).toHaveCount(1);
+  await page.getByTestId('skip').click();
+  await expect(page.getByTestId('phase')).toHaveText('Work');
+  await expect(art.locator('.pose-loop')).toHaveCount(1);
+});

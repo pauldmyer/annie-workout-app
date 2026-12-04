@@ -10,9 +10,9 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Upload a video (coming soon)' })).toBeDisabled();
   await page.getByTestId('demo-link').fill('http://example.com/not-https');
   await expect(page.getByText('Links must start with https://')).toBeVisible();
-  await page.getByTestId('demo-link').fill('https://youtu.be/annie-goblet-squat');
+  await page.getByTestId('demo-link').fill('https://vimeo.com/123456789');
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('dialog')).toContainText('https://youtu.be/annie-goblet-squat');
+  await expect(page.getByRole('dialog')).toContainText('https://vimeo.com/123456789');
   await page.keyboard.press('Escape');
 
   // A workout with Goblet Squat (the 3x3 example), published to the class for today.
@@ -28,7 +28,7 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
   await card.getByRole('link', { name: 'See the moves' }).click();
   const watch = page.getByTestId('watch-how');
   await expect(watch).toHaveCount(1); // only the move that has a link
-  await expect(watch).toHaveAttribute('href', 'https://youtu.be/annie-goblet-squat');
+  await expect(watch).toHaveAttribute('href', 'https://vimeo.com/123456789');
   await expect(watch).toHaveAttribute('target', '_blank');
   await expect(watch).toHaveAccessibleName('Watch how to do Goblet Squat (opens the video)');
 
@@ -36,7 +36,7 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
   await page.getByRole('link', { name: /Start ·/ }).click();
   await page.getByTestId('pl-start').click();
   await expect(page.getByTestId('move')).toHaveText('Goblet Squat');
-  await expect(page.getByTestId('watch-how')).toHaveAttribute('href', 'https://youtu.be/annie-goblet-squat');
+  await expect(page.getByTestId('watch-how')).toHaveAttribute('href', 'https://vimeo.com/123456789');
 });
 
 test('Pictures: moves without one are listed; Annie reviews each picture', async ({ page }) => {
