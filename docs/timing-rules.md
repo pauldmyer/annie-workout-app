@@ -54,7 +54,7 @@ These are shown on screen only. No spoken cue exists yet (open decision 5).
 - The timer is deadline-based. One tick can cross several intervals, so it recovers after the phone throttles timers in the background.
 - Pause keeps the remaining milliseconds. Skip starts the next step from now.
 - **+30 s** applies only while the current step is a rest. It extends that step and resets the countdown.
-- The countdown option is 10 s (default) or 5 s, chosen per device.
+- The countdown is **10 s (default), 5 s or 3 s**, in one of two styles: **Count** (the approved spoken "Ten … One", default) or **Beeps**. Both are chosen per device (saved in the browser) and can be changed on the Ready screen or **during a workout** from the timer's header ("10s · Count"). A change applies from the next whole second, and the timer keeps running.
 
 ## Voice (approved recording, Supertonic 3 · F2 · 24 kHz mono)
 
@@ -65,17 +65,19 @@ The clips in `public/timer/voice-track-time.js`:
 | `countdown` | "Ten … One": a 10-second track with one word per second. The 5-second option starts it at offset 5. |
 | `start` | "Start." |
 | `rest` | "Rest." |
-| `time` | "Time." |
+| `time` | "Time." (still in the file, byte-identical, but **no longer played** since Dec 4 2026) |
 | `done` | "You are all done." |
 | `start:Narrow Squat` / `start:Hammer Curl` / `start:Overhead Tricep Extensions` | "Start narrow squats." / "Start hammer curl." / "Start overhead triceps extensions." |
 
 Cue rules come from `voice.js` and are unchanged:
 - **First interval:** after audio is confirmed running, play `start:<name>` if that clip exists, otherwise `start`.
-- **Natural end of an interval:** `time`, then the next opening cue (`rest` for a rest, `start:<name>` or `start` for work). The two are queued with a 35 ms gap, so they never overlap.
-- **End of the workout:** `time`, then `done`.
-- **Countdown:** joins at a whole word and never mid-number. It waits until the opening cue has finished.
-- **Skip / pause:** stop the voice with a 25 ms fade. Skip then plays the next opening cue.
-- **+30 s:** fades the active countdown, so a fresh one plays later.
+- **Natural end of an interval:** straight into the next opening cue (`rest` for a rest, `start:<name>` or `start` for work). There is no "Time." (Luke, Dec 4 2026). `voice.js` still returns `time` from `cuesFor()`; `src/timer/voice.ts` drops it, so `voice.js` stays byte-identical.
+- **End of the workout:** `done` ("You are all done."), with no "Time." before it.
+- **Countdown (Count):** joins at a whole word and never mid-number. It waits until the opening cue has finished. A 3-second count plays "Three, two, one" from the same recorded track (offset 7).
+- **Countdown (Beeps)** (`src/timer/beeps.ts`): one short, soft sine pip per second (880 Hz, 0.14 s) from 10/5/3 down to 1, then a longer, higher tone (1319 Hz, 0.42 s) exactly when the interval ends. They're scheduled on the audio clock, so they don't drift, on the same AudioContext as the voice, so the routing is the same. The next spoken cue waits until the end tone has finished. Beeps are generated tones, not speech.
+- **Skip / pause:** stop the voice and any beeps with a short fade. Skip then plays the next opening cue.
+- **+30 s:** fades the active countdown (voice or beeps), so a fresh one plays later.
+- **Changing the countdown mid-workout:** the current countdown stops. If the interval is already inside the new window, the new one joins at the next whole second.
 
 **Fallback (explicit):** a move without its own clip opens with the recorded generic "Start." Preview & Publish shows how many of the workout's moves have their own clip. Browser speech is never used.
 

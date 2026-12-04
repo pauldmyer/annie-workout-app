@@ -39,8 +39,14 @@ export function recordedNames(): string[] {
   return Object.keys(assets()).filter((k) => k.startsWith('start:')).map((k) => k.slice(6));
 }
 
+/**
+ * The cues for a timer event, from the approved voice.js, minus its "Time." clip.
+ * Decision (Luke, Dec 4 2026): an interval ends straight into the next opening cue
+ * ("Rest." / "Start <name>." / "Start."), and the workout ends with "You are all done."
+ * voice.js itself stays byte-identical; the `time` clip is simply no longer requested.
+ */
 export function cuesFor(event: 'start' | 'intervalEnd' | 'done', step: { kind: string; name: string } | null): string[] {
-  return window.TimerVoice?.cuesFor(event, step, assets()) ?? [];
+  return (window.TimerVoice?.cuesFor(event, step, assets()) ?? []).filter((key) => key !== 'time');
 }
 
 export function isAppleMobile(): boolean {

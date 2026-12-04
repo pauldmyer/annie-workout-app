@@ -37,7 +37,7 @@ Status key:
 
 | ID | Test | Status |
 | --- | --- | --- |
-| T1 | The countdown speaks once per second from 10 (or 5) to 1. A rest follows the end of work. | U |
+| T1 | The countdown speaks once per second from 10, 5 or 3 to 1, or beeps once per second with a higher tone at the end. The length and style can be changed mid-workout without stopping the timer. A rest follows the end of work, with no "Time.". | U · P (3 s beeps mid-workout: 3 pips + 1 end tone) · D (listen on iPhone) |
 | T2 | Pause keeps the remaining time. Resume sets a new deadline. Late ticks catch up. | U |
 | T3 | Skip works while paused. +30 s works only during rest. | U |
 | T4 | The original reference tests (18) still pass: voice sequencing, no overlap, whole-word countdown entry, clip format. | U (`npm run test:reference`) |

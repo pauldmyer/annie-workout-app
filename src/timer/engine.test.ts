@@ -108,3 +108,32 @@ describe('compile', () => {
     expect(compile(w, byId)).toEqual([]);
   });
 });
+
+describe('countdown options (10 / 5 / 3, changeable mid-workout)', () => {
+  test('three-second option counts 3..1', () => {
+    const x = fresh(12, 5, 1, 3); x.m.start();
+    expect(x.at(8999)).toBe(null);
+    for (let ms = 9000; ms <= 11000; ms += 1000) expect(x.at(ms)).toBe('count');
+    expect(x.at(12000)).toBe('intervalEnd');
+  });
+  test('unknown values fall back to ten', () => {
+    const x = fresh(12, 5, 1, 7); x.m.start();
+    expect(x.at(1999)).toBe(null);
+    expect(x.at(2000)).toBe('count');
+  });
+  test('switching from 10 to 3 mid-count stops the counting until three', () => {
+    const x = fresh(12, 5); x.m.start();
+    expect(x.at(2000)).toBe('count');
+    x.m.setCountdown(3);
+    for (let ms = 3000; ms <= 8000; ms += 1000) expect(x.at(ms)).toBe(null);
+    expect(x.at(9000)).toBe('count');
+    expect(x.view().left).toBe(3000);
+  });
+  test('switching from 3 to 10 joins at the current whole second', () => {
+    const x = fresh(12, 5, 1, 3); x.m.start();
+    expect(x.at(4000)).toBe(null);
+    x.m.setCountdown(10);
+    expect(x.at(4100)).toBe('count');
+    expect(Math.ceil(x.view().left / 1000)).toBe(8);
+  });
+});

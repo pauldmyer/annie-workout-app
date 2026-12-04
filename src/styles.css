@@ -323,7 +323,7 @@ a { color: var(--forest-3); }
 .pl-icon.off { color: var(--warn); }
 .pl-where { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .pl-title { font-family: var(--serif); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.pl-sub { font-size: 0.82rem; font-weight: 650; color: var(--forest-3); }
+.pl-sub { font-size: 0.82rem; font-weight: 650; color: var(--forest-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .pl-progress { height: 4px; background: var(--line); margin: 0 1rem; border-radius: 2px; overflow: hidden; }
 .pl-progress span { display: block; height: 100%; background: var(--forest-3); transition: width 0.3s linear; }
 .pl-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.2rem; padding: 1rem 1.25rem; }
@@ -432,3 +432,12 @@ a { color: var(--forest-3); }
 .studio-foot .link { min-height: 44px; color: var(--muted); }
 @media (min-width: 960px) { .studio-foot { padding-bottom: 1.5rem; } }
 .report-text { white-space: pre-wrap; word-break: break-word; background: var(--mist); border: 1px solid var(--line); border-radius: 11px; padding: 0.75rem; font-size: 0.8rem; max-height: 40vh; overflow: auto; margin: 0; }
+
+/* ── Timer countdown settings (10/5/3 · Count/Beeps), before and during a workout ── */
+.pl-pill { min-height: 44px; padding: 0 0.6rem; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font-size: 0.8rem; white-space: nowrap; font-weight: 600; opacity: 0.85; flex: none; font-variant-numeric: tabular-nums; }
+.cd-settings { display: grid; gap: 0.75rem; width: 100%; max-width: 26rem; }
+.cd-row { display: grid; gap: 0.35rem; text-align: left; }
+.cd-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.player .cd-label { color: inherit; opacity: 0.8; }
+.cd-seg button { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.cd-seg small { font-size: 0.7rem; font-weight: 400; opacity: 0.75; }

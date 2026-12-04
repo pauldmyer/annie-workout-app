@@ -47,6 +47,17 @@ test('multi-pick adds moves in tap order', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Add to Set 1' });
   await expect(dialog).toBeVisible();
 
+  // Search covers names, aliases, muscle groups and shorthand.
+  const search = dialog.getByLabel('Search exercises');
+  await search.fill('rdl');
+  await expect(dialog.getByTestId('pick-row')).toHaveCount(1);
+  await expect(dialog.getByTestId('pick-row')).toContainText('Romanian Deadlift');
+  await search.fill('renegade');
+  await expect(dialog.getByTestId('pick-row').first()).toContainText('Plank Row');
+  await search.fill('zzzz');
+  await expect(dialog.getByText('No moves match.')).toBeVisible();
+  await search.fill('');
+
   for (const name of ['Plank Row', 'Deadlift', 'Arnold Press']) {
     await pickRow(dialog, name).click();
   }

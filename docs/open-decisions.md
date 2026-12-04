@@ -10,7 +10,7 @@ Each item below is unconfirmed. Until it is settled, the prototype makes the cho
 | 4 | The **names and order of the 14 stretches**. Is there any rest between them? | Missing from every source | "Stretch 1…14", no rests, shown as "Name needed" | A |
 | 5 | Side switches: a spoken "Switch sides" halfway? (build plan Q7) | The cards say "switch at 22s" and "switch each round". Paul: "She usually calls out switch sides." | On-screen note only, no sound | A |
 | 6 | What do "about 40 / 44 minutes" include? (build plan Q4) | Format A with transitions = 43:45. Format B = 44:45. A card as printed = 38:30. | Totals always come from compile() | P |
-| 7 | Countdown style | Seconds Pro beeps for the last 3 s. The approved voice counts 10 (or 5). | The approved voice countdown at 10 s, with 5 s as an option. No beeps added. | A/L |
+| 7 | Countdown style | Seconds Pro beeps for the last 3 s. The approved voice counts 10 (or 5). | **Updated Dec 4 2026 (Luke):** each client picks 10 / 5 / 3 s and Count or Beeps, also mid-workout. Default stays the approved spoken 10 s count until Annie picks a default. "Time." is no longer spoken. | A (default) |
 | 8 | Annie's **logo file** | The newsletter uses a horizontal logo (triangle mark + "Annie · eats and exercises") | Text wordmark | L to supply the file |
 | 9 | Numbering for circuits without a number in their file name | Only #01 and #02 are numbered | Shown by title and date | A |
 | 10 | Equipment per move | Inferred from each card's equipment line | Marked "(check)" in the bank | A |

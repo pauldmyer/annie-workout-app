@@ -3,6 +3,8 @@ import { fmt, fmtLong } from '../../shared/compile';
 import type { Step } from '../../shared/types';
 import { usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
+import type { CountdownSeconds } from '../timer/engine';
+import { Sheet } from '../ui/Sheet';
 import { Icon } from '../ui/icons';
 
 // One timer for every screen. `mode="tv"` is the high-contrast landscape view Annie
@@ -35,12 +37,13 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   const where = !cur ? '' : cur.block ? cur.block : `${cur.sectionName} of ${sections} · Round ${cur.round} of ${cur.rounds}`;
   const clock = fmt(Math.ceil(v.left / 1000));
   const [online, setOnline] = useState(navigator.onLine);
+  const [settings, setSettings] = useState(false);
 
   useEffect(() => {
     const on = () => setOnline(navigator.onLine);
     addEventListener('online', on); addEventListener('offline', on);
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.closest?.('[role="dialog"]')) return;
       if (e.code === 'Space') { e.preventDefault(); t.toggle(); }
       else if (e.key === 'ArrowRight') t.skip();
       else if (e.key === '+' || e.key === '=') t.addRest();
@@ -60,6 +63,9 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
           <span className="pl-title">{pub.snapshot.title}</span>
           {!ready && !done && <span className="pl-sub" data-testid="where">{where}</span>}
         </div>
+        <button className="pl-pill" onClick={() => setSettings(true)} aria-label={`Countdown: ${t.countdown} seconds, ${t.style === 'beeps' ? 'beeps' : 'spoken count'}. Change`} data-testid="countdown-settings">
+          {t.countdown}s · {t.style === 'beeps' ? 'Beeps' : 'Count'}
+        </button>
         <button className={'pl-icon' + (t.sound ? '' : ' off')} onClick={() => t.setSound(!t.sound)} aria-label={t.sound ? 'Turn sound off' : 'Turn sound on'} aria-pressed={t.sound} data-testid="sound">
           <Icon name={t.sound ? 'soundOn' : 'soundOff'} size={22} />
         </button>
@@ -73,10 +79,8 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
           <p className="pl-meta">{fmtLong(totalSecs)} · {steps.filter((s) => s.kind === 'work').length} intervals · {pub.snapshot.equipment.join(', ')}</p>
           <p className="pl-first">First up: <strong>{steps[0]?.name}</strong></p>
           <div className="pl-options">
-            <div className="seg small" role="radiogroup" aria-label="Spoken countdown">
-              {[10, 5].map((c) => <button key={c} role="radio" aria-checked={t.countdown === c} className={t.countdown === c ? 'on' : ''} onClick={() => t.setCountdown(c as 5 | 10)}>{c}-second countdown</button>)}
-            </div>
-            <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the voice</button>
+            <CountdownSettings t={t} />
+            <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the sound</button>
           </div>
           <button className="pl-start" onClick={t.toggle} data-testid="pl-start"><Icon name="play" size={28} /> Start</button>
           <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · → = skip · + = add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
@@ -128,9 +132,39 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
           <button className="pl-ctl" onClick={t.addRest} disabled={!resting} aria-label="Add 30 seconds of rest" data-testid="add-rest"><span className="plus30">+30</span><span>Rest</span></button>
         </footer>
       )}
+      {settings && (
+        <Sheet open onClose={() => setSettings(false)} title="Countdown" footer={<button className="btn primary block-btn" onClick={() => setSettings(false)}>Done</button>}>
+          <CountdownSettings t={t} />
+          <p className="hint">Changes apply straight away{running ? ' — the timer keeps running' : ''}. Saved on this device for next time.</p>
+          {!t.sound && <button className="btn" onClick={() => t.setSound(true)}><Icon name="soundOn" size={18} /> Turn sound on</button>}
+        </Sheet>
+      )}
       {(t.message || !online || (t.wakeStatus && mode === 'solo' && running)) && (
         <p className="pl-status" role="status">{!online ? 'Offline — this workout is loaded and keeps running. ' : ''}{t.message} {mode === 'solo' && running ? t.wakeStatus : ''}</p>
       )}
+    </div>
+  );
+}
+
+/** Countdown length and style. Per device; usable before and during a workout. */
+function CountdownSettings({ t }: { t: ReturnType<typeof useTimer> }) {
+  return (
+    <div className="cd-settings">
+      <div className="cd-row">
+        <span className="cd-label" id="cd-len">Countdown</span>
+        <div className="seg cd-seg" role="radiogroup" aria-labelledby="cd-len">
+          {([10, 5, 3] as CountdownSeconds[]).map((c) => (
+            <button key={c} role="radio" aria-checked={t.countdown === c} className={t.countdown === c ? 'on' : ''} onClick={() => t.setCountdown(c)} data-testid={`countdown-${c}`}>{c} sec</button>
+          ))}
+        </div>
+      </div>
+      <div className="cd-row">
+        <span className="cd-label" id="cd-style">Sound</span>
+        <div className="seg cd-seg" role="radiogroup" aria-labelledby="cd-style">
+          <button role="radio" aria-checked={t.style === 'voice'} className={t.style === 'voice' ? 'on' : ''} onClick={() => t.setStyle('voice')} data-testid="style-voice">Count<small>“3, 2, 1”</small></button>
+          <button role="radio" aria-checked={t.style === 'beeps'} className={t.style === 'beeps' ? 'on' : ''} onClick={() => t.setStyle('beeps')} data-testid="style-beeps">Beeps<small>beep · beep · BEEP</small></button>
+        </div>
+      </div>
     </div>
   );
 }

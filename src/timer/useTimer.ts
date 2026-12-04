@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createTimer, type Timer, type TimerView } from './engine';
+import { countdownSeconds, createTimer, type CountdownSeconds, type Timer, type TimerView } from './engine';
+import { Beeper } from './beeps';
 import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
 import type { Step } from '../../shared/types';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")
-// - countdown joins mid-way at a whole word, never mid-number
-// - natural ends say "Time" then the next opening cue, queued (no overlap)
-// - skip/pause stop the voice; +30 s fades the active countdown
+// - countdown joins mid-way at a whole word (or whole-second beep), never mid-number
+// - natural ends go straight into the next opening cue (no "Time." since Dec 2026), queued, no overlap
+// - skip/pause stop the voice and beeps; +30 s fades the active countdown
 // - leaving the page pauses (decision: pause-and-offer-Resume; see docs/open-decisions.md)
 // - screen wake lock while running
+// Countdown length (10/5/3) and style (spoken count or beeps) are per device and can be
+// changed at any time, including mid-interval.
+
+export type CountdownStyle = 'voice' | 'beeps';
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -25,12 +30,14 @@ function store(key: string, v: unknown) {
 
 export function useTimer(steps: readonly Step[]) {
   const [sound, setSoundState] = useState<boolean>(() => load('timer-sound', true));
-  const [countdown, setCountdownState] = useState<5 | 10>(() => (load<number>('timer-countdown', 10) === 5 ? 5 : 10));
+  const [countdown, setCountdownState] = useState<CountdownSeconds>(() => countdownSeconds(load<number>('timer-countdown', 10)));
+  const [style, setStyleState] = useState<CountdownStyle>(() => (load<string>('timer-countdown-style', 'voice') === 'beeps' ? 'beeps' : 'voice'));
   const machine = useRef<Timer<Step>>(createTimer(steps, () => performance.now(), countdown));
   const [view, setView] = useState<TimerView<Step>>(() => machine.current.view());
   const [message, setMessage] = useState('');
   const [wakeStatus, setWakeStatus] = useState('');
   const driver = useMemo(() => new VoiceDriver(), []);
+  const beeper = useMemo(() => new Beeper(() => driver.ctx), [driver]);
   const loop = useRef<ReturnType<typeof setInterval> | null>(null);
   const opening = useRef(false);
   const epoch = useRef(0);
@@ -38,10 +45,19 @@ export function useTimer(steps: readonly Step[]) {
   const pausedByHide = useRef(false);
   const soundRef = useRef(sound);
   soundRef.current = sound;
+  const countdownRef = useRef(countdown);
+  countdownRef.current = countdown;
+  const styleRef = useRef(style);
+  styleRef.current = style;
 
   const draw = useCallback(() => setView({ ...machine.current.view() }), []);
   const stopLoop = () => { if (loop.current) { clearInterval(loop.current); loop.current = null; } };
-  const stopVoice = useCallback(() => { epoch.current++; opening.current = false; driver.voice?.stop(); }, [driver]);
+  const stopVoice = useCallback(() => { epoch.current++; opening.current = false; driver.voice?.stop(); beeper.stop(); }, [driver, beeper]);
+  /** Run `fn` after `ms`, unless the voice was stopped in between (pause, skip, leave). */
+  const later = (ms: number, fn: () => void) => {
+    const stamp = epoch.current;
+    setTimeout(() => { if (stamp === epoch.current) fn(); }, ms);
+  };
 
   const releaseWake = () => { const w = wake.current; wake.current = null; if (w && !w.released) void w.release().catch(() => {}); };
   const acquireWake = async () => {
@@ -57,18 +73,29 @@ export function useTimer(steps: readonly Step[]) {
   };
 
   const announce = (event: 'start' | 'intervalEnd' | 'done', v: TimerView<Step>) => {
-    if (soundRef.current) driver.voice?.announce(cuesFor(event, v.current));
+    if (!soundRef.current) return;
+    const keys = cuesFor(event, v.current);
+    // With beeps, let the end-of-interval tone finish before the next cue speaks.
+    const wait = styleRef.current === 'beeps' ? beeper.msUntilQuiet() : 0;
+    if (wait > 0) later(wait + 30, () => driver.voice?.announce(keys));
+    else driver.voice?.announce(keys);
+  };
+  /** Start (or join) this interval's countdown in the chosen style. */
+  const countdownCue = (leftMs: number) => {
+    if (styleRef.current === 'beeps') beeper.schedule(leftMs, countdownRef.current);
+    else driver.voice?.countdown(leftMs);
   };
   const joinCountdown = () => {
     const v = machine.current.view();
-    if (soundRef.current && !opening.current && v.phase === 'running' && v.left <= countdown * 1000) driver.voice?.countdown(v.left);
+    if (soundRef.current && !opening.current && v.phase === 'running' && v.left <= countdownRef.current * 1000) countdownCue(v.left);
   };
+  const clearCountdown = () => { driver.voice?.clearCountdown(); beeper.stop(); };
 
   const tick = useCallback(() => {
     const event = machine.current.tick();
     const v = machine.current.view();
-    if (soundRef.current && !opening.current && event === 'count') driver.voice?.countdown(v.left);
-    if (event === 'done' || event === 'intervalEnd') { opening.current = false; announce(event, v); }
+    if (soundRef.current && !opening.current && event === 'count') countdownCue(v.left);
+    if (event === 'done' || event === 'intervalEnd') { opening.current = false; beeper.next(); announce(event, v); }
     if (event === 'done') { stopLoop(); releaseWake(); }
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,10 +141,10 @@ export function useTimer(steps: readonly Step[]) {
     if (v.phase === 'done') { stopLoop(); releaseWake(); }
     tick();
   };
-  const addRest = () => { driver.voice?.clearCountdown(); machine.current.addRest(); tick(); };
+  const addRest = () => { clearCountdown(); machine.current.addRest(); tick(); };
   const restart = () => {
     stopLoop(); stopVoice(); releaseWake();
-    machine.current = createTimer(steps, () => performance.now(), countdown);
+    machine.current = createTimer(steps, () => performance.now(), countdownRef.current);
     draw();
   };
   const setSound = (on: boolean) => {
@@ -125,14 +152,33 @@ export function useTimer(steps: readonly Step[]) {
     if (on) { setMessage(''); void driver.ensure().then((ok) => { if (ok) joinCountdown(); }); }
     else { stopVoice(); routeAudio(false); setMessage('Sound is off.'); }
   };
-  const setCountdown = (c: 5 | 10) => {
-    setCountdownState(c); store('timer-countdown', c);
-    if (machine.current.view().phase === 'ready') { machine.current = createTimer(steps, () => performance.now(), c); draw(); }
+  /** 10, 5 or 3 seconds. Works before and during a workout. */
+  const setCountdown = (c: CountdownSeconds) => {
+    setCountdownState(c); store('timer-countdown', c); countdownRef.current = c;
+    machine.current.setCountdown(c);
+    clearCountdown();
+    joinCountdown();
   };
+  /** Spoken count or beeps. Works before and during a workout. */
+  const setStyle = (s: CountdownStyle) => {
+    setStyleState(s); store('timer-countdown-style', s); styleRef.current = s;
+    clearCountdown();
+    joinCountdown();
+  };
+  /** A short sample: an opening cue, the chosen countdown, then "Rest." */
   const preview = async () => {
     if (machine.current.view().phase === 'running') return;
     const ok = await driver.ensure();
-    setMessage(ok && driver.voice?.preview(countdown) ? `Playing the ${countdown}-second countdown with sample cues.` : 'Couldn’t start audio.');
+    if (!ok || !driver.voice) { setMessage('Couldn’t start audio.'); return; }
+    stopVoice();
+    const n = countdownRef.current;
+    driver.voice.announce(['start:Narrow Squat']);
+    later(1700, () => {
+      if (styleRef.current === 'beeps') beeper.schedule(n * 1000, n);
+      else driver.voice?.countdown(n * 1000);
+      later(n * 1000 + (styleRef.current === 'beeps' ? 480 : 60), () => driver.voice?.announce(['rest']));
+    });
+    setMessage(`Playing a ${n}-second ${styleRef.current === 'beeps' ? 'beep' : 'spoken'} countdown with sample cues.`);
   };
 
   useEffect(() => {
@@ -154,5 +200,5 @@ export function useTimer(steps: readonly Step[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { view, steps, sound, setSound, countdown, setCountdown, toggle, skip, addRest, restart, preview, message, wakeStatus };
+  return { view, steps, sound, setSound, countdown, setCountdown, style, setStyle, toggle, skip, addRest, restart, preview, message, wakeStatus };
 }

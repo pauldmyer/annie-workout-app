@@ -5,6 +5,9 @@
 // steps come from compile() instead of the reference's three hard-coded moves.
 // Reference tests are ported in engine.test.ts; the originals still run via
 // `npm run test:reference`.
+//
+// Extensions (Dec 2026): a 3-second countdown option alongside 10 and 5, and setCountdown()
+// so a client can change it mid-workout. Neither changes the behaviours above.
 
 export interface TimerStep {
   kind: 'work' | 'rest';
@@ -13,6 +16,9 @@ export interface TimerStep {
 
 export type Phase = 'ready' | 'running' | 'paused' | 'done';
 export type TickEvent = null | 'count' | 'intervalEnd' | 'done';
+export type CountdownSeconds = 10 | 5 | 3;
+/** 10 (default), 5 or 3. Anything else, including older saved settings, means 10. */
+export const countdownSeconds = (v: unknown): CountdownSeconds => (v === 5 || v === 3 ? v : 10);
 
 export interface TimerView<S> {
   phase: Phase;
@@ -28,12 +34,14 @@ export interface Timer<S> {
   pause(): void;
   skip(): void;
   addRest(): void;
+  /** Change the countdown length, also while running. Takes effect from the next whole second. */
+  setCountdown(seconds: number): void;
   tick(): TickEvent;
   view(): TimerView<S>;
 }
 
 export function createTimer<S extends TimerStep>(steps: readonly S[], now: () => number, countdownOption = 10): Timer<S> {
-  const countdown = countdownOption === 5 ? 5 : 10;
+  let countdown: CountdownSeconds = countdownSeconds(countdownOption);
   let index = 0;
   let phase: Phase = steps.length ? 'ready' : 'done';
   let end = 0;
@@ -91,6 +99,9 @@ export function createTimer<S extends TimerStep>(steps: readonly S[], now: () =>
         end += 30000;
         count = -1;
       }
+    },
+    setCountdown(seconds: number) {
+      countdown = countdownSeconds(seconds);
     },
     tick: update,
     view() {
