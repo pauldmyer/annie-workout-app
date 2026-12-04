@@ -18,6 +18,7 @@ export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Mat', 'Bodyweight',
 export const Sides = z.enum(['alternating', 'switch-each-round', 'switch-midway']);
 export const ArtId = z.enum(['goblet-squat', 'bent-over-row', 'reverse-lunge', 'plank-row', 'overhead-press', 'glute-bridge']);
 export const SectionKind = z.enum(['circuit', 'straight', 'once']);
+export const TemplateId = z.enum(['4x2', '3x3', 'friday', 'blank']);
 
 export const Exercise = z.object({
   id: Id,
@@ -85,6 +86,19 @@ export const Section = z.object({
   moves: z.array(MoveRef).max(50),
   /** What runs after this section, before the next one. Null = the section's normal rest. */
   after: Block.nullable(),
+  /**
+   * Different timing per round (the Friday Circuit), one entry per round. For round r it sits
+   * between the move's own override and the section's: move → round → section → workout.
+   */
+  roundTiming: z.array(z.object({ work: Seconds, rest: Seconds, label: text(60).optional() })).max(20).optional(),
+  /** Circuit only: runs after every round except the last, replacing that round's last rest. */
+  betweenRounds: Block.nullable().optional(),
+  /** Say "Station" and "Round" (the Friday Circuit) instead of numbered moves. */
+  stations: z.boolean().optional(),
+  /** How many moves the template builds this set for. A hint in the builder; any number works. */
+  slots: z.number().int().min(0).max(50).optional(),
+  /** Shown to Annie until confirmed, e.g. "3 or 4 core exercises?". */
+  unconfirmed: text(300).optional(),
 });
 
 export const Workout = z.object({
@@ -105,6 +119,8 @@ export const Workout = z.object({
   /** True when the draft has changes since the last publish. Set by the server. */
   dirty: z.boolean(),
   isTemplate: z.boolean().optional(),
+  /** Which template it started from (Past workouts can filter by it). */
+  template: TemplateId.optional(),
   /** Compare-and-set counter for draft saves. Each accepted save adds one. */
   revision: z.number().int().min(0),
 });
@@ -123,8 +139,13 @@ export const Step = z.object({
   exerciseId: z.string().optional(),
   /** "Switch sides at 0:22" etc. */
   sideNote: z.string().optional(),
-  /** Part of a between-sets / closing block. */
+  /** Part of a between-sets / between-rounds / closing block. */
   block: z.string().optional(),
+  /** Station sections: "Station 5 of 13". */
+  station: z.number().int().min(1).optional(),
+  stations: z.number().int().min(1).optional(),
+  /** e.g. "Lightning round". */
+  roundLabel: z.string().optional(),
 });
 
 export const Audience = z.discriminatedUnion('type', [
@@ -134,6 +155,7 @@ export const Audience = z.discriminatedUnion('type', [
 
 export const Snapshot = z.object({
   title: z.string(),
+  template: TemplateId.optional(),
   kicker: z.string().optional(),
   focus: z.array(Group),
   equipment: z.array(Equipment),
@@ -143,6 +165,7 @@ export const Snapshot = z.object({
     label: z.string().optional(),
     kind: SectionKind,
     rounds: z.number().int().min(1),
+    stations: z.boolean().optional(),
     moves: z.array(z.object({
       name: z.string(),
       cue: z.string(),

@@ -1,25 +1,23 @@
+import {
+  BETWEEN_SETS, CLOSING_PLANK_AND_STRETCH, DEFAULT_REST_SECONDS, DEFAULT_WORK_SECONDS, EXAMPLES, FRIDAY_CIRCUIT, STRETCHES, TEMPLATES,
+  type ItemDefault, type TemplateId,
+} from './template-defaults';
 import type { Block, Section, SectionKind, Workout } from './types';
 
 let n = 0;
 export const uid = (p = 'id') => `${p}_${Date.now().toString(36)}${(n++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-// ── Named, editable blocks ──────────────────────────────────────────────
+// ── Named, editable blocks (values from ./template-defaults.ts) ─────────────
 
-/** Paul's description of the class transition between sets (questionnaire Q1). Order to be confirmed against Seconds Pro. */
+const items = (list: ItemDefault[]) => list.map((it) => ({ id: uid('it'), ...it }));
+const stretches = () => Array.from({ length: STRETCHES.count }, (_, i) => [
+  ...(i > 0 && STRETCHES.restBetween > 0 ? [{ id: uid('it'), name: 'Rest', kind: 'rest' as const, seconds: STRETCHES.restBetween }] : []),
+  { id: uid('it'), name: STRETCHES.nameFor(i + 1), kind: 'work' as const, seconds: STRETCHES.seconds, cue: STRETCHES.cue },
+]).flat();
+
+/** The between-set block of the 4x2 and 3x3 (Luke and Paul's call; pending Paul). */
 export function classTransition(): Block {
-  return {
-    id: uid('blk'),
-    name: 'Between sets',
-    preset: 'class-transition',
-    unconfirmed: 'Order and rests from Paul’s description; confirm against a real Seconds Pro timer.',
-    items: [
-      { id: uid('it'), name: 'Rest', kind: 'rest', seconds: 15 },
-      { id: uid('it'), name: 'Cardio', kind: 'work', seconds: 30, cue: 'Annie calls the cardio move.' },
-      { id: uid('it'), name: 'Rest', kind: 'rest', seconds: 15 },
-      { id: uid('it'), name: 'Run or Farmer Carry', kind: 'work', seconds: 90, cue: 'Run, or carry heavy dumbbells at your sides.' },
-      { id: uid('it'), name: 'Recovery', kind: 'rest', seconds: 105 },
-    ],
-  };
+  return { id: uid('blk'), name: BETWEEN_SETS.name, preset: 'class-transition', unconfirmed: BETWEEN_SETS.unconfirmed, items: items(BETWEEN_SETS.items) };
 }
 
 /** What every card says: "2:30 rest between sets". */
@@ -32,19 +30,32 @@ export function plainRest(seconds = 150): Block {
   };
 }
 
-/** Paul: "All workouts end with a timed 1 minute plank, then moves directly to 14 directed stretches, at 30 seconds each." */
+/** The 4x2 / 3x3 closing: plank, then the stretches (pending Paul). */
 export function plankAndStretches(): Block {
   return {
     id: uid('blk'),
-    name: 'Plank & stretch',
+    name: CLOSING_PLANK_AND_STRETCH.name,
     preset: 'plank-stretch',
-    unconfirmed: 'Stretch names and order are not in any source yet. Is there a rest before the plank?',
-    items: [
-      { id: uid('it'), name: 'Rest', kind: 'rest', seconds: 15 },
-      { id: uid('it'), name: 'Plank', kind: 'work', seconds: 60, cue: 'Elbows under the shoulders, squeeze, hips level.' },
-      ...Array.from({ length: 14 }, (_, i) => ({ id: uid('it'), name: `Stretch ${i + 1}`, kind: 'work' as const, seconds: 30, cue: 'Name needed from Annie.' })),
-    ],
+    unconfirmed: CLOSING_PLANK_AND_STRETCH.unconfirmed,
+    items: [...items([CLOSING_PLANK_AND_STRETCH.plank]), ...stretches()],
   };
+}
+
+/** The Friday Circuit closing: stretches (plus a plank if Paul says so). */
+export function stretchesOnly(): Block {
+  return {
+    id: uid('blk'),
+    name: FRIDAY_CIRCUIT.closingName,
+    preset: 'custom',
+    unconfirmed: FRIDAY_CIRCUIT.closingUnconfirmed,
+    items: [...(FRIDAY_CIRCUIT.closingPlank ? items([CLOSING_PLANK_AND_STRETCH.plank]) : []), ...stretches()],
+  };
+}
+
+/** Run and break between Friday Circuit rounds (pending Paul). */
+export function betweenRounds(): Block {
+  const b = FRIDAY_CIRCUIT.betweenRounds;
+  return { id: uid('blk'), name: b.name, preset: 'custom', unconfirmed: b.unconfirmed, items: items(b.items) };
 }
 
 // ── Builders ────────────────────────────────────────────────────────────
@@ -54,7 +65,7 @@ function sec(name: string, kind: SectionKind, rounds: number, ids: string[], lab
 }
 
 function workout(p: Partial<Workout> & Pick<Workout, 'title' | 'sections' | 'origin'>): Workout {
-  return { id: uid('w'), focus: [], work: 45, rest: 15, closing: null, updatedAt: new Date().toISOString(), publishedVersion: 0, dirty: true, revision: 0, ...p };
+  return { id: uid('w'), focus: [], work: DEFAULT_WORK_SECONDS, rest: DEFAULT_REST_SECONDS, closing: null, updatedAt: new Date().toISOString(), publishedVersion: 0, dirty: true, revision: 0, ...p };
 }
 
 /** Card copies are faithful to the card: 45/15, 2:30 rest between sets, no closing block. */
@@ -122,19 +133,62 @@ export const CIRCUITS: CircuitEntry[] = [
   },
 ];
 
-/** Format A / B from Paul's questionnaire: class transition between sets, plank & stretch at the end. Moves left for Annie to add. */
-export function formatA(): Workout {
-  const sections = [1, 2, 3, 4].map((i) => sec(`Set ${i}`, 'circuit', 2, [], i === 4 ? 'Core finisher · on the floor' : undefined));
-  sections.slice(0, -1).forEach((s) => (s.after = classTransition()));
-  return workout({ title: 'Format A', kicker: 'Strength circuit', sections, closing: plankAndStretches(), origin: 'Started from Format A (4 × 4, 2× through)' });
+// ── Templates: 4x2, 3x3, Friday Circuit, Blank (layout and times in ./template-defaults.ts) ──
+
+/** A template with empty sets, ready for Annie to add moves. */
+export function blankFrom(id: TemplateId): Workout {
+  const t = TEMPLATES[id];
+  if (id === 'friday') {
+    const f = FRIDAY_CIRCUIT;
+    const circuit: Section = {
+      ...sec('Circuit', 'circuit', f.rounds.length, []),
+      stations: true,
+      slots: f.stations,
+      roundTiming: f.rounds.map((r) => ({ ...r })),
+      betweenRounds: betweenRounds(),
+    };
+    return workout({ title: t.title, kicker: 'Friday Circuit', template: id, sections: [circuit], closing: stretchesOnly(), origin: `Started from the ${t.title} template` });
+  }
+  const sections = t.sets.map((st, i) => ({ ...sec(`Set ${i + 1}`, 'circuit', st.rounds, [], st.label), slots: st.moves || undefined }));
+  if (t.betweenSets) sections.slice(0, -1).forEach((x) => (x.after = classTransition()));
+  const closing = t.closing === 'plank-and-stretch' ? plankAndStretches() : t.closing === 'stretch' ? stretchesOnly() : null;
+  return workout({
+    title: id === 'blank' ? 'New workout' : t.title,
+    kicker: id === 'blank' ? undefined : 'Strength circuit',
+    template: id,
+    sections,
+    closing,
+    origin: id === 'blank' ? 'Started blank' : `Started from the ${t.title} template`,
+  });
 }
-export function formatB(): Workout {
-  const sections = [1, 2, 3, 4].map((i) => sec(`Set ${i}`, 'circuit', i === 4 ? 2 : 3, [], i === 4 ? 'Core finisher · on the floor' : undefined));
-  sections.slice(0, -1).forEach((s) => (s.after = classTransition()));
-  return workout({ title: 'Format B', kicker: 'Strength circuit', sections, closing: plankAndStretches(), origin: 'Started from Format B (4 × 3, 3× through, core 2×)' });
+
+/** A template filled with one of Annie's cards, where an example exists. */
+export function exampleFrom(id: TemplateId): Workout | null {
+  const ex = EXAMPLES[id];
+  const card = ex && CIRCUITS.find((c) => c.key === ex.card);
+  if (!ex || !card) return null;
+  const shape = blankFrom(id);
+  const w = card.build();
+  w.template = id;
+  w.origin = ex.note;
+  w.sections.forEach((s, i) => {
+    s.slots = shape.sections[i]?.slots;
+    s.after = i < w.sections.length - 1 && TEMPLATES[id].betweenSets ? classTransition() : null;
+  });
+  const core = w.sections.at(-1);
+  if (ex.coreFlag && core) core.unconfirmed = ex.coreFlag;
+  w.closing = shape.closing;
+  return w;
 }
+
+export const TEMPLATE_IDS: TemplateId[] = ['4x2', '3x3', 'friday', 'blank'];
+
+/** @deprecated Kept only so the original engine/compile tests compile unchanged: the 4x2 blank. */
+export const formatA = () => blankFrom('4x2');
+/** @deprecated Kept only so the original engine/compile tests compile unchanged: the 3x3 blank. */
+export const formatB = () => blankFrom('3x3');
 export function blankWorkout(): Workout {
-  return workout({ title: 'New workout', sections: [sec('Set 1', 'circuit', 2, [])], origin: 'Started blank' });
+  return blankFrom('blank');
 }
 export function newSection(index: number): Section {
   return sec(`Set ${index + 1}`, 'circuit', 2, []);

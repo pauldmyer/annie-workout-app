@@ -100,7 +100,7 @@ export function WorkoutDetail({ id }: { id: string }) {
         {p.note && <p className="note">“{p.note}” <span className="muted">— Annie</span></p>}
         {s.sections.map((sec, i) => (
           <section key={i} className="detail-sec">
-            <h2><span>{sec.name}</span><small>{sec.label ? sec.label + ' · ' : ''}{KIND_LABEL[sec.kind]}{sec.rounds > 1 ? ` · ${sec.rounds}× through` : ''}</small></h2>
+            <h2><span>{sec.name}</span><small>{sec.label ? sec.label + ' · ' : ''}{sec.stations ? `${sec.moves.length} stations · ${sec.rounds} rounds` : <>{KIND_LABEL[sec.kind]}{sec.rounds > 1 ? ` · ${sec.rounds}× ${sec.kind === 'straight' ? 'each' : 'through'}` : ''}</>}</small></h2>
             <ol className="detail-moves">
               {sec.moves.map((m, k) => (
                 <li key={k}>

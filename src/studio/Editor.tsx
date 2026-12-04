@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
 import { compile, equipmentOf, fmt, KIND_HINT, KIND_LABEL, total } from '../../shared/compile';
-import { classTransition, newSection, plainRest, plankAndStretches, uid } from '../../shared/templates';
+import { classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { saveWorkout, useStore } from '../store';
 import { MoveThumb } from '../ui/Art';
@@ -261,9 +261,13 @@ function BlockSheet({ w, si, onClose, edit }: { w: Workout; si?: number; onClose
   const setItems = (fn: (b: Block) => void) => edit((d) => { const b = closing ? d.closing : d.sections[si]!.after; if (b) { fn(b); b.preset = 'custom'; } });
   const [applyAll, setApplyAll] = useState(true);
   const presets: { label: string; sub: string; make: () => Block | null }[] = closing
-    ? [{ label: 'Plank & 14 stretches', sub: 'Rest 0:15 · Plank 1:00 · 14 × 0:30', make: plankAndStretches }, { label: 'None', sub: 'End after the last set', make: () => null }]
+    ? [
+        { label: 'Plank & stretch', sub: summarizeItems(plankAndStretches()), make: plankAndStretches },
+        { label: 'Stretch', sub: summarizeItems(stretchesOnly()), make: stretchesOnly },
+        { label: 'None', sub: 'End after the last set', make: () => null },
+      ]
     : [
-        { label: 'Class transition', sub: 'Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run/Carry 1:30 · Recovery 1:45', make: classTransition },
+        { label: 'Between sets (4x2 / 3x3)', sub: summarizeItems(classTransition()), make: classTransition },
         { label: 'Rest 2:30', sub: 'As on Annie’s cards', make: () => plainRest(150) },
         { label: 'Rest 2:00', sub: '', make: () => plainRest(120) },
         { label: 'Rest 3:00', sub: '', make: () => plainRest(180) },

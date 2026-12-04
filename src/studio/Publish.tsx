@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { go, StudioFooter } from '../App';
-import { compile, equipmentOf, fmt, fmtLong, groupsOf, total } from '../../shared/compile';
+import { compile, equipmentOf, fmt, fmtLong, groupsOf, roundText, total } from '../../shared/compile';
 import { uid } from '../../shared/templates';
 import type { Audience, Publication, Step } from '../../shared/types';
 import { dayLabel, localDate, nextClassDay, publish, setViewer, useStore } from '../store';
@@ -128,7 +128,7 @@ export function Timeline({ steps }: { steps: Step[] }) {
   let lastHeader = '';
   const rows: React.ReactNode[] = [];
   steps.forEach((s, i) => {
-    const header = s.block ?? `${s.sectionName}${s.rounds > 1 ? ` · round ${s.round} of ${s.rounds}` : ''}`;
+    const header = s.block ?? `${s.sectionName}${s.rounds > 1 || s.roundLabel ? ` · ${roundText(s)}` : ''}`;
     if (header !== lastHeader && !(s.kind === 'rest' && !s.block)) {
       rows.push(<li key={'h' + i} className="tl-head">{header}</li>);
       lastHeader = header;
@@ -136,7 +136,7 @@ export function Timeline({ steps }: { steps: Step[] }) {
     rows.push(
       <li key={i} className={'tl-row ' + s.kind + (s.block ? ' block' : '')}>
         <span className="tl-at tnum">{fmt(t)}</span>
-        <span className="tl-name">{s.name}{s.sideNote && <small> · {s.sideNote}</small>}</span>
+        <span className="tl-name">{s.station ? <small className="tl-station">Station {s.station} · </small> : null}{s.name}{s.sideNote && <small> · {s.sideNote}</small>}</span>
         <span className="tl-len tnum">{fmt(s.seconds)}</span>
       </li>,
     );

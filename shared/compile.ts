@@ -47,17 +47,32 @@ function sideNote(e: Exercise | undefined, work: number, round: number): string 
   return `Switch sides at ${fmt(Math.floor(work / 2))}`;
 }
 
+/** Work/rest for one move in one round: move → round → section → workout (most specific wins). */
+export function timingFor(w: Workout, s: Section, mi: number, round: number): { work: number; rest: number } {
+  const mv = s.moves[mi];
+  const rt = s.roundTiming?.[round - 1];
+  return { work: mv?.work ?? rt?.work ?? s.work ?? w.work, rest: mv?.rest ?? rt?.rest ?? s.rest ?? w.rest };
+}
+
 export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
   const steps: Step[] = [];
   const sections = w.sections.filter((s) => s.moves.length > 0);
+  const blockSteps = (b: NonNullable<Section['after']>, si: number, round: number, rounds: number) => {
+    for (const it of b.items) {
+      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: si, sectionName: b.name, round, rounds, block: b.name });
+    }
+  };
   sections.forEach((s, si) => {
     const rounds = s.kind === 'once' ? 1 : s.rounds;
     const seq = order(s);
+    // Between rounds: circuits only (A B A B), after every round except the last.
+    const between = s.kind === 'circuit' && s.betweenRounds?.items.length ? s.betweenRounds : null;
+    const restName = s.stations ? 'Switch' : 'Rest';
     seq.forEach(([mi, round], k) => {
       const mv = s.moves[mi]!;
       const e = byId.get(mv.exerciseId);
-      const work = mv.work ?? s.work ?? w.work;
-      const rest = mv.rest ?? s.rest ?? w.rest;
+      const { work, rest } = timingFor(w, s, mi, round);
+      const roundLabel = s.roundTiming?.[round - 1]?.label;
       steps.push({
         kind: 'work',
         name: e?.name ?? 'Unknown move',
@@ -69,19 +84,18 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
         rounds,
         exerciseId: mv.exerciseId,
         sideNote: sideNote(e, work, round),
+        ...(s.stations ? { station: mi + 1, stations: s.moves.length } : {}),
+        ...(roundLabel ? { roundLabel } : {}),
       });
       const lastInSection = k === seq.length - 1;
       const lastSection = si === sections.length - 1;
+      const endOfRound = mi === s.moves.length - 1 && round < rounds;
       if (!lastInSection) {
-        if (rest > 0) steps.push({ kind: 'rest', name: 'Rest', cue: '', seconds: rest, section: si, sectionName: s.name, round, rounds });
+        if (between && endOfRound) blockSteps(between, si, round, rounds);
+        else if (rest > 0) steps.push({ kind: 'rest', name: restName, cue: '', seconds: rest, section: si, sectionName: s.name, round, rounds });
       } else if (!lastSection) {
-        if (s.after && s.after.items.length) {
-          for (const it of s.after.items) {
-            if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: si, sectionName: s.after.name, round, rounds, block: s.after.name });
-          }
-        } else if (rest > 0) {
-          steps.push({ kind: 'rest', name: 'Rest', cue: '', seconds: rest, section: si, sectionName: s.name, round, rounds });
-        }
+        if (s.after && s.after.items.length) blockSteps(s.after, si, round, rounds);
+        else if (rest > 0) steps.push({ kind: 'rest', name: restName, cue: '', seconds: rest, section: si, sectionName: s.name, round, rounds });
       }
     });
   });
@@ -97,8 +111,10 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
 
 export const total = (steps: Step[]) => steps.reduce((t, s) => t + s.seconds, 0);
 
+/** One set's own time, including its between-rounds block, excluding what runs after it. */
 export function sectionSeconds(w: Workout, si: number, byId: Map<string, Exercise>): number {
-  return total(compile(w, byId).filter((s) => s.section === si && !s.block));
+  const s = w.sections.filter((x) => x.moves.length > 0)[si];
+  return total(compile(w, byId).filter((st) => st.section === si && (!st.block || st.block === s?.betweenRounds?.name)));
 }
 
 export function equipmentOf(w: Workout, byId: Map<string, Exercise>): Equipment[] {
@@ -120,6 +136,7 @@ export function snapshotOf(w: Workout, byId: Map<string, Exercise>): Publication
   const steps = compile(w, byId);
   const snap: Publication['snapshot'] = {
     title: w.title,
+    template: w.template,
     kicker: w.kicker,
     focus: groupsOf(w, byId),
     equipment: equipmentOf(w, byId),
@@ -131,6 +148,7 @@ export function snapshotOf(w: Workout, byId: Map<string, Exercise>): Publication
         label: s.label,
         kind: s.kind,
         rounds: s.kind === 'once' ? 1 : s.rounds,
+        stations: s.stations,
         moves: s.moves.map((m) => {
           const e = byId.get(m.exerciseId);
           return { name: e?.name ?? '?', cue: e?.cue ?? '', focus: e?.focus ?? '', exerciseId: m.exerciseId, demoUrl: e?.demoUrl, easier: e?.easier, harder: e?.harder };
@@ -147,4 +165,15 @@ export function deepFreeze<T>(o: T): T {
     for (const v of Object.values(o as object)) deepFreeze(v);
   }
   return o;
+}
+
+/** "Round 2 of 3 · Lightning round" (or "" for a single round). */
+export function roundText(s: Pick<Step, 'round' | 'rounds' | 'roundLabel'>): string {
+  return s.rounds > 1 ? `Round ${s.round} of ${s.rounds}${s.roundLabel ? ` · ${s.roundLabel}` : ''}` : s.roundLabel ?? '';
+}
+/** Where a step sits, for the timer header: "Round 2 of 3 · Station 5 of 13" or "Set 2 of 4 · Round 1 of 2". */
+export function whereText(s: Step, setCount: number): string {
+  if (s.block) return s.block;
+  if (s.station) return [roundText(s), `Station ${s.station} of ${s.stations}`].filter(Boolean).join(' · ');
+  return `${s.sectionName} of ${setCount}${s.rounds > 1 ? ` · ${roundText(s)}` : ''}`;
 }

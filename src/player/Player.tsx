@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { fmt, fmtLong } from '../../shared/compile';
+import { fmt, fmtLong, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
 import { usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
@@ -34,7 +34,10 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   const elapsed = done ? totalSecs : (offsets[v.index] ?? 0) + (v.length - v.left) / 1000;
   const nextWork = steps.slice(v.index + 1).find((s) => s.kind === 'work');
   const sections = pub.snapshot.sections.length;
-  const where = !cur ? '' : cur.block ? cur.block : `${cur.sectionName} of ${sections} · Round ${cur.round} of ${cur.rounds}`;
+  // "Round 2 of 3 · Station 5 of 13" for circuits; during a switch, the station coming up.
+  const where = !cur ? '' : cur.kind === 'rest' && !cur.block && nextWork?.station && nextWork.section === cur.section
+    ? `${roundText(nextWork)} · Station ${nextWork.station} of ${nextWork.stations} next`
+    : whereText(cur, sections);
   const clock = fmt(Math.ceil(v.left / 1000));
   const [online, setOnline] = useState(navigator.onLine);
   const [settings, setSettings] = useState(false);
