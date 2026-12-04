@@ -1,0 +1,240 @@
+import { beforeEach, describe, expect, test } from 'vitest';
+import { BANK } from '../shared/bank';
+import { compile } from '../shared/compile';
+import { localDate } from '../shared/dates';
+import { CIRCUITS } from '../shared/templates';
+import type { Publication, Workout } from '../shared/types';
+import { keys, PREFIX } from './db/keys';
+import { inviteAndJoin, makeServer, signIn, TRAINER_EMAIL, type Agent, type Server } from './test-kit';
+
+let s: Server;
+let annie: Agent;
+let draft: Workout;
+const today = () => localDate(s.now());
+
+beforeEach(async () => {
+  s = makeServer();
+  annie = await signIn(s, TRAINER_EMAIL);
+  draft = (await annie.put(`/api/workouts/${CIRCUITS[0]!.key}-1`, { ...CIRCUITS[0]!.build(), id: `${CIRCUITS[0]!.key}-1` })).body;
+});
+
+const publish = (key: string, extra: object = {}) =>
+  annie.post<Publication>(`/api/workouts/${draft.id}/publish`, { audience: { type: 'class' }, date: today(), idempotencyKey: key, ...extra });
+
+describe('drafts: revision compare-and-set (S11)', () => {
+  test('each save moves the revision on by one', async () => {
+    expect(draft.revision).toBe(1);
+    const next = await annie.put(`/api/workouts/${draft.id}`, { ...draft, title: 'Renamed' });
+    expect(next.status).toBe(200);
+    expect(next.body.revision).toBe(2);
+    expect(next.body.title).toBe('Renamed');
+  });
+
+  test('a save from a stale revision is refused with the current draft', async () => {
+    await annie.put(`/api/workouts/${draft.id}`, { ...draft, title: 'From the phone' });
+    const r = await annie.put(`/api/workouts/${draft.id}`, { ...draft, title: 'From the laptop' });
+    expect(r.status).toBe(409);
+    expect(r.body.current.title).toBe('From the phone');
+    expect(r.body.current.revision).toBe(2);
+  });
+
+  test('two saves from the same base at the same moment: exactly one wins', async () => {
+    const results = await Promise.all(['A', 'B', 'C'].map((t) => annie.put(`/api/workouts/${draft.id}`, { ...draft, title: t })));
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    const stored = (await annie.get(`/api/workouts/${draft.id}`)).body;
+    expect(stored.title).toBe(results.find((r) => r.status === 200)!.body.title);
+  });
+
+  test('publishedVersion and dirty come from the server, not the client', async () => {
+    const r = await annie.put(`/api/workouts/${draft.id}`, { ...draft, publishedVersion: 99, dirty: false });
+    expect(r.body.publishedVersion).toBe(0);
+    expect(r.body.dirty).toBe(true);
+  });
+
+  test('bad drafts are rejected', async () => {
+    expect((await annie.put(`/api/workouts/${draft.id}`, { ...draft, work: -1 })).status).toBe(400);
+    expect((await annie.put(`/api/workouts/${draft.id}`, { ...draft, id: 'other' })).status).toBe(400);
+    expect((await annie.put(`/api/workouts/${draft.id}`, 'nope')).status).toBe(400);
+  });
+});
+
+describe('publishing (S9, S10)', () => {
+  test('the same idempotency key publishes once, even when sent twice at once', async () => {
+    const [a, b] = await Promise.all([publish('double-tap'), publish('double-tap')]);
+    expect(a.body.id).toBe(b.body.id);
+    expect([a.status, b.status].sort()).toEqual([200, 201]);
+    const again = await publish('double-tap');
+    expect(again.status).toBe(200);
+    expect(again.body.id).toBe(a.body.id);
+    expect((await annie.get<Publication[]>('/api/publications')).body.filter((p) => p.workoutId === draft.id)).toHaveLength(1);
+  });
+
+  test('the server compiles the stored draft; the snapshot matches compile()', async () => {
+    const p = (await publish('k1')).body;
+    const byId = new Map(BANK.map((e) => [e.id, e]));
+    expect(p.snapshot.steps).toEqual(JSON.parse(JSON.stringify(compile(draft, byId))));
+    expect(p.snapshot.totalSeconds).toBe(38 * 60 + 30);
+    expect(p.version).toBe(1);
+  });
+
+  test('editing after publishing makes a new version; the old snapshot never changes', async () => {
+    const v1 = (await publish('k1')).body;
+    const raw = await s.redis.get(keys.publication(v1.id));
+    const edited = (await annie.put(`/api/workouts/${draft.id}`, { ...draft, revision: 1, title: 'Edited title' })).body;
+    expect(edited.dirty).toBe(true);
+    expect(edited.publishedVersion).toBe(1);
+    const v2 = (await annie.post<Publication>(`/api/workouts/${draft.id}/publish`, { audience: { type: 'class' }, date: today(), idempotencyKey: 'k2' })).body;
+    expect(v2.version).toBe(2);
+    expect(v2.snapshot.title).toBe('Edited title');
+    const old = (await annie.get<Publication>(`/api/publications/${v1.id}`)).body;
+    expect(old.snapshot.title).toBe('Back, Biceps & Legs');
+    expect(await s.redis.get(keys.publication(v1.id))).toBe(raw);
+    expect((await annie.get(`/api/workouts/${draft.id}`)).body.dirty).toBe(false);
+  });
+
+  test('unpublish changes the status only', async () => {
+    const p = (await publish('k1')).body;
+    const raw = await s.redis.get(keys.publication(p.id));
+    expect((await annie.post(`/api/publications/${p.id}/unpublish`)).status).toBe(200);
+    expect(await s.redis.get(keys.publication(p.id))).toBe(raw);
+    const after = (await annie.get<Publication>(`/api/publications/${p.id}`)).body;
+    expect(after.status).toBe('unpublished');
+    expect(after.snapshot).toEqual(p.snapshot);
+  });
+
+  test('a stale preview is refused', async () => {
+    const r = await publish('k1', { revision: 0 });
+    expect(r.status).toBe(409);
+    expect((await publish('k2', { revision: 1 })).status).toBe(201);
+  });
+
+  test('one-person publishing needs someone on the roster; empty workouts are refused', async () => {
+    expect((await publish('k1', { audience: { type: 'person', clientId: 'u_nobody' } })).status).toBe(400);
+    const annieId = (await annie.get('/api/me')).body.id;
+    expect((await publish('k2', { audience: { type: 'person', clientId: annieId } })).status).toBe(400);
+    const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    expect((await publish('k3', { audience: { type: 'person', clientId: maya.id } })).status).toBe(201);
+
+    const empty = (await annie.put('/api/workouts/w_empty', { ...CIRCUITS[0]!.build(), id: 'w_empty', sections: [] })).body;
+    expect((await annie.post(`/api/workouts/${empty.id}/publish`, { audience: { type: 'class' }, date: today(), idempotencyKey: 'k4' })).status).toBe(400);
+  });
+
+  test('a one-person workout sits beside the class workout, never instead of it', async () => {
+    const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    const cls = (await publish('k-class')).body;
+    const mine = (await publish('k-maya', { audience: { type: 'person', clientId: maya.id } })).body;
+    const t = (await maya.agent.get('/api/today')).body;
+    expect(t.class.map((p: Publication) => p.id)).toEqual([cls.id]);
+    expect(t.mine.map((p: Publication) => p.id)).toEqual([mine.id]);
+  });
+});
+
+describe('Today window (open decision #13, configurable)', () => {
+  test('upcoming classes, the 5 most recent past classes, and nothing older', async () => {
+    const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    const days = [-9, -8, -7, -6, -5, -4, -3, 0, 2];
+    for (const d of days) {
+      const date = localDate(new Date(s.now().getTime() + d * 86400000));
+      await annie.post(`/api/workouts/${draft.id}/publish`, { audience: { type: 'class' }, date, idempotencyKey: `day${d}` });
+    }
+    const t = (await maya.agent.get('/api/today')).body;
+    expect(t.class.map((p: Publication) => p.date)).toEqual([-7, -6, -5, -4, -3, 0, 2].map((d) => localDate(new Date(s.now().getTime() + d * 86400000))));
+  });
+});
+
+describe('auth details', () => {
+  test('the session cookie is HttpOnly, SameSite=Lax and lasts ~180 days', async () => {
+    const a = s.agent();
+    await a.post('/api/auth/code', { email: TRAINER_EMAIL });
+    const code = /\b(\d{6})\b/.exec(s.outbox.last(TRAINER_EMAIL)!.text)![1];
+    const r = await a.post('/api/auth/verify', { email: TRAINER_EMAIL, code });
+    const cookie = r.headers.get('set-cookie')!;
+    expect(cookie).toMatch(/HttpOnly/i);
+    expect(cookie).toMatch(/SameSite=Lax/i);
+    expect(cookie).toMatch(/Max-Age=15552000/);
+    expect(cookie).not.toContain(code!);
+  });
+
+  test('changes must be JSON (blocks cross-site form posts)', async () => {
+    const r = await annie.call('POST', `/api/publications/whatever/unpublish`, undefined, { 'content-type': 'application/x-www-form-urlencoded' });
+    expect(r.status).toBe(415);
+  });
+
+  test('no secrets are stored in the clear', async () => {
+    const a = s.agent();
+    await a.post('/api/auth/code', { email: TRAINER_EMAIL });
+    const code = /\b(\d{6})\b/.exec(s.outbox.last(TRAINER_EMAIL)!.text)![1]!;
+    const token = a.cookie.split('=')[1] ?? annie.cookie.split('=')[1]!;
+    const all = (await Promise.all(s.redis.keys().map(async (k) => k + ' ' + (await s.redis.get(k).catch(() => ''))))).join('\n');
+    expect(all).not.toContain(code);
+    expect(all).not.toContain(token);
+  });
+});
+
+describe('storage', () => {
+  test('every key comes from keys.ts and starts with aw:v1:', async () => {
+    await publish('k1');
+    await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    const all = s.redis.keys();
+    expect(all.length).toBeGreaterThan(60);
+    for (const k of all) expect(k.startsWith(PREFIX), k).toBe(true);
+  });
+
+  test('a corrupted document fails loudly instead of reaching a screen', async () => {
+    await s.redis.set(keys.workout(draft.id), JSON.stringify({ ...draft, sections: 'oops' }));
+    expect((await annie.get(`/api/workouts/${draft.id}`)).status).toBe(500);
+  });
+});
+
+describe('export', () => {
+  test('one JSON file with the bank, drafts, publications and roster, and nothing that signs anyone in', async () => {
+    await publish('k1');
+    await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    const r = await annie.get('/api/export');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-disposition')).toMatch(/attachment; filename="annie-workouts-\d{4}-\d{2}-\d{2}\.json"/);
+    expect(r.body.exercises).toHaveLength(BANK.length);
+    expect(r.body.workouts.map((w: Workout) => w.id)).toEqual([draft.id]);
+    expect(r.body.publications).toHaveLength(1);
+    expect(r.body.clients.map((c: { email: string }) => c.email)).toEqual(['maya@test.example']);
+    expect(r.text).not.toMatch(/inviteHash|session|"hash"/);
+  });
+});
+
+describe('the bank', () => {
+  test('is seeded once from Annie’s materials and keeps her edits', async () => {
+    const bank = (await annie.get('/api/exercises')).body;
+    expect(bank).toHaveLength(BANK.length);
+    const curl = bank.find((e: { id: string }) => e.id === 'curl');
+    expect((await annie.put('/api/exercises/curl', { ...curl, cue: 'Annie’s new cue' })).status).toBe(200);
+    // A new process (cold start) must not re-seed over her edit.
+    const { createApp } = await import('./app');
+    const again = createApp({ redis: s.redis, email: s.outbox, now: s.now, config: s.config });
+    const res = await again.request('/api/exercises', { headers: { cookie: annie.cookie } });
+    expect(((await res.json()) as { id: string; cue: string }[]).find((e) => e.id === 'curl')!.cue).toBe('Annie’s new cue');
+  });
+});
+
+describe('health and problem reports', () => {
+  test('/api/health answers without signing in and reveals no data', async () => {
+    const r = await s.agent().get('/api/health');
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ ok: true, version: 'dev' });
+    expect(Object.keys(r.body).sort()).toEqual(['ok', 'store', 'time', 'version']);
+  });
+
+  test('/api/health says 503 when the store is down', async () => {
+    const { createApp } = await import('./app');
+    const broken = { ...s.redis, set: async () => { throw new Error('down'); }, get: async () => { throw new Error('down'); } };
+    const app = createApp({ redis: broken as never, email: s.outbox, now: s.now, config: s.config, storeName: 'upstash' });
+    const res = await app.request('/api/health');
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ ok: false, store: 'upstash' });
+  });
+
+  test('a problem report records the time, screen and workout', async () => {
+    const r = await annie.post('/api/problems', { note: 'The total looks wrong', screen: `#/studio/w/${draft.id}`, workoutId: draft.id });
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ at: s.now().toISOString(), screen: `#/studio/w/${draft.id}`, workoutId: draft.id, by: 'Annie' });
+  });
+});

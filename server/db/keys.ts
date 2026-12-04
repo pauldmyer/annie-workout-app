@@ -1,0 +1,50 @@
+// Every Redis key the app uses is built here and nowhere else. The prefix versions the layout:
+// a future incompatible change moves to aw:v2: and migrates, instead of mixing shapes.
+
+export const PREFIX = 'aw:v1:';
+const k = (...parts: string[]) => PREFIX + parts.join(':');
+
+export const keys = {
+  // People
+  user: (id: string) => k('user', id),
+  userByEmail: (email: string) => k('user-email', email),
+  users: () => k('users'),
+
+  // Sign-in. Codes, sessions and invites are stored under hashes, never the raw secret.
+  code: (email: string) => k('code', email),
+  codeAttempts: (email: string) => k('code-attempts', email),
+  codeRate: (email: string) => k('code-rate', email),
+  session: (tokenHash: string) => k('session', tokenHash),
+  invite: (tokenHash: string) => k('invite', tokenHash),
+  inviteUsed: (tokenHash: string) => k('invite-used', tokenHash),
+
+  // Annie's bank
+  exercise: (id: string) => k('exercise', id),
+  exercises: () => k('exercises'),
+
+  // Drafts
+  workout: (id: string) => k('workout', id),
+  workouts: () => k('workouts'),
+  /** SET NX per revision: the compare-and-set that makes concurrent draft saves safe. */
+  workoutClaim: (id: string, revision: number) => k('workout', id, 'claim', String(revision)),
+  workoutVersion: (id: string) => k('workout', id, 'version'),
+  workoutPublished: (id: string) => k('workout', id, 'published'),
+
+  // Publications. The document is written once (SET NX) and never again; status lives apart.
+  publication: (id: string) => k('pub', id),
+  publicationStatus: (id: string) => k('pub', id, 'status'),
+  /** Index sets. Members are `YYYY-MM-DD|pubId` so Today can filter by day before loading snapshots. */
+  publications: () => k('pubs'),
+  classPublications: () => k('pubs', 'class'),
+  personPublications: (userId: string) => k('pubs', 'person', userId),
+  idempotency: (key: string) => k('idem', key),
+
+  // "Report a problem" notes from the Studio (for Paul to paste into Claude)
+  problem: (id: string) => k('problem', id),
+  problems: () => k('problems'),
+  /** Written and read back by /api/health. */
+  health: () => k('health'),
+
+  // One-time setup markers
+  seeded: (what: string) => k('seeded', what),
+} as const;

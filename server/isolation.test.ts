@@ -1,0 +1,265 @@
+import { beforeEach, describe, expect, test } from 'vitest';
+import { localDate } from '../shared/dates';
+import { CIRCUITS, formatA } from '../shared/templates';
+import type { Publication, Workout } from '../shared/types';
+import { codeIn, inviteAndJoin, inviteTokenIn, makeServer, signIn, TRAINER_EMAIL, type Agent, type Server } from './test-kit';
+
+// Role isolation, docs/acceptance-tests.md R2–R6. Written before any UI wiring.
+// Every request uses a real session cookie obtained through the email-code flow.
+
+const DAY = 24 * 3600 * 1000;
+
+interface World {
+  s: Server;
+  annie: Agent;
+  maya: { agent: Agent; id: string };
+  jordan: { agent: Agent; id: string };
+  draft: Workout;
+  secretDraft: Workout;
+  cls: Publication;
+  mayaPub: Publication;
+  gone: Publication;
+}
+
+async function world(): Promise<World> {
+  const s = makeServer();
+  const annie = await signIn(s, TRAINER_EMAIL);
+  const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+  const jordan = await inviteAndJoin(s, annie, 'Jordan Test', 'jordan@test.example');
+  const today = localDate(s.now());
+
+  const save = async (w: Workout) => (await annie.put(`/api/workouts/${w.id}`, w)).body as Workout;
+  const publish = async (w: Workout, audience: Publication['audience'], key: string) =>
+    (await annie.post(`/api/workouts/${w.id}/publish`, { audience, date: today, idempotencyKey: key })).body as Publication;
+
+  const draft = await save(CIRCUITS[0]!.build());
+  const secret = formatA();
+  secret.title = 'Secret draft nobody should see';
+  const secretDraft = await save(secret);
+  const cls = await publish(draft, { type: 'class' }, 'k-class');
+  const mayaPub = await publish(draft, { type: 'person', clientId: maya.id }, 'k-maya');
+  const gone = await publish(draft, { type: 'class' }, 'k-gone');
+  await annie.post(`/api/publications/${gone.id}/unpublish`);
+  return { s, annie, maya, jordan, draft, secretDraft, cls, mayaPub, gone };
+}
+
+let w: World;
+beforeEach(async () => { w = await world(); });
+
+const ids = (list: { id: string }[]) => list.map((p) => p.id).sort();
+
+describe('R2: one client never sees another client’s workout', () => {
+  test('Today lists the class workout and your own, and nothing else', async () => {
+    const j = await w.jordan.agent.get('/api/today');
+    expect(j.status).toBe(200);
+    expect(ids(j.body.class)).toEqual([w.cls.id]);
+    expect(j.body.mine).toEqual([]);
+
+    const m = await w.maya.agent.get('/api/today');
+    expect(ids(m.body.class)).toEqual([w.cls.id]);
+    expect(ids(m.body.mine)).toEqual([w.mayaPub.id]);
+  });
+
+  test('a direct link to someone else’s workout is exactly "not found"', async () => {
+    const missing = await w.jordan.agent.get('/api/publications/pub_does_not_exist');
+    const notYours = await w.jordan.agent.get(`/api/publications/${w.mayaPub.id}`);
+    const unpublished = await w.jordan.agent.get(`/api/publications/${w.gone.id}`);
+    expect(missing.status).toBe(404);
+    for (const r of [notYours, unpublished]) {
+      expect(r.status).toBe(missing.status);
+      expect(r.text).toBe(missing.text);
+      expect(r.headers.get('content-type')).toBe(missing.headers.get('content-type'));
+    }
+    expect((await w.maya.agent.get(`/api/publications/${w.mayaPub.id}`)).status).toBe(200);
+    expect((await w.jordan.agent.get(`/api/publications/${w.cls.id}`)).status).toBe(200);
+  });
+
+  test('R6: unpublishing removes it from Today on the next load', async () => {
+    await w.annie.post(`/api/publications/${w.cls.id}/unpublish`);
+    expect((await w.jordan.agent.get('/api/today')).body.class).toEqual([]);
+    expect((await w.jordan.agent.get(`/api/publications/${w.cls.id}`)).status).toBe(404);
+  });
+});
+
+describe('R3: a client cookie gets nothing from the Studio', () => {
+  const studioCalls = (x: World): [string, string, unknown?][] => [
+    ['GET', '/api/workouts'],
+    ['GET', `/api/workouts/${x.draft.id}`],
+    ['GET', `/api/workouts/${x.secretDraft.id}`],
+    ['GET', '/api/workouts/w_does_not_exist'],
+    ['PUT', `/api/workouts/${x.draft.id}`, { ...x.draft, title: 'Hacked' }],
+    ['PUT', '/api/workouts/w_new', { ...x.draft, id: 'w_new', revision: 0 }],
+    ['DELETE', `/api/workouts/${x.draft.id}`, {}],
+    ['POST', `/api/workouts/${x.draft.id}/publish`, { audience: { type: 'class' }, date: '2026-12-08', idempotencyKey: 'client-try' }],
+    ['GET', '/api/publications'],
+    ['POST', `/api/publications/${x.cls.id}/unpublish`, {}],
+    ['POST', `/api/publications/${x.mayaPub.id}/unpublish`, {}],
+    ['GET', '/api/exercises'],
+    ['PUT', '/api/exercises/curl', { id: 'curl', name: 'Hacked', aliases: [], groups: [], focus: '', equipment: [], cue: '', source: '' }],
+    ['GET', '/api/clients'],
+    ['POST', '/api/clients', { name: 'Eve', email: 'eve@test.example' }],
+    ['POST', '/api/invites', { clientId: x.jordan.id }],
+    ['GET', '/api/export'],
+    ['POST', '/api/problems', { note: 'x', screen: '#/today' }],
+    // Dev tools don't exist on this server at all.
+    ['POST', '/api/dev/seed', {}],
+    ['POST', '/api/dev/login', { userId: 'anything' }],
+    ['GET', '/api/dev/users'],
+    ['GET', '/api/dev/outbox'],
+  ];
+
+  test('every Studio route answers 403 or 404 to a client', async () => {
+    for (const client of [w.maya.agent, w.jordan.agent]) {
+      for (const [method, path, body] of studioCalls(w)) {
+        const r = await client.call(method, path, body);
+        expect([403, 404], `${method} ${path} → ${r.status} ${r.text}`).toContain(r.status);
+        expect(r.text).not.toContain('Secret draft');
+      }
+    }
+  });
+
+  test('… and changes nothing', async () => {
+    for (const [method, path, body] of studioCalls(w)) await w.jordan.agent.call(method, path, body);
+    const d = await w.annie.get(`/api/workouts/${w.draft.id}`);
+    expect(d.body.title).toBe(w.draft.title);
+    expect(d.body.revision).toBe(w.draft.revision);
+    expect((await w.annie.get('/api/workouts/w_new')).status).toBe(404);
+    expect((await w.annie.get(`/api/publications/${w.cls.id}`)).body.status).toBe('live');
+    expect((await w.annie.get(`/api/publications/${w.mayaPub.id}`)).body.status).toBe('live');
+    const bank = (await w.annie.get('/api/exercises')).body as { id: string; name: string }[];
+    expect(bank.find((e) => e.id === 'curl')!.name).toBe('Curl');
+    const roster = (await w.annie.get('/api/clients')).body as { email: string }[];
+    expect(roster.map((c) => c.email)).not.toContain('eve@test.example');
+  });
+
+  test('no cookie at all: 401 everywhere but sign-in', async () => {
+    const anon = w.s.agent();
+    for (const [method, path, body] of [...studioCalls(w).filter(([, p]) => !p.startsWith('/api/dev')), ['GET', '/api/today'], ['GET', `/api/publications/${w.cls.id}`], ['GET', '/api/me']] as [string, string, unknown?][]) {
+      const r = await anon.call(method, path, body);
+      expect(r.status, `${method} ${path}`).toBe(401);
+    }
+  });
+
+  test('a forged or stale cookie is treated as signed out', async () => {
+    const forged = w.s.agent();
+    forged.cookie = 'aw_session=forged-token-value';
+    expect((await forged.get('/api/today')).status).toBe(401);
+    const m = w.maya.agent;
+    const stolen = m.cookie;
+    await m.post('/api/auth/logout');
+    const replay = w.s.agent();
+    replay.cookie = stolen;
+    expect((await replay.get('/api/today')).status).toBe(401);
+  });
+});
+
+describe('R4: client payloads carry no drafts, roster or other people’s assignments', () => {
+  test('Today and publication payloads', async () => {
+    const roster = (await w.annie.get('/api/clients')).body as { id: string; email: string; name: string }[];
+    const maya = roster.find((c) => c.id === w.maya.id)!;
+    const payloads = [
+      (await w.jordan.agent.get('/api/today')).text,
+      (await w.jordan.agent.get(`/api/publications/${w.cls.id}`)).text,
+      (await w.jordan.agent.get('/api/me')).text,
+    ];
+    for (const text of payloads) {
+      for (const secret of [w.draft.id, w.secretDraft.id, 'Secret draft', w.mayaPub.id, maya.id, maya.email, maya.name, 'workoutId', 'idempotencyKey', 'k-class']) {
+        expect(text, secret).not.toContain(secret);
+      }
+    }
+  });
+});
+
+describe('R5: invites are one-use, tied to one email, and expire after 7 days', () => {
+  test('a used invite cannot be used again', async () => {
+    const token = (await inviteAndJoin(w.s, w.annie, 'Pat Test', 'pat@test.example')).token;
+    expect((await w.s.agent().get(`/api/invites/${token}`)).status).toBe(410);
+    const again = w.s.agent();
+    expect((await again.post(`/api/invites/${token}/accept`, { email: 'pat@test.example' })).status).toBe(410);
+  });
+
+  test('an invite only works for its own email', async () => {
+    await w.annie.post('/api/clients', { name: 'Sam Test', email: 'sam@test.example' });
+    const token = inviteTokenIn(w.s.outbox.last('sam@test.example')!.text)!;
+    const sent = w.s.outbox.sent.length;
+    const r = await w.s.agent().post(`/api/invites/${token}/accept`, { email: 'eve@test.example' });
+    expect(r.status).toBe(403);
+    expect(w.s.outbox.sent.length).toBe(sent); // no code went anywhere
+    // The right email still works afterwards.
+    expect((await w.s.agent().post(`/api/invites/${token}/accept`, { email: 'SAM@test.example ' })).status).toBe(200);
+  });
+
+  test('an invite expires after 7 days, even mid-sign-in', async () => {
+    await w.annie.post('/api/clients', { name: 'Lee Test', email: 'lee@test.example' });
+    const token = inviteTokenIn(w.s.outbox.last('lee@test.example')!.text)!;
+    w.s.advance(7 * DAY - 60_000);
+    expect((await w.s.agent().get(`/api/invites/${token}`)).status).toBe(200);
+    const late = w.s.agent();
+    expect((await late.post(`/api/invites/${token}/accept`, { email: 'lee@test.example' })).status).toBe(200);
+    w.s.advance(2 * 60_000); // the 7 days run out before the code is typed
+    const r = await late.post('/api/auth/verify', { email: 'lee@test.example', code: codeIn(w.s.outbox.last('lee@test.example')!.text) });
+    expect(r.status).toBe(410);
+    expect((await late.get('/api/today')).status).toBe(401);
+    expect((await w.s.agent().get(`/api/invites/${token}`)).status).toBe(410);
+    expect((await w.s.agent().post(`/api/invites/${token}/accept`, { email: 'lee@test.example' })).status).toBe(410);
+    const roster = (await w.annie.get('/api/clients')).body as { email: string; status: string }[];
+    expect(roster.find((c) => c.email === 'lee@test.example')!.status).toBe('expired');
+  });
+
+  test('re-inviting replaces the old link', async () => {
+    const created = await w.annie.post('/api/clients', { name: 'Kim Test', email: 'kim@test.example' });
+    const old = inviteTokenIn(w.s.outbox.last('kim@test.example')!.text)!;
+    expect((await w.annie.post('/api/invites', { clientId: created.body.id })).status).toBe(201);
+    const fresh = inviteTokenIn(w.s.outbox.last('kim@test.example')!.text)!;
+    expect(fresh).not.toBe(old);
+    expect((await w.s.agent().get(`/api/invites/${old}`)).status).toBe(404);
+    expect((await w.s.agent().get(`/api/invites/${fresh}`)).status).toBe(200);
+  });
+
+  test('someone invited but not joined cannot sign in with a code', async () => {
+    await w.annie.post('/api/clients', { name: 'Ash Test', email: 'ash@test.example' });
+    const sent = w.s.outbox.sent.length;
+    const r = await w.s.agent().post('/api/auth/code', { email: 'ash@test.example' });
+    expect(r.status).toBe(200); // same answer as for anyone, so it doesn't reveal who is on the roster
+    expect(w.s.outbox.sent.length).toBe(sent);
+  });
+
+  test('unknown emails get the same answer and no email', async () => {
+    const sent = w.s.outbox.sent.length;
+    const known = await w.s.agent().post('/api/auth/code', { email: 'maya@test.example' });
+    const unknown = await w.s.agent().post('/api/auth/code', { email: 'nobody@test.example' });
+    expect(unknown.status).toBe(known.status);
+    expect(unknown.text).toBe(known.text);
+    expect(w.s.outbox.sent.length).toBe(sent + 1);
+  });
+
+  test('recovery is the same email-code flow', async () => {
+    await w.maya.agent.post('/api/auth/logout');
+    expect((await w.maya.agent.get('/api/today')).status).toBe(401);
+    const back = await signIn(w.s, 'maya@test.example');
+    expect(ids((await back.get('/api/today')).body.mine)).toEqual([w.mayaPub.id]);
+  });
+
+  test('codes expire after 10 minutes and allow 5 tries', async () => {
+    const a = w.s.agent();
+    await a.post('/api/auth/code', { email: 'jordan@test.example' });
+    const code = codeIn(w.s.outbox.last('jordan@test.example')!.text)!;
+    const wrong = code === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) expect((await a.post('/api/auth/verify', { email: 'jordan@test.example', code: wrong })).status).toBe(401);
+    expect((await a.post('/api/auth/verify', { email: 'jordan@test.example', code })).status).toBe(401); // burned
+
+    await a.post('/api/auth/code', { email: 'jordan@test.example' });
+    const code2 = codeIn(w.s.outbox.last('jordan@test.example')!.text)!;
+    w.s.advance(10 * 60_000 + 1);
+    expect((await a.post('/api/auth/verify', { email: 'jordan@test.example', code: code2 })).status).toBe(401);
+  });
+
+  test('code requests are rate limited per email', async () => {
+    w.s.advance(15 * 60_000 + 1); // a fresh window (joining used one request)
+    const a = w.s.agent();
+    const statuses: number[] = [];
+    for (let i = 0; i < 7; i++) statuses.push((await a.post('/api/auth/code', { email: 'jordan@test.example' })).status);
+    expect(statuses.slice(0, 5)).toEqual([200, 200, 200, 200, 200]);
+    expect(statuses.slice(5)).toEqual([429, 429]);
+  });
+});
