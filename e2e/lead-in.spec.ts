@@ -20,6 +20,7 @@ test('lead-in: "Starting in.", the count from 10, then the first exercise by nam
   await page.clock.runFor(LEAD_IN_MS);
   await expect(page.getByTestId('phase')).toHaveText('Work');
   await expect(page.getByTestId('clock')).toHaveText('0:45'); // the lead-in is not part of the workout's time
+  await page.clock.runFor(600); // with beeps (the default), the name follows the end tone
   await expect.poll(rec.cues).toEqual(['startingIn', 'start:Kettlebell High Pull']);
   // Each exercise says its name, after a rest too.
   await page.clock.runFor(45_000 + 15_000);

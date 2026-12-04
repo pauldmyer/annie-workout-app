@@ -17,7 +17,7 @@ Defaults from Luke and Paul's call, used until Paul fills in the Google Doc. **E
 | P7 | Friday Circuit: what runs between rounds; does it end with a plank too? | Run 1:30 · Break 2:00 after rounds 1 and 2; closing = stretches only → **54:30** with them | `FRIDAY_CIRCUIT.betweenRounds`, `.closingPlank` |
 | P8 | Is the 4x2 example right? (card #01 with the 4x2 blocks, not its printed 2:30) | Card #01 + 4x2 blocks, noted in the draft | `EXAMPLES['4x2']` |
 | P9 | "That's halfway" in block items (cardio, run/carry, plank, stretches)? | Off | `TIMER_DEFAULTS.halfway.inBlocks` |
-| P10 | Countdown default for a new device | 3 s, spoken Count | `TIMER_DEFAULTS.countdownSeconds`, `.countdownStyle` |
+| P10 | Countdown default for a new device | 3 s, **Beeps** (three low, one high; Luke, Dec 4 2026) | `TIMER_DEFAULTS.countdownSeconds`, `.countdownStyle` |
 | P11 | "That's halfway" on at all; skip rules | On; skip under 10 s or within 1.5 s of the countdown | `TIMER_DEFAULTS.halfway` |
 | P12 | Default work / rest | 45 s / 15 s | `DEFAULT_WORK_SECONDS`, `DEFAULT_REST_SECONDS` |
 | P13 | Default publish day | Tomorrow, weekends included | `PUBLISH_DEFAULTS.daysAhead` |

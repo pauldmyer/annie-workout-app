@@ -16,9 +16,13 @@ export interface Beep {
 export const LOW = { freq: 880, seconds: 0.14, peak: 0.42 };
 export const HIGH = { freq: 1318.51, seconds: 0.42, peak: 0.48 };
 
+/** A beep this late (seconds) still plays, at once, rather than being dropped. */
+export const LATE_GRACE = 0.3;
+
 /**
  * Which beeps to play with `leftMs` remaining and a `countdown`-second count: one per whole
- * second from `countdown` down to 1 (skipping any already past), then the high tone at 0.
+ * second from `countdown` down to 1, then the high tone at 0. A beep up to LATE_GRACE seconds
+ * late plays straight away; only beeps further in the past (joining mid-count) are skipped.
  */
 export function beepPlan(leftMs: number, countdown: number): Beep[] {
   const left = leftMs / 1000;
@@ -26,7 +30,7 @@ export function beepPlan(leftMs: number, countdown: number): Beep[] {
   const out: Beep[] = [];
   for (let k = countdown; k >= 1; k--) {
     const at = left - k;
-    if (at >= -0.05) out.push({ at: Math.max(0, at), high: false });
+    if (at >= -LATE_GRACE) out.push({ at: Math.max(0, at), high: false });
   }
   out.push({ at: left, high: true });
   return out;

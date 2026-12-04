@@ -11,6 +11,13 @@ describe('beepPlan', () => {
     expect(beepPlan(2400, 3)).toEqual([{ at: 0.3999999999999999, high: false }, { at: 1.4, high: false }, { at: 2.4, high: true }]);
     expect(beepPlan(2980, 3)[0]).toEqual({ at: 0, high: false }); // a tick 20 ms late still beeps "3"
   });
+  test('a tick that runs late still gets all three low beeps (the first plays at once), then the high', () => {
+    // A phone checks the time every ~100 ms; noticing the countdown 200 ms late must not drop "three".
+    const plan = beepPlan(2800, 3);
+    expect(plan.filter((b) => !b.high)).toHaveLength(3);
+    expect(plan[0]).toEqual({ at: 0, high: false });
+    expect(plan.filter((b) => b.high)).toEqual([{ at: 2.8, high: true }]);
+  });
   test('nothing left, nothing planned', () => {
     expect(beepPlan(0, 10)).toEqual([]);
   });

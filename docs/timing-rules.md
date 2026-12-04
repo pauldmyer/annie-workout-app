@@ -62,7 +62,7 @@ Shown on screen only; no spoken cue (open decision 5).
 - Deadline-based. One tick can cross several intervals, so it recovers after the phone throttles timers.
 - Pause keeps the remaining milliseconds. Skip starts the next step from now.
 - **+30 s** applies only while the current step is a rest.
-- The countdown is **3 s (default), 5 s or 10 s**, style **Count** (spoken, default) or **Beeps**. Chosen per device and changeable on the Ready screen or **during a workout** from the timer's header ("3s · Count"). A change applies from the next whole second; the timer keeps running.
+- The countdown is **3 s (default), 5 s or 10 s**, style **Beeps** (default) or **Count** (spoken). Chosen per device and changeable on the Ready screen or **during a workout** from the timer's header ("3s · Count"). A change applies from the next whole second; the timer keeps running.
 - **Halfway** is an opt-in engine event (rules below). Without it, the engine's events are exactly the reference's.
 
 ## Lead-in ("Get ready")
@@ -95,7 +95,7 @@ Cue rules (from `voice.js`, unchanged):
 - **First interval:** after audio is confirmed running, the opening cue.
 - **Natural end of an interval:** the next opening cue (`rest`, `start:<name>` or `start`). Cues queue through `voice.js`, 35 ms apart, never overlapping.
 - **Countdown (Count):** joins at a whole word, never mid-number, after any cue has finished.
-- **Countdown (Beeps)** (`src/timer/beeps.ts`): a soft sine pip each second (880 Hz, 0.14 s), then a longer higher tone (1319 Hz, 0.42 s) exactly when the interval ends; scheduled on the audio clock, same audio routing as the voice. The next spoken cue waits for the end tone.
+- **Countdown (Beeps, the default)** (`src/timer/beeps.ts`): a soft sine pip each second (880 Hz, 0.14 s), so three low beeps with the 3 s default, then a longer higher tone (1319 Hz, 0.42 s) exactly when the interval ends. They're put on the audio clock half a second *before* the count starts, so a late timer tick can never drop the first beep. A beep noticed up to 0.3 s late plays at once rather than being skipped. Same audio routing as the voice. The next spoken cue waits for the end tone.
 - **Skip / pause:** stop the voice and beeps with a short fade. Skip then plays the next opening cue.
 - **+30 s:** fades the active countdown, so a fresh one plays later.
 

@@ -13,8 +13,8 @@
 export const TIMER_DEFAULTS = {
   /** Countdown length for a device that hasn't chosen one. Options are 10, 5 and 3. (pending Paul) */
   countdownSeconds: 3 as 10 | 5 | 3,
-  /** "voice" = the approved spoken count; "beeps" = tones. (pending Paul) */
-  countdownStyle: 'voice' as 'voice' | 'beeps',
+  /** "beeps" = tones (default since Dec 4 2026, Luke); "voice" = the approved spoken count. (pending Paul) */
+  countdownStyle: 'beeps' as 'voice' | 'beeps',
   halfway: {
     /** Play "That's halfway" in work intervals. (pending Paul) */
     enabled: true,

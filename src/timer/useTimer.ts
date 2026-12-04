@@ -26,6 +26,8 @@ const H = TIMER_DEFAULTS.halfway;
 const HALFWAY: HalfwayRule<RunStep> | undefined = H.enabled
   ? { eligible: (s) => s.kind === 'work' && !s.lead && (!s.block || H.inBlocks), minSeconds: H.minIntervalSeconds, clearOfCountdown: H.clearOfCountdownSeconds }
   : undefined;
+/** Seconds before the count starts that its beeps are put on the audio clock. */
+const BEEP_LOOKAHEAD = 0.5;
 const validCountdown = (v: unknown): CountdownSeconds => (v === 10 || v === 5 || v === 3 ? v : TIMER_DEFAULTS.countdownSeconds);
 
 function load<T>(key: string, fallback: T): T {
@@ -122,6 +124,9 @@ export function useTimer(steps: readonly RunStep[]) {
     const event = machine.current.tick();
     const v = machine.current.view();
     if (soundRef.current && !opening.current && event === 'count') countdownCue(v.left);
+    // Beeps are scheduled half a second BEFORE the count starts, on the audio clock, so the
+    // first low beep is never missed because a tick ran late (3 low beeps, then the high one).
+    else if (soundRef.current && !opening.current && styleRef.current === 'beeps' && v.phase === 'running' && v.left <= (effCountdown() + BEEP_LOOKAHEAD) * 1000) beeper.schedule(v.left, effCountdown());
     if (event === 'halfway') {
       // On screen always (TV, sound off); spoken only with sound on, queued behind any cue.
       setHalfway(true);
