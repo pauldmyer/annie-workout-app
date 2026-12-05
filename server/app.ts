@@ -55,6 +55,8 @@ const PublishBody = z.object({
 const NewClientBody = z.object({ name: z.string().trim().min(1).max(120), email: EmailField });
 const ReinviteBody = z.object({ clientId: Id });
 const DevLoginBody = z.object({ userId: Id });
+/** Dev seed: an optional day to seed "today" from, so a test that pins the browser's clock and the server agree. */
+const DevSeedBody = z.object({ today: IsoDate.optional() });
 const ProblemBody = z.object({
   /** What the person saw or expected, in their own words. */
   note: z.string().trim().max(2000),
@@ -533,10 +535,13 @@ export function createApp(deps: Deps) {
     const dev = new Hono<Env>();
     dev.post('/seed', async (c) => {
       if (!(redis instanceof MemoryRedis)) return err(c, 403, 'Seeding only runs on the memory store');
+      // A test that pins the browser's day passes it here, so "today" on the server is the same day
+      // (noon local time, the same convention as shared/dates.ts). Otherwise the real clock.
+      const body = DevSeedBody.parse(await c.req.json().catch(() => ({})));
       redis.flushAll();
       ready = null;
       await setup();
-      await seedDemo(repo, config.trainerEmails, now());
+      await seedDemo(repo, config.trainerEmails, body.today ? new Date(`${body.today}T12:00:00`) : now());
       if (email instanceof MemoryOutbox) email.sent.length = 0;
       return c.json({ ok: true });
     });

@@ -306,3 +306,20 @@ describe('shipping an imported bank', () => {
     expect(after).toHaveLength(BANK.length + 1);
   });
 });
+
+describe('dev seed (npm run dev and Playwright only)', () => {
+  test('seeds "today" on the day the test pins, not the real clock', async () => {
+    const srv = makeServer({ devTools: true });
+    const a = srv.agent();
+    expect((await a.call('POST', '/api/dev/seed', { today: '2026-12-10' })).status).toBe(200);
+    expect((await a.call('POST', '/api/dev/login', { userId: 'c_maya' })).status).toBe(200);
+    const pinned = await a.call('GET', '/api/today?date=2026-12-10');
+    expect(pinned.body.class.map((p: Publication) => p.date)).toContain('2026-12-10');
+    expect(pinned.body.mine.map((p: Publication) => p.date)).toEqual(['2026-12-10']);
+    // Without a day, the server's own clock (Dec 7 in these tests).
+    await a.call('POST', '/api/dev/seed', {});
+    await a.call('POST', '/api/dev/login', { userId: 'c_maya' });
+    expect((await a.call('GET', '/api/today?date=2026-12-07')).body.mine.map((p: Publication) => p.date)).toEqual([localDate(srv.now())]);
+    expect((await a.call('POST', '/api/dev/seed', { today: 'Thursday' })).status).toBe(400);
+  });
+});

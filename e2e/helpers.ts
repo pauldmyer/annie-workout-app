@@ -17,9 +17,12 @@ async function devLogin(page: Page, who: Who) {
   expect(r.ok()).toBe(true);
 }
 
-/** Fresh demo data, signed in as `who`, landing on their home screen. */
-export async function signInAs(page: Page, who: Who) {
-  expect((await page.request.post('/api/dev/seed', { data: {} })).ok()).toBe(true);
+/**
+ * Fresh demo data, signed in as `who`, landing on their home screen. A test that pins the browser's
+ * clock passes the same day as `today`, so the server seeds "today's" workouts on that day too.
+ */
+export async function signInAs(page: Page, who: Who, opts: { today?: string } = {}) {
+  expect((await page.request.post('/api/dev/seed', { data: opts.today ? { today: opts.today } : {} })).ok()).toBe(true);
   await devLogin(page, who);
   if (who === 'annie') {
     await page.goto('/#/studio');
