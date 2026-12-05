@@ -1,0 +1,66 @@
+{
+  "exerciseId": "jm-press",
+  "label": "JM Press",
+  "note": "On the back on the mat, dumbbells over the chest; bring the elbows forward toward the feet and lower the dumbbells toward the chin, then press back up.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [0, 251]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [0, 251]
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arms up",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [28, 88.5],
+      "ha": [28, 75.5],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    },
+    {
+      "label": "Toward the chin",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [36.03, 91.03],
+      "ha": [23.74, 95.26],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "Halfway between a close-grip press and a skull crusher: the elbows travel toward the feet as the dumbbells come to the chin. Palms in (side-on).",
+  "references": [
+    "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
+    "JM press (as described by its originator, J.M. Blakley, and widely taught)"
+  ]
+}

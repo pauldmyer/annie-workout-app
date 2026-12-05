@@ -1,0 +1,69 @@
+{
+  "exerciseId": "tate-press",
+  "label": "Tate Press",
+  "note": "On the back, dumbbells over the chest; keeping the upper arms still, flare the elbows out and lower the dumbbells in toward the chest, then press back up.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "elbows out wide",
+  "keys": [
+    {
+      "label": "Arms up",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [28, 88.5],
+      "ha": [28, 75.5],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    },
+    {
+      "label": "Lowered",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [30.43, 88.71],
+      "ha": [25.42, 94.69],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51],
+      "scale": {
+        "forearm": 0.6,
+        "forearm2": 0.6
+      }
+    }
+  ],
+  "reviewNotes": "The forearms fold in toward the chest, across the viewer’s line of sight, so they’re drawn short at the bottom and a caption says \"elbows out wide\".",
+  "references": [
+    "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
+    "ExRx: Dumbbell Tate Press"
+  ]
+}

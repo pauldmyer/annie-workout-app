@@ -1,0 +1,66 @@
+{
+  "exerciseId": "skull-crusher",
+  "label": "Skull Crusher",
+  "note": "On the back, arms straight up over the shoulders; keeping the elbows still, bend them to lower the dumbbells toward the forehead, then extend.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [0, 75]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [0, 75]
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arms up",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [27.51, 88.51],
+      "ha": [26.15, 75.58],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    },
+    {
+      "label": "Lowered",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [26.54, 88.58],
+      "ha": [13.98, 91.94],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "Palms facing each other (side-on dumbbells). Only the forearms move.",
+  "references": [
+    "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
+    "ExRx: Dumbbell Lying Triceps Extension"
+  ]
+}

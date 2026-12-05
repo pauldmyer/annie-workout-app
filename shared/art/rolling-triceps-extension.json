@@ -1,0 +1,86 @@
+{
+  "exerciseId": "rolling-triceps-extension",
+  "label": "Rolling Triceps Extension",
+  "note": "On the back: lower the dumbbells beside the head as the upper arms roll back, extend the arms up while they stay angled back, then roll them forward over the chest.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3.2,
+  "loop": "cycle",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [
+        0,
+        265,
+        320
+      ]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [
+        0,
+        265,
+        320
+      ]
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arms up",
+      "sh": [38, 102.5],
+      "hip": [63, 102.5],
+      "el": [38, 88.5],
+      "ha": [38, 75.5],
+      "kn": [76.12, 84.84],
+      "ft": [86, 104.5],
+      "hd": [28.05, 101.51]
+    },
+    {
+      "label": "Rolled back",
+      "sh": [38, 102.5],
+      "hip": [63, 102.5],
+      "el": [29, 91.78],
+      "ha": [16.05, 92.91],
+      "kn": [76.12, 84.84],
+      "ft": [86, 104.5],
+      "hd": [28.05, 101.51]
+    },
+    {
+      "label": "Extend",
+      "sh": [38, 102.5],
+      "hip": [63, 102.5],
+      "el": [29, 91.78],
+      "ha": [20.64, 81.82],
+      "kn": [76.12, 84.84],
+      "ft": [86, 104.5],
+      "hd": [28.05, 101.51]
+    }
+  ],
+  "reviewNotes": "One continuous loop: down beside the head, extend with the arms angled back, roll forward. Palms in (side-on dumbbells).",
+  "references": [
+    "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
+    "Rolling dumbbell triceps extension (as widely taught)"
+  ]
+}

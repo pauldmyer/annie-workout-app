@@ -1,0 +1,54 @@
+{
+  "exerciseId": "triceps-kickback",
+  "label": "Triceps Kickback",
+  "note": "Hinged forward with a flat back, upper arms held still beside the body; straighten the elbows to kick the dumbbells back until the arms are fully extended.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [0, 50]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [0, 50]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Bent",
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [51.74, 55.38],
+      "ha": [51.74, 68.38],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Extended",
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [51.74, 55.38],
+      "ha": [41.78, 63.74],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    }
+  ],
+  "reviewNotes": "The upper arm stays still alongside the body; only the forearm moves. Palms in (side-on dumbbells).",
+  "references": [
+    "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
+    "ACE Exercise Library: Triceps Kickback"
+  ]
+}

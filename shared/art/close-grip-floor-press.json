@@ -1,0 +1,75 @@
+{
+  "exerciseId": "close-grip-floor-press",
+  "label": "Close-Grip Floor Press",
+  "note": "On the back on the mat, dumbbells held close together over the chest, elbows tucked to the sides; lower the elbows to the mat and press up.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "elbows tucked",
+  "keys": [
+    {
+      "label": "Elbows down",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [41.95, 103.72],
+      "ha": [37.93, 91.36],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "el"
+      ]
+    },
+    {
+      "label": "Pressed",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [28.49, 88.51],
+      "ha": [28.49, 75.51],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "Like the Dumbbell Squeeze Press, but the dumbbells only sit close rather than pressing together; a caption says \"elbows tucked\".",
+  "references": [
+    "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
+    "ExRx: Dumbbell Close-grip Press"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "exerciseId": "glute-bridge-skull-crusher",
+  "label": "Glute Bridge Skull Crusher",
+  "note": "Hold a glute bridge (shoulders, hips and knees in one line) while lowering the dumbbells toward the forehead and extending, elbows still.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [0, 75]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [0, 75]
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arms up",
+      "sh": [28, 102.5],
+      "hip": [51.05, 92.81],
+      "el": [27.51, 88.51],
+      "ha": [26.15, 75.58],
+      "kn": [71.33, 84.28],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51]
+    },
+    {
+      "label": "Lowered",
+      "sh": [28, 102.5],
+      "hip": [51.05, 92.81],
+      "el": [26.54, 88.58],
+      "ha": [13.98, 91.94],
+      "kn": [71.33, 84.28],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "The bridge stays up throughout; only the forearms move.",
+  "references": [
+    "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
+    "ACE Exercise Library: Glute Bridge"
+  ]
+}
