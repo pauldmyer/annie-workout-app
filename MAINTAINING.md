@@ -15,8 +15,10 @@ Say it in your own words. Here's what Claude will do, and what you check.
 
 1. **"The app is doing X. Fix it."**
    Claude reads the app's logs, makes the problem happen on its own copy, fixes the smallest thing that's wrong, and sends you a trial link. Nothing goes live until you say "ship it".
-2. **"Annie added new exercises without pictures. Add pictures."**
-   Claude draws a picture for each new move in the same style as the others and shows you the **Pictures** page on the trial link. Annie can mark each one "That's my version" or "Needs a change" in the app afterwards.
+2. **"Annie added exercises without pictures."** Tell Claude: *"add pictures for the new exercises."*
+   Claude checks how each move is done (Annie's own cue comes first), draws it in the same style as the others, checks it at every size the app uses, and sends you a trial link. On the trial link, open **Exercises → Pictures** to see them moving. Nothing changes for clients until you say "ship it".
+   Afterwards, Annie looks at each new picture in **Exercises → Pictures** and taps **That's my version** or **Needs a change** (with a note saying what's wrong). Claude never approves a picture itself.
+   **If Annie asks for a change:** tell Claude *"Annie wants a change to the ___ picture"* and paste her note (or attach a backup: Studio → bottom of any page → *Download a backup*). Claude redraws it, and it goes back to Annie as waiting for her review.
 3. **"Change a template default."** (for example: "the break between sets should be 1:45")
    Claude changes that one value in the single settings file for templates, checks that the workout totals come out as expected, and sends a trial link. Open a new workout from that template and check the total time.
 4. **"Import more exercises."** (attach the file or zip Annie sent)

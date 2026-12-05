@@ -1,0 +1,117 @@
+---
+name: exercise-pictures
+description: Draw, fix or redraw the moving exercise pictures in Annie's Workout App, in the one house style. Use when someone asks to "add pictures for the new exercises", says an exercise has no picture or shows a letter instead, or passes on Annie's "Needs a change" note about a picture. Covers researching the form, writing shared/art/<exercise-id>.json, the automated checks, the review sheets, and leaving every picture pending for Annie.
+---
+
+# Exercise pictures
+
+Every exercise picture is a small data file, `shared/art/<exercise-id>.json`: 1–4 keyframes of joint positions that the app draws and moves smoothly. One house style for all of them, defined in **`docs/art-style.md`**. This skill draws new ones and redraws ones Annie asked to change.
+
+If you're in a maintainer session with Paul, also follow "Maintainer mode" in `CLAUDE.md`: plain words, restate the request first, a new branch, a pull request, a preview link, and ship only when Paul says "ship it".
+
+## Never
+
+- **Never copy, trace or embed** any outside image, illustration, icon, video frame or anything from Setwise. Pictures are original pose data drawn by our renderer.
+- **Never invent** a move, variant, cue or piece of equipment. Annie's bank entry is the source. If unsure what she teaches, ask (Paul, or Luke).
+- **Never mark a picture approved**, and never write `artReview` into the bank or any stored data. Only Annie approves, in Studio → Exercises → Pictures. New and redrawn pictures are pending automatically.
+- **Never change the style** for one picture: no new colours, line weights, proportions or grid. If a move can't be shown in the style, stop and ask Luke.
+- Don't touch `public/timer/`, `reference/` or the voice files.
+
+## Drawing new pictures
+
+### 1. Find what needs a picture
+```bash
+npm run art:missing                      # by category, with Annie's cue, equipment and sides
+```
+Annie may have added exercises in the app that aren't in the repo's bank. Ask Paul for the names on Studio → Exercises → Pictures ("No picture yet"), or for a backup file. **Never invent their details:** if a move isn't in `shared/bank-imported.json` or the backup, you don't know its cue, so ask.
+
+### 2. Read, for each exercise
+- `docs/art-style.md`: all of it, the first time in a session. Re-read §4 (views), §6 (equipment), §7 (sides) and §13 (the worked example) for each picture.
+- Annie's entry (`shared/bank-imported.json`, or the backup): name, **cue**, category, primary and secondary muscles, **equipment** ("A / B" = either, "A + B" = both), sides ("alternating", "switch-each-round", "switch-midway"), easier/harder (don't draw those).
+- The closest existing picture in `shared/art/` (same category or posture). Start from its spec, so similar moves look alike.
+
+### 3. Research the body positions
+Check the start, middle and end positions against **reputable references only**: ACE Exercise Library, NASM, ACSM, ExRx. Use web search if you have it. Look for joint angles, the stance, torso lean, depth, and where the weight is held. Don't look at, copy or trace their illustrations' shapes; you're only confirming the positions.
+- **If a reference disagrees with Annie's cue, follow Annie** and write the difference in `reviewNotes`.
+- Draw the **main version**, not easier/harder.
+- Record what you checked in `references` (e.g. "ACE Exercise Library: Goblet Squat").
+
+### 4. Write a spec in angles, and build it
+Write a spec file in a scratch folder (never in the repo). It's a picture file whose keyframes can be in angles; the builder turns them into joint positions with exact bone lengths:
+```json
+{
+  "exerciseId": "goblet-squat", "label": "Goblet Squat",
+  "note": "One dumbbell held upright at the chest; hips sit straight down to about parallel, chest tall.",
+  "sides": "both", "still": 1, "contacts": ["ft", "to", "ft2", "to2"],
+  "gear": [{ "item": "dumbbell", "at": "ha", "angle": 90, "show": "side", "offset": [0, 3] }],
+  "keys": [
+    { "label": "Stand",  "root": { "joint": "ft", "at": [58, 104.5] }, "torso": -90, "thigh": 88, "shin": 92,  "upperArm": 80, "forearm": -70 },
+    { "label": "Bottom", "root": { "joint": "ft", "at": [58, 104.5] }, "torso": -56, "thigh": 8,  "shin": 115, "upperArm": 75, "forearm": -65 }
+  ],
+  "reviewNotes": "…", "references": ["ACE Exercise Library: Goblet Squat"]
+}
+```
+```bash
+npm run art:build -- /path/to/scratch/spec.json   # writes shared/art/<id>.json and runs every check
+npm run art:pose -- goblet-squat                    # an existing picture's angles, to copy or tweak
+```
+- Angles in degrees: 0 = right, 90 = down, 180 = left, −90 = up, each pointing **away from the body** (torso hip → shoulder, thigh hip → knee, shin knee → ankle, upperArm shoulder → elbow, forearm elbow → hand, foot ankle → toe, neck shoulder → head).
+- `root`: a joint that's planted (`ft` at `[x, 104.5]` for a standing foot; `sh`/`hip` at y 102.5 lying down; `ha`).
+- `reach`: `{ "ha": { "at": [x, y] } }` puts a hand or foot on a point (a dumbbell on the floor, the back foot of a lunge) and bends the elbow or knee the anatomical way.
+- Leave the far limbs out when both sides do the same thing. Give them (`thigh2`, `shin2`, `upperArm2`, `forearm2`, or a `reach`) when they differ.
+- Pick `view` (§4), `sides` (§7), `still` (the most telling keyframe), `contacts` (§8), `tempo` and `loop` (§5).
+- Fix every check the builder prints, and build again.
+
+### 5. Check
+```bash
+npm test          # every art file: schema, bones ±3%, contacts, joint ranges, grid, gear, Annie's equipment, the motion
+```
+
+### 6. Look at it, at the sizes the app uses
+```bash
+npm run art:review -- <id> <id> … --sizes app       # or --category <Category> --sizes app
+```
+Open the PNG in `art-review/` (Read the image) and **look at every picture**:
+1. Does it match **Annie's cue**: depth, stance, grip, where the weight is? Is it the main version?
+2. Is the motion natural: no sliding feet, popping elbows, or limbs swinging the wrong way? (The "Motion" panel overlays the in-between frames.)
+3. Is the equipment right: the right kind, in the right hand, the grip shown correctly (side-on dumbbell = palms in; end-on = palms forward/back/up/down)?
+4. Does it read at **40 px** and on the **dark timer** field?
+5. Does it look like its neighbours in the same category?
+
+Fix what's wrong (back to step 4) until you'd be happy for Annie to see it. Use `--size 300` to inspect details. If the style itself seems to be failing (many moves can't be shown clearly), stop and ask Luke.
+
+### 7. Note what the picture can't show
+If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a pulse), handle it the documented way: the dumbbell's side-on/end-on view, or, sparingly, a `caption` (24 characters at most). Then say so in `reviewNotes` so Annie can judge. List these in your summary.
+
+### 8. Finish
+- `npm run check` and `npx playwright test` pass.
+- The picture is **pending** for Annie. Don't touch reviews.
+- Add a line to `CHANGELOG.md` ("Clients now see a moving picture for …").
+- In a maintainer session: a branch, a pull request, the preview link, and tell Paul: "Annie can review the new pictures in Studio → Exercises → Pictures, and tap 'That's my version' or 'Needs a change'." Ship only after "ship it".
+
+## When Annie taps "Needs a change"
+
+1. **Get her note.** Ask Paul to paste what Annie wrote under "What should change?" (Studio → Exercises → Pictures), or to download a backup (Studio → bottom of any page → *Download a backup*) and share the file:
+   ```bash
+   npm run art:notes -- /path/to/backup.json        # lists "Needs a change" pictures with Annie's notes (read-only)
+   ```
+   Never ask for passwords or keys, and never read production data any other way.
+2. **Restate it** to Paul in plain words ("Annie wants the knees to go further forward in the Goblet Squat. Is that right?").
+3. **Redraw** following steps 3–7: `npm run art:pose -- <id>` shows the current angles. Change only what Annie asked for, and keep everything else in the style.
+4. **Back to pending, automatically.** Her review is saved with the picture's version (a fingerprint of the drawing). Any change to the pose, gear or timing gives a new version, so the picture shows as "Redrawn since your last review" and clients see it again (it's no longer "Needs a change"). Changing only `note` or `reviewNotes` keeps the version, so that is **not** a redraw. Confirm with `npm run art:notes -- <backup>` if you have one, or check that `artVersion` changed on the review sheet ("v …").
+5. Never mark it approved. Annie looks again in the app.
+
+## Timer items (Run, Farmer Carry, Plank)
+
+Timer block items can have a picture too (`docs/art-style.md` §7a): `shared/art/block-<name>.json` with `"blockItems": ["Run"]`. The timer matches the item's name. Forearm Plank Hold carries `"blockItems": ["Plank"]`. Don't draw the generic "Cardio" item, or the stretches until Annie names them.
+
+## Reference
+
+| Command | What it does |
+| --- | --- |
+| `npm run art:missing` | Exercises without a picture, with cue and equipment |
+| `npm run art:build -- <spec.json>` | Spec (angles) → `shared/art/<id>.json`, then the checks |
+| `npm run art:pose -- <id>` | An existing picture's angles and bone lengths |
+| `npm run art:review -- <ids> --sizes app` | Review sheet (HTML + PNG) in `art-review/` |
+| `npm run art:notes -- <backup.json>` | Annie's picture reviews and notes from a backup |
+| `npm test` | Every check on every picture |

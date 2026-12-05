@@ -172,7 +172,8 @@ The checks can't judge whether a picture **looks right**. That's what the review
 Write poses the way a trainer describes them, and let the builder place the joints with exact bone lengths:
 
 ```bash
-npm run art:pose -- --build my-spec.json   # angles → keyframes (paste into the art file)
+npm run art:build -- my-spec.json          # a whole picture spec (keyframes in angles) → shared/art/<id>.json + checks
+npm run art:pose -- --build my-spec.json   # just keyframes from angles (to paste)
 npm run art:pose -- goblet-squat           # an existing picture's angles and bone lengths, for edits
 ```
 
