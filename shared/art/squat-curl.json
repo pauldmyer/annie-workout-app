@@ -1,0 +1,62 @@
+{
+  "exerciseId": "squat-curl",
+  "label": "Squat to Curl",
+  "note": "Dumbbells at the sides: squat down, drive up to standing, then curl the dumbbells at the top of each rep.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3.2,
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Squat",
+      "sh": [58.82, 59.43],
+      "hip": [46.32, 81.08],
+      "el": [57.6, 73.37],
+      "ha": [58.06, 86.37],
+      "kn": [67.99, 84.9],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Stand",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [57.27, 49.51],
+      "ha": [58.17, 62.48],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5],
+      "pass": true
+    },
+    {
+      "label": "Curl",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [56.78, 49.47],
+      "ha": [63.28, 38.22],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms up for the curl, so the dumbbells are end-on.",
+  "references": [
+    "Built from Annie’s single moves already drawn"
+  ]
+}

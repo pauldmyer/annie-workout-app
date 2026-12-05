@@ -1,0 +1,58 @@
+{
+  "exerciseId": "forward-lunge-straight-arm-cross-raise",
+  "label": "Forward Lunge + Straight-Arm Cross Raise",
+  "note": "Step forward with the dark leg into a lunge while raising one dumbbell on a straight arm up and across toward the far shoulder; return to standing.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [-4, 75]
+    }
+  ],
+  "caption": "raise across the body",
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [33, 35.74],
+      "hip": [33, 60.74],
+      "el": [32.27, 49.72],
+      "ha": [33.17, 62.69],
+      "kn": [36.24, 82.5],
+      "ft": [36, 104.5],
+      "kn2": [35.3, 82.62],
+      "ft2": [33, 104.5]
+    },
+    {
+      "label": "Lunge + raise",
+      "sh": [58.87, 55.68],
+      "hip": [58, 80.67],
+      "el": [72.57, 52.77],
+      "ha": [85.18, 49.63],
+      "kn": [79.92, 82.58],
+      "ft": [78, 104.5],
+      "kn2": [54.19, 102.33],
+      "ft2": [32.4, 99.3],
+      "to2": [36.04, 105.28],
+      "contacts": [
+        "ft",
+        "to",
+        "to2"
+      ]
+    }
+  ],
+  "reviewNotes": "From the side, \"across the body\" can’t show, so a caption says it. Drawn with the raise on the same side as the stepping leg; Annie may cue the opposite arm.",
+  "references": [
+    "Built from Annie’s single moves already drawn"
+  ]
+}

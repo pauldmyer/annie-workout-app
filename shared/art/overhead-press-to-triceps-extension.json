@@ -1,0 +1,72 @@
+{
+  "exerciseId": "overhead-press-to-triceps-extension",
+  "label": "Overhead Press to Triceps Extension",
+  "note": "Press the dumbbells from the shoulders to overhead, lower them behind the head into a triceps extension, extend back up, then lower to the shoulders.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 4,
+  "loop": "cycle",
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "At the shoulders",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [69.03, 44.15],
+      "ha": [68.13, 31.18],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Pressed",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [61.15, 21.89],
+      "ha": [62.06, 8.92],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Behind the head",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [64.14, 22.94],
+      "ha": [52.88, 29.44],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Extended",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [62.79, 22.37],
+      "ha": [65.05, 9.57],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "One loop: press, extension, extend, back to the shoulders. Palms forward for the press (end-on), as in her overhead press (open question A7).",
+  "references": [
+    "Built from Annie’s single moves already drawn",
+    "ExRx: Dumbbell Shoulder Press; Dumbbell Overhead Triceps Extension"
+  ]
+}

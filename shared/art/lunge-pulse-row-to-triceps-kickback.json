@@ -1,0 +1,74 @@
+{
+  "exerciseId": "lunge-pulse-row-to-triceps-kickback",
+  "label": "Lunge Pulse, Row to Triceps Kickback",
+  "note": "Hold a staggered lunge, hinged forward; row the dumbbell to the hip, kick it back to a straight arm, return, all while pulsing in the lunge. Switch sides halfway.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 3,
+  "loop": "cycle",
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [
+        0,
+        5,
+        50
+      ]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arm long",
+      "sh": [71.15, 53.93],
+      "hip": [52, 70],
+      "el": [71.15, 67.93],
+      "ha": [71.15, 80.93],
+      "kn": [52.1, 92],
+      "ft": [34, 104.5],
+      "el2": [57.18, 53.05],
+      "ha2": [56, 66],
+      "kn2": [70.04, 82.59],
+      "ft2": [72, 104.5]
+    },
+    {
+      "label": "Row",
+      "sh": [71.15, 55.93],
+      "hip": [52, 72],
+      "el": [59.03, 62.93],
+      "ha": [57.89, 75.88],
+      "kn": [53.31, 93.96],
+      "ft": [34, 104.5],
+      "el2": [57.18, 55.05],
+      "ha2": [56, 68],
+      "kn2": [71.33, 82.51],
+      "ft2": [72, 104.5]
+    },
+    {
+      "label": "Kick back",
+      "sh": [71.15, 53.93],
+      "hip": [52, 70],
+      "el": [59.03, 60.93],
+      "ha": [48, 67.82],
+      "kn": [52.1, 92],
+      "ft": [34, 104.5],
+      "el2": [57.18, 53.05],
+      "ha2": [56, 66],
+      "kn2": [70.04, 82.59],
+      "ft2": [72, 104.5]
+    }
+  ],
+  "reviewNotes": "One loop: row, kick back, return; the hips dip a little on the row for the pulse. The working arm is dark; switch sides halfway.",
+  "references": [
+    "Built from Annie’s single moves already drawn"
+  ]
+}

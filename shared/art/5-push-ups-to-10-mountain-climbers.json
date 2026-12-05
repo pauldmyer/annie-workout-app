@@ -1,0 +1,62 @@
+{
+  "exerciseId": "5-push-ups-to-10-mountain-climbers",
+  "label": "5 Push-Ups to 10 Mountain Climbers",
+  "note": "Five push-ups, then ten fast mountain climbers (knees driving in from a high plank, alternating); repeat.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2.6,
+  "still": 2,
+  "contacts": [
+    "ha",
+    "ha2",
+    "to",
+    "to2"
+  ],
+  "caption": "5 push-ups, 10 climbers",
+  "keys": [
+    {
+      "label": "Push-up: down",
+      "sh": [87.52, 95.29],
+      "hip": [62.57, 96.74],
+      "el": [73.62, 96.89],
+      "ha": [84.5, 104],
+      "kn": [40.6, 98.03],
+      "ft": [18.64, 99.3],
+      "to": [19.05, 106.29]
+    },
+    {
+      "label": "Push-up: up",
+      "sh": [84, 77.18],
+      "hip": [60.32, 85.19],
+      "el": [82.73, 91.12],
+      "ha": [84.5, 104],
+      "kn": [39.48, 92.25],
+      "ft": [18.64, 99.3],
+      "to": [20.88, 105.93]
+    },
+    {
+      "label": "Knee in",
+      "sh": [82.94, 79.7],
+      "hip": [57.94, 79.7],
+      "el": [77.94, 92.78],
+      "ha": [84.5, 104],
+      "kn": [74.8, 93.85],
+      "ft": [53.13, 97.67],
+      "kn2": [38.89, 90.7],
+      "ft2": [18.64, 99.3],
+      "to": [46.55, 95.27],
+      "to2": [21.03, 105.88],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to2"
+      ]
+    }
+  ],
+  "reviewNotes": "One loop shows a push-up and a climber (the dark knee; the climbers alternate); a caption gives the counts.",
+  "references": [
+    "Built from Annie’s single moves already drawn",
+    "ACE Exercise Library: Mountain Climbers"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "exerciseId": "push-up-to-superman",
+  "label": "Push-Up to Superman",
+  "note": "Three push-ups, then lower to the mat and lift into a superman: arms, chest and legs up; hold a couple of seconds.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 4,
+  "still": 2,
+  "contacts": [
+    "ha",
+    "ha2",
+    "to",
+    "to2"
+  ],
+  "caption": "3 push-ups, superman",
+  "keys": [
+    {
+      "label": "Push-up: down",
+      "sh": [87.52, 95.29],
+      "hip": [62.57, 96.74],
+      "el": [73.62, 96.89],
+      "ha": [84.5, 104],
+      "kn": [40.6, 98.03],
+      "ft": [18.64, 99.3],
+      "to": [19.05, 106.29]
+    },
+    {
+      "label": "Push-up: up",
+      "sh": [84, 77.18],
+      "hip": [60.32, 85.19],
+      "el": [82.73, 91.12],
+      "ha": [84.5, 104],
+      "kn": [39.48, 92.25],
+      "ft": [18.64, 99.3],
+      "to": [20.88, 105.93]
+    },
+    {
+      "label": "Superman",
+      "sh": [83.15, 96.03],
+      "hip": [59, 102.5],
+      "el": [96.13, 90.79],
+      "ha": [108.18, 85.92],
+      "kn": [37.56, 97.55],
+      "ft": [16.42, 91.49],
+      "hd": [92.71, 93.11],
+      "to": [9.43, 91.98],
+      "contacts": [
+        "hip"
+      ]
+    }
+  ],
+  "reviewNotes": "One picture can’t count to three, so it shows one push-up into the superman, and a caption says \"3 push-ups, superman\".",
+  "references": [
+    "Built from Annie’s single moves already drawn"
+  ]
+}

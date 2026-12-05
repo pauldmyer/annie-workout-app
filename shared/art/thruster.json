@@ -1,0 +1,53 @@
+{
+  "exerciseId": "thruster",
+  "label": "Squat to Press (Thruster)",
+  "note": "Dumbbells at the shoulders: squat down, then drive up and press the dumbbells overhead in one motion.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Squat",
+      "sh": [58.06, 59],
+      "hip": [46.32, 81.08],
+      "el": [63.75, 71.79],
+      "ha": [69.04, 59.92],
+      "kn": [67.99, 84.9],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Press",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [61.15, 21.89],
+      "ha": [62.06, 8.92],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms forward (end-on dumbbells), as in her overhead press.",
+  "references": [
+    "Built from Annie’s single moves already drawn",
+    "ACE Exercise Library: Thruster"
+  ]
+}
