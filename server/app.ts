@@ -76,6 +76,13 @@ export function createApp(deps: Deps) {
   const repo = new Repo(redis);
   const app = new Hono<Env>().basePath('/api');
 
+  // Signed-in data is never stored by a browser or anything in between: every API answer is
+  // no-store unless a route says otherwise (offline copies are the app's own, per person: src/offline.ts).
+  app.use('*', async (c, next) => {
+    await next();
+    if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
+  });
+
   // One-time setup per process: Annie's bank and the trainer account exist before any request.
   let ready: Promise<void> | null = null;
   const setup = () => (ready ??= (async () => {

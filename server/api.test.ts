@@ -156,6 +156,13 @@ describe('auth details', () => {
     expect(cookie).not.toContain(code!);
   });
 
+  test('signed-in answers are never stored by the browser (no-store), even errors', async () => {
+    for (const path of ['/api/me', '/api/workouts', '/api/publications', '/api/today', '/api/publications/nope']) {
+      expect((await annie.call('GET', path)).headers.get('cache-control'), path).toBe('no-store');
+    }
+    expect((await s.agent().call('GET', '/api/me')).headers.get('cache-control')).toBe('no-store'); // 401
+  });
+
   test('changes must be JSON (blocks cross-site form posts)', async () => {
     const r = await annie.call('POST', `/api/publications/whatever/unpublish`, undefined, { 'content-type': 'application/x-www-form-urlencoded' });
     expect(r.status).toBe(415);
