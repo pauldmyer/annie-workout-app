@@ -170,10 +170,10 @@ export function segmentAt(art: ArtData, u: number): { a: number; b: number; f: n
   return { a: seq[seg]!, b: seq[(seg + 1) % L]!, f: s - Math.floor(s) };
 }
 
-function interpLimb(A: Limb, B: Limb, root: Pt, f: number, endJoint: string, floorOn: boolean, natural: number): Limb {
+function interpLimb(A: Limb, B: Limb, root: Pt, f: number, endJoint: string, floorOn: boolean, natural: number, straight = false): Limb {
   const l1 = lerp(dist(A.root, A.mid), dist(B.root, B.mid), f);
   const l2 = lerp(dist(A.mid, A.end), dist(B.mid, B.end), f);
-  let end = near(A.end, B.end) ? lerpPt(A.end, B.end, f) : add(root, lerpVec(sub(A.end, A.root), sub(B.end, B.root), f));
+  let end = near(A.end, B.end) || straight ? lerpPt(A.end, B.end, f) : add(root, lerpVec(sub(A.end, A.root), sub(B.end, B.root), f));
   if (floorOn) end = [end[0], Math.min(end[1], floorFor(endJoint))];
   const sa = bendOf(A), sb = bendOf(B);
   // Straight in both keyframes: bend the anatomical way if the limb has to fold a little in between.
@@ -227,12 +227,13 @@ export function blend(art: ArtData, A: Skeleton, B: Skeleton, f: number): Skelet
   }
   // Side view: knees fold so the shin goes behind the body, elbows so the forearm comes forward.
   const kneeSide = art.view === 'side' ? -art.facing : 1, elbowSide = art.view === 'side' ? art.facing : 1;
+  const st = new Set<string>(art.straight ?? []);
   return {
     view: art.view, hip, sh, hd, corners, gearAngles,
-    arm: interpLimb(A.arm, B.arm, roots.arm, f, 'ha', true, elbowSide),
-    arm2: interpLimb(A.arm2, B.arm2, roots.arm2, f, 'ha2', true, elbowSide),
-    leg: interpLimb(A.leg, B.leg, roots.leg, f, 'ft', true, kneeSide),
-    leg2: interpLimb(A.leg2, B.leg2, roots.leg2, f, 'ft2', true, kneeSide),
+    arm: interpLimb(A.arm, B.arm, roots.arm, f, 'ha', true, elbowSide, st.has('ha')),
+    arm2: interpLimb(A.arm2, B.arm2, roots.arm2, f, 'ha2', true, elbowSide, st.has('ha2')),
+    leg: interpLimb(A.leg, B.leg, roots.leg, f, 'ft', true, kneeSide, st.has('ft')),
+    leg2: interpLimb(A.leg2, B.leg2, roots.leg2, f, 'ft2', true, kneeSide, st.has('ft2')),
   };
 }
 

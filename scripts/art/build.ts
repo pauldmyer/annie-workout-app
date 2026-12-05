@@ -17,7 +17,7 @@ import type { ArtKey } from '../../shared/types';
 import { buildKey, type KeySpec } from './pose';
 
 const ART_DIR = fileURLToPath(new URL('../../shared/art/', import.meta.url));
-const ORDER = ['exerciseId', 'label', 'note', 'view', 'facing', 'sides', 'tempo', 'loop', 'still', 'contacts', 'gear', 'props', 'caption', 'foreshorten', 'blockItems', 'keys', 'reviewNotes', 'references'];
+const ORDER = ['exerciseId', 'label', 'note', 'view', 'facing', 'sides', 'tempo', 'loop', 'still', 'contacts', 'gear', 'props', 'caption', 'foreshorten', 'behind', 'straight', 'blockItems', 'keys', 'reviewNotes', 'references'];
 
 type Spec = Record<string, unknown> & { exerciseId: string; view?: 'side' | 'front'; facing?: 1 | -1; keys: (KeySpec | ArtKey)[] };
 
@@ -28,7 +28,9 @@ export function buildArt(spec: Spec): Record<string, unknown> {
   const view = spec.view ?? 'side', facing = spec.facing ?? 1;
   const keys = spec.keys.map((k) => ('root' in k ? buildKey(k, view, facing) : k));
   const out: Record<string, unknown> = { ...spec, view, facing, keys };
-  return Object.fromEntries(ORDER.filter((f) => out[f] !== undefined).map((f) => [f, out[f]]));
+  // Known fields in a readable order, then anything else, so a field is never dropped.
+  const fields = [...ORDER, ...Object.keys(out).filter((f) => !ORDER.includes(f))];
+  return Object.fromEntries(fields.filter((f) => out[f] !== undefined).map((f) => [f, out[f]]));
 }
 
 const files = process.argv.slice(2).filter((a) => a !== '--');

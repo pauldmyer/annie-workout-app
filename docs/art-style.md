@@ -105,6 +105,8 @@ Look at the 40 px and the dark-timer versions of every new picture before anyone
 - **How the motion works** (`shared/art-pose.ts`): between keyframes the app turns **angles**, not points. The torso turns about whichever end stays put (the hips in a squat, the shoulders in a bridge). A hand or foot in the same place in both keyframes stays exactly there. Every other hand or foot swings around its shoulder or hip, and the elbow or knee is solved (two-bone IK), so bones never stretch. Nothing passes through the floor.
 - Consecutive keyframes may not turn a bone more than 150°. Add a middle keyframe instead.
 
+- **`straight`** (`["ft"]`, `["ha", "ha2"]`): those hands or feet move in a straight line between keyframes (a foot sliding along the floor) instead of swinging round the hip or shoulder.
+
 ## 6. Equipment
 
 Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in every frame, so it can never drift from the hand.

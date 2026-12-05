@@ -89,6 +89,8 @@ export const ArtData = z.object({
   props: z.array(ArtProp).max(4).default([]),
   /** A tiny caption drawn under the figure for what a pose can't show, e.g. "palms up". Use sparingly. */
   caption: text(24).optional(),
+  /** Hands or feet that travel in a straight line between keyframes instead of swinging round the shoulder or hip (a foot sliding in along the floor). */
+  straight: z.array(z.enum(['ha', 'ha2', 'ft', 'ft2'])).max(4).optional(),
   /** Near (forest) limbs drawn BEHIND the body, e.g. a curtsy lunge's leg crossing behind, face-on. */
   behind: z.array(z.enum(['arm', 'leg'])).max(2).optional(),
   /** Bones drawn shorter because they point at the viewer (foreshortened), as a fraction of normal. */

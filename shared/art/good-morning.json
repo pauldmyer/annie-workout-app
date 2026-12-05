@@ -19,6 +19,9 @@
       "show": "end"
     }
   ],
+  "behind": [
+    "arm"
+  ],
   "keys": [
     {
       "label": "Stand",

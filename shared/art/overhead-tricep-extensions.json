@@ -20,6 +20,9 @@
       "angle": [90, 140]
     }
   ],
+  "behind": [
+    "arm"
+  ],
   "keys": [
     {
       "label": "Overhead",

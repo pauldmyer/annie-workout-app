@@ -25,7 +25,7 @@ export const hasArt = (exerciseId?: string): exerciseId is string => !!exerciseI
  * Editing only the note or the review notes keeps the version.
  */
 export function artVersion(a: Art): string {
-  const look = JSON.stringify([a.view, a.facing, a.sides, a.tempo, a.loop, a.still, a.gear, a.props, a.caption, a.foreshorten, a.behind, a.keys]);
+  const look = JSON.stringify([a.view, a.facing, a.sides, a.tempo, a.loop, a.still, a.gear, a.props, a.caption, a.foreshorten, a.behind, a.straight, a.keys]);
   let h = 0x811c9dc5;
   for (let i = 0; i < look.length; i++) { h ^= look.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(36);

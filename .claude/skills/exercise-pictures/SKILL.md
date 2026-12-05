@@ -95,6 +95,9 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 - **Straight arms overhead hide the head** from the side. Reach them forward-up (about −45°) unless the move is truly overhead (a press).
 - **Out of reach:** if `art:build` says a hand or foot is out of reach, move the target a unit or two, or lower the hips. Bones never stretch.
 - **Captions** sit top-left and vanish under 60 px. Use one only when the pose truly can't show the variant.
+- **A joint dips through the floor "in motion":** a bent arm whose hand passes from behind the shoulder to in front of it flips its elbow; go through a straight-arm keyframe instead. In a plank the hips are only a thigh-length up, so a knee driving under the body needs the hips raised a little in that keyframe.
+- **A hand or foot sliding along the floor:** list it in `straight` so it travels in a line instead of swinging round the hip or shoulder.
+- **A straight-ish limb with a 1–2° bend the wrong way** keeps that wrong side through the motion. Give "straight" arms a slight natural bend (forearm a few degrees forward).
 - In zsh, pass spec files with a glob (`…/*.json`), not a variable holding several paths.
 
 ## When Annie taps "Needs a change"
