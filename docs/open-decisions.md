@@ -36,6 +36,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | A3 | How the voice says names with " / " or a number: "donkey kicks", "toe touches", "incline curl", "diamond push-up", "V-sit biceps hold", "twenty-one curls", "five push-ups to ten mountain climbers", "J M press". "+" is said as "and". | As listed (`SPOKEN_OVERRIDES` in `scripts/import-sheet.ts`); a different wording means re-rendering that clip |
 | A4 | Stretch names (P3) | The 14 stretches open with the recorded "Start." until their names are recorded |
 | A5 | "Start run." was recorded too (the Friday Circuit's Run), beyond the list Luke gave | Used for the Run item between rounds |
+| A6 | **Which exercise pictures do clients see?** Every picture except the ones Annie marked "Needs a change", or **only the ones she approved** ("That's my version")? | **All except "Needs a change"** (Luke, Dec 2026), so new pictures show while Annie reviews them. Before launch, Annie may switch to approved-only: change `ART_CLIENT_VISIBILITY` in `shared/art-review.ts` to `'approved-only'`. Applies to "See the moves" and the timer (phones and the class TV); Studio always shows every picture. |
 
 ## Earlier questions
 
@@ -56,7 +57,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | 13 | Which workouts clients see (build plan Q6) | "Past workouts would be nice for travel days" | Today's class (or the next one), Just for you, and the 5 most recent class workouts | P |
 | 14 | Behaviour after an interruption (build plan Q8) | Option A suggested | Pause and offer Resume | P |
 | 15 | Annie's TV setup (build plan Q9) | Unknown: AirPlay, HDMI from a laptop, or the TV's own browser | The TV view works for any of the three. Must be tested on her actual TV. | P/L |
-| 16 | Illustration style and variants | Six drawn, now data files in `shared/art/` | Studio → Exercises → Pictures: Annie marks each "That's my version" / "Needs a change" (saved on the server); moves without one are listed | A |
+| 16 | Illustration style and variants | **Updated Dec 2026:** one house style (`docs/art-style.md`): keyframes that move smoothly, side or front view, a shared equipment set. The first six were redrawn in it. | Studio → Exercises → Pictures: Annie marks each "That's my version" / "Needs a change" with a note (saved on the server, tied to the picture's version: a redraw comes back as pending). Who sees what: A6 | A |
 | 17 | Default publish day | The monthly schedule lists weekday classes at 6:15 and 7:30 am | **Updated:** tomorrow, weekends included (Today / Tomorrow / pick a date) (see P13) | **P (pending)** |
 
 ## Decided for launch (from Luke's brief)

@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 4, 2026:** Exercise pictures have a new look: a friendly figure that moves smoothly through each exercise, with clearer joints and dumbbells. The first six were redrawn. Annie can mark each picture "That's my version" or "Needs a change" and say what should change. Clients don't see a picture she's asked to change.
+
 - **Dec 4, 2026:** Starting a workout now says "Starting in ten seconds", then counts down using the client's own countdown setting (three low beeps and a high one by default), instead of counting all the way from ten.
 
 - **Dec 4, 2026:** The countdown now beeps by default: three low beeps, then one high beep as the interval ends. Fixed: the first beep was sometimes skipped, so you'd hear only two. Clients can still choose a spoken count.

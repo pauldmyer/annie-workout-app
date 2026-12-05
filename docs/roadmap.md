@@ -4,6 +4,8 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
 
 ## 1. A better exercise picture style
 
+**Status (Dec 2026): style and renderer built** (`docs/art-style.md`): keyframes with smooth motion, side and front views, the equipment set, automated checks, review sheets (`npm run art:review`), and the first six redrawn. Next: the skill (item 2), then every remaining exercise.
+
 - **When:** after Annie's spreadsheet import (done) has been reviewed by Annie, so we draw only her real exercises.
 - **What:** improve the start → end figures:
   - more keyframes where a move needs them (a lunge's step, a row's pull), not just start and end

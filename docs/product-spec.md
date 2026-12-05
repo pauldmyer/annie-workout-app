@@ -62,7 +62,7 @@ Success at launch:
   - The screen shows "X of 1 GB used", warns at 80%, and blocks uploads when full, with tips for YouTube links and the iPhone's "Most Compatible" format.
   - Replace or remove at any time. Old files are kept, because published workouts may use them.
 - **Show this picture in workouts:** a per-exercise default that new workouts inherit. Tags flag "Cue needed" and "Yours". The detail view shows cue, groups, equipment ("check"), aliases, easier/harder, demo video and **source** (which card or note it came from).
-- **Pictures:** each move's picture is a data file (`shared/art/<exercise-id>.json`, start → end pose) rendered by the app. The Pictures page lists moves with no picture yet (they show a muscle-group monogram) and lets Annie mark every picture **That's my version** / **Needs a change** (with a note), saved on the server.
+- **Pictures:** each move's picture is a data file (`shared/art/<exercise-id>.json`: 2–4 keyframes, or 1 for a hold) that the app draws and moves smoothly, in one house style (`docs/art-style.md`). The Pictures page shows each one moving with its keyframes, lists moves with no picture yet (they show a muscle-group monogram), and lets Annie mark every picture **That's my version** / **Needs a change** with a "What should change?" note, saved on the server. A redrawn picture comes back as pending. Clients see every picture except the ones marked "Needs a change" (`docs/open-decisions.md` A6).
 - **Importing her notes:** `npm run import-bank -- <folder>` reads the exercises Annie wrote up (.md/.json/.txt), merges them with the card moves by name and aliases, and reports duplicates, conflicts and missing fields. Dry run unless `--apply`. A shipped import adds new moves and fills empty fields; it never overwrites her edits.
 
 **Clients:** the roster with Joined / Invited (with expiry) / Invite expired, plus **Invite someone**. Everyone joins the main class by default.
@@ -75,7 +75,7 @@ Success at launch:
   - **Recent class workouts** for travel days
   - an Add to Home Screen tip
 - **Workout detail ("See the moves"):** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows:
-  - its picture as a looping animation (start ↔ end; the end pose, still, with reduced motion; a monogram where there's no picture yet)
+  - its picture as a looping animation (the most telling keyframe, still, with reduced motion; a monogram where there's no picture yet, or where Annie asked for a change)
   - its cue and easier/harder
   - **Annie's form video** first, if she uploaded one (inline, `playsinline`, metadata only; "Open video" where the browser can't play it)
   - then **Watch how**: YouTube plays inline (youtube-nocookie, with "Open in YouTube"), any other link opens in a new tab
@@ -103,8 +103,8 @@ Success at launch:
 5. **The audience and the day are stated in plain words** right above the Publish button, and the button repeats the audience.
 6. **The design is phone-first and native-feeling.** Bottom sheets on phones (a dialog from 720 px), 44 px or larger targets, a 16 px input font (no iOS zoom), a sticky primary action, and a bottom tab bar that becomes a side nav from 960 px.
 7. **Brand:** forest headers and a sage finisher band, as on Annie's cards. Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. A text wordmark until the logo file arrives.
-8. **Thumbnails show the actual move** where an approved illustration exists. Otherwise they show a calm muscle-group monogram. No anatomy heat maps.
-9. **Illustrations** are six original start → end concepts on one 120-unit grid: side view, rounded limbs, near limbs in forest, far limbs in sage, solid dumbbells. Annie marks each one "That's my version" or "Needs a change" before the remaining ~45 are drawn.
+8. **Thumbnails show the actual move** where a picture exists (cropped to the move, animating only while on screen, at most 8 at once). Otherwise they show a calm muscle-group monogram. No anatomy heat maps.
+9. **Illustrations** follow one house style, `docs/art-style.md`: original pose data on one 120 × 112 grid, side view (front view for sideways moves), a friendly jointed figure with near limbs in forest and far limbs in sage, one shared set of equipment, and smooth keyframe motion. Annie reviews each one in Studio → Exercises → Pictures.
 
 ## Data model (production)
 

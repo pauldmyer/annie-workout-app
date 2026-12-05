@@ -1,0 +1,186 @@
+# Exercise pictures: the style guide
+
+Every exercise picture in Annie's app follows this page. It's the single source of truth for how a picture looks and moves. The numbers live in code (`shared/art-style.ts`), and the automated checks (`shared/art-check.ts`, run by `npm test`) enforce them. A picture that breaks this guide doesn't ship.
+
+**What a picture is:** a small data file, `shared/art/<exercise-id>.json`, holding 1–4 **keyframes** (joint positions on a grid). The app draws the figure from those points and moves it smoothly between them. Nothing is a drawing or an image file. Every picture is original pose data drawn by our own renderer.
+
+**Hard rules**
+- Never copy, trace or embed an outside image, illustration, icon set or video frame. Never use anything from Setwise.
+- Form comes from **Annie first**: her name, cue, category, muscles and equipment in the bank. Reputable references (ACE Exercise Library, NASM, ACSM, ExRx) are only for getting body positions right. If a reference disagrees with Annie's cue, follow Annie and say so in `reviewNotes`.
+- Draw the **main version** of the move, not the easier or harder option.
+- One house style for everything. If a move can't be shown in this style, say so in `reviewNotes` and ask Luke. Don't invent a new style.
+
+## 1. Grid and coordinates
+
+- The grid is **120 wide × 112 tall**. x grows to the right, y grows **down**.
+- The **floor line** is drawn just below y = 108 (its top edge, `FLOOR_Y`). A joint touches the floor when its outline reaches y 108.
+- Keep the figure roughly centred (hips around x 45–65). Everything, including equipment, must stay inside the grid.
+- Joint names, side view:
+
+| Joint | Name | Joint | Name |
+| --- | --- | --- | --- |
+| head centre | `hd` (optional) | hip | `hip` |
+| shoulder | `sh` | knee | `kn` / `kn2` |
+| elbow | `el` / `el2` | ankle | `ft` / `ft2` |
+| hand | `ha` / `ha2` | toe tip | `to` / `to2` (optional) |
+
+- No suffix means the **near** (forest) limb. Suffix `2` means the **far** (sage) limb.
+- In the **front view**, `sh` and `hip` are the centres of the shoulders and pelvis. The renderer adds the shoulder width (±9) and hip width (±6) itself.
+
+## 2. Proportions
+
+Every figure is the same size. Bones must match these lengths within **±3%** in every keyframe. The motion in between keeps them exact (see §5).
+
+| Bone | Length | Bone | Length |
+| --- | --- | --- | --- |
+| torso (hip → shoulder) | 25 | thigh (hip → knee) | 22 |
+| neck (shoulder → head centre) | 10 | shin (knee → ankle) | 22 |
+| upper arm | 14 | foot (ankle → toe) | 7 |
+| forearm | 13 | head radius | 6.5 |
+
+- **Standing reference figure:** ankle y 104.5, knee ≈ 82.5, hip ≈ 60.5, shoulder ≈ 35.5, head centre ≈ 25.5. Arms straight overhead reach about y 9.
+- **On the floor:** a joint's centre sits at `108 − its radius`. Ankle 104.5, toe 105.25, hand 105, knee 104, hip/shoulder 102.5, head 101.5.
+- **Foreshortening** (a limb pointing at the viewer) is avoided. If a move truly needs it, set `foreshorten` (e.g. `{ "torso": 0.6 }`), explain why in `reviewNotes`, and the checks use the shorter length.
+
+## 3. Colours and line weights
+
+| Part | Colour (CSS variable) | Light background | Timer, work (dark field) |
+| --- | --- | --- | --- |
+| Near-side limbs, torso, head | `--art-near` | forest `#1f2b1d` | `#f4f7f1` |
+| Far-side limbs | `--art-far` | sage `#a3bd96` | sage |
+| Equipment | `--art-iron` | `#3b4a37` | `#d5e3d0` |
+| Floor line | `--art-floor` | `#c9d8c2` | white at 22% |
+| Bench, wall | `--art-prop` | `#d5e3d0` | white at 16% |
+| Mat | `--art-mat` | `#e2ecde` | white at 10% |
+| Halo and joint dots | `--art-halo` | the background | the background |
+
+- **Line weights:** torso 11, thigh 8, shin 7, upper arm 6.5, forearm 5.5, foot 5.5, hand circle r 3, head r 6.5, floor 2.4. All ends and joins are round. Limbs taper from thick (upper bone) to thin (lower bone).
+- **Halo:** near-side limbs and all equipment get a 1.6-unit outline in the background colour, so they read in front of the body. Far-side limbs have no halo.
+- **Joint dots:** small light dots (r 1.15) on the near shoulder, elbow, hip and knee. They give the friendly, jointed-figure look and make each bend easy to read.
+- The figure has no face, hair or clothes. It's friendly and gender-neutral.
+- **Layers, back to front:** floor and props → far-side equipment → far leg → far arm → torso and head → near leg → near arm → joint dots → near-side equipment → caption.
+
+## 4. Views
+
+- **Side view (the default).** The figure faces right (`facing: 1`). Use `-1` only when the move travels left, which should be rare.
+- **Front view**, for moves a side view can't show: movement out to the side, or a side-lying body. For example: lateral raise, lateral lunge, jumping jacks, fire hydrant (seen from behind, drawn the same way), side plank, skaters, wood chops, plank jacks, windshield wipers.
+- In the front view, `facing: 1` puts the forest limbs on the viewer's left. If the far limbs are left out, they mirror the near ones across the body's midline.
+- **Lying moves:** the head goes on the **left** when lying on the back (`facing: 1`, the body's front is up), and on the **right** when lying face down (`facing: 1`, the front is down).
+
+## 5. Keyframes, motion and tempo
+
+- **2–4 keyframes** per exercise: start, end, and a middle one only when the path matters (a lunge's lifted step, a row's pull). A hold uses **1 keyframe**; the app adds a slow breath (the torso rocks 1.6° about the hips over 4 s, while the hands and feet stay put).
+- Each keyframe has a short `label` ("Stand", "Bottom", "Step back").
+- **`loop`:** `pingpong` (0 → 1 → … → last → … → 0, the default) or `cycle` (0 → 1 → … → last → 0, for running, alternating sides or circles).
+- **`pass: true`** marks a keyframe the figure passes through without pausing (the lifted foot in a lunge). The motion eases in and out between the other keyframes.
+- **`tempo`:** seconds per rep. The default is **2.4 s**. Slow, controlled moves can use 3–4 s; quick cardio 1.2–1.6 s.
+- **`still`:** the keyframe shown when the app shouldn't animate (reduced motion, non-moving lists). Pick the **most telling** position: the bottom of a squat, the top of a press or bridge, the pull of a row.
+- **How the motion works** (`shared/art-pose.ts`): between keyframes the app turns **angles**, not points. The torso turns about whichever end stays put (the hips in a squat, the shoulders in a bridge). A hand or foot in the same place in both keyframes stays exactly there. Every other hand or foot swings around its shoulder or hip, and the elbow or knee is solved (two-bone IK), so bones never stretch. Nothing passes through the floor.
+- Consecutive keyframes may not turn a bone more than 150°. Add a middle keyframe instead.
+
+## 6. Equipment
+
+Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in every frame, so it can never drift from the hand.
+
+| Item | `gear` entry | How it looks |
+| --- | --- | --- |
+| Dumbbell, side-on | `{ "item": "dumbbell", "at": "ha", "show": "side", "angle": 0 }` | Bar 11 long with two rounded plates (4 × 8.2). **Neutral grip (palms facing in) seen from the side.** `angle` 90 = upright (a goblet hold). |
+| Dumbbell, end-on | `{ "item": "dumbbell", "at": "ha", "show": "end" }` | A round plate (r 4.3) with a light hub. **Palms forward, back, up or down:** the bar points at the viewer. |
+| Kettlebell | `{ "item": "kettlebell", "at": "ha", "angle": 0 }` | A handle arc and a round bell (r 5.4) below the hand. `angle` 0 = hanging straight down; turn it with the arms in a swing. |
+| On the hips | `"at": "hip"` | Rests on the front of the hip crease (a glute bridge). |
+| Across the shoulders | `"at": "sh"` | Rests on the upper back (a good morning). |
+
+- `angle` can be one number or one per keyframe. `offset` nudges by at most 3 units. A far-side item (`ha2`) is drawn behind the body.
+- **Props** (fixed in the scene): `mat` (`x1`–`x2`, a soft strip on the floor), `bench` (`x1`–`x2`, pad top at y 85, optional `incline`), `wall` (`x`).
+- **Equipment must match Annie's list.** Every item she lists must be shown. "A / B" (either works) needs at least one. Bodyweight needs nothing.
+- **Grip is shown by how the dumbbell reads:** side-on = neutral grip, end-on = palms forward/back/up/down. This is how Curl vs Hammer Curl and Bent-Over Row vs Reverse-Grip Bent-Over Row differ. When that isn't enough, add a tiny `caption` (at most 24 characters, e.g. "palms up"). Use it sparingly.
+
+## 7. Sides
+
+| The move | `sides` | Show |
+| --- | --- | --- |
+| Both limbs work together (squat, row, press) | `both` | Both limbs. The far limb is a copy of the near one, 4.5 units behind it (side view), or a mirror (front view): leave `el2`/`ha2`/`kn2`/`ft2` out. |
+| One side at a time, switching sides (single-arm row, split squat) | `one` | The **working side nearest the viewer**, in forest. |
+| Alternating every rep (reverse lunge, renegade row, bicycle crunch) | `alternating` | **One side** only: the near (forest) limb does the move. Say "alternating" in `reviewNotes`. |
+
+## 8. Contacts
+
+- `contacts` lists the joints touching a surface in every keyframe, e.g. `["ft", "to", "ft2", "to2"]` for flat feet. A keyframe can override it (`"contacts": ["ft2", "to2"]` while one foot is lifted, `[]` in the air).
+- `"hip@bench"` means resting on the bench pad, `"sh@wall"` against the wall, and a bare joint means the floor.
+- Standing and floor moves must name their contacts. The checks fail any keyframe where nothing touches, unless it says `"contacts": []`.
+
+## 9. Don't
+
+- Don't trace, copy or "reference closely" any outside drawing, photo, video or icon. Don't use anything from Setwise.
+- Don't add a move, cue, variant or piece of equipment Annie didn't write. If unsure what Annie teaches, ask.
+- Don't draw the easier or harder version.
+- Don't add faces, hair, clothes, shadows, gradients, text labels (except a rare `caption`) or new colours.
+- Don't change bone lengths, line weights or the grid for one picture.
+- Don't draw knees or elbows bending backwards, knees caving in (front view), or anything through the floor.
+- Don't let equipment float: always attach it to a hand, the hips or the shoulders.
+- Don't use more than 4 keyframes, or crossfade images.
+- Don't mark a picture approved. Only Annie does that, in the app.
+
+## 10. What the checks enforce
+
+`npm test` runs `shared/art.test.ts` on every file in `shared/art/`. The review sheet prints the same results for each picture.
+- the schema (fields, keyframe count, `still` index), the file name equals the exercise id, and that id is in Annie's bank
+- every bone within ±3% of §2 in every keyframe, and through the whole motion
+- the listed contacts touch the floor, bench or wall; every keyframe touches something unless it's marked in the air
+- no knee or elbow bending backwards or folding tighter than 22°; no knee caving in on a front view
+- every joint and piece of equipment inside the grid; nothing through the floor, in keyframes or in motion
+- equipment attached to a hand, the hips or the shoulders, with any nudge ≤ 3; one angle per keyframe
+- Annie's listed equipment shown
+- no bone turning more than 150° between keyframes
+
+The checks can't judge whether a picture **looks right**. That's what the review sheet is for.
+
+## 11. Drafting with angles
+
+Write poses the way a trainer describes them, and let the builder place the joints with exact bone lengths:
+
+```bash
+npm run art:pose -- --build my-spec.json   # angles → keyframes (paste into the art file)
+npm run art:pose -- goblet-squat           # an existing picture's angles and bone lengths, for edits
+```
+
+Angles are degrees on the grid: 0 = right, 90 = down, 180 = left, −90 = up. Each points away from the body: torso hip → shoulder, thigh hip → knee, shin knee → ankle, upperArm shoulder → elbow, forearm elbow → hand. Start from a planted joint (`"root": { "joint": "ft", "at": [58, 104.5] }`), or use `reach` to put a hand or foot on a point (a dumbbell on the floor, a foot behind) and let the builder bend the elbow or knee the anatomical way. The comment at the top of `scripts/art/pose.ts` documents the spec format.
+
+## 12. Reviewing
+
+```bash
+npm run art:review -- goblet-squat bent-over-row   # these exercises
+npm run art:review -- --category Squat             # one of Annie's categories
+npm run art:review -- --all                        # one sheet per category
+npm run art:review -- goblet-squat --size 300      # bigger, to inspect details
+```
+
+Sheets go to `art-review/` (git-ignored) as `.html` (animated) and `.png`. Each row shows the name, Annie's cue, the equipment, the view, every keyframe (the still outlined), a "motion" panel with the in-between frames overlaid, a live preview, the notes, and the check results.
+
+Look at every picture yourself before anyone else does. Check:
+1. Does it match **Annie's cue**? (depth, stance, grip, where the weight is)
+2. Is it the **main version**?
+3. Does the motion look natural, with no sliding feet or popping elbows?
+4. Is the equipment readable, in the right hand, and the right kind?
+5. Does it read at **44 px** (the list thumbnail)?
+
+**Annie's review** (Studio → Exercises → Pictures): "That's my version" (approved) or "Needs a change", plus a note. Her review is saved with the picture's **version**, a fingerprint of the drawing (`shared/art-registry.ts`). When a picture is redrawn, its version changes and it comes back to her as pending, with her old note shown. Rewording `note` or `reviewNotes` doesn't change the version.
+
+**Who sees a picture:** `ART_CLIENT_VISIBILITY` in `shared/art-review.ts`. For now it's `all-except-changes-requested`: clients and the class TV see every picture except the ones Annie marked "Needs a change". Before launch, Annie can switch it to `approved-only` (`docs/open-decisions.md` → A6).
+
+## 13. A worked example: Goblet Squat
+
+Annie: *"DB at the chest, sit straight down, chest tall."* Category Squat. Quads (+ glutes). Dumbbells.
+
+1. **View and sides:** a squat is up and down, so a side view. Both legs work together, so `sides: "both"`, and the far leg is left out (drawn 4.5 behind).
+2. **Keyframes:** "Stand" and "Bottom"; the path is a straight sit, so no middle keyframe. `still: 1` (the bottom tells the story).
+3. **Angles** (checked against ACE's goblet squat; Annie's cue wins on "chest tall"):
+   ```json
+   { "label": "Stand",  "root": { "joint": "ft", "at": [58, 104.5] }, "shin": 92,  "thigh": 88, "torso": -90, "upperArm": 80, "forearm": -70 }
+   { "label": "Bottom", "root": { "joint": "ft", "at": [58, 104.5] }, "shin": 115, "thigh": 8,  "torso": -56, "upperArm": 75, "forearm": -65 }
+   ```
+   The shins lean 25° forward, the thighs reach about parallel, and the torso is 34° from upright (chest tall). The elbows drop inside the knees.
+4. **Equipment:** one dumbbell held upright at the chest: `{ "item": "dumbbell", "at": "ha", "angle": 90, "show": "side", "offset": [0, 3] }`. The offset lets the hands cup the top plate.
+5. **Contacts:** `["ft", "to", "ft2", "to2"]`: heels and toes down in both keyframes.
+6. **Notes:** `reviewNotes`: "Annie's cue doesn't give a depth; drawn to thighs about parallel with the heels down." `references`: the sources checked.
+7. `npm test`, then `npm run art:review -- goblet-squat`. Look at it: the knees track forward, the heels stay down, the dumbbell stays at the chest, and it reads at thumbnail size. Fix anything off, then it waits for Annie as pending.
