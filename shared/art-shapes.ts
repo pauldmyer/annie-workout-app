@@ -158,6 +158,8 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
   // Torso and head.
   if (s.view === 'side' || !s.corners) out.push({ k: 'line', pts: [s.sh, s.hip], paint: 'near', w: STROKE.torso });
   else out.push({ k: 'poly', pts: [s.corners.shA, s.corners.shB, s.corners.hipB, s.corners.hipA], paint: 'near', w: FRONT.outline });
+  // An arm drawn behind the body passes behind the head: outline the head so the two don't merge.
+  if (back.has('arm')) out.push({ k: 'circle', c: s.hd, r: HEAD_R + STROKE.halo, paint: 'halo' });
   out.push({ k: 'circle', c: s.hd, r: HEAD_R, paint: 'near' });
   // Face-on, one side working: the other side (sage) beside the body, outlined so it reads against it.
   if (s.view === 'front' && !twin) out.push(...legShapes(s.leg2, 'far', true), ...armShapes(s.arm2, 'far', true));
@@ -166,7 +168,9 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
   if (!back.has('leg')) out.push(...legShapes(s.leg, 'near', true));
   if (!back.has('arm')) out.push(...armShapes(s.arm, 'near', true));
   // Joint dots: shoulder, elbow, hip, knee (both sides when both are forest).
-  if (!small) for (const c of [s.arm.root, s.arm.mid, s.leg.root, s.leg.mid, ...(twin ? [s.arm2.root, s.arm2.mid, s.leg2.root, s.leg2.mid] : [])]) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
+  // (Not on a limb drawn behind the body: its dots would land on top of whatever it passes behind.)
+  const dots = [...(back.has('arm') ? [] : [s.arm.root, s.arm.mid]), ...(back.has('leg') ? [] : [s.leg.root, s.leg.mid]), ...(twin ? [s.arm2.root, s.arm2.mid, s.leg2.root, s.leg2.mid] : [])];
+  if (!small) for (const c of dots) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
   for (const x of gear.filter((x) => !x.behind)) {
     out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
     // The hand closes over the handle (not over an end-on plate, which would hide it).
