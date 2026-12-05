@@ -4,7 +4,7 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
 
 ## 1. A better exercise picture style
 
-**Status (Dec 5 2026): built.** The style guide (`docs/art-style.md`), the renderer and checks, review sheets (`npm run art:review -- --all --sizes app`), and pictures for 121 of Annie's 122 exercises plus the Run and Farmer Carry timer items, all pending Annie's review. Windshield Wipers has none yet (it needs a top-down view).
+**Status (Dec 5 2026): built.** The style guide (`docs/art-style.md`), the renderer and checks, review sheets (`npm run art:review -- --all --sizes app`), and pictures for 121 of Annie's 122 exercises plus the Run and Farmer Carry timer items, all pending Annie's review. Windshield Wipers has none, by decision: no top-down view for one move; it shows its name and Annie's cue, and Annie may add a video (`docs/open-decisions.md` A8).
 
 - **When:** after Annie's spreadsheet import (done) has been reviewed by Annie, so we draw only her real exercises.
 - **What:** improve the start → end figures:

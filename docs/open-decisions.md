@@ -38,6 +38,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | A5 | "Start run." was recorded too (the Friday Circuit's Run), beyond the list Luke gave | Used for the Run item between rounds |
 | A6 | **Which exercise pictures do clients see?** Every picture except the ones Annie marked "Needs a change", or **only the ones she approved** ("That's my version")? | **All except "Needs a change"** while we build (Luke, Dec 2026), so new pictures show while Annie reviews them. **At launch it switches to approved-only** (HANDOFF.md → Launch checklist), so no picture reaches clients without Annie's approval: change `ART_CLIENT_VISIBILITY` in `shared/art-review.ts` to `'approved-only'`. Applies to "See the moves" and the timer (phones and the class TV); Studio always shows every picture. |
 | A7 | **Overhead press grip: palms forward or palms in?** | Drawn palms forward (the dumbbells show end-on). Palms in would show the whole dumbbell from the side. |
+| A8 | **Windshield Wipers has no picture. A short video from you, or leave it?** | No picture (Luke, Dec 2026): it only reads from above, and we won't add a top-down view for one move. Until then the move sheet, "See the moves" and the timer show its name and your cue, like any move without a picture. A video: Studio → Exercises → Windshield Wipers → Edit → upload or paste a link. |
 
 ## Earlier questions
 

@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 5, 2026:** Windshield Wipers stays without a picture: its move sheet and the timer show its name and Annie's cue (a short video from Annie can replace it).
+
 - **Dec 5, 2026:** Every Cardio exercise now has a moving picture (5), and the timer shows pictures for Run, Farmer Carry and the closing Plank.
 
 - **Dec 5, 2026:** The last eleven Core exercises now have moving pictures, waiting for Annie's review.
