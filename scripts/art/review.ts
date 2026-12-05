@@ -96,11 +96,17 @@ function sheet(title: string, list: Exercise[]): string {
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 async function main() {
-  const bank = BANK.filter((e) => !e.oneOff);
+  // Timer block items (Run, Farmer Carry) have pictures but aren't exercises: show them as their own rows.
+  const blocks: Exercise[] = [...ART.values()].filter((a) => a.exerciseId.startsWith('block-')).map((a) => ({
+    id: a.exerciseId, name: a.label, aliases: [], groups: [], focus: '', cue: `(timer item: shows for "${(a.blockItems ?? []).join('", "')}")`,
+    equipment: a.gear.length ? ['Dumbbells'] : ['Bodyweight'], source: 'Timer block item',
+  }));
+  const bank = [...BANK.filter((e) => !e.oneOff), ...blocks];
   const jobs: { name: string; title: string; list: Exercise[] }[] = [];
   const cat = opt('--category');
   if (flag('--all')) {
     for (const c of CATEGORIES) jobs.push({ name: slug(c), title: `Pictures · ${c}`, list: bank.filter((e) => e.category === c) });
+    if (blocks.length) jobs.push({ name: 'timer-items', title: 'Pictures · Timer items', list: blocks });
   } else if (cat) {
     const c = CATEGORIES.find((x) => x.toLowerCase() === cat.toLowerCase());
     if (!c) throw new Error(`Unknown category "${cat}". One of: ${CATEGORIES.join(', ')}`);

@@ -1,0 +1,54 @@
+{
+  "exerciseId": "high-knees",
+  "label": "High Knees",
+  "note": "Running on the spot: drive each knee up to hip height, landing on the balls of the feet, arms pumping, quick tempo.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 0.8,
+  "still": 0,
+  "contacts": [
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Dark knee up",
+      "sh": [61.26, 34.1],
+      "hip": [60.38, 59.08],
+      "el": [54.26, 46.22],
+      "ha": [65.51, 52.72],
+      "kn": [82.05, 55.26],
+      "ft": [80.13, 77.18],
+      "el2": [68.26, 46.22],
+      "ha2": [77.45, 37.03],
+      "kn2": [61.53, 81.05],
+      "ft2": [60, 103],
+      "to2": [66.18, 106.29],
+      "contacts": [
+        "to2"
+      ]
+    },
+    {
+      "label": "Other knee up",
+      "sh": [61.26, 34.1],
+      "hip": [60.38, 59.08],
+      "el": [68.26, 46.22],
+      "ha": [77.45, 37.03],
+      "kn": [61.53, 81.05],
+      "ft": [60, 103],
+      "el2": [54.26, 46.22],
+      "ha2": [65.51, 52.72],
+      "kn2": [82.05, 55.26],
+      "ft2": [80.13, 77.18],
+      "to": [66.18, 106.29],
+      "contacts": [
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "The knees alternate; the arms pump opposite to the legs.",
+  "references": [
+    "Standard conditioning drill form (ACE Exercise Library; NASM)",
+    "ACE Exercise Library: High Knees"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "exerciseId": "block-farmer-carry",
+  "label": "Farmer Carry",
+  "note": "Walk tall with a heavy dumbbell in each hand at the sides, shoulders back, short steady steps.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.2,
+  "still": 0,
+  "contacts": [],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "blockItems": [
+    "Farmer Carry"
+  ],
+  "keys": [
+    {
+      "label": "Step",
+      "sh": [58, 36.5],
+      "hip": [58, 61.5],
+      "el": [57.76, 50.5],
+      "ha": [57.76, 63.5],
+      "kn": [64.36, 82.56],
+      "ft": [66, 104.5],
+      "kn2": [60.01, 83.41],
+      "ft2": [50, 103],
+      "to2": [56.06, 106.5],
+      "contacts": [
+        "ft",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Other step",
+      "sh": [58, 36.5],
+      "hip": [58, 61.5],
+      "el": [57.76, 50.5],
+      "ha": [57.76, 63.5],
+      "kn": [60.01, 83.41],
+      "ft": [50, 103],
+      "kn2": [64.36, 82.56],
+      "ft2": [66, 104.5],
+      "to": [56.06, 106.5],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the \"Farmer Carry\" item between sets. Palms in (side-on dumbbells).",
+  "references": [
+    "Standard conditioning drill form (ACE Exercise Library; NASM)",
+    "ExRx: Farmer’s Walk"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "exerciseId": "skaters",
+  "label": "Skaters",
+  "note": "Seen face-on: bound sideways from one leg to the other, landing soft on a bent knee with the other leg trailing, arms swinging across.",
+  "view": "front",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.4,
+  "still": 0,
+  "contacts": [],
+  "keys": [
+    {
+      "label": "Land left",
+      "sh": [51.73, 48.22],
+      "hip": [44, 72],
+      "el": [55.74, 53.55],
+      "ha": [52, 66],
+      "kn": [22.88, 85.52],
+      "ft": [34, 104.5],
+      "el2": [70.92, 58.55],
+      "ha2": [62, 68],
+      "kn2": [60.96, 92.31],
+      "ft2": [40, 99],
+      "contacts": [
+        "ft",
+        "to"
+      ]
+    },
+    {
+      "label": "Land right",
+      "sh": [68.27, 48.22],
+      "hip": [76, 72],
+      "el": [48.33, 57.31],
+      "ha": [58, 66],
+      "kn": [59.04, 92.31],
+      "ft": [80, 99],
+      "el2": [64.26, 53.55],
+      "ha2": [68, 66],
+      "kn2": [97.12, 85.52],
+      "ft2": [86, 104.5],
+      "contacts": [
+        "ft2",
+        "to2"
+      ]
+    }
+  ],
+  "reviewNotes": "Face-on so the sideways bound shows; the trailing leg stays behind the landing leg. Stepping (instead of bounding) is the easier version, not drawn.",
+  "references": [
+    "Standard conditioning drill form (ACE Exercise Library; NASM)",
+    "ACE Exercise Library: Skater Hops"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "exerciseId": "burpees",
+  "label": "Burpees",
+  "note": "From standing, squat and put the hands down, jump the feet back and lower the chest toward the floor, jump the feet back in, then stand and reach up.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3.6,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Stand and reach",
+      "sh": [62, 35.53],
+      "hip": [62, 60.53],
+      "el": [69, 23.4],
+      "ha": [74.29, 11.53],
+      "kn": [62.77, 82.51],
+      "ft": [62, 104.5]
+    },
+    {
+      "label": "Hands down",
+      "sh": [75.33, 80.25],
+      "hip": [52.67, 69.69],
+      "el": [71.91, 93.83],
+      "ha": [80, 104],
+      "kn": [69.52, 83.83],
+      "ft": [62, 104.5],
+      "contacts": [
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "ha",
+        "ha2"
+      ]
+    },
+    {
+      "label": "Feet back",
+      "sh": [84, 77.18],
+      "hip": [60.32, 85.19],
+      "el": [82.73, 91.12],
+      "ha": [84.5, 104],
+      "kn": [39.48, 92.25],
+      "ft": [18.64, 99.3],
+      "to": [20.88, 105.93],
+      "pass": true,
+      "contacts": [
+        "ha",
+        "ha2",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Chest down",
+      "sh": [87.52, 95.29],
+      "hip": [62.57, 96.74],
+      "el": [73.62, 96.89],
+      "ha": [84.5, 104],
+      "kn": [40.6, 98.03],
+      "ft": [18.64, 99.3],
+      "to": [19.05, 106.29],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to",
+        "to2"
+      ]
+    }
+  ],
+  "reviewNotes": "Down, back to a plank, chest toward the floor, and back up the same way. Stepping back instead of jumping is the easier version, not drawn.",
+  "references": [
+    "Standard conditioning drill form (ACE Exercise Library; NASM)",
+    "ACE Exercise Library: Burpee"
+  ]
+}

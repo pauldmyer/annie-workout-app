@@ -1,0 +1,55 @@
+{
+  "exerciseId": "block-run",
+  "label": "Run",
+  "note": "Running: drive the front knee forward and push off the back foot, arms swinging opposite to the legs.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 0.8,
+  "still": 0,
+  "contacts": [],
+  "blockItems": [
+    "Run"
+  ],
+  "keys": [
+    {
+      "label": "Dark knee forward",
+      "sh": [70.02, 37.31],
+      "hip": [66.54, 62.06],
+      "el": [63.02, 49.43],
+      "ha": [72.97, 57.79],
+      "kn": [85.59, 73.06],
+      "ft": [74.59, 92.11],
+      "el2": [78.05, 48.77],
+      "ha2": [88, 40.42],
+      "kn2": [64.62, 83.98],
+      "ft2": [52, 102],
+      "to2": [58.06, 105.5],
+      "contacts": [
+        "to2"
+      ]
+    },
+    {
+      "label": "Other knee forward",
+      "sh": [70.02, 37.31],
+      "hip": [66.54, 62.06],
+      "el": [78.05, 48.77],
+      "ha": [88, 40.42],
+      "kn": [64.62, 83.98],
+      "ft": [52, 102],
+      "el2": [63.02, 49.43],
+      "ha2": [72.97, 57.79],
+      "kn2": [85.59, 73.06],
+      "ft2": [74.59, 92.11],
+      "to": [58.06, 105.5],
+      "contacts": [
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the \"Run\" item between rounds.",
+  "references": [
+    "Standard conditioning drill form (ACE Exercise Library; NASM)",
+    "Running form (ACE running guidance)"
+  ]
+}

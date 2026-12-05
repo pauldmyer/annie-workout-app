@@ -19,10 +19,11 @@ describe('picture files', () => {
     expect(ART.size).toBe(files.length);
   });
 
-  test.each(files)('%s: schema, file name, and the exercise is in Annie’s bank', (f) => {
+  test.each(files)('%s: schema, file name, and the exercise is in Annie’s bank (or it’s a named timer item)', (f) => {
     const art = load(f);
     expect(f).toBe(`${art.exerciseId}.json`);
-    expect(BANK.some((e) => e.id === art.exerciseId)).toBe(true);
+    if (art.exerciseId.startsWith('block-')) expect(art.blockItems?.length).toBeGreaterThan(0);
+    else expect(BANK.some((e) => e.id === art.exerciseId)).toBe(true);
   });
 
   // Bone lengths (±3%), floor/bench/wall contacts, joint ranges (no backwards knees or elbows),
@@ -55,6 +56,12 @@ describe('block items (timer pictures that aren’t exercises)', () => {
     const good = ART.get('goblet-squat')!;
     expect(() => parseArt({ ...good, exerciseId: 'block-run' })).toThrow(/blockItems/);
     expect(checkArt({ ...good, exerciseId: 'block-run', blockItems: ['Run'] }, BANK).join('\n')).not.toMatch(/No exercise/);
+  });
+  test('Run, Farmer Carry and the closing Plank show their pictures; a choice item shows none', () => {
+    expect(blockArtId('Run')).toBe('block-run');
+    expect(blockArtId('farmer carry')).toBe('block-farmer-carry');
+    expect(blockArtId('Plank')).toBe('forearm-plank-hold');
+    expect(blockArtId('Run or Farmer Carry')).toBeUndefined();
   });
   test('names match case-insensitively; Cardio and stretches have none', () => {
     expect(blockArtId('Cardio')).toBeUndefined();

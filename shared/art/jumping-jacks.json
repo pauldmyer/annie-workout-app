@@ -1,0 +1,52 @@
+{
+  "exerciseId": "jumping-jacks",
+  "label": "Jumping Jacks",
+  "note": "Seen face-on: jump the feet out wide while the arms sweep up overhead, then jump back together with the arms down.",
+  "view": "front",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.2,
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Together",
+      "sh": [60, 35.7],
+      "hip": [60, 60.7],
+      "el": [46, 48.35],
+      "ha": [49, 61],
+      "kn": [52.4, 82.6],
+      "ft": [54.5, 104.5]
+    },
+    {
+      "label": "Jump",
+      "sh": [60, 31],
+      "hip": [60, 56],
+      "el": [38.01, 30.51],
+      "ha": [25.02, 30.97],
+      "kn": [45.45, 76.05],
+      "ft": [47, 98],
+      "pass": true,
+      "contacts": []
+    },
+    {
+      "label": "Wide",
+      "sh": [60, 38],
+      "hip": [60, 63],
+      "el": [46.76, 25.02],
+      "ha": [45.62, 12.07],
+      "kn": [46.37, 83.44],
+      "ft": [40, 104.5]
+    }
+  ],
+  "reviewNotes": "Face-on, both sides dark (they do the same thing). The step-out version is the easier option, not drawn.",
+  "references": [
+    "Standard conditioning drill form (ACE Exercise Library; NASM)",
+    "ACE Exercise Library: Jumping Jacks"
+  ]
+}

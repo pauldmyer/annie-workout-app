@@ -1,0 +1,50 @@
+{
+  "exerciseId": "fast-feet",
+  "label": "Fast Feet",
+  "note": "Low athletic stance, knees bent and chest forward; patter the feet quickly and lightly on the spot.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 0.8,
+  "still": 0,
+  "contacts": [],
+  "keys": [
+    {
+      "label": "Dark foot up",
+      "sh": [64.44, 46.77],
+      "hip": [50.1, 67.25],
+      "el": [69.23, 59.93],
+      "ha": [80.49, 53.43],
+      "kn": [68.02, 80.01],
+      "ft": [60, 100.5],
+      "kn2": [64.24, 84.1],
+      "ft2": [56, 104.5],
+      "to2": [62.76, 106.31],
+      "contacts": [
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Other foot up",
+      "sh": [68.44, 46.77],
+      "hip": [54.1, 67.25],
+      "el": [73.23, 59.93],
+      "ha": [84.49, 53.43],
+      "kn": [68.24, 84.1],
+      "ft": [60, 104.5],
+      "kn2": [69.4, 83.05],
+      "ft2": [56, 100.5],
+      "to": [66.76, 106.31],
+      "contacts": [
+        "ft",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Very quick; the feet barely leave the floor.",
+  "references": [
+    "Standard conditioning drill form (ACE Exercise Library; NASM)",
+    "Fast feet / quick feet drill (as widely taught)"
+  ]
+}
