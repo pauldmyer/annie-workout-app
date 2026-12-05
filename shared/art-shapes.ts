@@ -1,5 +1,5 @@
 import { BENCH_PAD, BENCH_TOP, FLOOR_Y, FRONT, GEAR, GRID, HAND_R, HEAD_R, JOINT_DOT_R, PAINT, STROKE, type Paint } from './art-style';
-import { add, jointOf, mul, sub, unit, type Limb, type Pt, type Skeleton } from './art-pose';
+import { add, jointOf, mul, poseAt, sub, unit, type Limb, type Pt, type Skeleton } from './art-pose';
 import type { ArtData, ArtGear, ArtProp } from './types';
 
 // The one drawing routine. A skeleton becomes a flat list of simple shapes; React (src/ui/Art.tsx)
@@ -13,7 +13,7 @@ export type Shape =
   | { k: 'rect'; x: number; y: number; w: number; h: number; rx: number; paint: Paint; t?: string }
   | { k: 'poly'; pts: Pt[]; paint: Paint; w: number }
   | { k: 'arc'; d: string; paint: Paint; w: number; t?: string }
-  | { k: 'text'; x: number; y: number; text: string; paint: Paint };
+  | { k: 'text'; x: number; y: number; text: string; paint: Paint; end?: boolean };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const tf = (at: Pt, deg: number) => `translate(${r2(at[0])} ${r2(at[1])}) rotate(${r2(deg)})`;
@@ -105,6 +105,28 @@ function armShapes(l: Limb, paint: Paint, halo: boolean): Shape[] {
 
 const NEAR_JOINTS = new Set(['ha', 'hip', 'sh']);
 
+/** Where a caption goes: the first of four spots (top-left, top-right, then mid-height left and right) the figure never enters. */
+const captionCache = new WeakMap<ArtData, { x: number; y: number; end: boolean; clear: boolean }>();
+export function captionSpot(art: ArtData): { x: number; y: number; end: boolean; clear: boolean } {
+  const hit = captionCache.get(art);
+  if (hit) return hit;
+  const width = (art.caption?.length ?? 0) * 3.4 + 2; // ≈ the text width at font-size 6.5
+  const spots = [{ x: 4, y: 9, end: false }, { x: GRID.w - 4, y: 9, end: true }, { x: 4, y: 46, end: false }, { x: GRID.w - 4, y: 46, end: true }];
+  const clear = spots.map(() => true);
+  for (let i = 0; i < 24; i++) {
+    const s = poseAt(art, i / 24);
+    const pts: [Pt, number][] = [[s.hd, HEAD_R], [s.sh, 6], [s.hip, 6], ...[s.arm, s.arm2, s.leg, s.leg2].flatMap((l) => [[l.mid, 4], [l.end, 4]] as [Pt, number][]), ...art.gear.map((g) => [gearAnchor(art, s, g), gearReach(g)] as [Pt, number])];
+    spots.forEach((spot, k) => {
+      const x0 = spot.end ? spot.x - width : spot.x, x1 = spot.end ? spot.x : spot.x + width;
+      for (const [p, r] of pts) if (p[1] + r > spot.y - 8 && p[1] - r < spot.y + 2 && p[0] + r > x0 && p[0] - r < x1) clear[k] = false;
+    });
+  }
+  const k = clear.indexOf(true);
+  const spot = { ...(spots[k] ?? spots[0]!), clear: k >= 0 };
+  captionCache.set(art, spot);
+  return spot;
+}
+
 /** Equipment gets the same thin light outline as near limbs, so it reads against the body. */
 function withHalo(shapes: Shape[]): Shape[] {
   const h = STROKE.halo;
@@ -121,7 +143,8 @@ function withHalo(shapes: Shape[]): Shape[] {
 export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
   const out: Shape[] = [{ k: 'line', pts: [[6, FLOOR_Y + STROKE.floor / 2], [GRID.w - 6, FLOOR_Y + STROKE.floor / 2]], paint: 'floor', w: STROKE.floor }];
   for (const p of art.props) out.push(...propShapes(p));
-  const gear = art.gear.map((g, i) => ({ g, at: gearAnchor(art, s, g), deg: s.gearAngles[i] ?? 0, behind: g.behind ?? !NEAR_JOINTS.has(g.at) }));
+  // A far-hand item is behind the body from the side; face-on both hands are beside it, so it's drawn in front.
+  const gear = art.gear.map((g, i) => ({ g, at: gearAnchor(art, s, g), deg: s.gearAngles[i] ?? 0, behind: g.behind ?? (s.view === 'side' && !NEAR_JOINTS.has(g.at)) }));
   for (const x of gear.filter((x) => x.behind)) out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
   // Far side (sage), behind the body. Face-on with both sides doing the same thing (jumping jacks),
   // both sides are the working side: drawn in forest, in front, below.
@@ -149,8 +172,8 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
     // The hand closes over the handle (not over an end-on plate, which would hide it).
     if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end')) out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
   }
-  // A caption sits in the top-left corner, clear of the floor and the feet; too small to read under SMALL_PX.
-  if (art.caption && !small) out.push({ k: 'text', x: 4, y: 9, text: art.caption, paint: 'iron' });
+  // A caption sits in a top corner the figure never reaches; too small to read under SMALL_PX.
+  if (art.caption && !small) { const c = captionSpot(art); out.push({ k: 'text', x: c.x, y: c.y, text: art.caption, paint: 'iron', end: c.end }); }
   return out;
 }
 
@@ -167,7 +190,7 @@ export function shapesToSvg(shapes: Shape[]): string {
       case 'rect': return `<rect x="${r2(s.x)}" y="${r2(s.y)}" width="${r2(s.w)}" height="${r2(s.h)}" rx="${s.rx}" fill="${col}"${s.t ? ` transform="${s.t}"` : ''}/>`;
       case 'poly': return `<polygon points="${ptsAttr(s.pts)}" fill="${col}" stroke="${col}" stroke-width="${s.w}" stroke-linejoin="round"/>`;
       case 'arc': return `<path d="${s.d}" fill="none" stroke="${col}" stroke-width="${s.w}" stroke-linecap="round"${s.t ? ` transform="${s.t}"` : ''}/>`;
-      case 'text': return `<text x="${s.x}" y="${s.y}" text-anchor="start" font-size="6.5" font-family="system-ui, sans-serif" font-weight="600" fill="${col}">${esc(s.text)}</text>`;
+      case 'text': return `<text x="${s.x}" y="${s.y}" text-anchor="${s.end ? 'end' : 'start'}" font-size="6.5" font-family="system-ui, sans-serif" font-weight="600" fill="${col}">${esc(s.text)}</text>`;
     }
   }).join('');
 }

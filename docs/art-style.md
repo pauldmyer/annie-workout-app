@@ -120,7 +120,7 @@ Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in ever
 - `angle` can be one number or one per keyframe. `offset` nudges by at most 3 units. A far-side item (`ha2`) is drawn behind the body.
 - **Props** (fixed in the scene): `mat` (`x1`–`x2`, a soft strip on the floor), `bench` (`x1`–`x2`, pad top at y 85, optional `incline`), `wall` (`x`).
 - **Equipment must match Annie's list.** Every item she lists must be shown. "A / B" (either works) needs at least one. Bodyweight needs nothing.
-- **Grip is shown by how the dumbbell reads:** side-on = neutral grip, end-on = palms forward/back/up/down. This is how Curl vs Hammer Curl and Bent-Over Row vs Reverse-Grip Bent-Over Row differ. When that isn't enough, add a tiny `caption` (at most 24 characters, e.g. "palms up"). It's drawn in the top-left corner, clear of the floor and the feet, and left out below 60 px. Use it sparingly.
+- **Grip is shown by how the dumbbell reads:** side-on = neutral grip, end-on = palms forward/back/up/down. This is how Curl vs Hammer Curl and Bent-Over Row vs Reverse-Grip Bent-Over Row differ. When that isn't enough, add a tiny `caption` (at most 24 characters, e.g. "palms up"). It's drawn in the first of four spots (top-left, top-right, mid-left, mid-right) that the figure never enters during the loop, and left out below 60 px; a caption with no clear spot fails the checks. Use it sparingly.
 
 ## 7. Sides
 

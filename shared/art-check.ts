@@ -1,6 +1,6 @@
 import { cross, dist, dot, jointOf, keyPose, poseAt, sub, turn, unit, type Limb, type Pt, type Skeleton } from './art-pose';
 import { BENCH_TOP, BONES, FLOOR_Y, FRONT, GRID, JOINT_R, type Bone } from './art-style';
-import { gearAnchor, gearReach } from './art-shapes';
+import { captionSpot, gearAnchor, gearReach } from './art-shapes';
 import type { ArtData, ArtJoint, Exercise } from './types';
 
 // The automated style checks for one picture (docs/art-style.md → "What the checks enforce").
@@ -128,6 +128,7 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
     if (e.equipmentEither) { if (!shown.length) out.push(`Annie lists ${e.equipment.join(' / ')}; the picture shows none of them.`); }
     else for (const q of e.equipment) if (!EQUIP[q]?.(art)) out.push(`Annie lists ${q} for this move; the picture doesn't show it.`);
   }
+  if (art.caption && !captionSpot(art).clear) out.push(`The caption "${art.caption}" has no clear spot: the figure crosses every corner. Shorten it.`);
   art.gear.forEach((g, i) => {
     if (Array.isArray(g.angle) && g.angle.length !== art.keys.length) out.push(`Gear ${i + 1}: give one angle per keyframe (${art.keys.length}).`);
     if (g.offset && Math.hypot(g.offset[0], g.offset[1]) > GEAR_OFFSET_MAX) out.push(`Gear ${i + 1}: the ${g.item} is nudged more than ${GEAR_OFFSET_MAX} away from the ${g.at} holding it.`);
