@@ -51,15 +51,15 @@
     {
       "label": "Bridge",
       "sh": [28, 102.5],
-      "hip": [50.07, 90.76],
-      "el": [39.03, 93.88],
-      "ha": [45.85, 82.81],
-      "kn": [71.12, 84.37],
+      "hip": [51.05, 92.81],
+      "el": [39.77, 94.92],
+      "ha": [47.56, 84.51],
+      "kn": [71.33, 84.28],
       "ft": [80, 104.5],
       "hd": [18.05, 101.51]
     }
   ],
-  "reviewNotes": "The dumbbell lies across the hips, so it's seen end-on. The hips tap the mat lightly between bridges.",
+  "reviewNotes": "The dumbbell lies across the hips, so it's seen end-on. At the top, shoulders, hips and knees make one straight line; the hips tap the mat lightly between bridges.",
   "references": [
     "ACE Exercise Library: Glute Bridge",
     "NASM: glute bridge"

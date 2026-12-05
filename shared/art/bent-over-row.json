@@ -1,7 +1,7 @@
 {
   "exerciseId": "bent-over-row",
   "label": "Bent-Over Row",
-  "note": "Soft knees, hinge to about 45°, flat back; pull both dumbbells to the hips and squeeze.",
+  "note": "A true hip hinge: hips pushed back behind the heels, shins nearly vertical, soft knees, flat back about 45° from upright, head in line; pull both dumbbells to the hips and squeeze.",
   "view": "side",
   "facing": 1,
   "sides": "both",
@@ -27,21 +27,21 @@
   "keys": [
     {
       "label": "Arms long",
-      "sh": [63.78, 46.4],
-      "hip": [45.21, 63.13],
-      "el": [63.78, 60.4],
-      "ha": [63.78, 73.4],
-      "kn": [55.53, 82.55],
-      "ft": [54, 104.5]
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [62.46, 60.38],
+      "ha": [62.46, 73.38],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
     },
     {
       "label": "Pull",
-      "sh": [63.78, 46.4],
-      "hip": [45.21, 63.13],
-      "el": [50.63, 51.19],
-      "ha": [49.5, 64.14],
-      "kn": [55.53, 82.55],
-      "ft": [54, 104.5]
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [49.31, 51.17],
+      "ha": [48.17, 64.12],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
     }
   ],
   "reviewNotes": "Palms face in (neutral grip), so the whole dumbbell shows from the side. Reverse-Grip Bent-Over Row will show the dumbbell end-on instead.",

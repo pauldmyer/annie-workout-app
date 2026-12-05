@@ -1,5 +1,6 @@
-// npm run art:pose -- <exercise-id>          → print each keyframe's bone angles and lengths
-// npm run art:pose -- --build <spec.json>    → print keyframes (joint positions) built from angles
+// The pose builder (used by `npm run art:pose`, scripts/art/pose-cli.ts):
+//   npm run art:pose -- <exercise-id>          → print each keyframe's bone angles and lengths
+//   npm run art:pose -- --build <spec.json>    → print keyframes (joint positions) built from angles
 //
 // Drafting helper for pictures (docs/art-style.md → "Drafting with angles"). You describe a pose
 // the way a trainer would ("shins lean forward 25°, torso 35° from upright") and it returns joint
@@ -18,8 +19,7 @@
 //     "pass": true, "contacts": ["ft2", "to2"] }
 // Leave out a far limb to draw it as a copy of the near one (side view) or a mirror (front view).
 
-import { readFileSync } from 'node:fs';
-import { cross, dist, keyPose, solveMid, sub, type Pt } from '../../shared/art-pose';
+import { cross, dist, solveMid, sub, type Pt } from '../../shared/art-pose';
 import { BONES, FRONT } from '../../shared/art-style';
 import type { ArtKey } from '../../shared/types';
 
@@ -44,7 +44,6 @@ const dir = (d: Deg): Pt => [Math.cos(rad(d)), Math.sin(rad(d))];
 const at = (p: Pt, d: Deg, l: number): Pt => [p[0] + Math.cos(rad(d)) * l, p[1] + Math.sin(rad(d)) * l];
 const back = (p: Pt, d: Deg, l: number): Pt => at(p, d, -l);
 const r2 = (p: Pt): Pt => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100];
-const angle = (a: Pt, b: Pt) => Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10;
 
 /** The side an elbow or knee must bend to, for a side-view figure facing `facing` (docs/art-style.md). */
 function anatomical(kind: 'arm' | 'leg', root: Pt, end: Pt, l1: number, l2: number, facing: number): Pt {
@@ -113,30 +112,3 @@ export function buildKey(k: KeySpec, view: 'side' | 'front' = 'side', facing: 1 
 }
 
 export const buildKeys = (s: Spec) => s.keys.map((k) => buildKey(k, s.view, s.facing));
-
-async function explain(id: string) {
-  const { ART } = await import('../../shared/art-registry'); // loaded only here, so --build works on a broken file
-  const art = ART.get(id);
-  if (!art) throw new Error(`No picture for "${id}" (shared/art/${id}.json)`);
-  console.log(`${art.label} · ${art.view} view · facing ${art.facing}`);
-  art.keys.forEach((k, i) => {
-    const s = keyPose(art, i);
-    const row = (name: string, a: Pt, b: Pt, want: number) => `  ${name.padEnd(10)} ${String(angle(a, b)).padStart(7)}°  ${dist(a, b).toFixed(2).padStart(6)} (style ${want})`;
-    console.log(`\n${i + 1}. ${k.label}`);
-    console.log([
-      row('torso', s.hip, s.sh, BONES.torso), row('neck', s.sh, s.hd, BONES.neck),
-      row('upperArm', s.arm.root, s.arm.mid, BONES.upperArm), row('forearm', s.arm.mid, s.arm.end, BONES.forearm),
-      row('upperArm2', s.arm2.root, s.arm2.mid, BONES.upperArm), row('forearm2', s.arm2.mid, s.arm2.end, BONES.forearm),
-      row('thigh', s.leg.root, s.leg.mid, BONES.thigh), row('shin', s.leg.mid, s.leg.end, BONES.shin),
-      row('thigh2', s.leg2.root, s.leg2.mid, BONES.thigh), row('shin2', s.leg2.mid, s.leg2.end, BONES.shin),
-    ].join('\n'));
-  });
-}
-
-if (process.argv[1]?.includes('pose')) {
-  const args = process.argv.slice(2).filter((a) => a !== '--');
-  const i = args.indexOf('--build');
-  if (i >= 0) console.log(JSON.stringify(buildKeys(JSON.parse(readFileSync(args[i + 1]!, 'utf8')) as Spec), null, 2));
-  else if (args[0]) void explain(args[0]);
-  else console.log('Usage: npm run art:pose -- <exercise-id> | --build <spec.json>');
-}

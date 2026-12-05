@@ -117,22 +117,25 @@ function withHalo(shapes: Shape[]): Shape[] {
   return [...ring, ...shapes];
 }
 
-/** Everything to draw for one pose of a picture. */
-export function shapesFor(art: ArtData, s: Skeleton): Shape[] {
+/** Everything to draw for one pose of a picture. `small`: a thumbnail under SMALL_PX (no joint dots). */
+export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
   const out: Shape[] = [{ k: 'line', pts: [[6, FLOOR_Y + STROKE.floor / 2], [GRID.w - 6, FLOOR_Y + STROKE.floor / 2]], paint: 'floor', w: STROKE.floor }];
   for (const p of art.props) out.push(...propShapes(p));
   const gear = art.gear.map((g, i) => ({ g, at: gearAnchor(art, s, g), deg: s.gearAngles[i] ?? 0, behind: g.behind ?? !NEAR_JOINTS.has(g.at) }));
   for (const x of gear.filter((x) => x.behind)) out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
-  // Far side (sage), behind the body.
-  out.push(...legShapes(s.leg2, 'far', false), ...armShapes(s.arm2, 'far', false));
+  // Far side (sage), behind the body. Face-on with both sides doing the same thing (jumping jacks),
+  // both sides are the working side: drawn in forest, in front, below.
+  const twin = s.view === 'front' && art.sides === 'both';
+  if (!twin) out.push(...legShapes(s.leg2, 'far', false), ...armShapes(s.arm2, 'far', false));
   // Torso and head.
   if (s.view === 'side' || !s.corners) out.push({ k: 'line', pts: [s.sh, s.hip], paint: 'near', w: STROKE.torso });
   else out.push({ k: 'poly', pts: [s.corners.shA, s.corners.shB, s.corners.hipB, s.corners.hipA], paint: 'near', w: 5 });
   out.push({ k: 'circle', c: s.hd, r: HEAD_R, paint: 'near' });
   // Near side (forest), in front, each with a thin halo so it reads over the body.
+  if (twin) out.push(...legShapes(s.leg2, 'near', true), ...armShapes(s.arm2, 'near', true));
   out.push(...legShapes(s.leg, 'near', true), ...armShapes(s.arm, 'near', true));
-  // Joint dots: shoulder, elbow, hip, knee.
-  for (const c of [s.arm.root, s.arm.mid, s.leg.root, s.leg.mid]) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
+  // Joint dots: shoulder, elbow, hip, knee (both sides when both are forest).
+  if (!small) for (const c of [s.arm.root, s.arm.mid, s.leg.root, s.leg.mid, ...(twin ? [s.arm2.root, s.arm2.mid, s.leg2.root, s.leg2.mid] : [])]) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
   for (const x of gear.filter((x) => !x.behind)) {
     out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
     // The hand closes over the handle (not over an end-on plate, which would hide it).
@@ -166,14 +169,14 @@ export function svgFor(art: ArtData, s: Skeleton, size = 120, extra = ''): strin
 }
 
 
-const boundsCache = new WeakMap<ArtData, [number, number, number, number]>();
+const boundsCache = new WeakMap<ArtData | Skeleton, [number, number, number, number]>();
 /**
  * A square viewBox that holds the whole motion (every keyframe and the frames between), plus the
  * floor under it. Thumbnails use it so small pictures fill their tile; it's fixed per picture, so
  * a thumbnail never changes size or jumps while it moves.
  */
-export function motionBox(art: ArtData, poses: Skeleton[]): [number, number, number, number] {
-  const hit = boundsCache.get(art);
+export function motionBox(art: ArtData, poses: Skeleton[], cacheKey: ArtData | Skeleton = art): [number, number, number, number] {
+  const hit = boundsCache.get(cacheKey);
   if (hit) return hit;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const grow = (p: Pt, r: number) => { x0 = Math.min(x0, p[0] - r); y0 = Math.min(y0, p[1] - r); x1 = Math.max(x1, p[0] + r); y1 = Math.max(y1, p[1] + r); };
@@ -186,6 +189,6 @@ export function motionBox(art: ArtData, poses: Skeleton[]): [number, number, num
   const side = Math.min(GRID.w, Math.max(x1 - x0, y1 - y0) + 6);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const box: [number, number, number, number] = [r2(cx - side / 2), r2(Math.min(cy - side / 2, FLOOR_Y + STROKE.floor + 2 - side)), r2(side), r2(side)];
-  boundsCache.set(art, box);
+  boundsCache.set(cacheKey, box);
   return box;
 }

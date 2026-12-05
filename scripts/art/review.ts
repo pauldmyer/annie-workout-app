@@ -7,6 +7,8 @@
 //  - <name>.html (animated) and <name>.png (a still of the sheet, for a quick look)
 // --all writes one sheet per category (Annie's "By Category" order).
 // --size <px> draws keyframes bigger (default 150), to inspect details.
+// --sizes app adds each picture at the sizes the app really uses (40 px list thumbnail, See the
+//   moves, move sheet, timer on the light and dark fields, TV). Use it for every batch review.
 // With no arguments: every exercise that has a picture, on one sheet.
 //
 // Look at every sheet before showing it to anyone (docs/art-style.md → "Reviewing").
@@ -16,8 +18,8 @@ import { fileURLToPath } from 'node:url';
 import { checkArt } from '../../shared/art-check';
 import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
 import { ART, artVersion } from '../../shared/art-registry';
-import { shapesFor, shapesToSvg } from '../../shared/art-shapes';
-import { GRID, PAINT_LIGHT } from '../../shared/art-style';
+import { motionBox, shapesFor, shapesToSvg } from '../../shared/art-shapes';
+import { APP_SIZES, GRID, PAINT_DARK, PAINT_LIGHT, REST_FIELD, SMALL_PX } from '../../shared/art-style';
 import { BANK, CATEGORIES } from '../../shared/bank';
 import type { ArtData, Exercise } from '../../shared/types';
 
@@ -28,11 +30,28 @@ const ONION = 7; // frames overlaid in the motion panel
 const args = process.argv.slice(2).filter((a) => a !== '--');
 const flag = (name: string) => args.includes(name);
 const opt = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const ids = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--category' && args[i - 1] !== '--size');
+const ids = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--category' && args[i - 1] !== '--size' && args[i - 1] !== '--sizes');
 const SIZE = Number(opt('--size') ?? 150);
+const APP = opt('--sizes') === 'app';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const svg = (inner: string, size: number, cls = '') => `<svg class="${cls}" viewBox="0 0 ${GRID.w} ${GRID.h}" width="${size}" height="${Math.round((size * GRID.h) / GRID.w)}">${inner}</svg>`;
+const vars = (p: Record<string, string>) => Object.entries(p).map(([k, v]) => `--art-${k}:${v}`).join(';');
+const FIELDS = { light: { bg: PAINT_LIGHT.halo, vars: vars(PAINT_LIGHT) }, rest: { bg: REST_FIELD, vars: vars({ ...PAINT_LIGHT, halo: REST_FIELD }) }, dark: { bg: PAINT_DARK.halo, vars: vars(PAINT_DARK) } };
+
+/** The picture as the app shows it: each real size on its real background (still keyframe and moving). */
+function appSizes(art: ArtData): string {
+  const pose = keyPose(art, art.still);
+  const motion = motionBox(art, Array.from({ length: 24 }, (_, i) => poseAt(art, i / 24)));
+  const own = motionBox(art, [pose], pose);
+  return `<div class="sizes">${APP_SIZES.map((z) => {
+    const f = FIELDS[z.field];
+    const h = z.crop ? z.size : Math.round((z.size * GRID.h) / GRID.w);
+    // Lists show the still cropped to itself; See the moves moves, so it crops to the whole motion.
+    const box = z.crop === 'still' ? own : z.crop === 'motion' ? motion : undefined;
+    return `<figure style="background:${f.bg};${f.vars}"><svg viewBox="${box ? box.join(' ') : `0 0 ${GRID.w} ${GRID.h}`}" width="${z.size}" height="${h}">${shapesToSvg(shapesFor(art, pose, z.size < SMALL_PX))}</svg><figcaption style="color:${z.field === 'dark' ? '#b3ccae' : '#5b6857'}">${z.label}</figcaption></figure>`;
+  }).join('')}</div>`;
+}
 
 function row(e: Exercise, art: ArtData | undefined): string {
   const head = `<div class="meta"><h2>${esc(e.name)}</h2>
@@ -53,6 +72,7 @@ function row(e: Exercise, art: ArtData | undefined): string {
     <div class="keys">${keys}</div>
     <figure class="motion">${svg(onion, SIZE)}<figcaption>Motion (half a loop)</figcaption></figure>
     <figure class="live">${svg(frames[0]!, SIZE, 'anim')}<figcaption>Live · ${loopSeconds(art)} s</figcaption><script type="application/json">${JSON.stringify({ t: loopSeconds(art), f: frames })}</script></figure>
+    ${APP ? appSizes(art) : ''}
   </section>`;
 }
 
@@ -65,7 +85,7 @@ function sheet(title: string, list: Exercise[]): string {
   .row{width:max-content;display:grid;grid-template-columns:300px max-content max-content max-content;gap:12px;align-items:start;background:#fff;border:1px solid #dde7d8;border-radius:14px;padding:14px;margin:12px 0}
   .row.missing{grid-template-columns:1fr} .meta p{margin:2px 0} .keys{display:flex;gap:8px}
   figure{margin:0;text-align:center;background:#f1f6ee;border-radius:10px;padding:4px} figcaption{font-size:11px;color:#5b6857}
-  svg.still{outline:2px solid #a3bd96;border-radius:8px} .muted{color:#5b6857} .small{font-size:12px} .warn{color:#9a5b12} .ok{color:#44603b}
+  svg.still{outline:2px solid #a3bd96;border-radius:8px} .sizes{grid-column:2/-1;display:flex;gap:10px;align-items:end} .sizes figure{padding:8px;border-radius:10px} .sizes figure svg{display:block;margin:0 auto} .muted{color:#5b6857} .small{font-size:12px} .warn{color:#9a5b12} .ok{color:#44603b}
   </style></head><body><h1>${esc(title)}</h1><p class="muted">${drawn} of ${list.length} drawn · generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · keyframe with a green outline = the still (reduced motion)</p>
   ${list.map((e) => row(e, ART.get(e.id))).join('')}
   <script>for(const fig of document.querySelectorAll('figure.live')){const d=JSON.parse(fig.querySelector('script').textContent);const s=fig.querySelector('svg');let i=0;setInterval(()=>{i=(i+1)%d.f.length;s.innerHTML=d.f[i];},d.t*1000/d.f.length);}</script>
@@ -100,7 +120,7 @@ async function main() {
   if (!flag('--no-png')) {
     const { chromium } = await import('@playwright/test');
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5 });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
     for (const f of [...written]) {
       await page.goto('file://' + f);
       await page.screenshot({ path: f.replace(/\.html$/, '.png'), fullPage: true });

@@ -47,6 +47,8 @@ export const HEAD_R = 6.5;
 export const HAND_R = 3;
 /** The small light dot that marks a near-side joint (shoulder, elbow, hip, knee). */
 export const JOINT_DOT_R = 1.15;
+/** Below this size (CSS px) pictures drop the joint dots: at 40 px they'd be sub-pixel specks. */
+export const SMALL_PX = 60;
 
 /** How far each joint's outline reaches from its centre: used for floor contact and the grid check. */
 export const JOINT_R: Record<string, number> = {
@@ -81,6 +83,29 @@ export const PAINT = {
   halo: 'var(--art-halo)',
 } as const;
 export type Paint = keyof typeof PAINT;
+
+/** The timer's dark work field (and the class TV): the same picture drawn light. Mirrors src/styles.css. */
+export const PAINT_DARK: Record<Paint, string> = {
+  near: '#f4f7f1',
+  far: '#a3bd96',
+  iron: '#d5e3d0',
+  floor: 'rgba(255,255,255,0.22)',
+  prop: 'rgba(255,255,255,0.16)',
+  mat: 'rgba(255,255,255,0.1)',
+  halo: '#1f2b1d',
+};
+/** The timer's pale rest field: light colours, with the halo matching that field. */
+export const REST_FIELD = '#d9e6d3';
+
+/** Every size the app draws a picture at (CSS px), for review sheets (`--sizes app`). */
+export const APP_SIZES = [
+  { label: 'List · 40', size: 40, crop: 'still', field: 'light' },
+  { label: 'See the moves · 72', size: 72, crop: 'motion', field: 'light' },
+  { label: 'Move sheet · 150', size: 150, crop: false, field: 'light' },
+  { label: 'Timer rest · phone', size: 146, crop: false, field: 'rest' },
+  { label: 'Timer work · phone', size: 146, crop: false, field: 'dark' },
+  { label: 'TV', size: 320, crop: false, field: 'dark' },
+] as const;
 
 /** The default colour values (the light background used in Studio, See the moves and review sheets). */
 export const PAINT_LIGHT: Record<Paint, string> = {

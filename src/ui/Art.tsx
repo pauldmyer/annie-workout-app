@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
 import { ART, hasArt } from '../../shared/art-registry';
 import { motionBox, shapesFor, type Shape } from '../../shared/art-shapes';
-import { GRID, MOTION, PAINT } from '../../shared/art-style';
+import { GRID, MOTION, PAINT, SMALL_PX } from '../../shared/art-style';
 import type { Exercise, Group } from '../../shared/types';
 
 // Exercise pictures. Each is a data file (shared/art/<exercise-id>.json) of 1–4 keyframes, drawn by
@@ -51,10 +51,12 @@ export function PoseArt({ id, frame = 'still', size = 120, title, crop }: { id: 
   const art = ART.get(id);
   if (!art) return null;
   const i = frame === 'still' ? art.still : Math.min(frame, art.keys.length - 1);
-  return <Frame shapes={shapesFor(art, keyPose(art, i))} size={size} title={title} box={crop ? cropOf(art) : undefined} />;
+  const pose = keyPose(art, i);
+  // A still thumbnail crops to its own pose, so the figure fills the tile.
+  return <Frame shapes={shapesFor(art, pose, size < SMALL_PX)} size={size} title={title} box={crop ? motionBox(art, [pose], pose) : undefined} />;
 }
 
-/** Thumbnails crop to the move's own extent of motion (sampled once per picture). */
+/** Moving thumbnails crop to the move's whole extent of motion (sampled once), so they never jump. */
 const cropOf = (art: NonNullable<ReturnType<typeof ART.get>>) => motionBox(art, Array.from({ length: 24 }, (_, i) => poseAt(art, i / 24)));
 
 // ── Reduced motion ──
@@ -137,7 +139,7 @@ export function PoseLoop({ id, size = 120, budget = false, crop = false }: { id:
   const pose = moving ? poseAt(art, now / 1000 / loopSeconds(art)) : keyPose(art, art.still);
   return (
     <span ref={box} className="pose-loop" data-moving={moving || undefined} style={{ width: size, height: crop ? size : (size * GRID.h) / GRID.w }}>
-      <Frame shapes={shapesFor(art, pose)} size={size} box={crop ? cropOf(art) : undefined} />
+      <Frame shapes={shapesFor(art, pose, size < SMALL_PX)} size={size} box={crop ? cropOf(art) : undefined} />
     </span>
   );
 }
