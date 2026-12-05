@@ -13,6 +13,7 @@ export type ArtGear = z.infer<typeof S.ArtGear>;
 export type ArtProp = z.infer<typeof S.ArtProp>;
 export type ArtJoint = z.infer<typeof S.ArtJoint>;
 export type ArtData = z.infer<typeof S.ArtData>;
+export type ArtReview = z.infer<typeof S.ArtReview>;
 export type SectionKind = z.infer<typeof S.SectionKind>;
 export type Exercise = z.infer<typeof S.Exercise>;
 export type MoveRef = z.infer<typeof S.MoveRef>;

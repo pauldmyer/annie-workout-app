@@ -284,3 +284,18 @@ describe('Picture reviews reach clients only as a status, for their own workouts
     expect((await w.jordan.agent.get(`/api/publications/${w.mayaPub.id}`)).status).toBe(404);
   });
 });
+
+describe('Block-item picture reviews (Run, Farmer Carry)', () => {
+  test('only Annie can read or write them; clients get the status, never the note', async () => {
+    const review = { status: 'change', note: 'Run taller', at: '2026-12-04T00:00:00.000Z', v: 'abc' };
+    expect((await w.jordan.agent.put('/api/art-reviews/block-run', review)).status).toBe(403);
+    expect((await w.jordan.agent.get('/api/art-reviews')).status).toBe(403);
+    expect((await w.annie.put('/api/art-reviews/goblet-squat', review)).status).toBe(400); // exercise pictures keep theirs on the exercise
+    expect((await w.annie.put('/api/art-reviews/block-run', review)).status).toBe(200);
+    expect((await w.annie.get('/api/art-reviews')).body).toEqual({ 'block-run': review });
+    const t = await w.jordan.agent.get('/api/today');
+    expect(t.body.artReviews['block-run']).toEqual({ status: 'change', v: 'abc' });
+    expect(JSON.stringify(t.body)).not.toContain('Run taller');
+    expect((await w.annie.get('/api/export')).body.artReviews).toEqual({ 'block-run': review });
+  });
+});

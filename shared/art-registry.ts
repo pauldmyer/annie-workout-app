@@ -25,4 +25,10 @@ export function artVersion(a: Art): string {
   for (let i = 0; i < look.length; i++) { h ^= look.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(36);
 }
+/** Block items (Run, Farmer Carry, Plank…) show a picture by their name, case-insensitively. */
+const byBlockItem = new Map([...ART.values()].flatMap((a) => (a.blockItems ?? []).map((n) => [n.trim().toLowerCase(), a.exerciseId] as const)));
+export const blockArtId = (itemName?: string) => (itemName ? byBlockItem.get(itemName.trim().toLowerCase()) : undefined);
+/** Pictures that belong to a block item rather than an exercise (block-run.json…). */
+export const isBlockArt = (id: string) => id.startsWith('block-');
+
 export const versionOf = (exerciseId: string) => { const a = ART.get(exerciseId); return a ? artVersion(a) : undefined; };

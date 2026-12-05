@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { Audience, Client, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
+import type { ArtReview, Audience, Client, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
 import { artStatus, clientSeesArt, reviewViewsFor, type ArtReviewView } from '../shared/art-review';
 import { hasArt, versionOf } from '../shared/art-registry';
 import { dayLabel, localDate } from '../shared/dates';
@@ -39,9 +39,11 @@ export interface State {
   notice: string | null;
   /** Clients: Annie's picture reviews for the moves in their workouts (from /api/today). */
   artReviews: Record<string, ArtReviewView>;
+  /** Trainer: her reviews of block-item pictures (Run, Farmer Carry), keyed by picture id. */
+  blockReviews: Record<string, ArtReview>;
 }
 
-const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {} };
+const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {} };
 
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
@@ -76,14 +78,15 @@ whenSignedOut(() => { if (state.status === 'ready') commit({ ...EMPTY, status: '
 async function load(me: Me) {
   const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId, name: me.name };
   if (me.role === 'trainer') {
-    const [bank, workouts, publications, clients] = await Promise.all([
+    const [bank, workouts, publications, clients, blockReviews] = await Promise.all([
       api<Exercise[]>('GET', '/api/exercises'),
       api<Workout[]>('GET', '/api/workouts'),
       api<Publication[]>('GET', '/api/publications'),
       api<Client[]>('GET', '/api/clients'),
+      api<Record<string, ArtReview>>('GET', '/api/art-reviews'),
     ]);
     for (const w of workouts) serverRev.set(w.id, w.revision);
-    commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients });
+    commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients, blockReviews });
   } else {
     const t = await api<{ class: PublicPublication[]; mine: PublicPublication[]; artReviews?: Record<string, ArtReviewView> }>('GET', `/api/today?date=${localDate()}`);
     commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine], artReviews: t.artReviews ?? {} });
@@ -136,9 +139,10 @@ export async function resetDemo() {
 export function useClientArt(pub?: Pub): (exerciseId?: string) => boolean {
   const bank = useStore((s) => s.bank);
   const fromToday = useStore((s) => s.artReviews);
+  const blockReviews = useStore((s) => s.blockReviews);
   return (id) => {
     if (!hasArt(id)) return false;
-    const review = pub?.artReviews?.[id] ?? fromToday[id] ?? reviewViewsFor(bank, [id])[id];
+    const review = pub?.artReviews?.[id] ?? fromToday[id] ?? blockReviews[id] ?? reviewViewsFor(bank, [id])[id];
     return clientSeesArt(artStatus(review, versionOf(id)));
   };
 }
@@ -302,6 +306,12 @@ export function saveExercise(e: Exercise) {
   requireTrainer();
   mutate((d) => { const i = d.bank.findIndex((x) => x.id === e.id); if (i >= 0) d.bank[i] = e; else d.bank.push(e); });
   api('PUT', `/api/exercises/${encodeURIComponent(e.id)}`, e).catch((err) => { notify(err); void reload(); });
+}
+/** Annie's review of a block-item picture (Run, Farmer Carry). Exercise pictures save with the exercise. */
+export function saveArtReview(artId: string, review: ArtReview) {
+  requireTrainer();
+  mutate((d) => { d.blockReviews[artId] = review; });
+  api('PUT', `/api/art-reviews/${encodeURIComponent(artId)}`, review).catch((err) => { notify(err); void reload(); });
 }
 /** Adds them to the roster and sends the invite email (printed to the terminal in development). */
 export async function inviteClient(name: string, email: string): Promise<Client> {

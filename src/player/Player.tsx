@@ -5,6 +5,7 @@ import { useClientArt, usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
 import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
+import { blockArtId } from '../../shared/art-registry';
 import { PoseLoop } from '../ui/Art';
 import type { CountdownSeconds } from '../timer/engine';
 import { Sheet } from '../ui/Sheet';
@@ -52,7 +53,12 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   const clock = lead ? String(Math.max(1, Math.min(LEAD_IN.countSeconds, Math.ceil(v.left / 1000)))) : fmt(Math.ceil(v.left / 1000));
   // A move's animation shows only if it has a picture, it's switched on for that move (frozen in the
   // snapshot), and Annie hasn't asked for a change to it (useClientArt: the TV is seen by clients too).
-  const artOf = (s?: RunStep) => (s && s.kind === 'work' && !s.lead && s.showArt !== false && clientArt(s.exerciseId) ? s.exerciseId : undefined);
+  // Block items (Run, Farmer Carry, Plank) show the picture named for them (shared/art-registry.ts → blockArtId).
+  const artOf = (s?: RunStep) => {
+    if (!s || s.kind !== 'work' || s.lead || s.showArt === false) return undefined;
+    const id = s.exerciseId ?? blockArtId(s.name);
+    return clientArt(id) ? id : undefined;
+  };
   const anyArt = useMemo(() => steps.some((s) => artOf(s)), [steps]); // reserve the space for the whole workout: no layout shift
   const artId = lead ? artOf(nextWork) : resting ? (TIMER_DEFAULTS.artDuringRest ? artOf(nextWork) : undefined) : artOf(cur ?? undefined);
   const [online, setOnline] = useState(navigator.onLine);

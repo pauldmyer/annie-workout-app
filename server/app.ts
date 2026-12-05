@@ -1,9 +1,9 @@
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z, ZodError } from 'zod';
-import { reviewViewsFor } from '../shared/art-review';
+import { reviewViewsFor, type ArtReviewView } from '../shared/art-review';
 import { addDays, localDate } from '../shared/dates';
-import { Audience, Exercise, Id, IsoDate, Workout } from '../shared/schema';
+import { ArtReview, Audience, Exercise, Id, IsoDate, Workout } from '../shared/schema';
 import type { Client, Invite as InviteDoc, Publication, PublicPublication } from '../shared/types';
 import { hashToken, hmacCode, newCode, newId, newToken, normalizeEmail, sameHash, SESSION_COOKIE } from './auth';
 import type { Config } from './config';
@@ -266,7 +266,10 @@ export function createApp(deps: Deps) {
   /** Annie's picture reviews for the moves in these publications only (shared/art-review.ts decides what shows). */
   async function artReviewsFor(pubs: Publication[]) {
     const ids = pubs.flatMap((p) => p.snapshot.sections.flatMap((s) => s.moves.map((m) => m.exerciseId)));
-    return ids.length ? reviewViewsFor(await repo.listExercises(), ids) : {};
+    const out: Record<string, ArtReviewView> = ids.length ? reviewViewsFor(await repo.listExercises(), ids) : {};
+    // Block-item pictures (Run, Farmer Carry) aren't exercises; their status is shared with everyone.
+    if (pubs.length) for (const [id, r] of Object.entries(await repo.listArtReviews())) out[id] = { status: r.status, v: r.v };
+    return out;
   }
   app.get('/today', signedIn, async (c) => {
     const u = me(c);
@@ -346,6 +349,16 @@ export function createApp(deps: Deps) {
     if (e.id !== c.req.param('id')) return err(c, 400, 'Id mismatch');
     await repo.putExercise(e);
     return c.json(e);
+  });
+
+  /** Annie's reviews of block-item pictures (exercise pictures keep theirs on the exercise). */
+  app.get('/art-reviews', trainerOnly, async (c) => c.json(await repo.listArtReviews()));
+  app.put('/art-reviews/:artId', trainerOnly, async (c) => {
+    const artId = c.req.param('artId');
+    if (!/^block-[a-z0-9-]{1,58}$/.test(artId)) return err(c, 400, 'Only block-item pictures are reviewed here.');
+    const r = ArtReview.parse(await c.req.json());
+    await repo.putArtReview(artId, r);
+    return c.json(r);
   });
 
   const clientView = (u: User): Client => ({
@@ -497,6 +510,7 @@ export function createApp(deps: Deps) {
       format: 1,
       exportedAt: now().toISOString(),
       exercises: await repo.listExercises(),
+      artReviews: await repo.listArtReviews(),
       workouts: await repo.listWorkouts(),
       publications: await repo.listPublications(keys.publications()),
       clients: (await roster()).map(clientView),

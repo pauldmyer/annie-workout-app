@@ -116,7 +116,10 @@ const EQUIP: Record<string, (a: ArtData) => boolean> = {
 export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' | 'equipmentEither'>[]): string[] {
   const out: string[] = [];
   const e = bank.find((x) => x.id === art.exerciseId);
-  if (!e) out.push(`No exercise "${art.exerciseId}" in Annie's bank.`);
+  if (art.exerciseId.startsWith('block-')) {
+    // A block item's picture (Run, Farmer Carry): no bank entry; it must name its items.
+    if (!art.blockItems?.length) out.push('A block- picture must list the block items it shows (blockItems).');
+  } else if (!e) out.push(`No exercise "${art.exerciseId}" in Annie's bank.`);
   else {
     const shown = e.equipment.filter((q) => EQUIP[q]?.(art));
     if (e.equipmentEither) { if (!shown.length) out.push(`Annie lists ${e.equipment.join(' / ')}; the picture shows none of them.`); }

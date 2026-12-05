@@ -94,8 +94,23 @@ export const ArtData = z.object({
   reviewNotes: z.string().optional(),
   /** Where the body positions were checked (ACE, NASM, ACSM, ExRx…). */
   references: z.array(z.string().max(120)).max(6).optional(),
-}).refine((a) => a.still < a.keys.length, 'still must be a keyframe index');
+  /**
+   * Timer block items (between sets, closing) that show this picture, matched by the item's name,
+   * e.g. ["Run"]. A picture just for a block item has an id starting "block-" (block-run.json).
+   */
+  blockItems: z.array(z.string().min(1).max(60)).max(6).optional(),
+}).refine((a) => a.still < a.keys.length, 'still must be a keyframe index')
+  .refine((a) => !a.exerciseId.startsWith('block-') || !!a.blockItems?.length, 'A block- picture must name its blockItems');
 export type ArtDataIn = z.input<typeof ArtData>;
+/** Annie's review of one picture. Stored on its exercise, or on its own for block-item pictures. */
+export const ArtReview = z.object({
+  /** pending = not decided (a note may still be saved); mine = "That's my version"; change = "Needs a change". */
+  status: z.enum(['pending', 'mine', 'change']),
+  note: text(300).optional(),
+  at: IsoDateTime,
+  /** The picture version this review is about (shared/art-registry.ts → artVersion). A redraw makes it pending again. */
+  v: z.string().max(40).optional(),
+});
 export const SectionKind = z.enum(['circuit', 'straight', 'once']);
 export const TemplateId = z.enum(['4x2', '3x3', 'friday', 'blank']);
 
@@ -144,14 +159,7 @@ export const Exercise = z.object({
     uploadedAt: IsoDateTime,
   }).optional(),
   /** Annie's review of this move's picture (shared/art/<id>.json), if it has one. */
-  artReview: z.object({
-    /** pending = not decided (a note may still be saved); mine = "That's my version"; change = "Needs a change". */
-    status: z.enum(['pending', 'mine', 'change']),
-    note: text(300).optional(),
-    at: IsoDateTime,
-    /** The picture version this review is about (shared/art-registry.ts → artVersion). A redraw makes it pending again. */
-    v: z.string().max(40).optional(),
-  }).optional(),
+  artReview: ArtReview.optional(),
 });
 
 export const MoveRef = z.object({

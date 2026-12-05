@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { BANK } from './bank';
 import { checkArt } from './art-check';
 import { dist, keyPose, poseAt, segmentAt } from './art-pose';
-import { ART, artVersion, parseArt } from './art-registry';
+import { ART, artVersion, blockArtId, parseArt } from './art-registry';
 import { artStatus, clientSeesArt, reviewIsStale, reviewViewsFor } from './art-review';
 import { shapesFor, svgFor } from './art-shapes';
 import { BONES } from './art-style';
@@ -46,6 +46,23 @@ describe('picture files', () => {
     const art = load(f);
     expect(svgFor(art, keyPose(art, art.still))).toMatch(/^<svg/);
     expect(shapesFor(art, poseAt(art, 0.37)).length).toBeGreaterThan(10);
+  });
+});
+
+describe('block items (timer pictures that aren’t exercises)', () => {
+  test('each block-item name shows exactly one picture', () => {
+    const names = [...ART.values()].flatMap((a) => (a.blockItems ?? []).map((n) => n.toLowerCase()));
+    expect(new Set(names).size).toBe(names.length);
+  });
+  test('a block- picture must name its items', () => {
+    const good = ART.get('goblet-squat')!;
+    expect(() => parseArt({ ...good, exerciseId: 'block-run' })).toThrow(/blockItems/);
+    expect(checkArt({ ...good, exerciseId: 'block-run', blockItems: ['Run'] }, BANK).join('\n')).not.toMatch(/No exercise/);
+  });
+  test('names match case-insensitively; Cardio and stretches have none', () => {
+    expect(blockArtId('Cardio')).toBeUndefined();
+    expect(blockArtId('Stretch 1')).toBeUndefined();
+    expect(blockArtId(undefined)).toBeUndefined();
   });
 });
 

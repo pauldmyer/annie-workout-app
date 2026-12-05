@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import { Exercise, Workout } from '../../shared/schema';
-import type { Exercise as ExerciseT, Publication, Workout as WorkoutT } from '../../shared/types';
+import { ArtReview, Exercise, Workout } from '../../shared/schema';
+import type { ArtReview as ArtReviewT, Exercise as ExerciseT, Publication, Workout as WorkoutT } from '../../shared/types';
 import { PublicationDoc, PublishedMeta, User } from '../records';
 import { keys } from './keys';
 import type { RedisLike, SetOptions } from './redis';
@@ -67,6 +67,18 @@ export class Repo {
     Exercise.parse(e);
     await this.put(keys.exercise(e.id), e);
     await this.redis.sadd(keys.exercises(), [e.id]);
+  }
+
+  /** Reviews of block-item pictures (Run, Farmer Carry), keyed by picture id. Exercise pictures keep theirs on the exercise. */
+  async listArtReviews(): Promise<Record<string, ArtReviewT>> {
+    const ids = await this.redis.smembers(keys.artReviews());
+    const docs = await this.docs(ArtReview, ids.map(keys.artReview));
+    return Object.fromEntries(ids.filter((_, i) => docs[i]).map((id, i) => [id, docs[i]!]));
+  }
+  async putArtReview(artId: string, r: ArtReviewT) {
+    ArtReview.parse(r);
+    await this.put(keys.artReview(artId), r);
+    await this.redis.sadd(keys.artReviews(), [artId]);
   }
 
   // ── Drafts ──

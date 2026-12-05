@@ -21,6 +21,9 @@ export const keys = {
   // Annie's bank
   exercise: (id: string) => k('exercise', id),
   exercises: () => k('exercises'),
+  /** Annie's review of a picture that has no exercise of its own (block items: block-run…). */
+  artReview: (artId: string) => k('art-review', artId),
+  artReviews: () => k('art-reviews'),
 
   // Drafts
   workout: (id: string) => k('workout', id),
