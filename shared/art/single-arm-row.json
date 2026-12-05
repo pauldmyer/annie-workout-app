@@ -1,0 +1,55 @@
+{
+  "exerciseId": "single-arm-row",
+  "label": "Single-Arm Row",
+  "note": "Staggered stance, hinged forward with the free hand braced on the front knee; row the dumbbell to the hip with the dark arm.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arm long",
+      "sh": [76.66, 57.43],
+      "hip": [54, 68],
+      "el": [76.66, 71.43],
+      "ha": [76.66, 84.43],
+      "kn": [54.54, 89.99],
+      "ft": [38, 104.5],
+      "el2": [65.75, 66.21],
+      "ha2": [70, 78.5],
+      "kn2": [70.26, 82.82],
+      "ft2": [74, 104.5]
+    },
+    {
+      "label": "Row",
+      "sh": [76.66, 57.43],
+      "hip": [54, 68],
+      "el": [62.71, 58.65],
+      "ha": [62.26, 71.65],
+      "kn": [54.54, 89.99],
+      "ft": [38, 104.5],
+      "el2": [65.75, 66.21],
+      "ha2": [70, 78.5],
+      "kn2": [70.26, 82.82],
+      "ft2": [74, 104.5]
+    }
+  ],
+  "reviewNotes": "Switch at 22 seconds: the rowing arm is the dark one; the other hand braces on the front knee.",
+  "references": [
+    "Standard dumbbell row form (ACE Exercise Library: Bent-over Row; ExRx: Dumbbell Bent-over Row)",
+    "ACE Exercise Library: Single-arm Row"
+  ]
+}

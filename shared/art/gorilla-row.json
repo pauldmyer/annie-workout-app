@@ -1,0 +1,70 @@
+{
+  "exerciseId": "gorilla-row",
+  "label": "Gorilla Row",
+  "note": "Wide stance, deep hinge over two dumbbells on the floor; row one to the hip while the other hand stays down on its dumbbell, then switch.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 0,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Dark arm rows",
+      "sh": [70.33, 77.66],
+      "hip": [46.84, 69.11],
+      "el": [60.43, 67.76],
+      "ha": [59.3, 80.71],
+      "kn": [63.69, 83.25],
+      "ft": [58, 104.5],
+      "el2": [66.04, 90.98],
+      "ha2": [67.5, 103.9],
+      "contacts": [
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "ha2"
+      ]
+    },
+    {
+      "label": "Other arm rows",
+      "sh": [70.33, 77.66],
+      "hip": [46.84, 69.11],
+      "el": [68.14, 91.49],
+      "ha": [72, 103.9],
+      "kn": [63.69, 83.25],
+      "ft": [58, 104.5],
+      "el2": [60.43, 67.76],
+      "ha2": [59.3, 80.71],
+      "contacts": [
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "ha"
+      ]
+    }
+  ],
+  "reviewNotes": "Both arms show: one rows while the other stays planted on its dumbbell, then they swap. The wide stance can’t show from the side.",
+  "references": [
+    "Standard dumbbell row form (ACE Exercise Library: Bent-over Row; ExRx: Dumbbell Bent-over Row)",
+    "Gorilla row (a kettlebell/dumbbell row from a deep hinge, as widely taught)"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "exerciseId": "kettlebell-high-pull",
+  "label": "Kettlebell High Pull",
+  "note": "Hinge with the bell between the legs, then drive the hips through to stand and pull the bell up to the chest, elbows leading high and wide.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.8,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "kettlebell",
+      "at": "ha",
+      "angle": [10, 0]
+    }
+  ],
+  "caption": "elbows high, wide",
+  "keys": [
+    {
+      "label": "Hinge",
+      "sh": [67.58, 55.3],
+      "hip": [44.92, 65.86],
+      "el": [65.15, 69.08],
+      "ha": [62.89, 81.89],
+      "kn": [59.06, 82.71],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Pull",
+      "sh": [56, 35.51],
+      "hip": [56, 60.51],
+      "el": [49.11, 34.29],
+      "ha": [53.55, 46.51],
+      "kn": [56.38, 82.5],
+      "ft": [56, 104.5],
+      "scale": {
+        "upperArm": 0.5,
+        "upperArm2": 0.5
+      }
+    }
+  ],
+  "reviewNotes": "Annie’s category for this is a guess (open question A1). The elbows go out wide, toward the viewer, so the upper arms are drawn short at the top and a caption says it.",
+  "references": [
+    "ACE Exercise Library: Kettlebell High Pull"
+  ]
+}

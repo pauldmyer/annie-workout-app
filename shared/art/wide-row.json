@@ -1,0 +1,57 @@
+{
+  "exerciseId": "wide-row",
+  "label": "Wide Row (pull to the chest)",
+  "note": "The row hinge, palms facing back; elbows flare out wide and pull high toward the ribs, squeeze.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "caption": "elbows wide",
+  "keys": [
+    {
+      "label": "Arms long",
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [62.46, 60.38],
+      "ha": [62.46, 73.38],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Pull high",
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [54.1, 45.65],
+      "ha": [52.96, 58.6],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5],
+      "scale": {
+        "upperArm": 0.6,
+        "upperArm2": 0.6
+      }
+    }
+  ],
+  "reviewNotes": "The elbows go out to the sides, toward the viewer, so the upper arms are drawn short at the top and a caption says \"elbows wide\". Overhand grip, so the dumbbells are end-on.",
+  "references": [
+    "Standard dumbbell row form (ACE Exercise Library: Bent-over Row; ExRx: Dumbbell Bent-over Row)",
+    "ExRx: Dumbbell Wide-grip Row"
+  ]
+}

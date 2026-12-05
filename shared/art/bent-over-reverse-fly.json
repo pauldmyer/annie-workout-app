@@ -1,0 +1,59 @@
+{
+  "exerciseId": "bent-over-reverse-fly",
+  "label": "Bent-Over Reverse Fly",
+  "note": "The row hinge, soft elbows; lead with the elbows and raise the dumbbells out to the sides to shoulder height, squeeze the shoulder blades.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "caption": "arms out to the sides",
+  "keys": [
+    {
+      "label": "Arms long",
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [61.97, 60.38],
+      "ha": [63.33, 73.31],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Arms out",
+      "sh": [62.46, 46.38],
+      "hip": [44.79, 64.06],
+      "el": [66.75, 42.79],
+      "ha": [69.74, 38.53],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5],
+      "scale": {
+        "upperArm": 0.4,
+        "forearm": 0.4,
+        "upperArm2": 0.4,
+        "forearm2": 0.4
+      }
+    }
+  ],
+  "reviewNotes": "The arms rise out to the sides, toward the viewer, so they’re drawn short at the top and a caption says it.",
+  "references": [
+    "Standard dumbbell row form (ACE Exercise Library: Bent-over Row; ExRx: Dumbbell Bent-over Row)",
+    "ACE Exercise Library: Bent-over Reverse Fly"
+  ]
+}

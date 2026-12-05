@@ -1,0 +1,60 @@
+{
+  "exerciseId": "glute-bridge-straight-arm-pullover",
+  "label": "Glute Bridge Straight-Arm Pullover",
+  "note": "Hold a glute bridge with one dumbbell in both hands over the chest; sweep the straight arms back overhead toward the floor, then back over the chest.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [90, 25]
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Over the chest",
+      "sh": [34, 102.5],
+      "hip": [57.05, 92.81],
+      "el": [34, 88.5],
+      "ha": [34, 75.5],
+      "kn": [77.33, 84.28],
+      "ft": [86, 104.5],
+      "hd": [24.05, 101.51]
+    },
+    {
+      "label": "Overhead",
+      "sh": [34, 102.5],
+      "hip": [57.05, 92.81],
+      "el": [21.31, 96.58],
+      "ha": [9.53, 91.09],
+      "kn": [77.33, 84.28],
+      "ft": [86, 104.5],
+      "hd": [24.05, 101.51]
+    }
+  ],
+  "reviewNotes": "One dumbbell held in both hands; the bridge stays up while the straight arms sweep.",
+  "references": [
+    "ExRx: Dumbbell Pullover",
+    "ACE Exercise Library: Glute Bridge"
+  ]
+}

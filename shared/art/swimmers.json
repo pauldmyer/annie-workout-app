@@ -1,0 +1,59 @@
+{
+  "exerciseId": "swimmers",
+  "label": "Swimmers",
+  "note": "Face down, chest slightly lifted; flutter the opposite arm and leg up and down, alternating, like swimming.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 1.2,
+  "still": 0,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Dark arm, other leg",
+      "sh": [83.86, 99.89],
+      "hip": [59, 102.5],
+      "el": [97.32, 96.03],
+      "ha": [109.82, 92.44],
+      "kn": [37.03, 103.65],
+      "ft": [15.04, 104.42],
+      "el2": [97.79, 101.35],
+      "ha2": [110.72, 102.71],
+      "kn2": [37.27, 99.06],
+      "ft2": [15.61, 95.24],
+      "hd": [93.77, 98.5],
+      "to": [8.06, 104.91],
+      "to2": [8.62, 95.73]
+    },
+    {
+      "label": "Other arm, dark leg",
+      "sh": [83.86, 99.89],
+      "hip": [59, 102.5],
+      "el": [97.79, 101.35],
+      "ha": [110.72, 102.71],
+      "kn": [37.27, 99.06],
+      "ft": [15.61, 95.24],
+      "el2": [97.32, 96.03],
+      "ha2": [109.82, 92.44],
+      "kn2": [37.03, 103.65],
+      "ft2": [15.04, 104.42],
+      "hd": [93.77, 98.5],
+      "to": [8.62, 95.73],
+      "to2": [8.06, 104.91]
+    }
+  ],
+  "reviewNotes": "Alternating, quick: the dark arm rises with the other leg, then they swap.",
+  "references": [
+    "Standard prone back-extension form (ACE Exercise Library: Prone Cobra / Superman)",
+    "ACE Exercise Library: Swimmers"
+  ]
+}

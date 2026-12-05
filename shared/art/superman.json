@@ -1,0 +1,58 @@
+{
+  "exerciseId": "superman",
+  "label": "Superman",
+  "note": "Face down, arms long in front; lift the arms, chest and legs off the mat together, squeeze, and lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [84, 102.5],
+      "hip": [59, 102.5],
+      "el": [97.97, 103.48],
+      "ha": [110.93, 104.38],
+      "kn": [37.05, 104],
+      "ft": [15.06, 104.5],
+      "hd": [93.95, 101.51],
+      "to": [8.07, 104.98],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ha",
+        "kn",
+        "to",
+        "kn2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Lift",
+      "sh": [83.15, 96.03],
+      "hip": [59, 102.5],
+      "el": [96.13, 90.79],
+      "ha": [108.18, 85.92],
+      "kn": [37.56, 97.55],
+      "ft": [16.42, 91.49],
+      "hd": [92.71, 93.11],
+      "to": [9.43, 91.98]
+    }
+  ],
+  "reviewNotes": "Face down with the head to the right. A small lift, easy on the neck as her cue says.",
+  "references": [
+    "Standard prone back-extension form (ACE Exercise Library: Prone Cobra / Superman)"
+  ]
+}

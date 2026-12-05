@@ -1,0 +1,54 @@
+{
+  "exerciseId": "lunge-stance-single-arm-row",
+  "label": "Lunge-Stance Single-Arm Row",
+  "note": "Lunge stance, front knee bent, hinged forward with a flat back; row the dumbbell with the dark arm, free hand on the hip, and don’t let the body twist.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arm long",
+      "sh": [71.15, 53.93],
+      "hip": [52, 70],
+      "el": [71.15, 67.93],
+      "ha": [71.15, 80.93],
+      "kn": [52.1, 92],
+      "ft": [34, 104.5],
+      "el2": [57.18, 53.05],
+      "ha2": [56, 66],
+      "kn2": [70.04, 82.59],
+      "ft2": [72, 104.5]
+    },
+    {
+      "label": "Row",
+      "sh": [71.15, 53.93],
+      "hip": [52, 70],
+      "el": [57.63, 57.55],
+      "ha": [56.5, 70.5],
+      "kn": [52.1, 92],
+      "ft": [34, 104.5],
+      "el2": [57.18, 53.05],
+      "ha2": [56, 66],
+      "kn2": [70.04, 82.59],
+      "ft2": [72, 104.5]
+    }
+  ],
+  "reviewNotes": "Switch at 22 seconds. Unlike the Single-Arm Row, there’s no knee brace: the free hand rests on the hip.",
+  "references": [
+    "Standard dumbbell row form (ACE Exercise Library: Bent-over Row; ExRx: Dumbbell Bent-over Row)"
+  ]
+}

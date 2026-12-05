@@ -1,0 +1,62 @@
+{
+  "exerciseId": "prone-cobra",
+  "label": "Prone Cobra",
+  "note": "Face down; lift the chest off the mat and sweep the arms back beside the body, palms down, squeezing the shoulder blades together.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "hip",
+    "kn",
+    "to",
+    "kn2",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [84, 102.5],
+      "hip": [59, 102.5],
+      "el": [70.37, 99.3],
+      "ha": [58.5, 104.6],
+      "kn": [37.05, 104],
+      "ft": [15.06, 104.5],
+      "hd": [93.95, 101.51],
+      "to": [8.07, 104.98],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ha",
+        "kn",
+        "to",
+        "kn2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Lift",
+      "sh": [82.18, 93.13],
+      "hip": [59, 102.5],
+      "el": [69.02, 97.92],
+      "ha": [57.15, 103.21],
+      "kn": [37.05, 104],
+      "ft": [15.06, 104.5],
+      "hd": [91.32, 89.07],
+      "to": [8.07, 104.98]
+    }
+  ],
+  "reviewNotes": "Face down with the head to the right. The chest lifts a little; the neck stays long.",
+  "references": [
+    "Standard prone back-extension form (ACE Exercise Library: Prone Cobra / Superman)"
+  ]
+}
