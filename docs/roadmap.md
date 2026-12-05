@@ -4,7 +4,7 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
 
 ## 1. A better exercise picture style
 
-**Status (Dec 2026): style and renderer built** (`docs/art-style.md`): keyframes with smooth motion, side and front views, the equipment set, automated checks, review sheets (`npm run art:review`), and the first six redrawn. Next: the skill (item 2), then every remaining exercise.
+**Status (Dec 5 2026): built.** The style guide (`docs/art-style.md`), the renderer and checks, review sheets (`npm run art:review -- --all --sizes app`), and pictures for 121 of Annie's 122 exercises plus the Run and Farmer Carry timer items, all pending Annie's review. Windshield Wipers has none yet (it needs a top-down view).
 
 - **When:** after Annie's spreadsheet import (done) has been reviewed by Annie, so we draw only her real exercises.
 - **What:** improve the start → end figures:
@@ -15,6 +15,8 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
 - **Then:** about 115 exercises still have no picture (Studio → Exercises → Pictures). Draw them only once the style is final, so nothing is drawn twice.
 
 ## 2. A Claude skill for pictures: `.claude/skills/exercise-pictures/SKILL.md`
+
+**Status (Dec 5 2026): built** and used for every batch; MAINTAINING.md recipe 2 points to it.
 
 - **When:** after item 1, once the style is final.
 - **What it does, for each new exercise, in exactly the house style:**

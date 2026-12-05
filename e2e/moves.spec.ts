@@ -26,8 +26,6 @@ test('See the moves: looping animation, and YouTube plays inline', async ({ page
   const goblet = page.locator('.detail-moves li').filter({ hasText: 'Goblet Squat' }).first();
   await expect(goblet.getByTestId('move-art').locator('.pose-loop')).toHaveCount(1); // the moving picture
   await expect(goblet.locator('.pose-loop[data-moving]')).toHaveCount(1); // on screen, so it animates
-  const curtsy = page.locator('.detail-moves li').filter({ hasText: 'Wide Curl' }).first();
-  await expect(curtsy.getByTestId('move-art')).toHaveCount(0); // no picture yet: monogram
   await goblet.getByTestId('watch-how').click();
   await expect(goblet.getByTestId('yt-embed')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/AbCdEf12345\?/);
   await expect(goblet.getByRole('link', { name: 'Open in YouTube' })).toHaveAttribute('href', 'https://youtu.be/AbCdEf12345');
