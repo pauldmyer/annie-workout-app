@@ -17,7 +17,9 @@
     "test:e2e": "playwright test",
     "check:voice": "node scripts/check-voice.mjs",
     "check": "npm run check:voice && npm run typecheck && npm test && npm run build",
-    "import-bank": "vite-node scripts/import-bank.ts --"
+    "import-bank": "vite-node scripts/import-bank.ts --",
+    "art:review": "vite-node scripts/art/review.ts --",
+    "art:pose": "vite-node scripts/art/pose.ts --"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

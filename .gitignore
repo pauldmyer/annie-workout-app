@@ -12,3 +12,5 @@ playwright-report/
 __pycache__/
 *.pyc
 .local-uploads/
+# Picture review sheets (npm run art:review): rebuilt on demand, never committed.
+art-review/
