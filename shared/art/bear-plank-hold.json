@@ -1,0 +1,42 @@
+{
+  "exerciseId": "bear-plank-hold",
+  "label": "Bear Plank Hold",
+  "note": "Hands under the shoulders, knees under the hips hovering just off the floor, toes tucked, back flat. Hold and breathe.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "ha",
+    "ha2",
+    "to",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Hold",
+      "sh": [79.76, 77.52],
+      "hip": [55, 81],
+      "el": [78.1, 91.42],
+      "ha": [80.5, 104.2],
+      "kn": [55, 103],
+      "ft": [33.09, 101.01],
+      "kn2": [53.08, 102.92],
+      "ft2": [31.17, 101],
+      "to": [38.65, 105.26],
+      "to2": [36.73, 105.25]
+    }
+  ],
+  "reviewNotes": "The knees hover about two centimetres off the mat. A hold: the figure breathes slowly.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Bear Plank"
+  ]
+}

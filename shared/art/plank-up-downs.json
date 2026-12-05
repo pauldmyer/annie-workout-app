@@ -1,0 +1,57 @@
+{
+  "exerciseId": "plank-up-downs",
+  "label": "Plank Up-Downs",
+  "note": "From a forearm plank, press up onto one hand and then the other into a high plank, then lower back down one forearm at a time; alternate the lead arm.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2.4,
+  "still": 1,
+  "contacts": [
+    "to",
+    "to2"
+  ],
+  "straight": [
+    "ha",
+    "ha2"
+  ],
+  "keys": [
+    {
+      "label": "Forearms",
+      "sh": [87.11, 90.75],
+      "hip": [62.3, 93.85],
+      "el": [87.11, 104.75],
+      "ha": [100.11, 104.75],
+      "kn": [40.47, 96.58],
+      "ft": [18.64, 99.3],
+      "to": [19.51, 106.25],
+      "contacts": [
+        "el",
+        "el2",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Hands",
+      "sh": [84, 77.18],
+      "hip": [60.32, 85.19],
+      "el": [82.73, 91.12],
+      "ha": [84.5, 104],
+      "kn": [39.48, 92.25],
+      "ft": [18.64, 99.3],
+      "to": [20.88, 105.93],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to",
+        "to2"
+      ]
+    }
+  ],
+  "reviewNotes": "From the side both arms move together; in the move they go one at a time, alternating the lead arm, as Annie cues.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ExRx: Plank Up-Down"
+  ]
+}

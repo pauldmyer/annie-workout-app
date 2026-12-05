@@ -1,0 +1,36 @@
+{
+  "exerciseId": "boat-pose-hold",
+  "label": "Boat Pose Hold",
+  "note": "Balance on the sit bones in a V, chest tall, straight legs lifted, arms reaching forward parallel to the floor. Hold and breathe.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Hold",
+      "sh": [44.26, 80.43],
+      "hip": [56, 102.5],
+      "el": [58.25, 79.94],
+      "ha": [71.22, 79.03],
+      "kn": [71.56, 86.94],
+      "ft": [87.11, 71.39],
+      "to": [92.06, 66.44]
+    }
+  ],
+  "reviewNotes": "Like the V-Sit, but the arms reach forward level with the floor (the V-Sit’s arms run alongside the legs). A hold: the figure breathes slowly.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Boat Pose"
+  ]
+}

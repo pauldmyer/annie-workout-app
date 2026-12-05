@@ -1,0 +1,60 @@
+{
+  "exerciseId": "sit-up-to-twist",
+  "label": "Sit-Up to Twist",
+  "note": "A full sit-up, then at the top rotate to one side, back to centre, and lower; alternate sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "twist at the top",
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.53, 106.1],
+      "ha": [40, 95.5],
+      "kn": [72.12, 84.84],
+      "ft": [82, 104.5],
+      "hd": [24.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Twist",
+      "sh": [65.47, 78.35],
+      "hip": [59, 102.5],
+      "el": [53.35, 85.35],
+      "ha": [63.3, 93.71],
+      "kn": [72.12, 84.84],
+      "ft": [82, 104.5]
+    }
+  ],
+  "reviewNotes": "The rotation at the top can’t show from the side, so a caption says it; the dark elbow draws back as the body turns.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "Sit-up with rotation (as widely taught)"
+  ]
+}

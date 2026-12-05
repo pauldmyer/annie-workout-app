@@ -1,0 +1,57 @@
+{
+  "exerciseId": "straight-arm-opposite-leg-cross-raise",
+  "label": "Straight-Arm Opposite-Leg Cross Raise",
+  "note": "On the back, arms long overhead and legs long; lift the straight dark arm and the opposite straight leg up to meet over the body, then lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 2.6,
+  "still": 1,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Long",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [20.01, 102.01],
+      "ha": [7.02, 101.56],
+      "kn": [80.97, 101.35],
+      "ft": [102.94, 100.2],
+      "kn2": [80.97, 101.35],
+      "ft2": [102.94, 100.2],
+      "hd": [24.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip"
+      ]
+    },
+    {
+      "label": "Meet",
+      "sh": [35.51, 93.95],
+      "hip": [59, 102.5],
+      "el": [45.91, 84.58],
+      "ha": [55.26, 75.55],
+      "kn": [80.97, 101.35],
+      "ft": [102.94, 100.2],
+      "el2": [21.52, 93.46],
+      "ha2": [8.52, 93.01],
+      "kn2": [63.57, 80.98],
+      "ft2": [68.15, 59.46]
+    }
+  ],
+  "reviewNotes": "Opposite arm and leg: the dark arm meets the far (light) leg. Alternating.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "Crossover crunch (as widely taught)"
+  ]
+}

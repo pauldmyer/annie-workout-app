@@ -1,0 +1,66 @@
+{
+  "exerciseId": "full-sit-up-with-weight",
+  "label": "Full Sit-Up (with weight)",
+  "note": "On the back, knees bent and feet down, a dumbbell held at the chest; sit all the way up, then lower slowly with control.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.53, 106.1],
+      "ha": [40, 95.5],
+      "kn": [72.12, 84.84],
+      "ft": [82, 104.5],
+      "hd": [24.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Up",
+      "sh": [65.47, 78.35],
+      "hip": [59, 102.5],
+      "el": [62.14, 91.95],
+      "ha": [73.7, 86],
+      "kn": [72.12, 84.84],
+      "ft": [82, 104.5]
+    }
+  ],
+  "reviewNotes": "Drawn with the dumbbell held at the chest, as the name says (Annie lists Bodyweight / Dumbbells).",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ExRx: Weighted Sit-up"
+  ]
+}

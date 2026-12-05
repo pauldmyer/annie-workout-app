@@ -1,0 +1,52 @@
+{
+  "exerciseId": "plank-jacks",
+  "label": "Plank Jacks",
+  "note": "Hold a high plank with the hips steady; jump the feet out wide and back together, like a jumping jack.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 0.9,
+  "still": 0,
+  "contacts": [
+    "ha",
+    "ha2"
+  ],
+  "caption": "feet jump wide and in",
+  "keys": [
+    {
+      "label": "Feet in",
+      "sh": [84, 77.18],
+      "hip": [60.32, 85.2],
+      "el": [82.72, 91.12],
+      "ha": [84.5, 104],
+      "kn": [39.48, 92.25],
+      "ft": [18.64, 99.3],
+      "to": [20.89, 105.93],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Hop",
+      "sh": [84, 77.18],
+      "hip": [59.97, 84.07],
+      "el": [82.72, 91.12],
+      "ha": [84.5, 104],
+      "kn": [38.82, 90.13],
+      "ft": [17.67, 96.2],
+      "to": [19.6, 102.93],
+      "contacts": [
+        "ha",
+        "ha2"
+      ]
+    }
+  ],
+  "reviewNotes": "From the side, the feet jumping out wide can’t show, so a caption says it; the picture shows the little hop.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ExRx: Plank Jack"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "exerciseId": "kneeling-wood-chops",
+  "label": "Kneeling Wood Chops",
+  "note": "Tall kneeling, one dumbbell in both hands by one hip; pull it up and across the body to above the opposite shoulder, then back down. Switch sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 2.4,
+  "still": 1,
+  "contacts": [
+    "kn",
+    "kn2",
+    "to",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [80, 40]
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "hip to opposite shoulder",
+  "keys": [
+    {
+      "label": "Low by the hip",
+      "sh": [56, 57],
+      "hip": [56, 82],
+      "el": [58.67, 70.74],
+      "ha": [63, 83],
+      "kn": [56, 104],
+      "ft": [34, 104],
+      "to": [27, 104]
+    },
+    {
+      "label": "High across",
+      "sh": [55.13, 57.02],
+      "hip": [56, 82],
+      "el": [66.11, 48.33],
+      "ha": [74, 38],
+      "kn": [56, 104],
+      "ft": [34, 104],
+      "to": [27, 104]
+    }
+  ],
+  "reviewNotes": "From the side, \"across the body\" can’t show, so a caption says it; the hands sweep from low by the hip to high in front. Annie lists Dumbbells / Kettlebell; drawn with a dumbbell. Switch sides each round.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ExRx: Kneeling Cable / Dumbbell Wood Chop"
+  ]
+}
