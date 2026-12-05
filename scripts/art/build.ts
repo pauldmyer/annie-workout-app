@@ -37,7 +37,13 @@ let failed = 0;
 for (const f of files) {
   const raw = JSON.parse(readFileSync(f, 'utf8')) as Spec | Spec[];
   for (const spec of Array.isArray(raw) ? raw : [raw]) {
-    const art = buildArt(spec);
+    let art: Record<string, unknown>;
+    try { art = buildArt(spec); } catch (e) {
+      // e.g. a reach that's out of arm's length: report it and carry on with the rest of the batch.
+      failed++;
+      console.log(`✗ ${spec.exerciseId}: not written: ${(e as Error).message}`);
+      continue;
+    }
     const path = `${ART_DIR}${spec.exerciseId}.json`;
     writeFileSync(path, formatArt(art));
     const problems = checkArt(parseArt(art), BANK);

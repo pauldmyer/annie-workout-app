@@ -36,6 +36,8 @@ export interface KeySpec {
   reach?: Partial<Record<ReachJoint, { at: Pt; bend?: 1 | -1 }>>;
   pass?: boolean;
   contacts?: string[];
+  /** Front view: bones foreshortened in this keyframe, e.g. { "thigh": 0.8 } (suffix 2 for the other side). */
+  scale?: Partial<Record<'torso' | 'upperArm' | 'forearm' | 'thigh' | 'shin' | 'upperArm2' | 'forearm2' | 'thigh2' | 'shin2', number>>;
 }
 export interface Spec { view?: 'side' | 'front'; facing?: 1 | -1; keys: KeySpec[] }
 
@@ -60,19 +62,20 @@ export function buildKey(k: KeySpec, view: 'side' | 'front' = 'side', facing: 1 
   const need = (v: Deg | undefined, name: string) => { if (v === undefined) throw new Error(`"${k.label}": give ${name} (or a reach)`); return v; };
   let hip: Pt;
   const r = k.root;
+  const L = (bone: 'torso' | 'upperArm' | 'forearm' | 'thigh' | 'shin', two = '') => BONES[bone] * (k.scale?.[(bone + two) as keyof NonNullable<KeySpec['scale']>] ?? 1);
   if (r.joint === 'hip') hip = r.at;
-  else if (r.joint === 'sh') hip = back(r.at, k.torso, BONES.torso);
+  else if (r.joint === 'sh') hip = back(r.at, k.torso, L('torso'));
   else if (r.joint === 'ft' || r.joint === 'ft2') {
     const two = r.joint === 'ft2' ? '2' : '';
-    const kn = back(r.at, need(two ? k.shin2 : k.shin, 'shin' + two), BONES.shin);
-    hip = back(kn, need(two ? k.thigh2 : k.thigh, 'thigh' + two), BONES.thigh);
+    const kn = back(r.at, need(two ? k.shin2 : k.shin, 'shin' + two), L('shin', two));
+    hip = back(kn, need(two ? k.thigh2 : k.thigh, 'thigh' + two), L('thigh', two));
   } else {
     const two = r.joint === 'ha2' ? '2' : '';
-    const el = back(r.at, need(two ? k.forearm2 : k.forearm, 'forearm' + two), BONES.forearm);
-    const sh0 = back(el, need(two ? k.upperArm2 : k.upperArm, 'upperArm' + two), BONES.upperArm);
-    hip = back(sh0, k.torso, BONES.torso);
+    const el = back(r.at, need(two ? k.forearm2 : k.forearm, 'forearm' + two), L('forearm', two));
+    const sh0 = back(el, need(two ? k.upperArm2 : k.upperArm, 'upperArm' + two), L('upperArm', two));
+    hip = back(sh0, k.torso, L('torso'));
   }
-  const sh = at(hip, k.torso, BONES.torso);
+  const sh = at(hip, k.torso, L('torso'));
   // Limb roots: the shoulder and hip (side view), or the torso's corners (front view).
   const left: Pt = [dir(k.torso)[1] * facing, -dir(k.torso)[0] * facing];
   const rootOf = (limb: 'arm' | 'leg', two: boolean): Pt => {
@@ -84,7 +87,7 @@ export function buildKey(k: KeySpec, view: 'side' | 'front' = 'side', facing: 1 
     const sfx = two ? '2' : '';
     const end = (kind === 'arm' ? 'ha' : 'ft') + sfx as ReachJoint;
     const [a1, a2] = kind === 'arm' ? [k[`upperArm${sfx}` as 'upperArm'], k[`forearm${sfx}` as 'forearm']] : [k[`thigh${sfx}` as 'thigh'], k[`shin${sfx}` as 'shin']];
-    const [l1, l2] = kind === 'arm' ? [BONES.upperArm, BONES.forearm] : [BONES.thigh, BONES.shin];
+    const [l1, l2] = kind === 'arm' ? [L('upperArm', sfx), L('forearm', sfx)] : [L('thigh', sfx), L('shin', sfx)];
     const root = rootOf(kind, two);
     const reach = k.reach?.[end] ?? (r.joint === end ? { at: r.at } : undefined);
     if (reach) {
@@ -108,6 +111,7 @@ export function buildKey(k: KeySpec, view: 'side' | 'front' = 'side', facing: 1 
   if (k.foot2 !== undefined) { const f2 = leg2?.[1] ?? leg[1]; key.to2 = r2(at(f2, k.foot2, BONES.foot)); }
   if (k.pass) key.pass = true;
   if (k.contacts) key.contacts = k.contacts;
+  if (k.scale) key.scale = k.scale;
   return key;
 }
 

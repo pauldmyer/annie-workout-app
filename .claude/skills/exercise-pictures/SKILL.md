@@ -52,7 +52,7 @@ Write a spec file in a scratch folder (never in the repo). It's a picture file w
 }
 ```
 ```bash
-npm run art:build -- /path/to/scratch/spec.json   # writes shared/art/<id>.json and runs every check
+npm run art:build -- /path/to/scratch/*.json      # writes shared/art/<id>.json for each, and runs every check
 npm run art:pose -- goblet-squat                    # an existing picture's angles, to copy or tweak
 ```
 - Angles in degrees: 0 = right, 90 = down, 180 = left, −90 = up, each pointing **away from the body** (torso hip → shoulder, thigh hip → knee, shin knee → ankle, upperArm shoulder → elbow, forearm elbow → hand, foot ankle → toe, neck shoulder → head).
@@ -71,7 +71,7 @@ npm test          # every art file: schema, bones ±3%, contacts, joint ranges, 
 ```bash
 npm run art:review -- <id> <id> … --sizes app       # or --category <Category> --sizes app
 ```
-Open the PNG in `art-review/` (Read the image) and **look at every picture**:
+Long sheets also come in parts (`<name>-part1.png`, three exercises each): Read **every part**, not just the whole sheet, which is too small to judge. Then **look at every picture**:
 1. Does it match **Annie's cue**: depth, stance, grip, where the weight is? Is it the main version?
 2. Is the motion natural: no sliding feet, popping elbows, or limbs swinging the wrong way? (The "Motion" panel overlays the in-between frames.)
 3. Is the equipment right: the right kind, in the right hand, the grip shown correctly (side-on dumbbell = palms in; end-on = palms forward/back/up/down)?
@@ -88,6 +88,14 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 - The picture is **pending** for Annie. Don't touch reviews.
 - Add a line to `CHANGELOG.md` ("Clients now see a moving picture for …").
 - In a maintainer session: a branch, a pull request, the preview link, and tell Paul: "Annie can review the new pictures in Studio → Exercises → Pictures, and tap 'That's my version' or 'Needs a change'." Ship only after "ship it".
+
+### Lessons from drawing Annie's bank (read before drawing)
+- **Prefer the side view.** Use the front view only when the movement is out to the side (lateral lunge, sumo stance, jumping jacks, lateral raise). Face-on, legs crossing or bending toward the viewer read poorly. Curtsy Lunge is drawn from the side with a caption ("crosses behind").
+- **Keep hands and dumbbells off the face.** Front-rack and overhead positions: put the hands at the front of the shoulders, or reach forward-up, so the head stays visible.
+- **Straight arms overhead hide the head** from the side. Reach them forward-up (about −45°) unless the move is truly overhead (a press).
+- **Out of reach:** if `art:build` says a hand or foot is out of reach, move the target a unit or two, or lower the hips. Bones never stretch.
+- **Captions** sit top-left and vanish under 60 px. Use one only when the pose truly can't show the variant.
+- In zsh, pass spec files with a glob (`…/*.json`), not a variable holding several paths.
 
 ## When Annie taps "Needs a change"
 

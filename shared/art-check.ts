@@ -1,5 +1,5 @@
 import { cross, dist, dot, jointOf, keyPose, poseAt, sub, turn, unit, type Limb, type Pt, type Skeleton } from './art-pose';
-import { BENCH_TOP, BONES, FLOOR_Y, GRID, JOINT_R, type Bone } from './art-style';
+import { BENCH_TOP, BONES, FLOOR_Y, FRONT, GRID, JOINT_R, type Bone } from './art-style';
 import { gearAnchor, gearReach } from './art-shapes';
 import type { ArtData, ArtJoint, Exercise } from './types';
 
@@ -19,23 +19,26 @@ const deg = (r: number) => (r * 180) / Math.PI;
 /** Signed bend at the middle joint, degrees: 0 = straight; the sign says which way it folds. */
 const bend = (l: Limb) => { const a = sub(l.mid, l.root), b = sub(l.end, l.mid); return deg(Math.atan2(cross(a, b), dot(a, b))); };
 
-function boneChecks(art: ArtData, s: Skeleton, where: string): string[] {
+function boneChecks(art: ArtData, s: Skeleton, where: string, keyScale: Record<string, number> = {}): string[] {
   const out: string[] = [];
-  const want = (b: Bone) => BONES[b] * ((art.foreshorten as Partial<Record<Bone, number>> | undefined)?.[b] ?? 1);
-  const check = (b: Bone, got: number, what: string) => {
-    const w = want(b);
+  const want = (b: Bone, side = '') => BONES[b] * (keyScale[b + side] ?? (art.foreshorten as Partial<Record<Bone, number>> | undefined)?.[b] ?? 1);
+  const check = (b: Bone, got: number, what: string, side = '') => {
+    const w = want(b, side);
     if (Math.abs(got - w) > w * BONE_TOL) out.push(`${where}: ${what} is ${got.toFixed(1)} long; the style says ${w.toFixed(1)} (±3%).`);
   };
   check('torso', dist(s.sh, s.hip), 'the torso (sh → hip)');
   if (dist(s.hd, s.sh) > 0) { const n = dist(s.hd, s.sh); if (Math.abs(n - BONES.neck) > BONES.neck * 0.08) out.push(`${where}: the head (hd) is ${n.toFixed(1)} from the shoulder; the style says ${BONES.neck}.`); }
   for (const [l, side] of [[s.arm, ''], [s.arm2, '2']] as const) {
-    check('upperArm', dist(l.root, l.mid), `the upper arm (sh → el${side})`);
-    check('forearm', dist(l.mid, l.end), `the forearm (el${side} → ha${side})`);
+    check('upperArm', dist(l.root, l.mid), `the upper arm (sh → el${side})`, side);
+    check('forearm', dist(l.mid, l.end), `the forearm (el${side} → ha${side})`, side);
   }
   for (const [l, side] of [[s.leg, ''], [s.leg2, '2']] as const) {
-    check('thigh', dist(l.root, l.mid), `the thigh (hip → kn${side})`);
-    check('shin', dist(l.mid, l.end), `the shin (kn${side} → ft${side})`);
-    if (l.toe) check('foot', dist(l.end, l.toe), `the foot (ft${side} → to${side})`);
+    check('thigh', dist(l.root, l.mid), `the thigh (hip → kn${side})`, side);
+    check('shin', dist(l.mid, l.end), `the shin (kn${side} → ft${side})`, side);
+    if (l.toe) {
+      const got = dist(l.end, l.toe), w = art.view === 'front' ? FRONT.foot : BONES.foot;
+      if (Math.abs(got - w) > w * 0.08) out.push(`${where}: the foot (ft${side} → to${side}) is ${got.toFixed(1)} long; the style says ${w} (${art.view} view).`);
+    }
   }
   return out;
 }
@@ -133,13 +136,14 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
   art.keys.forEach((k, i) => {
     const where = `Keyframe ${i + 1} "${k.label}"`;
     const s = keyPose(art, i);
-    out.push(...boneChecks(art, s, where), ...rangeChecks(art, s, where), ...placeChecks(art, s, where));
+    if (k.scale && art.view !== 'front') out.push(`${where}: "scale" (foreshortening) is for front views only.`);
+    out.push(...boneChecks(art, s, where, k.scale as Record<string, number> | undefined), ...rangeChecks(art, s, where), ...placeChecks(art, s, where));
     const contacts = k.contacts ?? art.contacts;
     if (!contacts.length && !k.contacts) out.push(`${where}: nothing touches the floor. List the contacts, or give this keyframe "contacts": [] if it's in the air.`);
     out.push(...contactChecks(art, s, contacts, where));
-    // Consecutive keyframes: no bone may turn more than 150° (the in-between would be ambiguous).
-    const next = art.keys[(i + 1) % art.keys.length];
-    if (next && art.keys.length > 1) {
+    // Consecutive keyframes (as the loop plays them): no bone may turn more than 150°.
+    const wraps = art.loop === 'cycle' || art.keys.length === 2;
+    if (art.keys.length > 1 && (wraps || i + 1 < art.keys.length)) {
       const t = keyPose(art, (i + 1) % art.keys.length);
       const pairs: [Pt, Pt, Pt, Pt, string][] = [[s.hip, s.sh, t.hip, t.sh, 'torso'], [s.arm.root, s.arm.end, t.arm.root, t.arm.end, 'arm'], [s.leg.root, s.leg.end, t.leg.root, t.leg.end, 'leg']];
       for (const [a0, a1, b0, b1, what] of pairs) {

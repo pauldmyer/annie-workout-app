@@ -6,7 +6,6 @@ import { dist, keyPose, poseAt, segmentAt } from './art-pose';
 import { ART, artVersion, blockArtId, parseArt } from './art-registry';
 import { artStatus, clientSeesArt, reviewIsStale, reviewViewsFor } from './art-review';
 import { shapesFor, svgFor } from './art-shapes';
-import { BONES } from './art-style';
 import type { ArtData } from './types';
 
 // The automated style checks (docs/art-style.md → "What the checks enforce"), for EVERY picture file.
@@ -32,14 +31,12 @@ describe('picture files', () => {
     expect(checkArt(load(f), BANK)).toEqual([]);
   });
 
-  test.each(files)('%s: bones keep their length through the whole motion', (f) => {
+  test.each(files)('%s: bones never stretch through the motion (each stays within its keyframe lengths)', (f) => {
     const art = load(f);
-    for (let i = 0; i < 60; i++) {
-      const s = poseAt(art, i / 60);
-      for (const [a, b, want] of [[s.arm.root, s.arm.mid, BONES.upperArm], [s.arm.mid, s.arm.end, BONES.forearm], [s.leg.root, s.leg.mid, BONES.thigh], [s.leg.mid, s.leg.end, BONES.shin], [s.hip, s.sh, BONES.torso]] as const) {
-        expect(Math.abs(dist(a, b) - want) / want).toBeLessThanOrEqual(0.03);
-      }
-    }
+    const bones = (s: ReturnType<typeof keyPose>) => [dist(s.arm.root, s.arm.mid), dist(s.arm.mid, s.arm.end), dist(s.leg.root, s.leg.mid), dist(s.leg.mid, s.leg.end), dist(s.hip, s.sh)];
+    const keys = art.keys.map((_, i) => bones(keyPose(art, i)));
+    const lo = keys[0]!.map((_, b) => Math.min(...keys.map((k) => k[b]!)) * 0.995), hi = keys[0]!.map((_, b) => Math.max(...keys.map((k) => k[b]!)) * 1.005);
+    for (let i = 0; i < 60; i++) bones(poseAt(art, i / 60)).forEach((l, b) => { expect(l).toBeGreaterThanOrEqual(lo[b]!); expect(l).toBeLessThanOrEqual(hi[b]!); });
   });
 
   test.each(files)('%s: draws (keyframes and in between)', (f) => {

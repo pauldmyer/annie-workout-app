@@ -26,7 +26,7 @@ Every exercise picture in Annie's app follows this page. It's the single source 
 
 - No suffix means the **near** (forest) limb. Suffix `2` means the **far** (sage) limb.
 - **The colour rule everywhere: dark = the working side.** From the side, the working side is drawn nearest the viewer, so near = dark and far = sage. Face-on, see §4.
-- In the **front view**, `sh` and `hip` are the centres of the shoulders and pelvis. The renderer adds the shoulder width (±9) and hip width (±6) itself.
+- In the **front view**, `sh` and `hip` are the centres of the shoulders and pelvis. The renderer adds the shoulder width (±8) and hip width (±5.5) itself, as a slim tapered torso.
 
 ## 2. Proportions
 
@@ -59,7 +59,7 @@ Every figure is the same size. Bones must match these lengths within **±3%** in
 - **Halo:** near-side limbs and all equipment get a 1.6-unit outline in the background colour, so they read in front of the body. Far-side limbs have no halo.
 - **Joint dots:** small light dots (r 1.15) on the near shoulder, elbow, hip and knee. They give the friendly, jointed-figure look and make each bend easy to read. **Below 60 px** (`SMALL_PX`: list thumbnails) the dots are left out, because they'd be sub-pixel specks.
 - The figure has no face, hair or clothes. It's friendly and gender-neutral.
-- **Layers, back to front:** floor and props → far-side equipment → far leg → far arm → torso and head → near leg → near arm → joint dots → near-side equipment → caption.
+- **Layers, back to front:** floor and props → far-side equipment → far leg → far arm → torso and head → near leg → near arm → joint dots → near-side equipment → caption. (Face-on, the sage limbs come after the torso, beside it.)
 
 ## 3a. Readability at the sizes the app uses
 
@@ -90,6 +90,8 @@ Look at the 40 px and the dark-timer versions of every new picture before anyone
 - **Front-view colours follow "dark = the working side":**
   - both sides do the same thing (`sides: "both"`: jumping jacks, lateral raise, plank jacks): **both sides forest**, each with its halo and joint dots
   - one side does the work (`sides: "one"` or `"alternating"`: side plank, fire hydrant, lateral lunge, single-arm moves): the working side forest, the other sage
+- **Face-on drawing:** a slim tapered torso (outline 4). Both sides' limbs hang *beside* it, never behind: the working side forest, the other side sage with its own halo (or both forest, above). A limb that really passes behind the body (rare) is listed in `behind`.
+- **Prefer the side view** when in doubt: face-on, limbs that bend toward or away from the viewer have to be drawn shorter (`scale` on that keyframe) and read less clearly. Curtsy Lunge, for example, is drawn from the side with a caption.
 - **Lying moves:** the head goes on the **left** when lying on the back (`facing: 1`, the body's front is up), and on the **right** when lying face down (`facing: 1`, the front is down).
 
 ## 5. Keyframes, motion and tempo
@@ -118,7 +120,7 @@ Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in ever
 - `angle` can be one number or one per keyframe. `offset` nudges by at most 3 units. A far-side item (`ha2`) is drawn behind the body.
 - **Props** (fixed in the scene): `mat` (`x1`–`x2`, a soft strip on the floor), `bench` (`x1`–`x2`, pad top at y 85, optional `incline`), `wall` (`x`).
 - **Equipment must match Annie's list.** Every item she lists must be shown. "A / B" (either works) needs at least one. Bodyweight needs nothing.
-- **Grip is shown by how the dumbbell reads:** side-on = neutral grip, end-on = palms forward/back/up/down. This is how Curl vs Hammer Curl and Bent-Over Row vs Reverse-Grip Bent-Over Row differ. When that isn't enough, add a tiny `caption` (at most 24 characters, e.g. "palms up"). Use it sparingly.
+- **Grip is shown by how the dumbbell reads:** side-on = neutral grip, end-on = palms forward/back/up/down. This is how Curl vs Hammer Curl and Bent-Over Row vs Reverse-Grip Bent-Over Row differ. When that isn't enough, add a tiny `caption` (at most 24 characters, e.g. "palms up"). It's drawn in the top-left corner, clear of the floor and the feet, and left out below 60 px. Use it sparingly.
 
 ## 7. Sides
 

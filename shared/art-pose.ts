@@ -100,7 +100,7 @@ export function resolveKey(art: ArtData, k: ArtKey, gearAngles: number[]): Skele
   const left: Pt = mul([u[1], -u[0]], f); // the forest side (viewer's left when facing = 1)
   const shA = add(k.sh, mul(left, FRONT.shoulderHalf)), shB = sub(k.sh, mul(left, FRONT.shoulderHalf));
   const hipA = add(k.hip, mul(left, FRONT.hipHalf)), hipB = sub(k.hip, mul(left, FRONT.hipHalf));
-  const footOut = (ft: Pt, out: Pt): Pt => (ft[1] >= floorFor('ft') - 1.5 ? [ft[0] + Math.sign(out[0] || 1) * 3.6, ft[1] + 0.4] : add(ft, mul(out, 3.6)));
+  const footOut = (ft: Pt, out: Pt): Pt => (ft[1] >= floorFor('ft') - 1.5 ? [ft[0] + Math.sign(out[0] || 1) * FRONT.foot, ft[1] + 0.4] : add(ft, mul(out, FRONT.foot)));
   const arm: Limb = { root: shA, mid: k.el, end: k.ha };
   const leg: Limb = { root: hipA, mid: k.kn, end: k.ft, toe: k.to ?? footOut(k.ft, left) };
   const arm2 = k.el2 && k.ha2 ? { root: shB, mid: k.el2, end: k.ha2 } : mirrorLimb(arm, k.hip, u);

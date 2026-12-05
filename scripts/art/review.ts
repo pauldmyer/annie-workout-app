@@ -25,6 +25,7 @@ import type { ArtData, Exercise } from '../../shared/types';
 
 const OUT = fileURLToPath(new URL('../../art-review/', import.meta.url));
 const FRAMES = 24; // per loop, for the animated preview
+const PART = 3; // exercises per PNG part, for close review
 const ONION = 7; // frames overlaid in the motion panel
 
 const args = process.argv.slice(2).filter((a) => a !== '--');
@@ -120,11 +121,20 @@ async function main() {
   if (!flag('--no-png')) {
     const { chromium } = await import('@playwright/test');
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: { width: 1720, height: 800 }, deviceScaleFactor: 2 });
     for (const f of [...written]) {
       await page.goto('file://' + f);
       await page.screenshot({ path: f.replace(/\.html$/, '.png'), fullPage: true });
       written.push(f.replace(/\.html$/, '.png'));
+      // Long sheets also come in parts (a few exercises each), so every picture can be looked at closely.
+      const rows = await page.locator('section.row').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.height]; }));
+      for (let p = 0; p * PART < rows.length && rows.length > PART; p++) {
+        const chunk = rows.slice(p * PART, (p + 1) * PART);
+        const y = chunk[0]![0]!, h = chunk[chunk.length - 1]![0]! + chunk[chunk.length - 1]![1]! - y;
+        const part = f.replace(/\.html$/, `-part${p + 1}.png`);
+        await page.screenshot({ path: part, clip: { x: 0, y, width: 1720, height: h }, fullPage: true });
+        written.push(part);
+      }
     }
     await browser.close();
   }

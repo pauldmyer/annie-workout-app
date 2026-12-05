@@ -40,6 +40,8 @@ export const ArtKey = z.object({
   pass: z.boolean().optional(),
   /** Overrides the picture's contacts for this keyframe ([] when in the air). */
   contacts: z.array(Contact).max(8).optional(),
+  /** Front view only: bones drawn shorter in THIS keyframe because they point toward or away from the viewer. */
+  scale: z.partialRecord(z.enum(['torso', 'upperArm', 'forearm', 'thigh', 'shin', 'upperArm2', 'forearm2', 'thigh2', 'shin2']), z.number().min(0.4).max(1)).optional(),
 }).refine((k) => !!k.el2 === !!k.ha2 && !!k.kn2 === !!k.ft2, 'Give el2 with ha2, and kn2 with ft2');
 /** Equipment held by the figure. It's drawn at the joint it's attached to, every frame. */
 export const ArtGear = z.object({
@@ -87,6 +89,8 @@ export const ArtData = z.object({
   props: z.array(ArtProp).max(4).default([]),
   /** A tiny caption drawn under the figure for what a pose can't show, e.g. "palms up". Use sparingly. */
   caption: text(24).optional(),
+  /** Near (forest) limbs drawn BEHIND the body, e.g. a curtsy lunge's leg crossing behind, face-on. */
+  behind: z.array(z.enum(['arm', 'leg'])).max(2).optional(),
   /** Bones drawn shorter because they point at the viewer (foreshortened), as a fraction of normal. */
   foreshorten: z.partialRecord(z.enum(['torso', 'upperArm', 'forearm', 'thigh', 'shin', 'foot']), z.number().min(0.3).max(1)).optional(),
   keys: z.array(ArtKey).min(1).max(4),

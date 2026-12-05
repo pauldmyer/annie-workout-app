@@ -27,7 +27,7 @@ export const BONES = {
 export type Bone = keyof typeof BONES;
 
 /** Front view only: shoulder width and hip width (centre to each side). */
-export const FRONT = { shoulderHalf: 9, hipHalf: 6 } as const;
+export const FRONT = { shoulderHalf: 8, hipHalf: 5.5, foot: 3.6, outline: 4 } as const; // face-on, the foot points at you: a short stub
 
 /** Side view: a far limb that mirrors the near one is drawn this far behind it. */
 export const FAR_OFFSET = 4.5;

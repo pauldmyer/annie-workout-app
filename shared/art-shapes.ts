@@ -1,4 +1,4 @@
-import { BENCH_PAD, BENCH_TOP, FLOOR_Y, GEAR, GRID, HAND_R, HEAD_R, JOINT_DOT_R, PAINT, STROKE, type Paint } from './art-style';
+import { BENCH_PAD, BENCH_TOP, FLOOR_Y, FRONT, GEAR, GRID, HAND_R, HEAD_R, JOINT_DOT_R, PAINT, STROKE, type Paint } from './art-style';
 import { add, jointOf, mul, sub, unit, type Limb, type Pt, type Skeleton } from './art-pose';
 import type { ArtData, ArtGear, ArtProp } from './types';
 
@@ -126,14 +126,22 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
   // Far side (sage), behind the body. Face-on with both sides doing the same thing (jumping jacks),
   // both sides are the working side: drawn in forest, in front, below.
   const twin = s.view === 'front' && art.sides === 'both';
-  if (!twin) out.push(...legShapes(s.leg2, 'far', false), ...armShapes(s.arm2, 'far', false));
+  // Side view: the far limbs are behind the body. Face-on, both sides are beside it (drawn below).
+  if (s.view === 'side') out.push(...legShapes(s.leg2, 'far', false), ...armShapes(s.arm2, 'far', false));
+  // A near limb that passes behind the body (art.behind) is drawn here, still forest with its halo.
+  const back = new Set(art.behind ?? []);
+  if (back.has('leg')) out.push(...legShapes(s.leg, 'near', true));
+  if (back.has('arm')) out.push(...armShapes(s.arm, 'near', true));
   // Torso and head.
   if (s.view === 'side' || !s.corners) out.push({ k: 'line', pts: [s.sh, s.hip], paint: 'near', w: STROKE.torso });
-  else out.push({ k: 'poly', pts: [s.corners.shA, s.corners.shB, s.corners.hipB, s.corners.hipA], paint: 'near', w: 5 });
+  else out.push({ k: 'poly', pts: [s.corners.shA, s.corners.shB, s.corners.hipB, s.corners.hipA], paint: 'near', w: FRONT.outline });
   out.push({ k: 'circle', c: s.hd, r: HEAD_R, paint: 'near' });
+  // Face-on, one side working: the other side (sage) beside the body, outlined so it reads against it.
+  if (s.view === 'front' && !twin) out.push(...legShapes(s.leg2, 'far', true), ...armShapes(s.arm2, 'far', true));
   // Near side (forest), in front, each with a thin halo so it reads over the body.
   if (twin) out.push(...legShapes(s.leg2, 'near', true), ...armShapes(s.arm2, 'near', true));
-  out.push(...legShapes(s.leg, 'near', true), ...armShapes(s.arm, 'near', true));
+  if (!back.has('leg')) out.push(...legShapes(s.leg, 'near', true));
+  if (!back.has('arm')) out.push(...armShapes(s.arm, 'near', true));
   // Joint dots: shoulder, elbow, hip, knee (both sides when both are forest).
   if (!small) for (const c of [s.arm.root, s.arm.mid, s.leg.root, s.leg.mid, ...(twin ? [s.arm2.root, s.arm2.mid, s.leg2.root, s.leg2.mid] : [])]) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
   for (const x of gear.filter((x) => !x.behind)) {
@@ -141,7 +149,8 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
     // The hand closes over the handle (not over an end-on plate, which would hide it).
     if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end')) out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
   }
-  if (art.caption) out.push({ k: 'text', x: GRID.w / 2, y: GRID.h - 0.6, text: art.caption, paint: 'iron' });
+  // A caption sits in the top-left corner, clear of the floor and the feet; too small to read under SMALL_PX.
+  if (art.caption && !small) out.push({ k: 'text', x: 4, y: 9, text: art.caption, paint: 'iron' });
   return out;
 }
 
@@ -158,7 +167,7 @@ export function shapesToSvg(shapes: Shape[]): string {
       case 'rect': return `<rect x="${r2(s.x)}" y="${r2(s.y)}" width="${r2(s.w)}" height="${r2(s.h)}" rx="${s.rx}" fill="${col}"${s.t ? ` transform="${s.t}"` : ''}/>`;
       case 'poly': return `<polygon points="${ptsAttr(s.pts)}" fill="${col}" stroke="${col}" stroke-width="${s.w}" stroke-linejoin="round"/>`;
       case 'arc': return `<path d="${s.d}" fill="none" stroke="${col}" stroke-width="${s.w}" stroke-linecap="round"${s.t ? ` transform="${s.t}"` : ''}/>`;
-      case 'text': return `<text x="${s.x}" y="${s.y}" text-anchor="middle" font-size="6.5" font-family="system-ui, sans-serif" font-weight="600" fill="${col}">${esc(s.text)}</text>`;
+      case 'text': return `<text x="${s.x}" y="${s.y}" text-anchor="start" font-size="6.5" font-family="system-ui, sans-serif" font-weight="600" fill="${col}">${esc(s.text)}</text>`;
     }
   }).join('');
 }
