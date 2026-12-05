@@ -1,0 +1,55 @@
+{
+  "exerciseId": "donkey-kick-glute-kickback",
+  "label": "Donkey Kick / Glute Kickback",
+  "note": "On all fours, back flat; keep the knee bent at 90° and drive the dark heel up toward the ceiling until the thigh is level, then lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 1,
+  "contacts": [
+    "ha",
+    "ha2",
+    "kn2",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "All fours",
+      "sh": [71.76, 78.52],
+      "hip": [47, 82],
+      "el": [69.53, 92.34],
+      "ha": [72.5, 105],
+      "kn": [47, 104],
+      "ft": [25.01, 104.5],
+      "kn2": [43.94, 103.79],
+      "ft2": [21.95, 104.55],
+      "to": [18.01, 104.5],
+      "to2": [14.95, 104.55],
+      "contacts": [
+        "ha",
+        "ha2",
+        "kn",
+        "kn2",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Kick",
+      "sh": [71.76, 78.52],
+      "hip": [47, 82],
+      "el": [69.53, 92.34],
+      "ha": [72.5, 105],
+      "kn": [25.01, 81.23],
+      "ft": [25.78, 59.25],
+      "kn2": [43.94, 103.79],
+      "ft2": [21.95, 104.55],
+      "to": [18.79, 59],
+      "to2": [14.95, 104.55]
+    }
+  ],
+  "reviewNotes": "Switch at 22 seconds: the dark leg kicks. The knee stays bent; the heel drives to the ceiling.",
+  "references": [
+    "ACE Exercise Library: Donkey Kick (Quadruped Hip Extension)"
+  ]
+}

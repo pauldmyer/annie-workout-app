@@ -1,0 +1,48 @@
+{
+  "exerciseId": "kettlebell-swing",
+  "label": "Kettlebell Swing",
+  "note": "Hike the bell back between the legs in a hinge, then snap the hips through to stand tall and float the bell to about eye level on straight arms.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.6,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "kettlebell",
+      "at": "ha",
+      "angle": [25, -98]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Hike",
+      "sh": [67.58, 55.3],
+      "hip": [44.92, 65.86],
+      "el": [61.66, 67.98],
+      "ha": [56.17, 79.77],
+      "kn": [59.06, 82.71],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Snap",
+      "sh": [55.13, 35.52],
+      "hip": [56, 60.51],
+      "el": [68.99, 33.57],
+      "ha": [81.86, 31.76],
+      "kn": [56.38, 82.5],
+      "ft": [56, 104.5]
+    }
+  ],
+  "reviewNotes": "Annie lists Kettlebell / Dumbbells; drawn with the kettlebell (her first option). A hip hinge, not a squat; the arms are just along for the ride.",
+  "references": [
+    "Standard hip-hinge form (ACE Exercise Library: deadlift and Romanian deadlift; NASM hip-hinge cues)",
+    "ACE Exercise Library: Kettlebell Swing"
+  ]
+}

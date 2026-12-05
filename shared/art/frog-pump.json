@@ -1,0 +1,64 @@
+{
+  "exerciseId": "frog-pump",
+  "label": "Frog Pump",
+  "note": "On the back with the soles together close to the hips and the knees dropped out wide; pump the hips up and squeeze, then lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.6,
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "ha",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "heels in, knees wide",
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [41.8, 104.84],
+      "ha": [54.8, 104.6],
+      "kn": [63.87, 83.37],
+      "ft": [70, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "ha",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Pump",
+      "sh": [28, 102.5],
+      "hip": [52.03, 95.61],
+      "el": [41.8, 104.84],
+      "ha": [54.8, 104.6],
+      "kn": [69.7, 82.5],
+      "ft": [70, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "From the side, \"heels together, knees wide\" can’t show fully, so a caption says it. Annie lists Bodyweight / Dumbbells; drawn bodyweight. A short, quick pump.",
+  "references": [
+    "Standard glute bridge form (ACE Exercise Library: Glute Bridge)",
+    "Frog pump: a glute bridge with the soles together (Bret Contreras’ description, as taught widely)"
+  ]
+}

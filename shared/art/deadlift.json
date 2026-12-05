@@ -1,0 +1,52 @@
+{
+  "exerciseId": "deadlift",
+  "label": "Deadlift",
+  "note": "Flat back, push the hips back and bend the knees to lower the dumbbells to mid-shin, then drive up and stand tall.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [56, 35.53],
+      "hip": [56, 60.53],
+      "el": [56, 49.53],
+      "ha": [56, 62.53],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Bottom",
+      "sh": [64.78, 63.09],
+      "hip": [43.13, 75.59],
+      "el": [64.78, 77.09],
+      "ha": [64.78, 90.09],
+      "kn": [63.52, 83.83],
+      "ft": [56, 104.5]
+    }
+  ],
+  "reviewNotes": "More knee bend and a lower reach than the Romanian Deadlift, which keeps the knees soft. Dumbbells in front, end-on.",
+  "references": [
+    "Standard hip-hinge form (ACE Exercise Library: deadlift and Romanian deadlift; NASM hip-hinge cues)",
+    "ExRx: Dumbbell Deadlift"
+  ]
+}

@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 4, 2026:** Every Hinge and Glutes exercise now has a moving picture (13 in all), waiting for Annie's review.
+
 - **Dec 4, 2026:** Every Squat and Lunge exercise now has a moving picture (16 in all), waiting for Annie's review in Exercises → Pictures.
 
 - **Dec 4, 2026:** Exercise pictures have a new look: a friendly figure that moves smoothly through each exercise, with clearer joints and dumbbells. The first six were redrawn. Annie can mark each picture "That's my version" or "Needs a change" and say what should change. Clients don't see a picture she's asked to change.

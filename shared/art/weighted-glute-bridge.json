@@ -1,0 +1,67 @@
+{
+  "exerciseId": "weighted-glute-bridge",
+  "label": "Weighted Glute Bridge",
+  "note": "On the back with a dumbbell on the hips; drive through the heels until shoulders, hips and knees make one line, squeeze at the top, lower with control.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3.2,
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "hip",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [41.79, 100.08],
+      "ha": [53, 93.5],
+      "kn": [67.78, 86.21],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Squeeze",
+      "sh": [28, 102.5],
+      "hip": [51.05, 92.81],
+      "el": [39.77, 94.92],
+      "ha": [47.56, 84.51],
+      "kn": [71.33, 84.28],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "The same positions as Glute Bridge Taps, at a slower tempo with a squeeze at the top.",
+  "references": [
+    "Standard glute bridge form (ACE Exercise Library: Glute Bridge)"
+  ]
+}

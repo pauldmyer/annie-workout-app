@@ -1,0 +1,63 @@
+{
+  "exerciseId": "glute-bridge-march",
+  "label": "Glute Bridge March",
+  "note": "Hold the bridge with the hips level; lift one knee toward the chest, set it down, then the other. Arms long on the mat.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "ha",
+    "ft2",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Bridge",
+      "sh": [28, 102.5],
+      "hip": [51.05, 92.81],
+      "el": [41.8, 104.84],
+      "ha": [54.8, 104.6],
+      "kn": [71.33, 84.28],
+      "ft": [80, 104.5],
+      "kn2": [71.33, 84.28],
+      "ft2": [80, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "ha",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "March",
+      "sh": [28, 102.5],
+      "hip": [51.05, 92.81],
+      "el": [41.8, 104.84],
+      "ha": [54.8, 104.6],
+      "kn": [57.84, 71.89],
+      "ft": [78.77, 78.69],
+      "kn2": [71.33, 84.28],
+      "ft2": [80, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "Alternating: the dark knee lifts; the hips stay up and level throughout.",
+  "references": [
+    "Standard glute bridge form (ACE Exercise Library: Glute Bridge)",
+    "ACE Exercise Library: Glute Bridge March"
+  ]
+}

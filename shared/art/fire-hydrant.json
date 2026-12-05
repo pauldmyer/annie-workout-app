@@ -1,0 +1,59 @@
+{
+  "exerciseId": "fire-hydrant",
+  "label": "Fire Hydrant",
+  "note": "On all fours, back flat; keeping the knee bent, lift the dark knee out to the side to hip height, then lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 1,
+  "contacts": [
+    "ha",
+    "ha2",
+    "kn2",
+    "to2"
+  ],
+  "caption": "knee out to the side",
+  "keys": [
+    {
+      "label": "All fours",
+      "sh": [71.76, 78.52],
+      "hip": [47, 82],
+      "el": [69.53, 92.34],
+      "ha": [72.5, 105],
+      "kn": [47, 104],
+      "ft": [25.01, 104.5],
+      "kn2": [43.94, 103.79],
+      "ft2": [21.95, 104.55],
+      "to": [18.01, 104.5],
+      "to2": [14.95, 104.55],
+      "contacts": [
+        "ha",
+        "ha2",
+        "kn",
+        "kn2",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Knee out",
+      "sh": [71.76, 78.52],
+      "hip": [47, 82],
+      "el": [69.53, 92.34],
+      "ha": [72.5, 105],
+      "kn": [47, 90.8],
+      "ft": [25, 90.8],
+      "kn2": [43.94, 103.79],
+      "ft2": [21.95, 104.55],
+      "to": [18.42, 88.41],
+      "to2": [14.95, 104.55],
+      "scale": {
+        "thigh": 0.4
+      }
+    }
+  ],
+  "reviewNotes": "Seen from the side, the knee lifts toward the viewer, so the thigh is drawn very short and a caption says \"out to the side\". Switch at 22 seconds: the dark leg lifts.",
+  "references": [
+    "ACE Exercise Library: Fire Hydrant"
+  ]
+}

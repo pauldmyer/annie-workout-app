@@ -1,0 +1,55 @@
+{
+  "exerciseId": "single-leg-romanian-deadlift",
+  "label": "Single-Leg Romanian Deadlift",
+  "note": "Balance on the dark leg, knee soft; hinge forward with a flat back while the other leg reaches straight back in line with the body. Dumbbells hang below the shoulders.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [60, 35.53],
+      "hip": [60, 60.53],
+      "el": [60, 49.53],
+      "ha": [60, 62.53],
+      "kn": [60.77, 82.51],
+      "ft": [60, 104.5],
+      "kn2": [66.87, 81.43],
+      "ft2": [53, 98.5]
+    },
+    {
+      "label": "Hinge",
+      "sh": [75.67, 60.05],
+      "hip": [50.92, 63.53],
+      "el": [75.67, 74.05],
+      "ha": [75.67, 87.05],
+      "kn": [61.92, 82.58],
+      "ft": [60, 104.5],
+      "kn2": [29.13, 66.59],
+      "ft2": [7.35, 69.65]
+    }
+  ],
+  "reviewNotes": "Switch each round: the standing (working) leg is the dark one. Drawn with a dumbbell in each hand; if Annie uses one dumbbell in the opposite hand, that’s a change.",
+  "references": [
+    "Standard hip-hinge form (ACE Exercise Library: deadlift and Romanian deadlift; NASM hip-hinge cues)",
+    "ACE Exercise Library: Single-leg Romanian Deadlift"
+  ]
+}

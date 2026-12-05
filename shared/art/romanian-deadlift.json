@@ -1,0 +1,52 @@
+{
+  "exerciseId": "romanian-deadlift",
+  "label": "Romanian Deadlift",
+  "note": "Soft knees, shins upright; push the hips back with a flat back until the dumbbells pass the knees, then stand tall. Dumbbells in front of the thighs.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [55.23, 35.57],
+      "hip": [55.23, 60.57],
+      "el": [55.23, 49.57],
+      "ha": [55.23, 62.57],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Hinge",
+      "sh": [63.63, 54.5],
+      "hip": [41.98, 67],
+      "el": [63.63, 68.5],
+      "ha": [63.63, 81.5],
+      "kn": [57.53, 82.55],
+      "ft": [56, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms face the thighs, so the dumbbells are seen end-on. Knees stay soft; the hips do the moving.",
+  "references": [
+    "Standard hip-hinge form (ACE Exercise Library: deadlift and Romanian deadlift; NASM hip-hinge cues)",
+    "ExRx: Dumbbell Romanian Deadlift"
+  ]
+}

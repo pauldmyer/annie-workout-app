@@ -1,0 +1,47 @@
+{
+  "exerciseId": "good-morning",
+  "label": "Good Morning",
+  "note": "A dumbbell held across the upper back; soft knees, push the hips back and hinge the flat back toward level, then stand tall.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "sh",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [52, 22.88],
+      "ha": [49, 35.53],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Hinge",
+      "sh": [70.23, 60.53],
+      "hip": [45.78, 65.73],
+      "el": [81.36, 52.04],
+      "ha": [68.36, 51.73],
+      "kn": [59.92, 82.58],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "The dumbbell lies across the upper back (seen end-on), held there with both hands; the arms are drawn behind the head, where they are.",
+  "references": [
+    "Standard hip-hinge form (ACE Exercise Library: deadlift and Romanian deadlift; NASM hip-hinge cues)",
+    "ExRx: Dumbbell Good Morning"
+  ]
+}
