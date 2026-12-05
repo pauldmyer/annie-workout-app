@@ -120,10 +120,16 @@ function breathKey(art: ArtData, k: ArtKey): ArtKey {
     const moved = add(k.hip, rotate(sub(root, k.hip), deg));
     return solveMid(moved, ha, dist(root, el), dist(el, ha), side).mid;
   };
+  // Face-on, the hip corners turn with the torso too, so the knees are re-solved (feet stay put).
+  const legs = art.view === 'front' ? {
+    kn: re(before.leg.root, k.kn, k.ft),
+    ...(k.kn2 && k.ft2 ? { kn2: re(before.leg2.root, k.kn2, k.ft2) } : {}),
+  } : {};
   return {
     ...k, label: 'Breath', sh, hd, pass: false,
     el: re(before.arm.root, k.el, k.ha),
     ...(k.el2 && k.ha2 ? { el2: re(before.arm2.root, k.el2, k.ha2) } : {}),
+    ...legs,
   };
 }
 
