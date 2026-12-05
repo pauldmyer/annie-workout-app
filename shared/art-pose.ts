@@ -110,25 +110,32 @@ export function resolveKey(art: ArtData, k: ArtKey, gearAngles: number[]): Skele
 
 /** A hold (one keyframe) breathes: the torso rocks a little about the hips; hands and feet stay put. */
 function breathKey(art: ArtData, k: ArtKey): ArtKey {
-  const deg = -MOTION.breathDeg * art.facing;
+  const before = resolveKey(art, k, []);
+  // Rock the way that keeps every hand within reach (toward planted hands in a plank).
+  const reachable = (d: number) => [before.arm, before.arm2].every((l) =>
+    dist(add(k.hip, rotate(sub(l.root, k.hip), d)), l.end) <= dist(l.root, l.mid) + dist(l.mid, l.end) + 1e-6);
+  const deg = reachable(-MOTION.breathDeg * art.facing) ? -MOTION.breathDeg * art.facing : MOTION.breathDeg * art.facing;
   const sh = add(k.hip, rotate(sub(k.sh, k.hip), deg));
   const hd = k.hd ? add(k.hip, rotate(sub(k.hd, k.hip), deg)) : undefined;
   // The shoulder points turn with the torso; each elbow is re-solved so the hands stay put.
-  const before = resolveKey(art, k, []);
-  const re = (root: Pt, el: Pt, ha: Pt) => {
+  // (A straight limb can't reach its old hand or foot once the torso moves: then the end comes along.)
+  const solve = (root: Pt, el: Pt, ha: Pt) => {
     const side = Math.sign(cross(sub(ha, root), sub(el, root))) || 1;
     const moved = add(k.hip, rotate(sub(root, k.hip), deg));
-    return solveMid(moved, ha, dist(root, el), dist(el, ha), side).mid;
+    return solveMid(moved, ha, dist(root, el), dist(el, ha), side);
   };
+  const re = (root: Pt, el: Pt, ha: Pt) => solve(root, el, ha).mid;
   // Face-on, the hip corners turn with the torso too, so the knees are re-solved (feet stay put).
   const legs = art.view === 'front' ? {
     kn: re(before.leg.root, k.kn, k.ft),
     ...(k.kn2 && k.ft2 ? { kn2: re(before.leg2.root, k.kn2, k.ft2) } : {}),
   } : {};
+  const arm = solve(before.arm.root, k.el, k.ha);
+  const arm2 = k.el2 && k.ha2 ? solve(before.arm2.root, k.el2, k.ha2) : undefined;
   return {
     ...k, label: 'Breath', sh, hd, pass: false,
-    el: re(before.arm.root, k.el, k.ha),
-    ...(k.el2 && k.ha2 ? { el2: re(before.arm2.root, k.el2, k.ha2) } : {}),
+    el: arm.mid, ha: arm.end,
+    ...(arm2 ? { el2: arm2.mid, ha2: arm2.end } : {}),
     ...legs,
   };
 }
