@@ -1,0 +1,37 @@
+{
+  "exerciseId": "hollow-body-hold",
+  "label": "Hollow Body Hold",
+  "note": "On the back, low back pressed flat; lift the shoulders and straight legs off the mat, arms reaching overhead, in a long shallow dish. Hold.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Hold",
+      "sh": [34.55, 97.3],
+      "hip": [59, 102.5],
+      "el": [20.76, 94.87],
+      "ha": [7.96, 92.61],
+      "kn": [80.52, 97.93],
+      "ft": [102.04, 93.35],
+      "hd": [24.76, 95.22],
+      "to": [108.89, 91.9]
+    }
+  ],
+  "reviewNotes": "The full hold with straight legs; bent knees is the easier version, not drawn. A hold: the figure breathes slowly.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Hollow Body Hold"
+  ]
+}

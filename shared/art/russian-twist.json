@@ -1,0 +1,50 @@
+{
+  "exerciseId": "russian-twist",
+  "label": "Russian Twist",
+  "note": "Seated, leaning back with the knees bent and feet down, hands together; twist the torso and tap the hands to the floor beside one hip, then the other.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.8,
+  "still": 1,
+  "contacts": [
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "twist, tap each side",
+  "keys": [
+    {
+      "label": "Hands in",
+      "sh": [43.66, 82.02],
+      "hip": [58, 102.5],
+      "el": [50.72, 94.11],
+      "ha": [60, 85],
+      "kn": [73.21, 86.6],
+      "ft": [86, 104.5]
+    },
+    {
+      "label": "Tap the floor",
+      "sh": [45.5, 80.85],
+      "hip": [58, 102.5],
+      "el": [46.93, 94.78],
+      "ha": [57, 103],
+      "kn": [73.21, 86.6],
+      "ft": [86, 104.5]
+    }
+  ],
+  "reviewNotes": "From the side, the twist and the side-to-side can’t show, so a caption says it; the hands drop to tap the floor. Annie lists Bodyweight / Dumbbells; drawn bodyweight with the feet down (lifting them is harder).",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Russian Twist"
+  ]
+}

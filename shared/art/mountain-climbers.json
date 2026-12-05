@@ -1,0 +1,57 @@
+{
+  "exerciseId": "mountain-climbers",
+  "label": "Mountain Climbers",
+  "note": "High plank, hands under the shoulders; drive one knee in toward the chest, then switch legs quickly, keeping the hips low.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 0.9,
+  "still": 0,
+  "contacts": [
+    "ha",
+    "ha2"
+  ],
+  "keys": [
+    {
+      "label": "Dark knee in",
+      "sh": [84.62, 77.66],
+      "hip": [60, 82],
+      "el": [81.6, 91.33],
+      "ha": [84.5, 104],
+      "kn": [76.85, 96.14],
+      "ft": [55.19, 99.96],
+      "kn2": [41.66, 94.15],
+      "ft2": [20, 98],
+      "to": [48.61, 97.57],
+      "to2": [22.39, 104.58],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Other knee in",
+      "sh": [84.62, 77.66],
+      "hip": [60, 82],
+      "el": [81.6, 91.33],
+      "ha": [84.5, 104],
+      "kn": [41.66, 94.15],
+      "ft": [20, 98],
+      "kn2": [76.85, 96.14],
+      "ft2": [55.19, 99.96],
+      "to": [22.39, 104.58],
+      "to2": [48.61, 97.57],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Quick (under a second a loop). The hips stay low and level; the knees alternate.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Mountain Climbers"
+  ]
+}

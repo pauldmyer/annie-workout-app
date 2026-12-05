@@ -1,0 +1,49 @@
+{
+  "exerciseId": "hollow-rock",
+  "label": "Hollow Rock",
+  "note": "Hold the hollow dish shape (arms overhead, legs long, low back flat) and rock gently from the shoulders to the hips and back.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.6,
+  "still": 0,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Rock back",
+      "sh": [34.14, 99.89],
+      "hip": [59, 102.5],
+      "el": [20.17, 98.91],
+      "ha": [7.2, 98],
+      "kn": [79.92, 95.7],
+      "ft": [100.85, 88.9],
+      "hd": [24.19, 98.84],
+      "to": [107.5, 86.74]
+    },
+    {
+      "label": "Rock forward",
+      "sh": [35.36, 94.36],
+      "hip": [59, 102.5],
+      "el": [21.97, 90.27],
+      "ha": [9.54, 86.47],
+      "kn": [80.92, 100.58],
+      "ft": [102.83, 98.67],
+      "hd": [25.91, 91.11],
+      "to": [109.81, 98.06]
+    }
+  ],
+  "reviewNotes": "The whole dish rocks as one piece. Bent knees is the easier version, not drawn.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "Hollow rock (gymnastics core drill, as widely taught)"
+  ]
+}

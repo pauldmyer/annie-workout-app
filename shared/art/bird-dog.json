@@ -1,0 +1,67 @@
+{
+  "exerciseId": "bird-dog",
+  "label": "Bird Dog",
+  "note": "On all fours with a flat back; reach the dark arm long in front and the opposite (far) leg long behind, level with the back; slow and controlled, then switch.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 3.2,
+  "still": 1,
+  "contacts": [
+    "ha",
+    "ha2",
+    "kn",
+    "kn2",
+    "to",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "All fours",
+      "sh": [79.76, 78.52],
+      "hip": [55, 82],
+      "el": [77.53, 92.34],
+      "ha": [80.5, 105],
+      "kn": [55, 104],
+      "ft": [33.01, 104.5],
+      "el2": [75.97, 92],
+      "ha2": [76, 105],
+      "kn2": [51.94, 103.79],
+      "ft2": [29.95, 104.55],
+      "to": [26.01, 104.5],
+      "to2": [22.95, 104.55]
+    },
+    {
+      "label": "Reach long",
+      "sh": [79.76, 78.52],
+      "hip": [55, 82],
+      "el": [93.62, 76.57],
+      "ha": [106.49, 74.76],
+      "kn": [55, 104],
+      "ft": [33.01, 104.5],
+      "el2": [75.97, 92],
+      "ha2": [76, 105],
+      "kn2": [33.21, 85.06],
+      "ft2": [11.43, 88.12],
+      "to": [26.01, 104.5],
+      "to2": [4.5, 89.1],
+      "contacts": [
+        "ha2",
+        "kn",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Opposite arm and leg: the dark arm reaches while the far (light) leg extends. Alternating.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Bird Dog"
+  ]
+}

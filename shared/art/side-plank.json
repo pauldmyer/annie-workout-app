@@ -1,0 +1,44 @@
+{
+  "exerciseId": "side-plank",
+  "label": "Side Plank",
+  "note": "Seen face-on: on one forearm, elbow under the shoulder, feet stacked; lift the hips into a straight line from feet to head and hold, top arm reaching up.",
+  "view": "front",
+  "facing": -1,
+  "sides": "one",
+  "still": 0,
+  "contacts": [
+    "el",
+    "ft",
+    "to"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Hold",
+      "sh": [84.34, 82.93],
+      "hip": [59.89, 88.13],
+      "el": [86.01, 104.76],
+      "ha": [91.21, 104.76],
+      "kn": [40.9, 102.37],
+      "ft": [19, 104.5],
+      "el2": [80.25, 61.32],
+      "ha2": [77.99, 48.52],
+      "kn2": [36.91, 85.43],
+      "ft2": [20, 99.5],
+      "scale": {
+        "forearm": 0.4
+      }
+    }
+  ],
+  "reviewNotes": "Face-on so the hips lifting off the floor shows. The working (bottom) side is dark; the forearm points toward the viewer, so it’s drawn short. Top arm reaching up (Annie’s cue doesn’t say where it goes). Switch each round. A hold: the figure breathes slowly.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Side Plank"
+  ]
+}

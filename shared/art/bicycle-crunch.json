@@ -1,0 +1,53 @@
+{
+  "exerciseId": "bicycle-crunch",
+  "label": "Bicycle Crunch",
+  "note": "On the back, hands behind the head, shoulders lifted; bring one knee in as the opposite elbow comes toward it, the other leg long; switch, slowly.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 2.6,
+  "still": 0,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "elbow to opposite knee",
+  "behind": [
+    "arm"
+  ],
+  "keys": [
+    {
+      "label": "Dark knee in",
+      "sh": [35.51, 93.95],
+      "hip": [59, 102.5],
+      "el": [28.72, 81.7],
+      "ha": [24.5, 94],
+      "kn": [70, 83.45],
+      "ft": [90.67, 90.97],
+      "kn2": [80.67, 98.68],
+      "ft2": [102.33, 94.86]
+    },
+    {
+      "label": "Other knee in",
+      "sh": [35.51, 93.95],
+      "hip": [59, 102.5],
+      "el": [28.72, 81.7],
+      "ha": [24.5, 94],
+      "kn": [80.67, 98.68],
+      "ft": [102.33, 94.86],
+      "kn2": [70, 83.45],
+      "ft2": [90.67, 90.97]
+    }
+  ],
+  "reviewNotes": "The twist (elbow to the opposite knee) can’t show from the side, so a caption says it. Hands behind the head; easy on the neck.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Bicycle Crunch"
+  ]
+}

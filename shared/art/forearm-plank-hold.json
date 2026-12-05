@@ -1,0 +1,43 @@
+{
+  "exerciseId": "forearm-plank-hold",
+  "label": "Forearm Plank Hold",
+  "note": "Forearms on the mat with the elbows under the shoulders; a straight line from heels to head, glutes squeezed, hips level. Hold and breathe.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "el",
+    "el2",
+    "ha",
+    "to",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "blockItems": [
+    "Plank"
+  ],
+  "keys": [
+    {
+      "label": "Hold",
+      "sh": [80, 90.75],
+      "hip": [55.2, 93.88],
+      "el": [80, 104.75],
+      "ha": [93, 104.75],
+      "kn": [33.37, 96.64],
+      "ft": [11.54, 99.4],
+      "to": [12.42, 106.34]
+    }
+  ],
+  "reviewNotes": "A hold: the figure breathes slowly. This picture also shows for the Plank at the end of a workout.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Forearm Plank"
+  ]
+}
