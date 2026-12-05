@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 5, 2026:** Nine more Core exercises now have moving pictures, waiting for Annie's review.
+
 - **Dec 4, 2026:** Ten Core exercises now have moving pictures, including the Forearm Plank Hold, which also shows for the Plank at the end of a workout.
 
 - **Dec 4, 2026:** Every Combo exercise now has a moving picture (10), waiting for Annie's review.

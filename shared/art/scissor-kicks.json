@@ -1,0 +1,59 @@
+{
+  "exerciseId": "scissor-kicks",
+  "label": "Scissor Kicks",
+  "note": "On the back, low back flat; legs straight and lifted, crossing one over the other, switching sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 1.4,
+  "still": 0,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ha"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "legs cross over",
+  "keys": [
+    {
+      "label": "Dark leg over",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.8, 104.84],
+      "ha": [60.8, 104.6],
+      "kn": [78.77, 92.86],
+      "ft": [98.55, 83.21],
+      "kn2": [80.52, 97.93],
+      "ft2": [102.04, 93.35],
+      "hd": [24.05, 101.51],
+      "to": [104.84, 80.14],
+      "to2": [108.89, 91.9]
+    },
+    {
+      "label": "Other leg over",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.8, 104.84],
+      "ha": [60.8, 104.6],
+      "kn": [80.52, 97.93],
+      "ft": [102.04, 93.35],
+      "kn2": [78.77, 92.86],
+      "ft2": [98.55, 83.21],
+      "hd": [24.05, 101.51],
+      "to": [108.89, 91.9],
+      "to2": [104.84, 80.14]
+    }
+  ],
+  "reviewNotes": "From the side the legs crossing over each other can’t show, so a caption says it; otherwise it looks like a slower, wider Flutter Kick.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ExRx: Scissor Kick"
+  ]
+}

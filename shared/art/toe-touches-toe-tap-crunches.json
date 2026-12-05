@@ -1,0 +1,50 @@
+{
+  "exerciseId": "toe-touches-toe-tap-crunches",
+  "label": "Toe Touches / Toe Tap Crunches",
+  "note": "On the back with the legs straight up; reach the hands up toward the toes, curling the shoulders off the mat, then lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.8,
+  "still": 1,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [34.49, 88.51],
+      "ha": [34.03, 75.52],
+      "kn": [59.77, 80.51],
+      "ft": [60.54, 58.53],
+      "hd": [24.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip"
+      ]
+    },
+    {
+      "label": "Reach",
+      "sh": [37.8, 89.25],
+      "hip": [59, 102.5],
+      "el": [45.22, 77.38],
+      "ha": [51.32, 65.9],
+      "kn": [59.77, 80.51],
+      "ft": [60.54, 58.53]
+    }
+  ],
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ExRx: Toe Touch Crunch"
+  ]
+}

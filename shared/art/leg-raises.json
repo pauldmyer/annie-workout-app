@@ -1,0 +1,52 @@
+{
+  "exerciseId": "leg-raises",
+  "label": "Leg Raises",
+  "note": "On the back, low back flat, arms long on the mat; lift the straight legs to vertical, then lower them slowly, stopping just off the floor.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3.2,
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ha"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.8, 104.84],
+      "ha": [60.8, 104.6],
+      "kn": [80.88, 100.2],
+      "ft": [102.76, 97.9],
+      "hd": [24.05, 101.51],
+      "to": [109.72, 97.17]
+    },
+    {
+      "label": "Up",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.8, 104.84],
+      "ha": [60.8, 104.6],
+      "kn": [59.77, 80.51],
+      "ft": [60.54, 58.53],
+      "hd": [24.05, 101.51],
+      "to": [65.49, 53.58]
+    }
+  ],
+  "reviewNotes": "Straight legs; bent knees is the easier version, not drawn.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Lying Leg Raise"
+  ]
+}

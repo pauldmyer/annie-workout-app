@@ -1,0 +1,36 @@
+{
+  "exerciseId": "v-sit-biceps-hold",
+  "label": "V-Sit / V-Sit Biceps Hold",
+  "note": "Balance on the sit bones in a V: chest tall, legs lifted and straight, arms reaching forward alongside the legs. Hold and breathe.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Hold",
+      "sh": [42.75, 81.3],
+      "hip": [56, 102.5],
+      "el": [55.91, 76.51],
+      "ha": [67.96, 71.64],
+      "kn": [72.35, 87.78],
+      "ft": [88.7, 73.06],
+      "to": [93.9, 68.37]
+    }
+  ],
+  "reviewNotes": "The V-sit itself (Annie lists Bodyweight / Dumbbells); her biceps version adds light curls, which isn’t drawn. A hold: the figure breathes slowly.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: V-sit"
+  ]
+}

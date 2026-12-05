@@ -1,0 +1,58 @@
+{
+  "exerciseId": "flutter-kicks",
+  "label": "Flutter Kicks",
+  "note": "On the back, low back flat, arms long on the mat; legs straight and just off the floor, kicking up and down in small, fast, alternating kicks.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 0.8,
+  "still": 0,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ha"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Dark leg up",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.8, 104.84],
+      "ha": [60.8, 104.6],
+      "kn": [79.67, 94.98],
+      "ft": [100.35, 87.45],
+      "kn2": [80.88, 100.2],
+      "ft2": [102.76, 97.9],
+      "hd": [24.05, 101.51],
+      "to": [106.92, 85.06],
+      "to2": [109.72, 97.17]
+    },
+    {
+      "label": "Other leg up",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.8, 104.84],
+      "ha": [60.8, 104.6],
+      "kn": [80.88, 100.2],
+      "ft": [102.76, 97.9],
+      "kn2": [79.67, 94.98],
+      "ft2": [100.35, 87.45],
+      "hd": [24.05, 101.51],
+      "to": [109.72, 97.17],
+      "to2": [106.92, 85.06]
+    }
+  ],
+  "reviewNotes": "Small and quick (under a second a loop); the legs stay straight.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ACE Exercise Library: Flutter Kicks"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "exerciseId": "heel-taps",
+  "label": "Heel Taps",
+  "note": "On the back, knees bent and feet flat; lift the shoulders slightly and reach one hand down toward that heel, then the other, side to side.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 1.4,
+  "still": 0,
+  "contacts": [
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "tap side to side",
+  "keys": [
+    {
+      "label": "Dark hand to heel",
+      "sh": [35.22, 94.77],
+      "hip": [59, 102.5],
+      "el": [49.01, 97.21],
+      "ha": [61.81, 99.46],
+      "kn": [70.57, 83.79],
+      "ft": [78, 104.5],
+      "el2": [48.81, 98.16],
+      "ha2": [60.86, 103.03]
+    },
+    {
+      "label": "Other hand to heel",
+      "sh": [35.22, 94.77],
+      "hip": [59, 102.5],
+      "el": [48.81, 98.16],
+      "ha": [60.86, 103.03],
+      "kn": [70.57, 83.79],
+      "ft": [78, 104.5],
+      "el2": [49.01, 97.21],
+      "ha2": [61.81, 99.46]
+    }
+  ],
+  "reviewNotes": "The side bend can’t show from the side, so a caption says it; one hand reaches further toward its heel, then the other.",
+  "references": [
+    "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
+    "ExRx: Heel Touch"
+  ]
+}
