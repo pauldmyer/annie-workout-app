@@ -24,7 +24,8 @@ test('See the moves: looping animation, and YouTube plays inline', async ({ page
   await switchTo(page, 'maya');
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByRole('link', { name: 'See the moves' }).click();
   const goblet = page.locator('.detail-moves li').filter({ hasText: 'Goblet Squat' }).first();
-  await expect(goblet.getByTestId('move-art').locator('.pose-loop')).toHaveCount(1); // start ↔ end loop
+  await expect(goblet.getByTestId('move-art').locator('.pose-loop')).toHaveCount(1); // the moving picture
+  await expect(goblet.locator('.pose-loop[data-moving]')).toHaveCount(1); // on screen, so it animates
   const curtsy = page.locator('.detail-moves li').filter({ hasText: 'Wide Curl' }).first();
   await expect(curtsy.getByTestId('move-art')).toHaveCount(0); // no picture yet: monogram
   await goblet.getByTestId('watch-how').click();
@@ -59,4 +60,27 @@ test('turning a move’s animation off hides it in the timer', async ({ page }) 
   await page.getByTestId('skip').click();
   await expect(page.getByTestId('phase')).toHaveText('Work');
   await expect(art.locator('.pose-loop')).toHaveCount(1);
+});
+
+test('a picture Annie marked “Needs a change” is hidden from clients until it’s redrawn', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/art');
+  await page.getByTestId('review-goblet-squat').getByTestId('change').click();
+  await expect(page.getByTestId('review-goblet-squat')).toHaveAttribute('data-status', 'changes-requested');
+  await publishTodayFrom3x3(page);
+
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByRole('link', { name: 'See the moves' }).click();
+  await expect(page.locator('.detail-moves li').filter({ hasText: 'Goblet Squat' }).first().getByTestId('move-art')).toHaveCount(0);
+  await expect(page.locator('.detail-moves li').filter({ hasText: 'Bent-Over Row' }).first().getByTestId('move-art')).toHaveCount(1); // pending: still shown
+});
+
+test('reduced motion: pictures hold their still frame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await signInAs(page, 'annie');
+  await publishTodayFrom3x3(page);
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByRole('link', { name: 'See the moves' }).click();
+  await expect(page.locator('.detail-moves .pose-loop').first()).toBeVisible();
+  await expect(page.locator('.detail-moves .pose-loop[data-moving]')).toHaveCount(0);
 });

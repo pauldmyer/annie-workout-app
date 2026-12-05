@@ -1,7 +1,78 @@
 {
   "exerciseId": "reverse-lunge",
   "label": "Reverse Lunge",
-  "note": "Long step back, back knee toward the floor, front knee over the toe.",
-  "start": { "sh": [58, 33], "hip": [58, 59], "el": [59, 50], "ha": [60, 66], "kn": [60, 83], "ft": [58, 107], "db": [[60, 68]], "dbAngle": 90 },
-  "end": { "sh": [58, 50], "hip": [58, 76], "el": [59, 67], "ha": [60, 83], "kn": [78, 81], "ft": [78, 107], "kn2": [47, 99], "ft2": [30, 104], "db": [[60, 85]], "dbAngle": 90 }
+  "note": "Long step back with the near (dark) leg, back knee toward the floor, front knee over the toe; dumbbells at the sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [64, 35.74],
+      "hip": [64, 60.74],
+      "el": [63.76, 49.74],
+      "ha": [63.76, 62.74],
+      "kn": [64.24, 82.74],
+      "ft": [61, 104.5],
+      "kn2": [66.3, 82.62],
+      "ft2": [64, 104.5]
+    },
+    {
+      "label": "Step back",
+      "sh": [56.84, 38.21],
+      "hip": [55.97, 63.2],
+      "el": [56.6, 52.21],
+      "ha": [56.6, 65.21],
+      "kn": [60.29, 84.77],
+      "ft": [42, 97],
+      "kn2": [66.3, 82.62],
+      "ft2": [64, 104.5],
+      "pass": true,
+      "contacts": [
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Lunge",
+      "sh": [47.18, 56.33],
+      "hip": [45.87, 81.3],
+      "el": [46.94, 70.33],
+      "ha": [46.94, 83.33],
+      "kn": [43.96, 103.22],
+      "ft": [22.08, 100.92],
+      "kn2": [67.82, 82.83],
+      "ft2": [64, 104.5],
+      "to": [27.59, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Alternating: the picture shows the near (dark) leg stepping back; clients switch legs each rep as Annie cues.",
+  "references": [
+    "ACE Exercise Library: Reverse Lunge",
+    "NASM: lunge form"
+  ]
 }

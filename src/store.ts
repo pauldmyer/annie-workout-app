@@ -1,5 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Audience, Client, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
+import { artStatus, clientSeesArt, reviewViewsFor, type ArtReviewView } from '../shared/art-review';
+import { hasArt, versionOf } from '../shared/art-registry';
 import { dayLabel, localDate } from '../shared/dates';
 import { api, ApiError, whenSignedOut } from './api';
 
@@ -16,7 +18,10 @@ export { localDate, addDays, nextClassDay, dayLabel } from '../shared/dates';
 export { ApiError } from './api';
 
 /** What a client may receive (no draft id); the trainer also gets workoutId. */
-export type Pub = PublicPublication & Partial<Pick<Publication, 'workoutId' | 'idempotencyKey'>>;
+export type Pub = PublicPublication & Partial<Pick<Publication, 'workoutId' | 'idempotencyKey'>> & {
+  /** Annie's picture reviews for this publication's moves (sent with it; never stored in it). */
+  artReviews?: Record<string, ArtReviewView>;
+};
 type Me = { role: 'trainer'; id: string; name: string } | { role: 'client'; id: string; clientId: string; name: string };
 
 export interface State {
@@ -32,9 +37,11 @@ export interface State {
   conflict: { mine: Workout; theirs: Workout | null } | null;
   /** A short message for problems that aren't tied to one screen. */
   notice: string | null;
+  /** Clients: Annie's picture reviews for the moves in their workouts (from /api/today). */
+  artReviews: Record<string, ArtReviewView>;
 }
 
-const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null };
+const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {} };
 
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
@@ -78,8 +85,8 @@ async function load(me: Me) {
     for (const w of workouts) serverRev.set(w.id, w.revision);
     commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients });
   } else {
-    const t = await api<{ class: PublicPublication[]; mine: PublicPublication[] }>('GET', `/api/today?date=${localDate()}`);
-    commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine] });
+    const t = await api<{ class: PublicPublication[]; mine: PublicPublication[]; artReviews?: Record<string, ArtReviewView> }>('GET', `/api/today?date=${localDate()}`);
+    commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine], artReviews: t.artReviews ?? {} });
   }
 }
 
@@ -121,6 +128,20 @@ export async function resetDemo() {
 }
 
 // ── Client-facing reads (the server already filtered these) ──
+
+/**
+ * Does this move's picture show to clients and on the class TV? Annie's review of the picture as
+ * drawn now, and the visibility setting (shared/art-review.ts). Studio screens show every picture.
+ */
+export function useClientArt(pub?: Pub): (exerciseId?: string) => boolean {
+  const bank = useStore((s) => s.bank);
+  const fromToday = useStore((s) => s.artReviews);
+  return (id) => {
+    if (!hasArt(id)) return false;
+    const review = pub?.artReviews?.[id] ?? fromToday[id] ?? reviewViewsFor(bank, [id])[id];
+    return clientSeesArt(artStatus(review, versionOf(id)));
+  };
+}
 
 export function canSee(viewer: Viewer, p: Pub): boolean {
   if (viewer.role === 'trainer') return true;

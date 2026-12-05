@@ -1,6 +1,6 @@
 import { Brand } from '../App';
 import { fmtLong, KIND_LABEL } from '../../shared/compile';
-import { addDays, dayLabel, localDate, signOut, usePublication, useStore, visiblePublications, type Pub } from '../store';
+import { addDays, dayLabel, localDate, signOut, useClientArt, usePublication, useStore, visiblePublications, type Pub } from '../store';
 import { BANK } from '../../shared/bank';
 import { MoveThumb } from '../ui/Art';
 import { MoveMedia } from './MoveMedia';
@@ -86,6 +86,7 @@ function WorkoutCard({ p, kicker, big }: { p: Pub; kicker: string; big?: boolean
 
 export function WorkoutDetail({ id }: { id: string }) {
   const r = usePublication(id);
+  const showArt = useClientArt(r.state === 'ok' ? r.pub : undefined);
   if (r.state === 'loading') return <main className="center-page" aria-busy="true"><Brand /></main>;
   if (r.state === 'missing') return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href="#/today">Go to Today</a></div></main>;
   const p = r.pub;
@@ -105,7 +106,7 @@ export function WorkoutDetail({ id }: { id: string }) {
             <ol className="detail-moves">
               {sec.moves.map((m, k) => (
                 <li key={k}>
-                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: groupsFor(m.exerciseId) }} size={72} animate />
+                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: groupsFor(m.exerciseId) }} size={72} animate show={showArt(m.exerciseId)} />
                   <div>
                     <strong>{m.name}</strong>
                     <span className="muted small">{m.focus}</span>

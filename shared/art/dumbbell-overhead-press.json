@@ -1,7 +1,52 @@
 {
   "exerciseId": "dumbbell-overhead-press",
   "label": "Dumbbell Overhead Press",
-  "note": "Ribs down, dumbbells from the shoulders to straight overhead.",
-  "start": { "sh": [58, 35], "hip": [58, 61], "el": [64, 47], "ha": [63, 33], "kn": [60, 84], "ft": [58, 107], "db": [[63, 31]] },
-  "end": { "sh": [58, 35], "hip": [58, 61], "el": [60, 20], "ha": [61, 7], "kn": [60, 84], "ft": [58, 107], "db": [[61, 6]] }
+  "note": "Standing tall, ribs down; dumbbells from the shoulders to straight overhead, palms forward.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "At the shoulders",
+      "sh": [60, 35.53],
+      "hip": [60, 60.53],
+      "el": [71.03, 44.15],
+      "ha": [70.13, 31.18],
+      "kn": [60.77, 82.51],
+      "ft": [60, 104.5]
+    },
+    {
+      "label": "Overhead",
+      "sh": [60, 35.53],
+      "hip": [60, 60.53],
+      "el": [63.15, 21.89],
+      "ha": [64.06, 8.92],
+      "kn": [60.77, 82.51],
+      "ft": [60, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms forward, so each dumbbell is seen end-on (a round plate). If Annie teaches palms-in, it becomes a side-on dumbbell.",
+  "references": [
+    "ACE Exercise Library: Overhead Press",
+    "ExRx: Dumbbell Shoulder Press"
+  ]
 }

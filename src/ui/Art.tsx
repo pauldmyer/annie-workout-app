@@ -1,82 +1,157 @@
-import type { ArtData, ArtPose, Exercise, Group } from '../../shared/types';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
+import { ART, hasArt } from '../../shared/art-registry';
+import { motionBox, shapesFor, type Shape } from '../../shared/art-shapes';
+import { GRID, MOTION, PAINT } from '../../shared/art-style';
+import type { Exercise, Group } from '../../shared/types';
 
-// Six ORIGINAL movement-illustration concepts (start → end), drawn for this app.
-// One figure system on a 120×120 grid, side view, rounded limbs in currentColor:
-// near-side limbs in forest, far-side limbs in sage, dumbbells solid.
-// Each picture is DATA, not code: shared/art/<exercise-id>.json (start and end pose).
-// Adding a picture for a move = adding that file. Annie reviews each one in Studio → Pictures.
+// Exercise pictures. Each is a data file (shared/art/<exercise-id>.json) of 1–4 keyframes, drawn by
+// one renderer (shared/art-shapes.ts) and moved between keyframes by shared/art-pose.ts.
+// The house style is docs/art-style.md. Annie reviews each picture in Studio → Exercises → Pictures.
+//
+// Performance:
+//  - one shared clock (requestAnimationFrame, ~30 fps) drives every moving picture
+//  - list thumbnails animate only while on screen, and at most MAX_LIST_ANIMATIONS at once;
+//    the rest show their still frame
+//  - the timer and the move sheets always animate (`budget={false}`)
+//  - reduced motion: the still keyframe, never moving
+//  - every picture has a fixed box, so switching between still and moving never shifts the layout
 
-type Pt = [number, number];
-type Pose = ArtPose;
+export { ART, hasArt };
+const MAX_LIST_ANIMATIONS = 8;
 
-const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
-const len = (v: Pt) => Math.hypot(v[0], v[1]);
-function headOf(p: Pose): Pt {
-  const d = sub(p.sh, p.hip);
-  const l = len(d) || 1;
-  return [p.sh[0] + (d[0] / l) * 11, p.sh[1] + (d[1] / l) * 11];
-}
-const nudge = (q: Pt, dx = -3, dy = 0): Pt => [q[0] + dx, q[1] + dy];
-
-// Every picture file, loaded at build time. Keyed by exercise id.
-const files = import.meta.glob<ArtData>('../../shared/art/*.json', { eager: true, import: 'default' });
-export const ART: ReadonlyMap<string, ArtData> = new Map(Object.values(files).map((a) => [a.exerciseId, a]));
-export const hasArt = (exerciseId?: string) => !!exerciseId && ART.has(exerciseId);
-
-function Figure({ p }: { p: Pose }) {
-  const head = headOf(p);
-  const el2 = p.el2 ?? nudge(p.el), ha2 = p.ha2 ?? nudge(p.ha), kn2 = p.kn2 ?? nudge(p.kn, -2), ft2 = p.ft2 ?? nudge(p.ft, -4);
-  const line = (a: Pt, b: Pt, c: Pt) => `M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}`;
+function Shapes({ shapes }: { shapes: Shape[] }) {
   return (
-    <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-      {p.floor ? <path d="M4 108.5h112" stroke="var(--art-floor)" strokeWidth={3} /> : <path d="M20 108.5h80" stroke="var(--art-floor)" strokeWidth={2} />}
-      {/* far side */}
-      <path d={line(p.hip, kn2, ft2)} stroke="var(--art-far)" strokeWidth={7} />
-      <path d={line(p.sh, el2, ha2)} stroke="var(--art-far)" strokeWidth={6} />
-      {/* torso + head */}
-      <path d={`M${p.sh[0]} ${p.sh[1]}L${p.hip[0]} ${p.hip[1]}`} stroke="var(--art-near)" strokeWidth={11} />
-      <circle cx={head[0]} cy={head[1]} r={6.5} fill="var(--art-near)" />
-      {/* near side */}
-      <path d={line(p.hip, p.kn, p.ft)} stroke="var(--art-near)" strokeWidth={7.5} />
-      <path d={line(p.sh, p.el, p.ha)} stroke="var(--art-near)" strokeWidth={6.5} />
-      {p.db?.map((d, i) => (
-        <g key={i} transform={`translate(${d[0]} ${d[1]}) rotate(${p.dbAngle ?? 0})`} fill="var(--art-iron)" stroke="none">
-          <rect x={-6} y={-1.3} width={12} height={2.6} rx={1.3} />
-          <rect x={-7.5} y={-3.6} width={4} height={7.2} rx={1.4} />
-          <rect x={3.5} y={-3.6} width={4} height={7.2} rx={1.4} />
-        </g>
-      ))}
-    </g>
+    <>
+      {shapes.map((s, i) => {
+        const col = PAINT[s.paint];
+        switch (s.k) {
+          case 'line': return <polyline key={i} points={s.pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={col} strokeWidth={s.w} strokeLinecap="round" strokeLinejoin="round" />;
+          case 'circle': return <circle key={i} cx={s.c[0]} cy={s.c[1]} r={s.r} fill={col} />;
+          case 'rect': return <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} fill={col} transform={s.t} />;
+          case 'poly': return <polygon key={i} points={s.pts.map((p) => p.join(',')).join(' ')} fill={col} stroke={col} strokeWidth={s.w} strokeLinejoin="round" />;
+          case 'arc': return <path key={i} d={s.d} fill="none" stroke={col} strokeWidth={s.w} strokeLinecap="round" transform={s.t} />;
+          case 'text': return <text key={i} x={s.x} y={s.y} textAnchor="middle" fontSize={6.5} fontWeight={600} fill={col}>{s.text}</text>;
+        }
+      })}
+    </>
   );
 }
 
-export function PoseArt({ id, phase, size = 120, title }: { id: string; phase: 'start' | 'end'; size?: number; title?: string }) {
-  const art = ART.get(id);
-  if (!art) return null;
-  const p = art[phase];
+function Frame({ shapes, size, title, box }: { shapes: Shape[]; size: number; title?: string; box?: [number, number, number, number] }) {
   return (
-    <svg viewBox="0 0 120 112" width={size} height={(size * 112) / 120} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} className="pose-art">
-      <Figure p={p} />
+    <svg viewBox={box ? box.join(' ') : `0 0 ${GRID.w} ${GRID.h}`} width={size} height={box ? size : (size * GRID.h) / GRID.w} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} className="pose-art">
+      <Shapes shapes={shapes} />
     </svg>
   );
 }
 
-/** Two-frame loop: start ↔ end. Respects reduced motion (shows end only). */
-export function PoseLoop({ id, size = 120 }: { id: string; size?: number }) {
+/** One keyframe, still. `frame` = a keyframe index, or "still" for the picture's chosen still. */
+export function PoseArt({ id, frame = 'still', size = 120, title, crop }: { id: string; frame?: number | 'still'; size?: number; title?: string; crop?: boolean }) {
+  const art = ART.get(id);
+  if (!art) return null;
+  const i = frame === 'still' ? art.still : Math.min(frame, art.keys.length - 1);
+  return <Frame shapes={shapesFor(art, keyPose(art, i))} size={size} title={title} box={crop ? cropOf(art) : undefined} />;
+}
+
+/** Thumbnails crop to the move's own extent of motion (sampled once per picture). */
+const cropOf = (art: NonNullable<ReturnType<typeof ART.get>>) => motionBox(art, Array.from({ length: 24 }, (_, i) => poseAt(art, i / 24)));
+
+// ── Reduced motion ──
+const rmQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const subscribeRm = (cb: () => void) => { rmQuery?.addEventListener('change', cb); return () => rmQuery?.removeEventListener('change', cb); };
+export const useReducedMotion = () => useSyncExternalStore(subscribeRm, () => !!rmQuery?.matches, () => false);
+
+// ── One shared clock for every moving picture ──
+const tickers = new Set<(now: number) => void>();
+let raf = 0;
+let last = 0;
+function loop(now: number) {
+  raf = tickers.size ? requestAnimationFrame(loop) : 0;
+  if (now - last < 1000 / MOTION.fps - 2) return;
+  last = now;
+  for (const t of tickers) t(now);
+}
+function useClock(on: boolean): number {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    if (!on) return;
+    tickers.add(setNow);
+    if (!raf) raf = requestAnimationFrame(loop);
+    return () => { tickers.delete(setNow); };
+  }, [on]);
+  return now;
+}
+
+// ── The list budget: on-screen thumbnails take turns, at most MAX_LIST_ANIMATIONS move at once ──
+const active = new Set<symbol>();
+const waiting: symbol[] = [];
+const grants = new Map<symbol, (on: boolean) => void>();
+function request(id: symbol) {
+  if (active.has(id) || waiting.includes(id)) return;
+  if (active.size < MAX_LIST_ANIMATIONS) { active.add(id); grants.get(id)?.(true); } else waiting.push(id);
+}
+function release(id: symbol) {
+  const w = waiting.indexOf(id);
+  if (w >= 0) waiting.splice(w, 1);
+  if (!active.delete(id)) return;
+  grants.get(id)?.(false);
+  const next = waiting.shift();
+  if (next) { active.add(next); grants.get(next)?.(true); }
+}
+let observer: IntersectionObserver | null = null;
+const seen = new Map<Element, (visible: boolean) => void>();
+function observe(el: Element, cb: (visible: boolean) => void) {
+  if (typeof IntersectionObserver === 'undefined') { cb(true); return () => {}; }
+  observer ??= new IntersectionObserver((entries) => { for (const e of entries) seen.get(e.target)?.(e.isIntersecting); }, { rootMargin: '40px' });
+  seen.set(el, cb);
+  observer.observe(el);
+  return () => { seen.delete(el); observer?.unobserve(el); };
+}
+/** True while this element may animate: it's on screen and holds one of the list's slots. */
+function useListSlot(ref: React.RefObject<Element | null>, wanted: boolean): boolean {
+  const [granted, setGranted] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!wanted || !el) return;
+    const id = Symbol('thumb');
+    grants.set(id, setGranted);
+    const stop = observe(el, (visible) => (visible ? request(id) : release(id)));
+    return () => { stop(); release(id); grants.delete(id); setGranted(false); };
+  }, [ref, wanted]);
+  return granted;
+}
+
+/**
+ * The moving picture. `budget` (lists): only animates while on screen and within the list budget,
+ * otherwise shows the still frame. Without it (timer, move sheets) it always animates.
+ */
+export function PoseLoop({ id, size = 120, budget = false, crop = false }: { id: string; size?: number; budget?: boolean; crop?: boolean }) {
+  const art = ART.get(id);
+  const reduced = useReducedMotion();
+  const box = useRef<HTMLSpanElement>(null);
+  const slot = useListSlot(box, budget && !!art && !reduced);
+  const moving = !!art && !reduced && (!budget || slot);
+  const now = useClock(moving);
+  if (!art) return null;
+  const pose = moving ? poseAt(art, now / 1000 / loopSeconds(art)) : keyPose(art, art.still);
   return (
-    <span className="pose-loop" style={{ width: size, height: (size * 112) / 120 }}>
-      <span className="f1"><PoseArt id={id} phase="start" size={size} /></span>
-      <span className="f2"><PoseArt id={id} phase="end" size={size} /></span>
+    <span ref={box} className="pose-loop" data-moving={moving || undefined} style={{ width: size, height: crop ? size : (size * GRID.h) / GRID.w }}>
+      <Frame shapes={shapesFor(art, pose)} size={size} box={crop ? cropOf(art) : undefined} />
     </span>
   );
 }
 
 const GLYPH: Partial<Record<Group, string>> = { Legs: 'L', Glutes: 'G', Back: 'B', Biceps: 'Bi', Triceps: 'Tr', Chest: 'C', Shoulders: 'S', Core: 'Co', Cardio: '♥', Stretch: '~' };
 
-/** List thumbnail: the move's picture where one exists, else a calm muscle-group monogram. */
-export function MoveThumb({ e, size = 44, animate }: { e?: Pick<Exercise, 'id' | 'groups' | 'name'>; size?: number; animate?: boolean }) {
-  // `animate`: the start ↔ end loop (the end pose, still, with reduced motion).
-  if (e && hasArt(e.id)) return <span className="thumb art" style={{ width: size, height: size }} data-testid="move-art">{animate ? <PoseLoop id={e.id} size={size + 6} /> : <PoseArt id={e.id} phase="end" size={size + 6} />}</span>;
+/**
+ * List thumbnail: the move's picture where one exists (and `show` allows it), else a calm
+ * muscle-group monogram. `animate`: moves while on screen (within the list budget).
+ */
+export function MoveThumb({ e, size = 44, animate, show = true }: { e?: Pick<Exercise, 'id' | 'groups' | 'name'>; size?: number; animate?: boolean; show?: boolean }) {
+  if (e && show && hasArt(e.id)) {
+    return <span className="thumb art" style={{ width: size, height: size }} data-testid="move-art">{animate ? <PoseLoop id={e.id} size={size} budget crop /> : <PoseArt id={e.id} size={size} crop />}</span>;
+  }
   const g = e?.groups[0];
   return <span className="thumb" style={{ width: size, height: size }} aria-hidden="true">{g ? GLYPH[g] : '·'}</span>;
 }

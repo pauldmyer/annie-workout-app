@@ -48,16 +48,20 @@ test('Pictures: moves without one are listed; Annie reviews each picture', async
   await expect(page.getByTestId('needs-picture')).toContainText('Curtsy Lunge');
   await expect(page.getByTestId('needs-picture')).not.toContainText('Goblet Squat');
 
+  await expect(page.getByTestId('art-visibility')).toContainText('except the ones you marked');
+
   const card = page.getByTestId('review-goblet-squat');
+  await expect(card.getByTestId('review-state')).toHaveText('Waiting for your review');
   await card.getByTestId('mine').click();
-  await expect(card).toContainText('Approved by Annie');
+  await expect(card.getByTestId('review-state')).toHaveText('Approved: that’s your version');
   const row = page.getByTestId('review-plank-row');
   await row.getByTestId('change').click();
-  await row.getByLabel('What should change').fill('Show the knees down version');
-  await row.getByLabel('What should change').blur();
-  await expect(page.getByText('reviewed').first()).toContainText('2 of 6 reviewed');
+  await row.getByLabel('What should change?').fill('Show the knees down version');
+  await row.getByLabel('What should change?').blur();
+  await expect(page.getByTestId('review-counts')).toContainText('1 approved · 4 waiting · 1 to change');
 
   await page.reload(); // saved on the server, not this browser
-  await expect(page.getByTestId('review-goblet-squat')).toContainText('Approved by Annie');
-  await expect(page.getByTestId('review-plank-row').getByLabel('What should change')).toHaveValue('Show the knees down version');
+  await expect(page.getByTestId('review-goblet-squat').getByTestId('review-state')).toHaveText('Approved: that’s your version');
+  await expect(page.getByTestId('review-plank-row')).toHaveAttribute('data-status', 'changes-requested');
+  await expect(page.getByTestId('review-plank-row').getByLabel('What should change?')).toHaveValue('Show the knees down version');
 });

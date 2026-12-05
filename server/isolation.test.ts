@@ -265,3 +265,22 @@ describe('R5: invites are one-use, tied to one email, and expire after 7 days', 
     expect(statuses.slice(5)).toEqual([429, 429]);
   });
 });
+
+describe('Picture reviews reach clients only as a status, for their own workouts’ moves', () => {
+  test('Today and a publication carry the status (never Annie’s note), for moves in them only', async () => {
+    const moves = w.cls.snapshot.sections.flatMap((s) => s.moves.map((m) => m.exerciseId));
+    const bank = (await w.annie.get('/api/exercises')).body as { id: string }[];
+    const inWorkout = bank.find((e) => moves.includes(e.id))!;
+    const elsewhere = bank.find((e) => !moves.includes(e.id))!;
+    const review = { status: 'change', note: 'Annie’s private note', at: '2026-12-04T00:00:00.000Z', v: 'abc' };
+    for (const e of [inWorkout, elsewhere]) await w.annie.put(`/api/exercises/${e.id}`, { ...e, artReview: review });
+
+    const t = await w.jordan.agent.get('/api/today');
+    expect(t.body.artReviews).toEqual({ [inWorkout.id]: { status: 'change', v: 'abc' } });
+    const p = await w.jordan.agent.get(`/api/publications/${w.cls.id}`);
+    expect(p.body.artReviews).toEqual({ [inWorkout.id]: { status: 'change', v: 'abc' } });
+    expect(JSON.stringify([t.body, p.body])).not.toContain('private note');
+    // Someone else's workout still 404s, reviews and all.
+    expect((await w.jordan.agent.get(`/api/publications/${w.mayaPub.id}`)).status).toBe(404);
+  });
+});

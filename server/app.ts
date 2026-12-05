@@ -1,6 +1,7 @@
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z, ZodError } from 'zod';
+import { reviewViewsFor } from '../shared/art-review';
 import { addDays, localDate } from '../shared/dates';
 import { Audience, Exercise, Id, IsoDate, Workout } from '../shared/schema';
 import type { Client, Invite as InviteDoc, Publication, PublicPublication } from '../shared/types';
@@ -261,6 +262,12 @@ export function createApp(deps: Deps) {
   });
 
   // ── Client: Today and publications ──
+
+  /** Annie's picture reviews for the moves in these publications only (shared/art-review.ts decides what shows). */
+  async function artReviewsFor(pubs: Publication[]) {
+    const ids = pubs.flatMap((p) => p.snapshot.sections.flatMap((s) => s.moves.map((m) => m.exerciseId)));
+    return ids.length ? reviewViewsFor(await repo.listExercises(), ids) : {};
+  }
   app.get('/today', signedIn, async (c) => {
     const u = me(c);
     const today = IsoDate.safeParse(c.req.query('date')).data ?? localDate(now());
@@ -272,7 +279,8 @@ export function createApp(deps: Deps) {
     const recent = cls.filter((p) => p.date < today).slice(-config.recentClassWorkouts);
     const since = addDays(today, -config.justForYouDaysBack);
     const mine = live(await repo.listPublications(keys.personPublications(u.id), (d) => d >= since)).sort(byDate);
-    return c.json({ date: today, viewer: meView(u), class: [...recent, ...upcoming].map(publicView), mine: mine.map(publicView) });
+    const shown = [...recent, ...upcoming, ...mine];
+    return c.json({ date: today, viewer: meView(u), class: [...recent, ...upcoming].map(publicView), mine: mine.map(publicView), artReviews: await artReviewsFor(shown) });
   });
 
   /** Clients see live class workouts and their own. "Missing" and "not yours" are the same 404. */
@@ -281,9 +289,9 @@ export function createApp(deps: Deps) {
     const id = Id.safeParse(c.req.param('id')).data;
     const p = id ? await repo.getPublication(id) : null;
     if (!p) return c.json(NOT_FOUND, 404);
-    if (u.role === 'trainer') return c.json(p);
+    if (u.role === 'trainer') return c.json({ ...p, artReviews: await artReviewsFor([p]) });
     const visible = p.status === 'live' && (p.audience.type === 'class' || p.audience.clientId === u.id);
-    return visible ? c.json(publicView(p)) : c.json(NOT_FOUND, 404);
+    return visible ? c.json({ ...publicView(p), artReviews: await artReviewsFor([p]) }) : c.json(NOT_FOUND, 404);
   });
 
   // ── Studio (trainer only). Every route below carries trainerOnly explicitly. ──

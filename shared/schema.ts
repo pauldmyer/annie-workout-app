@@ -21,17 +21,81 @@ export const Category = z.enum(CATEGORIES);
 export const Sides = z.enum(['alternating', 'switch-each-round', 'switch-midway']);
 /** One point on the 120 × 112 drawing grid. */
 const Pt = z.tuple([z.number().min(-20).max(140), z.number().min(-20).max(140)]);
-/** One frame of a movement picture: side view, near limbs + optional far limbs, dumbbells. */
-export const ArtPose = z.object({
+/** Joints a picture can name (docs/art-style.md §Coordinates). Suffix 2 = the far (side view) or sage (front view) limb. */
+export const ART_JOINTS = ['hd', 'sh', 'hip', 'el', 'ha', 'kn', 'ft', 'to', 'el2', 'ha2', 'kn2', 'ft2', 'to2'] as const;
+export const ArtJoint = z.enum(ART_JOINTS);
+/** "ft" = touches the floor; "hip@bench" = rests on the bench pad; "sh@wall" = against the wall. */
+const Contact = z.string().regex(/^(hd|sh|hip|el|ha|kn|ft|to|el2|ha2|kn2|ft2|to2)(@(floor|bench|wall))?$/, 'Contact is a joint, optionally @floor, @bench or @wall');
+/** One keyframe of a picture: where each joint is. Far limbs and toes may be left out (see the style guide). */
+export const ArtKey = z.object({
+  /** Short name shown on review sheets: "Start", "Bottom", "Step back". */
+  label: text(40),
   sh: Pt, hip: Pt, el: Pt, ha: Pt, kn: Pt, ft: Pt,
   el2: Pt.optional(), ha2: Pt.optional(), kn2: Pt.optional(), ft2: Pt.optional(),
-  db: z.array(Pt).max(4).optional(),
-  dbAngle: z.number().optional(),
-  floor: z.boolean().optional(),
-  kb: Pt.optional(),
+  /** Head centre. Default: straight on from the torso. */
+  hd: Pt.optional(),
+  /** Toe tips. Default: flat on the floor when the ankle is down, otherwise a relaxed ankle. */
+  to: Pt.optional(), to2: Pt.optional(),
+  /** Passed through without a pause (a lunge's lifted foot on the way back). */
+  pass: z.boolean().optional(),
+  /** Overrides the picture's contacts for this keyframe ([] when in the air). */
+  contacts: z.array(Contact).max(8).optional(),
+}).refine((k) => !!k.el2 === !!k.ha2 && !!k.kn2 === !!k.ft2, 'Give el2 with ha2, and kn2 with ft2');
+/** Equipment held by the figure. It's drawn at the joint it's attached to, every frame. */
+export const ArtGear = z.object({
+  item: z.enum(['dumbbell', 'kettlebell']),
+  /** The joint holding it: a hand, or "hip"/"sh" for a weight resting on the hips or across the shoulders. */
+  at: z.enum(['ha', 'ha2', 'hip', 'sh']),
+  /** Degrees. A number, or one per keyframe. Dumbbell 0 = bar level; kettlebell 0 = hanging straight down. */
+  angle: z.union([z.number(), z.array(z.number())]).optional(),
+  /** Dumbbell only: "side" shows the whole bar (neutral grip seen from the side); "end" shows a plate face-on. */
+  show: z.enum(['side', 'end']).optional(),
+  /** A small nudge from the joint, at most 3 units (e.g. the bell sitting on the hip crease). */
+  offset: z.tuple([z.number(), z.number()]).optional(),
+  /** Drawn behind the body (a far-side dumbbell in a side view). Default: in front for near joints, behind for far ones. */
+  behind: z.boolean().optional(),
 });
-/** A movement picture: shared/art/<exercise-id>.json, start → end. */
-export const ArtData = z.object({ exerciseId: Id, label: z.string(), note: z.string(), start: ArtPose, end: ArtPose });
+/** Fixed things in the scene. */
+export const ArtProp = z.discriminatedUnion('item', [
+  z.object({ item: z.literal('mat'), x1: z.number(), x2: z.number() }),
+  z.object({ item: z.literal('bench'), x1: z.number(), x2: z.number(), incline: z.object({ at: z.enum(['left', 'right']), deg: z.number().min(10).max(90), length: z.number().min(10).max(50) }).optional() }),
+  z.object({ item: z.literal('wall'), x: z.number() }),
+]);
+/**
+ * A movement picture: shared/art/<exercise-id>.json. Keyframes are joint positions; the app
+ * moves between them (docs/art-style.md). Version 2: 1–4 keyframes, side or front view.
+ */
+export const ArtData = z.object({
+  exerciseId: Id,
+  label: z.string(),
+  /** What the picture shows, in plain words (shown to Annie on the Pictures page). */
+  note: z.string(),
+  view: z.enum(['side', 'front']).default('side'),
+  /** Side view: 1 = the figure's front faces right. Front view: 1 = forest limbs on the viewer's left. */
+  facing: z.union([z.literal(1), z.literal(-1)]).default(1),
+  /** How the figure shows sides: both limbs together, one side (one-sided move), or one side of an alternating move. */
+  sides: z.enum(['both', 'one', 'alternating']),
+  /** Seconds per rep. */
+  tempo: z.number().min(0.8).max(8).optional(),
+  /** pingpong: 0 → 1 → … → last → … → 0. cycle: 0 → 1 → … → last → 0. */
+  loop: z.enum(['pingpong', 'cycle']).default('pingpong'),
+  /** The keyframe shown still (reduced motion, Studio lists): the most telling position. */
+  still: z.number().int().min(0),
+  /** Joints touching the floor (or "@bench") in every keyframe, unless a keyframe says otherwise. */
+  contacts: z.array(Contact).max(8),
+  gear: z.array(ArtGear).max(4).default([]),
+  props: z.array(ArtProp).max(4).default([]),
+  /** A tiny caption drawn under the figure for what a pose can't show, e.g. "palms up". Use sparingly. */
+  caption: text(24).optional(),
+  /** Bones drawn shorter because they point at the viewer (foreshortened), as a fraction of normal. */
+  foreshorten: z.partialRecord(z.enum(['torso', 'upperArm', 'forearm', 'thigh', 'shin', 'foot']), z.number().min(0.3).max(1)).optional(),
+  keys: z.array(ArtKey).min(1).max(4),
+  /** For Annie and the next artist: sources checked, and anything the picture can't fully show. */
+  reviewNotes: z.string().optional(),
+  /** Where the body positions were checked (ACE, NASM, ACSM, ExRx…). */
+  references: z.array(z.string().max(120)).max(6).optional(),
+}).refine((a) => a.still < a.keys.length, 'still must be a keyframe index');
+export type ArtDataIn = z.input<typeof ArtData>;
 export const SectionKind = z.enum(['circuit', 'straight', 'once']);
 export const TemplateId = z.enum(['4x2', '3x3', 'friday', 'blank']);
 
@@ -80,7 +144,14 @@ export const Exercise = z.object({
     uploadedAt: IsoDateTime,
   }).optional(),
   /** Annie's review of this move's picture (shared/art/<id>.json), if it has one. */
-  artReview: z.object({ status: z.enum(['mine', 'change']), note: text(300).optional(), at: IsoDateTime }).optional(),
+  artReview: z.object({
+    /** pending = not decided (a note may still be saved); mine = "That's my version"; change = "Needs a change". */
+    status: z.enum(['pending', 'mine', 'change']),
+    note: text(300).optional(),
+    at: IsoDateTime,
+    /** The picture version this review is about (shared/art-registry.ts → artVersion). A redraw makes it pending again. */
+    v: z.string().max(40).optional(),
+  }).optional(),
 });
 
 export const MoveRef = z.object({

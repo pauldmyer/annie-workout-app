@@ -1,7 +1,67 @@
 {
   "exerciseId": "glute-bridge-hip-taps",
-  "label": "Glute Bridge (hip taps)",
-  "note": "On the back, weight on the hips; drive the hips up, tap down, repeat.",
-  "start": { "sh": [26, 100], "hip": [52, 101], "el": [36, 104], "ha": [47, 104], "kn": [70, 82], "ft": [84, 104], "db": [[52, 95]], "floor": true },
-  "end": { "sh": [26, 100], "hip": [54, 80], "el": [36, 104], "ha": [47, 104], "kn": [74, 74], "ft": [84, 104], "db": [[54, 74]], "floor": true }
+  "label": "Glute Bridge Hip Taps",
+  "note": "On the back with a dumbbell held on the hips; drive the hips up into the bridge, tap them down, drive back up.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "hip",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 6,
+      "x2": 104
+    }
+  ],
+  "keys": [
+    {
+      "label": "Tap down",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [41.79, 100.08],
+      "ha": [53, 93.5],
+      "kn": [67.78, 86.21],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Bridge",
+      "sh": [28, 102.5],
+      "hip": [50.07, 90.76],
+      "el": [39.03, 93.88],
+      "ha": [45.85, 82.81],
+      "kn": [71.12, 84.37],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "The dumbbell lies across the hips, so it's seen end-on. The hips tap the mat lightly between bridges.",
+  "references": [
+    "ACE Exercise Library: Glute Bridge",
+    "NASM: glute bridge"
+  ]
 }

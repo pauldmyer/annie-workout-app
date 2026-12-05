@@ -1,0 +1,170 @@
+import { cross, dist, dot, jointOf, keyPose, poseAt, sub, turn, unit, type Limb, type Pt, type Skeleton } from './art-pose';
+import { BENCH_TOP, BONES, FLOOR_Y, GRID, JOINT_R, type Bone } from './art-style';
+import { gearAnchor, gearReach } from './art-shapes';
+import type { ArtData, ArtJoint, Exercise } from './types';
+
+// The automated style checks for one picture (docs/art-style.md → "What the checks enforce").
+// Run for every shared/art file by shared/art.test.ts (npm test / npm run check), and printed on
+// each review sheet. Each problem is one plain sentence naming the keyframe and the joint.
+
+const BONE_TOL = 0.03; // ±3%
+const CONTACT_TOL = 1.5; // grid units
+const GRID_MARGIN = 0.5;
+const MIN_JOINT_ANGLE = 22; // degrees inside an elbow or knee (a full curl or deep squat is ~30–40°)
+const MAX_HYPEREXTEND = 8; // degrees past straight
+const SAMPLES = 48; // frames checked through one loop
+const GEAR_OFFSET_MAX = 3;
+
+const deg = (r: number) => (r * 180) / Math.PI;
+/** Signed bend at the middle joint, degrees: 0 = straight; the sign says which way it folds. */
+const bend = (l: Limb) => { const a = sub(l.mid, l.root), b = sub(l.end, l.mid); return deg(Math.atan2(cross(a, b), dot(a, b))); };
+
+function boneChecks(art: ArtData, s: Skeleton, where: string): string[] {
+  const out: string[] = [];
+  const want = (b: Bone) => BONES[b] * ((art.foreshorten as Partial<Record<Bone, number>> | undefined)?.[b] ?? 1);
+  const check = (b: Bone, got: number, what: string) => {
+    const w = want(b);
+    if (Math.abs(got - w) > w * BONE_TOL) out.push(`${where}: ${what} is ${got.toFixed(1)} long; the style says ${w.toFixed(1)} (±3%).`);
+  };
+  check('torso', dist(s.sh, s.hip), 'the torso (sh → hip)');
+  if (dist(s.hd, s.sh) > 0) { const n = dist(s.hd, s.sh); if (Math.abs(n - BONES.neck) > BONES.neck * 0.08) out.push(`${where}: the head (hd) is ${n.toFixed(1)} from the shoulder; the style says ${BONES.neck}.`); }
+  for (const [l, side] of [[s.arm, ''], [s.arm2, '2']] as const) {
+    check('upperArm', dist(l.root, l.mid), `the upper arm (sh → el${side})`);
+    check('forearm', dist(l.mid, l.end), `the forearm (el${side} → ha${side})`);
+  }
+  for (const [l, side] of [[s.leg, ''], [s.leg2, '2']] as const) {
+    check('thigh', dist(l.root, l.mid), `the thigh (hip → kn${side})`);
+    check('shin', dist(l.mid, l.end), `the shin (kn${side} → ft${side})`);
+    if (l.toe) check('foot', dist(l.end, l.toe), `the foot (ft${side} → to${side})`);
+  }
+  return out;
+}
+
+function rangeChecks(art: ArtData, s: Skeleton, where: string): string[] {
+  const out: string[] = [];
+  for (const [l, name, kind] of [[s.arm, 'el', 'elbow'], [s.arm2, 'el2', 'elbow'], [s.leg, 'kn', 'knee'], [s.leg2, 'kn2', 'knee']] as const) {
+    const b = bend(l);
+    if (180 - Math.abs(b) < MIN_JOINT_ANGLE) out.push(`${where}: the ${kind} (${name}) folds tighter than ${MIN_JOINT_ANGLE}°.`);
+    if (art.view === 'side') {
+      // Knees fold so the shin goes behind the body; elbows so the forearm comes forward.
+      // That's a fixed turning direction for a figure facing a given way, in any orientation.
+      const backwards = kind === 'knee' ? b * art.facing < -MAX_HYPEREXTEND : b * art.facing > MAX_HYPEREXTEND;
+      if (backwards) out.push(`${where}: the ${kind} (${name}) bends backwards.`);
+    }
+  }
+  if (art.view === 'front' && s.corners) {
+    // Knees mustn't cave in towards the middle (no knock-knees).
+    const u = unit(sub(s.sh, s.hip));
+    const left: Pt = [u[1] * art.facing, -u[0] * art.facing];
+    for (const [l, out1, name] of [[s.leg, left, 'kn'], [s.leg2, [-left[0], -left[1]] as Pt, 'kn2']] as const) {
+      const line = unit(sub(l.end, l.root));
+      const v = sub(l.mid, l.root);
+      const off = sub(v, [line[0] * dot(v, line), line[1] * dot(v, line)]);
+      if (dot(off, out1) < -2) out.push(`${where}: the knee (${name}) caves inwards.`);
+    }
+  }
+  return out;
+}
+
+const ALL: ArtJoint[] = ['hd', 'sh', 'hip', 'el', 'ha', 'kn', 'ft', 'to', 'el2', 'ha2', 'kn2', 'ft2', 'to2'];
+
+function placeChecks(art: ArtData, s: Skeleton, where: string): string[] {
+  const out: string[] = [];
+  for (const j of ALL) {
+    const p = jointOf(s, j), r = JOINT_R[j] ?? 3;
+    if (p[0] - r < -GRID_MARGIN || p[0] + r > GRID.w + GRID_MARGIN || p[1] - r < -GRID_MARGIN) out.push(`${where}: ${j} goes outside the 120 × 112 grid.`);
+    if (p[1] + r > FLOOR_Y + CONTACT_TOL) out.push(`${where}: ${j} goes through the floor.`);
+  }
+  art.gear.forEach((g, i) => {
+    const p = gearAnchor(art, s, g), r = gearReach(g);
+    if (p[0] - r < -GRID_MARGIN || p[0] + r > GRID.w + GRID_MARGIN || p[1] - r < -GRID_MARGIN) out.push(`${where}: the ${g.item} (gear ${i + 1}) goes outside the grid.`);
+  });
+  return out;
+}
+
+function contactChecks(art: ArtData, s: Skeleton, contacts: string[], where: string): string[] {
+  const out: string[] = [];
+  const bench = art.props.find((p) => p.item === 'bench');
+  const wall = art.props.find((p) => p.item === 'wall');
+  for (const c of contacts) {
+    const [j, surface = 'floor'] = c.split('@') as [ArtJoint, string];
+    const p = jointOf(s, j), r = JOINT_R[j] ?? 3;
+    if (surface === 'floor') {
+      if (Math.abs(p[1] + r - FLOOR_Y) > CONTACT_TOL) out.push(`${where}: ${j} should touch the floor (y ≈ ${(FLOOR_Y - r).toFixed(1)}), but is at y ${p[1].toFixed(1)}.`);
+    } else if (surface === 'bench') {
+      if (!bench || bench.item !== 'bench') { out.push(`${where}: ${j}@bench, but there's no bench.`); continue; }
+      if (Math.abs(p[1] + r - BENCH_TOP) > CONTACT_TOL || p[0] < bench.x1 - 1 || p[0] > bench.x2 + 1) out.push(`${where}: ${j} should rest on the bench pad (y ≈ ${(BENCH_TOP - r).toFixed(1)}).`);
+    } else if (surface === 'wall') {
+      if (!wall || wall.item !== 'wall') { out.push(`${where}: ${j}@wall, but there's no wall.`); continue; }
+      const gap = Math.abs(p[0] - wall.x) - 2 - r;
+      if (Math.abs(gap) > CONTACT_TOL) out.push(`${where}: ${j} should touch the wall (x ≈ ${(wall.x + Math.sign(p[0] - wall.x) * (2 + r)).toFixed(1)}).`);
+    }
+  }
+  return out;
+}
+
+const EQUIP: Record<string, (a: ArtData) => boolean> = {
+  Dumbbells: (a) => a.gear.some((g) => g.item === 'dumbbell'),
+  Kettlebell: (a) => a.gear.some((g) => g.item === 'kettlebell'),
+  Bench: (a) => a.props.some((p) => p.item === 'bench'),
+  Wall: (a) => a.props.some((p) => p.item === 'wall'),
+  Mat: (a) => a.props.some((p) => p.item === 'mat'),
+  Bodyweight: () => true,
+};
+
+/** Every problem with one picture. Empty = it meets the style guide's automated rules. */
+export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' | 'equipmentEither'>[]): string[] {
+  const out: string[] = [];
+  const e = bank.find((x) => x.id === art.exerciseId);
+  if (!e) out.push(`No exercise "${art.exerciseId}" in Annie's bank.`);
+  else {
+    const shown = e.equipment.filter((q) => EQUIP[q]?.(art));
+    if (e.equipmentEither) { if (!shown.length) out.push(`Annie lists ${e.equipment.join(' / ')}; the picture shows none of them.`); }
+    else for (const q of e.equipment) if (!EQUIP[q]?.(art)) out.push(`Annie lists ${q} for this move; the picture doesn't show it.`);
+  }
+  art.gear.forEach((g, i) => {
+    if (Array.isArray(g.angle) && g.angle.length !== art.keys.length) out.push(`Gear ${i + 1}: give one angle per keyframe (${art.keys.length}).`);
+    if (g.offset && Math.hypot(g.offset[0], g.offset[1]) > GEAR_OFFSET_MAX) out.push(`Gear ${i + 1}: the ${g.item} is nudged more than ${GEAR_OFFSET_MAX} away from the ${g.at} holding it.`);
+    if (g.item === 'kettlebell' && g.show) out.push(`Gear ${i + 1}: "show" is for dumbbells only.`);
+  });
+  art.keys.forEach((k, i) => {
+    const where = `Keyframe ${i + 1} "${k.label}"`;
+    const s = keyPose(art, i);
+    out.push(...boneChecks(art, s, where), ...rangeChecks(art, s, where), ...placeChecks(art, s, where));
+    const contacts = k.contacts ?? art.contacts;
+    if (!contacts.length && !k.contacts) out.push(`${where}: nothing touches the floor. List the contacts, or give this keyframe "contacts": [] if it's in the air.`);
+    out.push(...contactChecks(art, s, contacts, where));
+    // Consecutive keyframes: no bone may turn more than 150° (the in-between would be ambiguous).
+    const next = art.keys[(i + 1) % art.keys.length];
+    if (next && art.keys.length > 1) {
+      const t = keyPose(art, (i + 1) % art.keys.length);
+      const pairs: [Pt, Pt, Pt, Pt, string][] = [[s.hip, s.sh, t.hip, t.sh, 'torso'], [s.arm.root, s.arm.end, t.arm.root, t.arm.end, 'arm'], [s.leg.root, s.leg.end, t.leg.root, t.leg.end, 'leg']];
+      for (const [a0, a1, b0, b1, what] of pairs) {
+        const d = Math.abs(deg(turn(Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), Math.atan2(b1[1] - b0[1], b1[0] - b0[0]))));
+        if (d > 150) out.push(`${where} → next: the ${what} turns ${d.toFixed(0)}°; add a keyframe in between.`);
+      }
+    }
+  });
+  // The motion in between: sample the loop.
+  const seen = new Set(out);
+  for (let i = 0; i < SAMPLES; i++) {
+    const s = poseAt(art, i / SAMPLES);
+    for (const p of [...rangeChecks(art, s, 'In motion'), ...placeChecks(art, s, 'In motion')]) if (!seen.has(p)) { seen.add(p); out.push(p); }
+  }
+  return out;
+}
+
+/** Bone lengths of every keyframe, for the review sheet's table. */
+export function boneTable(art: ArtData): Record<string, number[]> {
+  const rows: Record<string, number[]> = { torso: [], upperArm: [], forearm: [], thigh: [], shin: [] };
+  art.keys.forEach((_, i) => {
+    const s = keyPose(art, i);
+    rows.torso!.push(dist(s.sh, s.hip));
+    rows.upperArm!.push(dist(s.arm.root, s.arm.mid));
+    rows.forearm!.push(dist(s.arm.mid, s.arm.end));
+    rows.thigh!.push(dist(s.leg.root, s.leg.mid));
+    rows.shin!.push(dist(s.leg.mid, s.leg.end));
+  });
+  return rows;
+}
+

@@ -1,7 +1,52 @@
 {
   "exerciseId": "bent-over-row",
   "label": "Bent-Over Row",
-  "note": "Hinge to about 45°, pull both dumbbells to the hips, squeeze.",
-  "start": { "sh": [74, 47], "hip": [49, 62], "el": [75, 63], "ha": [75, 79], "kn": [56, 85], "ft": [52, 107], "db": [[75, 81]] },
-  "end": { "sh": [74, 47], "hip": [49, 62], "el": [62, 42], "ha": [66, 58], "kn": [56, 85], "ft": [52, 107], "db": [[66, 60]] }
+  "note": "Soft knees, hinge to about 45°, flat back; pull both dumbbells to the hips and squeeze.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arms long",
+      "sh": [63.78, 46.4],
+      "hip": [45.21, 63.13],
+      "el": [63.78, 60.4],
+      "ha": [63.78, 73.4],
+      "kn": [55.53, 82.55],
+      "ft": [54, 104.5]
+    },
+    {
+      "label": "Pull",
+      "sh": [63.78, 46.4],
+      "hip": [45.21, 63.13],
+      "el": [50.63, 51.19],
+      "ha": [49.5, 64.14],
+      "kn": [55.53, 82.55],
+      "ft": [54, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms face in (neutral grip), so the whole dumbbell shows from the side. Reverse-Grip Bent-Over Row will show the dumbbell end-on instead.",
+  "references": [
+    "ACE Exercise Library: Bent-Over Row",
+    "ExRx: Dumbbell Bent-over Row"
+  ]
 }

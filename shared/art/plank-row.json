@@ -1,7 +1,63 @@
 {
   "exerciseId": "plank-row",
   "label": "Plank Row",
-  "note": "High plank on the dumbbells; row one side without rocking the hips.",
-  "start": { "sh": [84, 72], "hip": [51, 87], "el": [84, 88], "ha": [84, 103], "kn": [34, 95], "ft": [16, 103], "el2": [81, 88], "ha2": [81, 103], "db": [[84, 104], [81, 104]], "floor": true },
-  "end": { "sh": [84, 72], "hip": [51, 87], "el": [72, 62], "ha": [77, 79], "kn": [34, 95], "ft": [16, 103], "el2": [81, 88], "ha2": [81, 103], "db": [[77, 81], [81, 104]], "floor": true }
+  "note": "High plank with hands on the dumbbells, feet a little apart; row one dumbbell to the hip without rocking the hips.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 1,
+  "contacts": [
+    "ha2",
+    "to",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Plank",
+      "sh": [84, 77.2],
+      "hip": [60.32, 85.22],
+      "el": [82.92, 91.16],
+      "ha": [85.5, 103.9],
+      "kn": [39.48, 92.27],
+      "ft": [18.64, 99.32],
+      "el2": [81.36, 90.95],
+      "ha2": [82.5, 103.9],
+      "to": [20.89, 105.95],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Row",
+      "sh": [84, 77.2],
+      "hip": [60.32, 85.22],
+      "el": [70.21, 74.77],
+      "ha": [69.08, 87.72],
+      "kn": [39.48, 92.27],
+      "ft": [18.64, 99.32],
+      "el2": [81.36, 90.95],
+      "ha2": [82.5, 103.9],
+      "to": [20.89, 105.95]
+    }
+  ],
+  "reviewNotes": "Also called Renegade Row. Alternating: the near (dark) arm rows; the hips stay level.",
+  "references": [
+    "ACE Exercise Library: Renegade Row",
+    "ExRx: Dumbbell Renegade Row"
+  ]
 }

@@ -1,7 +1,49 @@
 {
   "exerciseId": "goblet-squat",
   "label": "Goblet Squat",
-  "note": "One dumbbell held at the chest; hips sit straight down, chest tall.",
-  "start": { "sh": [58, 33], "hip": [58, 59], "el": [65, 45], "ha": [66, 36], "kn": [60, 83], "ft": [58, 107], "db": [[67, 35]], "dbAngle": 90 },
-  "end": { "sh": [55, 55], "hip": [41, 80], "el": [64, 64], "ha": [65, 55], "kn": [65, 79], "ft": [62, 107], "kn2": [62, 81], "ft2": [59, 107], "db": [[66, 54]], "dbAngle": 90 }
+  "note": "One dumbbell held upright at the chest; hips sit straight down to about parallel, chest tall, heels down.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "angle": 90,
+      "show": "side",
+      "offset": [0, 3]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [60.43, 49.31],
+      "ha": [64.88, 37.1],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Bottom",
+      "sh": [59.49, 60.77],
+      "hip": [45.51, 81.5],
+      "el": [63.11, 74.3],
+      "ha": [68.61, 62.51],
+      "kn": [67.3, 84.56],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "Annie's cue doesn't give a depth; drawn to thighs about parallel with the heels down. The dumbbell is held upright by the top plate.",
+  "references": [
+    "ACE Exercise Library: Goblet Squat",
+    "NASM: squat form"
+  ]
 }

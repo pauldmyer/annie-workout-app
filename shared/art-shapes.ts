@@ -1,0 +1,191 @@
+import { BENCH_PAD, BENCH_TOP, FLOOR_Y, GEAR, GRID, HAND_R, HEAD_R, JOINT_DOT_R, PAINT, STROKE, type Paint } from './art-style';
+import { add, jointOf, mul, sub, unit, type Limb, type Pt, type Skeleton } from './art-pose';
+import type { ArtData, ArtGear, ArtProp } from './types';
+
+// The one drawing routine. A skeleton becomes a flat list of simple shapes; React (src/ui/Art.tsx)
+// and the review sheets (scripts/art-review.ts) both draw that list, so they can't disagree.
+// Layers, back to front: floor and props → far-side gear → far leg → far arm → torso and head →
+// near leg → near arm (each with a thin halo) → joint dots → near-side gear → caption.
+
+export type Shape =
+  | { k: 'line'; pts: Pt[]; paint: Paint; w: number }
+  | { k: 'circle'; c: Pt; r: number; paint: Paint }
+  | { k: 'rect'; x: number; y: number; w: number; h: number; rx: number; paint: Paint; t?: string }
+  | { k: 'poly'; pts: Pt[]; paint: Paint; w: number }
+  | { k: 'arc'; d: string; paint: Paint; w: number; t?: string }
+  | { k: 'text'; x: number; y: number; text: string; paint: Paint };
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const tf = (at: Pt, deg: number) => `translate(${r2(at[0])} ${r2(at[1])}) rotate(${r2(deg)})`;
+
+function propShapes(p: ArtProp): Shape[] {
+  switch (p.item) {
+    case 'mat': return [{ k: 'rect', x: p.x1, y: FLOOR_Y - 1, w: p.x2 - p.x1, h: 4, rx: 1.8, paint: 'mat' }];
+    case 'wall': return [{ k: 'rect', x: p.x - 2, y: 6, w: 4, h: FLOOR_Y - 6, rx: 1.5, paint: 'prop' }];
+    case 'bench': {
+      const out: Shape[] = [
+        { k: 'rect', x: p.x1, y: BENCH_TOP, w: p.x2 - p.x1, h: BENCH_PAD, rx: 2, paint: 'prop' },
+        { k: 'rect', x: p.x1 + 4, y: BENCH_TOP + BENCH_PAD - 1, w: 3, h: FLOOR_Y - BENCH_TOP - BENCH_PAD + 1, rx: 1, paint: 'prop' },
+        { k: 'rect', x: p.x2 - 7, y: BENCH_TOP + BENCH_PAD - 1, w: 3, h: FLOOR_Y - BENCH_TOP - BENCH_PAD + 1, rx: 1, paint: 'prop' },
+      ];
+      if (p.incline) {
+        // The back rest hinges up from one end of the seat.
+        const hinge: Pt = [p.incline.at === 'left' ? p.x1 + 2 : p.x2 - 2, BENCH_TOP + BENCH_PAD / 2];
+        const deg = p.incline.at === 'left' ? -(180 - p.incline.deg) : -p.incline.deg;
+        out.push({ k: 'rect', x: 0, y: -BENCH_PAD / 2, w: p.incline.length, h: BENCH_PAD, rx: 2, paint: 'prop', t: tf(hinge, deg) });
+      }
+      return out;
+    }
+  }
+}
+
+/**
+ * Where a piece of equipment is drawn. In a hand: at the hand. On the hips ("hip"): resting on the
+ * front of the hip crease. Across the shoulders ("sh"): resting on the upper back. Plus `offset`.
+ */
+export function gearAnchor(art: ArtData, s: Skeleton, g: ArtGear): Pt {
+  const off = (g.offset as Pt | undefined) ?? [0, 0];
+  const j = jointOf(s, g.at);
+  if (g.at === 'ha' || g.at === 'ha2') return add(j, off);
+  const u = unit(sub(s.sh, s.hip));
+  const front: Pt = mul([-u[1], u[0]], art.facing);
+  const r = g.item === 'kettlebell' ? GEAR.kettlebell.bellR : g.show === 'end' ? GEAR.dumbbell.endR : GEAR.dumbbell.plateH / 2;
+  const out = STROKE.torso / 2 + r - 0.8;
+  return add(add(j, mul(g.at === 'hip' ? front : mul(front, -1), out)), off);
+}
+
+/** The equipment library: drawn here once, reused by every picture. Local origin = the hand. */
+export function gearShapes(g: ArtGear, at: Pt, deg: number): Shape[] {
+  const t = tf(at, deg);
+  if (g.item === 'dumbbell') {
+    const d = GEAR.dumbbell;
+    if (g.show === 'end') {
+      // Seen end-on (the bar points at the viewer): a plate with a hub.
+      return [{ k: 'circle', c: at, r: d.endR, paint: 'iron' }, { k: 'circle', c: at, r: d.hubR, paint: 'halo' }];
+    }
+    return [
+      { k: 'rect', x: -d.bar / 2, y: -d.barW / 2, w: d.bar, h: d.barW, rx: d.barW / 2, paint: 'iron', t },
+      { k: 'rect', x: -d.bar / 2 - d.plateW / 2, y: -d.plateH / 2, w: d.plateW, h: d.plateH, rx: 1.4, paint: 'iron', t },
+      { k: 'rect', x: d.bar / 2 - d.plateW / 2, y: -d.plateH / 2, w: d.plateW, h: d.plateH, rx: 1.4, paint: 'iron', t },
+    ];
+  }
+  const k = GEAR.kettlebell;
+  const hw = k.handleW / 2;
+  return [
+    { k: 'arc', d: `M${-hw} ${k.drop - k.bellR + 1.5}C${-hw} -2 ${hw} -2 ${hw} ${k.drop - k.bellR + 1.5}`, paint: 'iron', w: 2.2, t },
+    { k: 'rect', x: -k.bellR, y: k.drop - k.bellR, w: k.bellR * 2, h: k.bellR * 2, rx: k.bellR, paint: 'iron', t },
+    { k: 'rect', x: -k.bellR * 0.7, y: k.drop + k.bellR - 1.8, w: k.bellR * 1.4, h: 2.2, rx: 0.8, paint: 'iron', t },
+  ];
+}
+
+/** How far a piece of equipment reaches from its joint (for the grid check). */
+export function gearReach(g: ArtGear): number {
+  if (g.item === 'kettlebell') return GEAR.kettlebell.drop + GEAR.kettlebell.bellR + 0.5;
+  return g.show === 'end' ? GEAR.dumbbell.endR : Math.hypot(GEAR.dumbbell.bar / 2 + GEAR.dumbbell.plateW / 2, GEAR.dumbbell.plateH / 2);
+}
+
+function legShapes(l: Limb, paint: Paint, halo: boolean): Shape[] {
+  const seg: Shape[] = [
+    { k: 'line', pts: [l.root, l.mid], paint, w: STROKE.thigh },
+    { k: 'line', pts: [l.mid, l.end], paint, w: STROKE.shin },
+    ...(l.toe ? [{ k: 'line', pts: [l.end, l.toe], paint, w: STROKE.foot } as Shape] : []),
+  ];
+  return halo ? [...seg.map((s) => ({ ...s, paint: 'halo' as Paint, w: (s as { w: number }).w + STROKE.halo * 2 })), ...seg] : seg;
+}
+function armShapes(l: Limb, paint: Paint, halo: boolean): Shape[] {
+  const seg: Shape[] = [
+    { k: 'line', pts: [l.root, l.mid], paint, w: STROKE.upperArm },
+    { k: 'line', pts: [l.mid, l.end], paint, w: STROKE.forearm },
+    { k: 'circle', c: l.end, r: HAND_R, paint },
+  ];
+  if (!halo) return seg;
+  const ring: Shape[] = seg.map((s) => (s.k === 'circle' ? { ...s, paint: 'halo', r: s.r + STROKE.halo } : { ...(s as Extract<Shape, { k: 'line' }>), paint: 'halo', w: (s as { w: number }).w + STROKE.halo * 2 }));
+  return [...ring, ...seg];
+}
+
+const NEAR_JOINTS = new Set(['ha', 'hip', 'sh']);
+
+/** Equipment gets the same thin light outline as near limbs, so it reads against the body. */
+function withHalo(shapes: Shape[]): Shape[] {
+  const h = STROKE.halo;
+  const ring = shapes.flatMap((s): Shape[] => {
+    if (s.k === 'rect') return [{ ...s, x: s.x - h, y: s.y - h, w: s.w + 2 * h, h: s.h + 2 * h, rx: s.rx + h, paint: 'halo' }];
+    if (s.k === 'circle' && s.paint !== 'halo') return [{ ...s, r: s.r + h, paint: 'halo' }];
+    if (s.k === 'arc') return [{ ...s, w: s.w + 2 * h, paint: 'halo' }];
+    return [];
+  });
+  return [...ring, ...shapes];
+}
+
+/** Everything to draw for one pose of a picture. */
+export function shapesFor(art: ArtData, s: Skeleton): Shape[] {
+  const out: Shape[] = [{ k: 'line', pts: [[6, FLOOR_Y + STROKE.floor / 2], [GRID.w - 6, FLOOR_Y + STROKE.floor / 2]], paint: 'floor', w: STROKE.floor }];
+  for (const p of art.props) out.push(...propShapes(p));
+  const gear = art.gear.map((g, i) => ({ g, at: gearAnchor(art, s, g), deg: s.gearAngles[i] ?? 0, behind: g.behind ?? !NEAR_JOINTS.has(g.at) }));
+  for (const x of gear.filter((x) => x.behind)) out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
+  // Far side (sage), behind the body.
+  out.push(...legShapes(s.leg2, 'far', false), ...armShapes(s.arm2, 'far', false));
+  // Torso and head.
+  if (s.view === 'side' || !s.corners) out.push({ k: 'line', pts: [s.sh, s.hip], paint: 'near', w: STROKE.torso });
+  else out.push({ k: 'poly', pts: [s.corners.shA, s.corners.shB, s.corners.hipB, s.corners.hipA], paint: 'near', w: 5 });
+  out.push({ k: 'circle', c: s.hd, r: HEAD_R, paint: 'near' });
+  // Near side (forest), in front, each with a thin halo so it reads over the body.
+  out.push(...legShapes(s.leg, 'near', true), ...armShapes(s.arm, 'near', true));
+  // Joint dots: shoulder, elbow, hip, knee.
+  for (const c of [s.arm.root, s.arm.mid, s.leg.root, s.leg.mid]) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
+  for (const x of gear.filter((x) => !x.behind)) {
+    out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
+    // The hand closes over the handle (not over an end-on plate, which would hide it).
+    if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end')) out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
+  }
+  if (art.caption) out.push({ k: 'text', x: GRID.w / 2, y: GRID.h - 0.6, text: art.caption, paint: 'iron' });
+  return out;
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const ptsAttr = (pts: Pt[]) => pts.map((p) => `${r2(p[0])},${r2(p[1])}`).join(' ');
+
+/** SVG markup for a list of shapes (review sheets, tests). Paints are CSS variables. */
+export function shapesToSvg(shapes: Shape[]): string {
+  return shapes.map((s) => {
+    const col = PAINT[s.paint];
+    switch (s.k) {
+      case 'line': return `<polyline points="${ptsAttr(s.pts)}" fill="none" stroke="${col}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      case 'circle': return `<circle cx="${r2(s.c[0])}" cy="${r2(s.c[1])}" r="${r2(s.r)}" fill="${col}"/>`;
+      case 'rect': return `<rect x="${r2(s.x)}" y="${r2(s.y)}" width="${r2(s.w)}" height="${r2(s.h)}" rx="${s.rx}" fill="${col}"${s.t ? ` transform="${s.t}"` : ''}/>`;
+      case 'poly': return `<polygon points="${ptsAttr(s.pts)}" fill="${col}" stroke="${col}" stroke-width="${s.w}" stroke-linejoin="round"/>`;
+      case 'arc': return `<path d="${s.d}" fill="none" stroke="${col}" stroke-width="${s.w}" stroke-linecap="round"${s.t ? ` transform="${s.t}"` : ''}/>`;
+      case 'text': return `<text x="${s.x}" y="${s.y}" text-anchor="middle" font-size="6.5" font-family="system-ui, sans-serif" font-weight="600" fill="${col}">${esc(s.text)}</text>`;
+    }
+  }).join('');
+}
+
+/** A whole standalone <svg> for one skeleton. */
+export function svgFor(art: ArtData, s: Skeleton, size = 120, extra = ''): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GRID.w} ${GRID.h}" width="${size}" height="${r2((size * GRID.h) / GRID.w)}"${extra}>${shapesToSvg(shapesFor(art, s))}</svg>`;
+}
+
+
+const boundsCache = new WeakMap<ArtData, [number, number, number, number]>();
+/**
+ * A square viewBox that holds the whole motion (every keyframe and the frames between), plus the
+ * floor under it. Thumbnails use it so small pictures fill their tile; it's fixed per picture, so
+ * a thumbnail never changes size or jumps while it moves.
+ */
+export function motionBox(art: ArtData, poses: Skeleton[]): [number, number, number, number] {
+  const hit = boundsCache.get(art);
+  if (hit) return hit;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const grow = (p: Pt, r: number) => { x0 = Math.min(x0, p[0] - r); y0 = Math.min(y0, p[1] - r); x1 = Math.max(x1, p[0] + r); y1 = Math.max(y1, p[1] + r); };
+  for (const s of poses) {
+    for (const l of [s.arm, s.arm2, s.leg, s.leg2]) { grow(l.root, 4); grow(l.mid, 4); grow(l.end, 4); if (l.toe) grow(l.toe, 3); }
+    grow(s.hd, HEAD_R); grow(s.sh, 6); grow(s.hip, 6);
+    art.gear.forEach((g) => grow(gearAnchor(art, s, g), gearReach(g)));
+  }
+  y1 = Math.max(y1, FLOOR_Y + STROKE.floor);
+  const side = Math.min(GRID.w, Math.max(x1 - x0, y1 - y0) + 6);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const box: [number, number, number, number] = [r2(cx - side / 2), r2(Math.min(cy - side / 2, FLOOR_Y + STROKE.floor + 2 - side)), r2(side), r2(side)];
+  boundsCache.set(art, box);
+  return box;
+}

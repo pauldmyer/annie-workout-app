@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fmt, fmtLong, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
-import { usePublication, useStore, type Pub } from '../store';
+import { useClientArt, usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
 import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
-import { hasArt, PoseLoop } from '../ui/Art';
+import { PoseLoop } from '../ui/Art';
 import type { CountdownSeconds } from '../timer/engine';
 import { Sheet } from '../ui/Sheet';
 import { WatchHow } from '../client/Today';
@@ -31,6 +31,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   // Captured once with the snapshot: the "Get ready" lead-in, then the workout itself.
   const [steps] = useState<RunStep[]>(() => withLeadIn(workoutSteps));
   const t = useTimer(steps);
+  const clientArt = useClientArt(pub);
   const v = t.view;
   const cur = v.current;
   const ready = v.phase === 'ready', running = v.phase === 'running', paused = v.phase === 'paused', done = v.phase === 'done';
@@ -49,8 +50,9 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
     : whereText(cur, sections);
   // The lead-in shows the count itself ("10 … 1"); everything else shows m:ss.
   const clock = lead ? String(Math.max(1, Math.min(LEAD_IN.countSeconds, Math.ceil(v.left / 1000)))) : fmt(Math.ceil(v.left / 1000));
-  // A move's animation shows only if it has a picture AND it's switched on for that move (frozen in the snapshot).
-  const artOf = (s?: RunStep) => (s && s.kind === 'work' && !s.lead && s.showArt !== false && hasArt(s.exerciseId) ? s.exerciseId : undefined);
+  // A move's animation shows only if it has a picture, it's switched on for that move (frozen in the
+  // snapshot), and Annie hasn't asked for a change to it (useClientArt: the TV is seen by clients too).
+  const artOf = (s?: RunStep) => (s && s.kind === 'work' && !s.lead && s.showArt !== false && clientArt(s.exerciseId) ? s.exerciseId : undefined);
   const anyArt = useMemo(() => steps.some((s) => artOf(s)), [steps]); // reserve the space for the whole workout: no layout shift
   const artId = lead ? artOf(nextWork) : resting ? (TIMER_DEFAULTS.artDuringRest ? artOf(nextWork) : undefined) : artOf(cur ?? undefined);
   const [online, setOnline] = useState(navigator.onLine);
