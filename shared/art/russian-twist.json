@@ -1,18 +1,16 @@
 {
   "exerciseId": "russian-twist",
   "label": "Russian Twist",
-  "note": "Seated, leaning back with the knees bent and feet down, hands together; twist the torso and tap the hands to the floor beside one hip, then the other.",
-  "view": "side",
+  "note": "Seen face-on: seated, leaning back a little with the knees bent and feet down, hands together; rotate the torso to one side and tap the floor beside the hip, then sweep across to the other side.",
+  "view": "front",
   "facing": 1,
   "sides": "both",
-  "tempo": 1.8,
-  "still": 1,
+  "tempo": 2,
+  "still": 0,
   "contacts": [
     "hip",
     "ft",
-    "to",
-    "ft2",
-    "to2"
+    "ft2"
   ],
   "props": [
     {
@@ -21,28 +19,49 @@
       "x2": 116
     }
   ],
-  "caption": "twist, tap each side",
   "keys": [
     {
-      "label": "Hands in",
-      "sh": [43.66, 82.02],
-      "hip": [58, 102.5],
-      "el": [50.72, 94.11],
-      "ha": [60, 85],
-      "kn": [73.21, 86.6],
-      "ft": [86, 104.5]
+      "label": "Tap left",
+      "sh": [50, 83.68],
+      "hip": [60, 101],
+      "el": [29.87, 92.35],
+      "ha": [38, 102.5],
+      "kn": [55.46, 94.95],
+      "ft": [42, 104.5],
+      "el2": [46.92, 89.47],
+      "ha2": [42, 101.5],
+      "kn2": [69.11, 90.6],
+      "ft2": [78, 104.5],
+      "scale": {
+        "torso": 0.8,
+        "thigh": 0.4,
+        "thigh2": 0.4,
+        "shin": 0.75,
+        "shin2": 0.75
+      }
     },
     {
-      "label": "Tap the floor",
-      "sh": [45.5, 80.85],
-      "hip": [58, 102.5],
-      "el": [46.93, 94.78],
-      "ha": [57, 103],
-      "kn": [73.21, 86.6],
-      "ft": [86, 104.5]
+      "label": "Tap right",
+      "sh": [70, 83.68],
+      "hip": [60, 101],
+      "el": [73.08, 89.47],
+      "ha": [78, 101.5],
+      "kn": [50.89, 90.6],
+      "ft": [42, 104.5],
+      "el2": [90.13, 92.35],
+      "ha2": [82, 102.5],
+      "kn2": [64.54, 94.95],
+      "ft2": [78, 104.5],
+      "scale": {
+        "torso": 0.8,
+        "thigh": 0.4,
+        "thigh2": 0.4,
+        "shin": 0.75,
+        "shin2": 0.75
+      }
     }
   ],
-  "reviewNotes": "From the side, the twist and the side-to-side can’t show, so a caption says it; the hands drop to tap the floor. Annie lists Bodyweight / Dumbbells; drawn bodyweight with the feet down (lifting them is harder).",
+  "reviewNotes": "Face-on so the rotation shows: the torso leans toward each tap and the hands sweep across the lap from one side to the other. The bent legs point at the viewer, so they’re drawn short. Redrawn Dec 5 after Annie’s note (\"doesn’t look like it’s rotating left to right\"). Annie lists Bodyweight / Dumbbells; drawn bodyweight with the feet down.",
   "references": [
     "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
     "ACE Exercise Library: Russian Twist"

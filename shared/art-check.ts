@@ -1,4 +1,4 @@
-import { cross, dist, dot, jointOf, keyPose, poseAt, sub, turn, unit, type Limb, type Pt, type Skeleton } from './art-pose';
+import { cross, dist, dot, jointOf, keyPose, poseAt, sub, turn, type Limb, type Pt, type Skeleton } from './art-pose';
 import { BENCH_TOP, BONES, FLOOR_Y, FRONT, GRID, JOINT_R, type Bone } from './art-style';
 import { captionSpot, gearAnchor, gearReach } from './art-shapes';
 import type { ArtData, ArtJoint, Exercise } from './types';
@@ -56,14 +56,14 @@ function rangeChecks(art: ArtData, s: Skeleton, where: string): string[] {
     }
   }
   if (art.view === 'front' && s.corners) {
-    // Knees mustn't cave in towards the middle (no knock-knees).
-    const u = unit(sub(s.sh, s.hip));
-    const left: Pt = [u[1] * art.facing, -u[0] * art.facing];
-    for (const [l, out1, name] of [[s.leg, left, 'kn'], [s.leg2, [-left[0], -left[1]] as Pt, 'kn2']] as const) {
-      const line = unit(sub(l.end, l.root));
-      const v = sub(l.mid, l.root);
-      const off = sub(v, [line[0] * dot(v, line), line[1] * dot(v, line)]);
-      if (dot(off, out1) < -2) out.push(`${where}: the knee (${name}) caves inwards.`);
+    // Knees mustn't cave in towards the middle (no knock-knees): measured across the picture, so a
+    // knee raised toward the viewer while the torso leans (a seated twist) doesn't count as caving.
+    for (const [l, name] of [[s.leg, 'kn'], [s.leg2, 'kn2']] as const) {
+      const side = Math.sign(l.root[0] - s.hip[0]);
+      const dy = l.end[1] - l.root[1];
+      if (!side || Math.abs(dy) < 1) continue;
+      const lineX = l.root[0] + ((l.mid[1] - l.root[1]) / dy) * (l.end[0] - l.root[0]);
+      if ((l.mid[0] - lineX) * side < -2) out.push(`${where}: the knee (${name}) caves inwards.`);
     }
   }
   return out;
@@ -133,6 +133,9 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
     if (Array.isArray(g.angle) && g.angle.length !== art.keys.length) out.push(`Gear ${i + 1}: give one angle per keyframe (${art.keys.length}).`);
     if (g.offset && Math.hypot(g.offset[0], g.offset[1]) > GEAR_OFFSET_MAX) out.push(`Gear ${i + 1}: the ${g.item} is nudged more than ${GEAR_OFFSET_MAX} away from the ${g.at} holding it.`);
     if (g.item === 'kettlebell' && g.show) out.push(`Gear ${i + 1}: "show" is for dumbbells only.`);
+    const angles = Array.isArray(g.angle) ? g.angle : g.angle === undefined ? [] : [g.angle];
+    if (angles.some((x) => x < -180 || x > 180)) out.push(`Gear ${i + 1}: write angles between -180 and 180 (the motion turns the short way round anyway).`);
+    if (g.along !== undefined && g.at !== 'ha' && g.at !== 'ha2') out.push(`Gear ${i + 1}: "along" is for equipment held in a hand.`);
   });
   art.keys.forEach((k, i) => {
     const where = `Keyframe ${i + 1} "${k.label}"`;

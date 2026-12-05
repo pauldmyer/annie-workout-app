@@ -213,7 +213,6 @@ export function blend(art: ArtData, A: Skeleton, B: Skeleton, f: number): Skelet
   if (near(A.sh, B.sh) && !near(A.hip, B.hip)) { sh = lerpPt(A.sh, B.sh, f); hip = add(sh, lerpVec(sub(A.hip, A.sh), sub(B.hip, B.sh), f)); }
   else { hip = lerpPt(A.hip, B.hip, f); sh = add(hip, lerpVec(sub(A.sh, A.hip), sub(B.sh, B.hip), f)); }
   const hd = add(sh, lerpVec(sub(A.hd, A.sh), sub(B.hd, B.sh), f));
-  const gearAngles = A.gearAngles.map((x, i) => lerp(x, B.gearAngles[i] ?? x, f));
   let roots: { arm: Pt; arm2: Pt; leg: Pt; leg2: Pt };
   let corners: Skeleton['corners'];
   if (art.view === 'side') {
@@ -234,13 +233,28 @@ export function blend(art: ArtData, A: Skeleton, B: Skeleton, f: number): Skelet
   // Side view: knees fold so the shin goes behind the body, elbows so the forearm comes forward.
   const kneeSide = art.view === 'side' ? -art.facing : 1, elbowSide = art.view === 'side' ? art.facing : 1;
   const st = new Set<string>(art.straight ?? []);
-  return {
-    view: art.view, hip, sh, hd, corners, gearAngles,
+  const out: Skeleton = {
+    view: art.view, hip, sh, hd, corners, gearAngles: [],
     arm: interpLimb(A.arm, B.arm, roots.arm, f, 'ha', true, elbowSide, st.has('ha')),
     arm2: interpLimb(A.arm2, B.arm2, roots.arm2, f, 'ha2', true, elbowSide, st.has('ha2')),
     leg: interpLimb(A.leg, B.leg, roots.leg, f, 'ft', true, kneeSide, st.has('ft')),
     leg2: interpLimb(A.leg2, B.leg2, roots.leg2, f, 'ft2', true, kneeSide, st.has('ft2')),
   };
+  // Equipment turns WITH whatever holds it: the angle is interpolated relative to the forearm
+  // (or, resting on the body, the torso), the short way round, so a dumbbell stays fixed in the hand.
+  out.gearAngles = A.gearAngles.map((a, i) => {
+    const at = art.gear[i]?.at ?? 'ha';
+    const ra = gearRef(A, at), rb = gearRef(B, at), rn = gearRef(out, at);
+    const relA = a - ra, relB = (B.gearAngles[i] ?? a) - rb;
+    return rn + relA + (turn((relA * Math.PI) / 180, (relB * Math.PI) / 180) * 180 / Math.PI) * f;
+  });
+  return out;
+}
+
+/** The direction (degrees) that held equipment turns with: the holding forearm, or the torso. */
+export function gearRef(s: Skeleton, at: 'ha' | 'ha2' | 'hip' | 'sh'): number {
+  const [a, b] = at === 'ha' ? [s.arm.mid, s.arm.end] : at === 'ha2' ? [s.arm2.mid, s.arm2.end] : [s.hip, s.sh];
+  return (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
 }
 
 /** Where a named joint is in a skeleton. */

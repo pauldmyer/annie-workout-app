@@ -109,8 +109,9 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
    Never ask for passwords or keys, and never read production data any other way.
 2. **Restate it** to Paul in plain words ("Annie wants the knees to go further forward in the Goblet Squat. Is that right?").
 3. **Redraw** following steps 3–7: `npm run art:pose -- <id>` shows the current angles. Change only what Annie asked for, and keep everything else in the style.
-4. **Back to pending, automatically.** Her review is saved with the picture's version (a fingerprint of the drawing). Any change to the pose, gear or timing gives a new version, so the picture shows as "Redrawn since your last review" and clients see it again (it's no longer "Needs a change"). Changing only `note` or `reviewNotes` keeps the version, so that is **not** a redraw. Confirm with `npm run art:notes -- <backup>` if you have one, or check that `artVersion` changed on the review sheet ("v …").
-5. Never mark it approved. Annie looks again in the app.
+4. **If the fix is in the renderer, not the picture** (Annie's note exposed an engine bug), fix the engine, then make sure the picture's own data changed too (a real correction to the pose, angle or gear), or its version stays the same and it stays hidden as "Needs a change". Check with `npm run art:notes -- <backup>`: it must list the picture under "Redrawn since Annie looked".
+5. **Back to pending, automatically.** Her review is saved with the picture's version (a fingerprint of the drawing). Any change to the pose, gear or timing gives a new version, so the picture shows as "Redrawn since your last review" and clients see it again (it's no longer "Needs a change"). Changing only `note` or `reviewNotes` keeps the version, so that is **not** a redraw. Confirm with `npm run art:notes -- <backup>` if you have one, or check that `artVersion` changed on the review sheet ("v …").
+6. Never mark it approved. Annie looks again in the app.
 
 ## Timer items (Run, Farmer Carry, Plank)
 

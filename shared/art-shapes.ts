@@ -46,7 +46,10 @@ function propShapes(p: ArtProp): Shape[] {
 export function gearAnchor(art: ArtData, s: Skeleton, g: ArtGear): Pt {
   const off = (g.offset as Pt | undefined) ?? [0, 0];
   const j = jointOf(s, g.at);
-  if (g.at === 'ha' || g.at === 'ha2') return add(j, off);
+  if (g.at === 'ha' || g.at === 'ha2') {
+    const fore = g.at === 'ha' ? s.arm : s.arm2;
+    return add(add(j, mul(unit(sub(fore.mid, fore.end)), g.along ?? 0)), off);
+  }
   const u = unit(sub(s.sh, s.hip));
   const front: Pt = mul([-u[1], u[0]], art.facing);
   const r = g.item === 'kettlebell' ? GEAR.kettlebell.bellR : g.show === 'end' ? GEAR.dumbbell.endR : GEAR.dumbbell.plateH / 2;

@@ -20,7 +20,8 @@
       "item": "dumbbell",
       "at": "ha",
       "show": "side",
-      "angle": [90, 25]
+      "angle": [90, 25],
+      "along": 5.5
     }
   ],
   "props": [
@@ -52,7 +53,7 @@
       "hd": [24.05, 101.51]
     }
   ],
-  "reviewNotes": "One dumbbell held in both hands; the bridge stays up while the straight arms sweep.",
+  "reviewNotes": "One dumbbell held in both hands by one end, hanging along the forearms, and it turns with the arms as they sweep. Redrawn Dec 5 after Annie’s note (\"should be as if he’s holding it normally\").",
   "references": [
     "ExRx: Dumbbell Pullover",
     "ACE Exercise Library: Glute Bridge"

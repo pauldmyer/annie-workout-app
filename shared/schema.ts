@@ -52,6 +52,8 @@ export const ArtGear = z.object({
   angle: z.union([z.number(), z.array(z.number())]).optional(),
   /** Dumbbell only: "side" shows the whole bar (neutral grip seen from the side); "end" shows a plate face-on. */
   show: z.enum(['side', 'end']).optional(),
+  /** Hand-held only: slide the item along the forearm, toward the elbow (+) or beyond the hand (−), at most 6: one end held in both hands. */
+  along: z.number().min(-6).max(6).optional(),
   /** A small nudge from the joint, at most 3 units (e.g. the bell sitting on the hip crease). */
   offset: z.tuple([z.number(), z.number()]).optional(),
   /** Drawn behind the body (a far-side dumbbell in a side view). Default: in front for near joints, behind for far ones. */

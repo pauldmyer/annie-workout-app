@@ -20,13 +20,13 @@
       "item": "dumbbell",
       "at": "ha",
       "show": "side",
-      "angle": [0, 251]
+      "angle": [0, -109]
     },
     {
       "item": "dumbbell",
       "at": "ha2",
       "show": "side",
-      "angle": [0, 251]
+      "angle": [0, -109]
     }
   ],
   "props": [
@@ -58,7 +58,7 @@
       "hd": [18.05, 101.51]
     }
   ],
-  "reviewNotes": "Halfway between a close-grip press and a skull crusher: the elbows travel toward the feet as the dumbbells come to the chin. Palms in (side-on).",
+  "reviewNotes": "Halfway between a close-grip press and a skull crusher: the elbows travel toward the feet as the dumbbells come to the chin. Palms in (side-on). Redrawn Dec 5 after Annie’s note (\"not moving naturally\"): the dumbbells now turn with the hands, square to the forearms the whole way.",
   "references": [
     "Standard triceps exercise form (ACE Exercise Library; ExRx triceps exercises)",
     "JM press (as described by its originator, J.M. Blakley, and widely taught)"
