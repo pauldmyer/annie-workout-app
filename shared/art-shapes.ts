@@ -153,7 +153,13 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
   // both sides are the working side: drawn in forest, in front, below.
   const twin = s.view === 'front' && art.sides === 'both';
   // Side view: the far limbs are behind the body. Face-on, both sides are beside it (drawn below).
-  if (s.view === 'side') out.push(...legShapes(s.leg2, 'far', false), ...armShapes(s.arm2, 'far', false));
+  if (s.view === 'side') { if (!(art.light ?? []).includes('leg2')) out.push(...legShapes(s.leg2, 'far', false)); if (!(art.light ?? []).includes('arm2')) out.push(...armShapes(s.arm2, 'far', false)); }
+  // Supporting limbs (art.light) are drawn light and behind the body, so the working limbs stand out.
+  const light = new Set(art.light ?? []);
+  if (light.has('leg2')) out.push(...legShapes(s.leg2, 'far', false));
+  if (light.has('leg')) out.push(...legShapes(s.leg, 'far', false));
+  if (light.has('arm2')) out.push(...armShapes(s.arm2, 'far', false));
+  if (light.has('arm')) out.push(...armShapes(s.arm, 'far', false));
   // A near limb that passes behind the body (art.behind) is drawn here, still forest with its halo.
   const back = new Set(art.behind ?? []);
   if (back.has('leg')) out.push(...legShapes(s.leg, 'near', true));
@@ -165,14 +171,14 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
   if (back.has('arm')) out.push({ k: 'circle', c: s.hd, r: HEAD_R + STROKE.halo, paint: 'halo' });
   out.push({ k: 'circle', c: s.hd, r: HEAD_R, paint: 'near' });
   // Face-on, one side working: the other side (sage) beside the body, outlined so it reads against it.
-  if (s.view === 'front' && !twin) out.push(...legShapes(s.leg2, 'far', true), ...armShapes(s.arm2, 'far', true));
+  if (s.view === 'front' && !twin) { if (!light.has('leg2')) out.push(...legShapes(s.leg2, 'far', true)); if (!light.has('arm2')) out.push(...armShapes(s.arm2, 'far', true)); }
   // Near side (forest), in front, each with a thin halo so it reads over the body.
-  if (twin) out.push(...legShapes(s.leg2, 'near', true), ...armShapes(s.arm2, 'near', true));
-  if (!back.has('leg')) out.push(...legShapes(s.leg, 'near', true));
-  if (!back.has('arm')) out.push(...armShapes(s.arm, 'near', true));
+  if (twin) { if (!light.has('leg2')) out.push(...legShapes(s.leg2, 'near', true)); if (!light.has('arm2')) out.push(...armShapes(s.arm2, 'near', true)); }
+  if (!back.has('leg') && !light.has('leg')) out.push(...legShapes(s.leg, 'near', true));
+  if (!back.has('arm') && !light.has('arm')) out.push(...armShapes(s.arm, 'near', true));
   // Joint dots: shoulder, elbow, hip, knee (both sides when both are forest).
   // (Not on a limb drawn behind the body: its dots would land on top of whatever it passes behind.)
-  const dots = [...(back.has('arm') ? [] : [s.arm.root, s.arm.mid]), ...(back.has('leg') ? [] : [s.leg.root, s.leg.mid]), ...(twin ? [s.arm2.root, s.arm2.mid, s.leg2.root, s.leg2.mid] : [])];
+  const dots = [...(back.has('arm') || light.has('arm') ? [] : [s.arm.root, s.arm.mid]), ...(back.has('leg') || light.has('leg') ? [] : [s.leg.root, s.leg.mid]), ...(twin ? [...(light.has('arm2') ? [] : [s.arm2.root, s.arm2.mid]), ...(light.has('leg2') ? [] : [s.leg2.root, s.leg2.mid])] : [])];
   if (!small) for (const c of dots) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
   for (const x of gear.filter((x) => !x.behind)) {
     out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));

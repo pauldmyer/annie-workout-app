@@ -93,6 +93,8 @@ export const ArtData = z.object({
   caption: text(24).optional(),
   /** Hands or feet that travel in a straight line between keyframes instead of swinging round the shoulder or hip (a foot sliding in along the floor). */
   straight: z.array(z.enum(['ha', 'ha2', 'ft', 'ft2'])).max(4).optional(),
+  /** Limbs that only hold the body still while others work (a Russian twist's legs): drawn light (sage), behind the body. */
+  light: z.array(z.enum(['arm', 'arm2', 'leg', 'leg2'])).max(4).optional(),
   /** Near (forest) limbs drawn BEHIND the body, e.g. a curtsy lunge's leg crossing behind, face-on. */
   behind: z.array(z.enum(['arm', 'leg'])).max(2).optional(),
   /** Bones drawn shorter because they point at the viewer (foreshortened), as a fraction of normal. */

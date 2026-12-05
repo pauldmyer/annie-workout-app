@@ -105,6 +105,7 @@ Look at the 40 px and the dark-timer versions of every new picture before anyone
 - **How the motion works** (`shared/art-pose.ts`): between keyframes the app turns **angles**, not points. The torso turns about whichever end stays put (the hips in a squat, the shoulders in a bridge). A hand or foot in the same place in both keyframes stays exactly there. Every other hand or foot swings around its shoulder or hip, and the elbow or knee is solved (two-bone IK), so bones never stretch. Nothing passes through the floor.
 - Consecutive keyframes may not turn a bone more than 150°. Add a middle keyframe instead.
 
+- **`light`** (`["leg", "leg2"]`): limbs that only hold the body still while others work are drawn light (sage) and behind the body, so the working limbs read: dark = the working side. Russian Twist's legs are the first use; keep it to moves where a clutter of same-coloured limbs hides the movement.
 - **`straight`** (`["ft"]`, `["ha", "ha2"]`): those hands or feet move in a straight line between keyframes (a foot sliding along the floor) instead of swinging round the hip or shoulder.
 
 ## 6. Equipment
