@@ -170,6 +170,7 @@ export function snapshotOf(w: Workout, byId: Map<string, Exercise>): Publication
             name: e?.name ?? '?', cue: e?.cue ?? '', focus: e?.focus ?? '', exerciseId: m.exerciseId, demoUrl: e?.demoUrl, easier: e?.easier, harder: e?.harder,
             ...(e?.video ? { video: { url: e.video.url, contentType: e.video.contentType } } : {}),
             showArt: showArtFor(m, e),
+            ...(e?.groups.length ? { groups: e.groups } : {}),
           };
         }),
       })),

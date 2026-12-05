@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { go, StudioFooter } from '../App';
+import { go } from '../App';
+import { StudioFooter } from './StudioFrame';
 import { compile, equipmentOf, fmt, fmtLong, groupsOf, roundText, total } from '../../shared/compile';
 import { uid } from '../../shared/templates';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';

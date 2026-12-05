@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ART_CLIENT_VISIBILITY, artStatus, reviewIsStale, type ArtStatus } from '../../shared/art-review';
-import { isBlockArt, versionOf } from '../../shared/art-registry';
+import { ART, isBlockArt, versionOf } from '../../shared/art-registry';
 import type { ArtReview, Exercise } from '../../shared/types';
 import { saveArtReview, saveExercise, useStore } from '../store';
-import { ART, hasArt, MoveThumb, PoseArt, PoseLoop } from '../ui/Art';
+import { hasArt, MoveThumb, PoseArt, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 
 // Studio → Exercises → Pictures. Every picture is a data file (shared/art/<exercise-id>.json) in one

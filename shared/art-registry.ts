@@ -1,8 +1,12 @@
 import { ArtData } from './schema';
 import type { ArtData as Art } from './types';
+import { artVersion, blockItemKey } from './art-version';
+
+export { artVersion };
 
 // Every picture file (shared/art/<exercise-id>.json), loaded at build time and keyed by exercise id.
-// Works in the app (Vite) and in tests (Vitest). The server never needs the drawings.
+// For Studio (its own chunk), the scripts and the tests. Client screens never import this file:
+// they load one picture at a time through src/ui/art-store.ts. The server never needs the drawings.
 
 const files = import.meta.glob('./art/*.json', { eager: true, import: 'default' });
 
@@ -19,20 +23,9 @@ export const ART: ReadonlyMap<string, Art> = new Map(Object.entries(files).flatM
 }));
 export const hasArt = (exerciseId?: string): exerciseId is string => !!exerciseId && ART.has(exerciseId);
 
-/**
- * A short fingerprint of what the picture LOOKS like (pose, view, gear, props, timing). Annie's
- * review is saved with it, so a redrawn picture reads as "pending" again without touching saved data.
- * Editing only the note or the review notes keeps the version.
- */
-export function artVersion(a: Art): string {
-  const look = JSON.stringify([a.view, a.facing, a.sides, a.tempo, a.loop, a.still, a.gear, a.props, a.caption, a.foreshorten, a.behind, a.straight, a.light, a.keys]);
-  let h = 0x811c9dc5;
-  for (let i = 0; i < look.length; i++) { h ^= look.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return (h >>> 0).toString(36);
-}
 /** Block items (Run, Farmer Carry, Plank…) show a picture by their name, case-insensitively. */
-const byBlockItem = new Map([...ART.values()].flatMap((a) => (a.blockItems ?? []).map((n) => [n.trim().toLowerCase(), a.exerciseId] as const)));
-export const blockArtId = (itemName?: string) => (itemName ? byBlockItem.get(itemName.trim().toLowerCase()) : undefined);
+const byBlockItem = new Map([...ART.values()].flatMap((a) => (a.blockItems ?? []).map((n) => [blockItemKey(n), a.exerciseId] as const)));
+export const blockArtId = (itemName?: string) => (itemName ? byBlockItem.get(blockItemKey(itemName)) : undefined);
 /** Pictures that belong to a block item rather than an exercise (block-run.json…). */
 export const isBlockArt = (id: string) => id.startsWith('block-');
 

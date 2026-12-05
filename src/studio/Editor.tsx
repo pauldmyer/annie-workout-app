@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { go, StudioFooter } from '../App';
+import { go } from '../App';
+import { StudioFooter } from './StudioFrame';
 import { compile, equipmentOf, equipmentText, fmt, showArtFor, total } from '../../shared/compile';
 import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';

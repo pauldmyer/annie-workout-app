@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { go, StudioFooter } from '../App';
+import { go } from '../App';
+import { StudioFooter } from './StudioFrame';
 import { fmt, fmtLong, KIND_LABEL } from '../../shared/compile';
 import { TEMPLATES } from '../../shared/template-defaults';
 import { uid } from '../../shared/templates';

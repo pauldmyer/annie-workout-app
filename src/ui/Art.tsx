@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
-import { ART, hasArt } from '../../shared/art-registry';
+import { hasArt, useArt } from './art-store';
 import { motionBox, shapesFor, type Shape } from '../../shared/art-shapes';
 import { GRID, MOTION, PAINT, SMALL_PX } from '../../shared/art-style';
-import type { Exercise, Group } from '../../shared/types';
+import type { ArtData as Art, Exercise, Group } from '../../shared/types';
 
 // Exercise pictures. Each is a data file (shared/art/<exercise-id>.json) of 1–4 keyframes, drawn by
 // one renderer (shared/art-shapes.ts) and moved between keyframes by shared/art-pose.ts.
@@ -15,9 +15,10 @@ import type { Exercise, Group } from '../../shared/types';
 //    the rest show their still frame
 //  - the timer and the move sheets always animate (`budget={false}`)
 //  - reduced motion: the still keyframe, never moving
-//  - every picture has a fixed box, so switching between still and moving never shifts the layout
+//  - every picture has a fixed box, so switching between still and moving never shifts the layout,
+//    and neither does a picture's data arriving (client screens fetch each picture when shown: ./art-store.ts)
 
-export { ART, hasArt };
+export { hasArt };
 const MAX_LIST_ANIMATIONS = 8;
 
 function Shapes({ shapes }: { shapes: Shape[] }) {
@@ -48,8 +49,8 @@ function Frame({ shapes, size, title, box }: { shapes: Shape[]; size: number; ti
 
 /** One keyframe, still. `frame` = a keyframe index, or "still" for the picture's chosen still. */
 export function PoseArt({ id, frame = 'still', size = 120, title, crop }: { id: string; frame?: number | 'still'; size?: number; title?: string; crop?: boolean }) {
-  const art = ART.get(id);
-  if (!art) return null;
+  const art = useArt(id);
+  if (!art) return hasArt(id) ? <svg width={size} height={crop ? size : (size * GRID.h) / GRID.w} className="pose-art" aria-hidden="true" /> : null;
   const i = frame === 'still' ? art.still : Math.min(frame, art.keys.length - 1);
   const pose = keyPose(art, i);
   // A still thumbnail crops to its own pose, so the figure fills the tile.
@@ -57,7 +58,7 @@ export function PoseArt({ id, frame = 'still', size = 120, title, crop }: { id: 
 }
 
 /** Moving thumbnails crop to the move's whole extent of motion (sampled once), so they never jump. */
-const cropOf = (art: NonNullable<ReturnType<typeof ART.get>>) => motionBox(art, Array.from({ length: 24 }, (_, i) => poseAt(art, i / 24)));
+const cropOf = (art: Art) => motionBox(art, Array.from({ length: 24 }, (_, i) => poseAt(art, i / 24)));
 
 // ── Reduced motion ──
 const rmQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -129,16 +130,17 @@ function useListSlot(ref: React.RefObject<Element | null>, wanted: boolean): boo
  * otherwise shows the still frame. Without it (timer, move sheets) it always animates.
  */
 export function PoseLoop({ id, size = 120, budget = false, crop = false }: { id: string; size?: number; budget?: boolean; crop?: boolean }) {
-  const art = ART.get(id);
+  const art = useArt(id);
   const reduced = useReducedMotion();
   const box = useRef<HTMLSpanElement>(null);
   const slot = useListSlot(box, budget && !!art && !reduced);
   const moving = !!art && !reduced && (!budget || slot);
   const now = useClock(moving);
-  if (!art) return null;
+  const style = { width: size, height: crop ? size : (size * GRID.h) / GRID.w };
+  if (!art) return hasArt(id) ? <span ref={box} className="pose-loop" style={style} /> : null;
   const pose = moving ? poseAt(art, now / 1000 / loopSeconds(art)) : keyPose(art, art.still);
   return (
-    <span ref={box} className="pose-loop" data-moving={moving || undefined} style={{ width: size, height: crop ? size : (size * GRID.h) / GRID.w }}>
+    <span ref={box} className="pose-loop" data-moving={moving || undefined} style={style}>
       <Frame shapes={shapesFor(art, pose, size < SMALL_PX)} size={size} box={crop ? cropOf(art) : undefined} />
     </span>
   );

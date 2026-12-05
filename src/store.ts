@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ArtReview, Audience, Client, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
 import { artStatus, clientSeesArt, reviewViewsFor, type ArtReviewView } from '../shared/art-review';
-import { hasArt, versionOf } from '../shared/art-registry';
+import { hasArt, versionOf } from './ui/art-store';
 import { dayLabel, localDate } from '../shared/dates';
 import { api, ApiError, whenSignedOut } from './api';
 

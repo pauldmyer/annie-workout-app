@@ -1,19 +1,13 @@
-import { useEffect, useState } from 'react';
-import { boot, clearNotice, devUsers, resetDemo, resolveConflict, setViewer, signOut, useStore } from './store';
-import { StudioHome } from './studio/StudioHome';
-import { Editor } from './studio/Editor';
-import { PublishPage } from './studio/Publish';
-import { BankPage } from './studio/Bank';
-import { ClientsPage } from './studio/Clients';
-import { PicturesPage } from './studio/Pictures';
-import { PastWorkout } from './studio/PastWorkout';
-import { VoiceCheck } from './studio/VoiceCheck';
-import { ReportProblem } from './studio/ReportProblem';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { boot, clearNotice, devUsers, resetDemo, resolveConflict, setViewer, useStore } from './store';
 import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
 import { Player } from './player/Player';
-import { Icon, type IconName } from './ui/icons';
+import { Icon } from './ui/icons';
 import { Sheet } from './ui/Sheet';
+
+// Annie's Studio is its own bundle, loaded only when she opens it: clients never download it.
+const StudioApp = lazy(() => import('./studio/StudioApp'));
 
 export function useRoute(): string[] {
   const get = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -63,45 +57,6 @@ export function Brand({ small }: { small?: boolean }) {
   );
 }
 
-const TABS: { path: string; label: string; icon: IconName }[] = [
-  { path: '/studio', label: 'Workouts', icon: 'list' },
-  { path: '/studio/exercises', label: 'Exercises', icon: 'dumbbell' },
-  { path: '/studio/clients', label: 'Clients', icon: 'users' },
-];
-
-function StudioFrame({ active, children }: { active: string; children: React.ReactNode }) {
-  return (
-    <div className="studio-frame">
-      <nav className="studio-nav" aria-label="Studio">
-        <div className="studio-nav-brand"><Brand small /><span className="studio-word">Studio</span></div>
-        {TABS.map((t) => (
-          <a key={t.path} href={'#' + t.path} className={'nav-item' + (active === t.path ? ' on' : '')} aria-current={active === t.path ? 'page' : undefined}>
-            <Icon name={t.icon} /><span>{t.label}</span>
-          </a>
-        ))}
-      </nav>
-      <main className="studio-main">
-        {children}
-        <StudioFooter />
-      </main>
-    </div>
-  );
-}
-
-export function StudioFooter() {
-  const [open, setOpen] = useState(false);
-  return (
-    <footer className="studio-foot">
-      <button className="link" onClick={() => setOpen(true)} data-testid="report-problem">Report a problem</button>
-      <span aria-hidden="true"> · </span>
-      <a className="link" href="/api/export" download data-testid="download-backup">Download a backup</a>
-      <span aria-hidden="true"> · </span>
-      <button className="link" onClick={() => void signOut()}>Sign out</button>
-      {open && <ReportProblem onClose={() => setOpen(false)} />}
-    </footer>
-  );
-}
-
 function NotForClients() {
   return (
     <main className="center-page">
@@ -143,7 +98,7 @@ export function App() {
   const route = useRoute();
   const status = useStore((s) => s.status);
   const viewer = useStore((s) => s.viewer);
-  const [a, b, c] = route;
+  const [a, b] = route;
   useEffect(() => { void boot(); }, []);
   const isTv = a === 'tv';
   let page: React.ReactNode;
@@ -152,17 +107,9 @@ export function App() {
   else if (status === 'loading') page = <main className="center-page" aria-busy="true"><Brand /></main>;
   else if (status === 'signed-out') page = <SignIn />;
   else if (status === 'error') page = <main className="center-page"><div className="empty-card"><h1>Can’t reach the app</h1><p className="muted">Check your connection and try again.</p><button className="btn primary" onClick={() => void boot()}>Try again</button></div></main>;
-  else if (!a) page = viewer.role === 'trainer' ? <StudioFrame active="/studio"><StudioHome /></StudioFrame> : <Today />;
-  else if (a === 'studio') {
-    if (viewer.role !== 'trainer') page = <NotForClients />;
-    else if (b === 'w' && c && route[3] === 'publish') page = <PublishPage id={c} />;
-    else if (b === 'w' && c) page = <Editor id={c} />;
-    else if (b === 'past' && c) page = <PastWorkout id={c} />;
-    else if (b === 'voice-check' && import.meta.env.DEV) page = <StudioFrame active="/studio/exercises"><VoiceCheck /></StudioFrame>;
-    else if (b === 'exercises') page = <StudioFrame active="/studio/exercises"><BankPage /></StudioFrame>;
-    else if (b === 'clients') page = <StudioFrame active="/studio/clients"><ClientsPage /></StudioFrame>;
-    else if (b === 'art') page = <StudioFrame active="/studio/exercises"><PicturesPage /></StudioFrame>;
-    else page = <StudioFrame active="/studio"><StudioHome /></StudioFrame>;
+  else if (!a || a === 'studio') {
+    if (viewer.role === 'trainer') page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={a ? route : ['studio']} /></Suspense>;
+    else page = a ? <NotForClients /> : <Today />;
   } else if (a === 'today') page = <Today />;
   else if (a === 'workout' && b) page = <WorkoutDetail id={b} />;
   else if (a === 'play' && b) page = <Player key={b} pubId={b} mode="solo" />;

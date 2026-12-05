@@ -5,7 +5,7 @@ import { useClientArt, usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
 import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
-import { blockArtId } from '../../shared/art-registry';
+import { blockArtId } from '../ui/art-store';
 import { PoseLoop } from '../ui/Art';
 import type { CountdownSeconds } from '../timer/engine';
 import { Sheet } from '../ui/Sheet';

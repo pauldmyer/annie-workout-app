@@ -1,7 +1,6 @@
 import { Brand } from '../App';
 import { fmtLong, KIND_LABEL } from '../../shared/compile';
 import { addDays, dayLabel, localDate, signOut, useClientArt, usePublication, useStore, visiblePublications, type Pub } from '../store';
-import { BANK } from '../../shared/bank';
 import { MoveThumb } from '../ui/Art';
 import { MoveMedia } from './MoveMedia';
 import { Icon } from '../ui/icons';
@@ -106,7 +105,7 @@ export function WorkoutDetail({ id }: { id: string }) {
             <ol className="detail-moves">
               {sec.moves.map((m, k) => (
                 <li key={k}>
-                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: groupsFor(m.exerciseId) }} size={72} animate show={showArt(m.exerciseId)} />
+                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: m.groups ?? [] }} size={72} animate show={showArt(m.exerciseId)} />
                   <div>
                     <strong>{m.name}</strong>
                     <span className="muted small">{m.focus}</span>
@@ -124,9 +123,6 @@ export function WorkoutDetail({ id }: { id: string }) {
     </div>
   );
 }
-
-/** Muscle groups for the monogram fallback when a move has no picture yet. */
-const groupsFor = (exerciseId: string) => BANK.find((e) => e.id === exerciseId)?.groups ?? [];
 
 /** A clear button wherever a client sees a move with a demo link (YouTube or any https video). */
 export function WatchHow({ url, name, compact }: { url: string; name: string; compact?: boolean }) {

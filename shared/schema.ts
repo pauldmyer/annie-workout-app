@@ -307,6 +307,8 @@ export const Snapshot = z.object({
       video: z.object({ url: z.string(), contentType: z.string() }).optional(),
       /** Whether this move's picture shows (frozen at publish time). */
       showArt: z.boolean().optional(),
+      /** Its muscle groups, for the monogram when it has no picture (so clients never need the bank). */
+      groups: z.array(Group).optional(),
       easier: z.string().optional(),
       harder: z.string().optional(),
     })),
