@@ -11,7 +11,12 @@ export function parseArt(raw: unknown): Art {
   return ArtData.parse(raw);
 }
 
-export const ART: ReadonlyMap<string, Art> = new Map(Object.values(files).map((raw) => { const a = parseArt(raw); return [a.exerciseId, a] as const; }));
+// A malformed file is skipped (and logged) rather than breaking every screen; shared/art.test.ts fails on it.
+export const ART: ReadonlyMap<string, Art> = new Map(Object.entries(files).flatMap(([path, raw]) => {
+  const r = ArtData.safeParse(raw);
+  if (!r.success) { console.error(`[art] ${path} is not a valid picture file and is skipped`, r.error.issues); return []; }
+  return [[r.data.exerciseId, r.data] as const];
+}));
 export const hasArt = (exerciseId?: string): exerciseId is string => !!exerciseId && ART.has(exerciseId);
 
 /**

@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkArt } from '../../shared/art-check';
-import { parseArt } from '../../shared/art-registry';
+import { ArtData } from '../../shared/schema';
 import { BANK } from '../../shared/bank';
 import type { ArtKey } from '../../shared/types';
 import { buildKey, type KeySpec } from './pose';
@@ -46,7 +46,12 @@ for (const f of files) {
     }
     const path = `${ART_DIR}${spec.exerciseId}.json`;
     writeFileSync(path, formatArt(art));
-    const problems = checkArt(parseArt(art), BANK);
+    let problems: string[];
+    try { problems = checkArt(ArtData.parse(art), BANK); } catch (e) {
+      // The schema refused it (a wrong field or a value out of range): say which, and carry on.
+      const issues = (e as { issues?: { path: (string | number)[]; message: string }[] }).issues;
+      problems = issues ? issues.map((i) => `${i.path.join('.')}: ${i.message}`) : [(e as Error).message];
+    }
     if (problems.length) failed++;
     console.log(`${problems.length ? '✗' : '✓'} ${spec.exerciseId}${problems.length ? '\n    ' + problems.join('\n    ') : ''}`);
   }

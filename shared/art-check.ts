@@ -136,7 +136,6 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
   art.keys.forEach((k, i) => {
     const where = `Keyframe ${i + 1} "${k.label}"`;
     const s = keyPose(art, i);
-    if (k.scale && art.view !== 'front') out.push(`${where}: "scale" (foreshortening) is for front views only.`);
     out.push(...boneChecks(art, s, where, k.scale as Record<string, number> | undefined), ...rangeChecks(art, s, where), ...placeChecks(art, s, where));
     const contacts = k.contacts ?? art.contacts;
     if (!contacts.length && !k.contacts) out.push(`${where}: nothing touches the floor. List the contacts, or give this keyframe "contacts": [] if it's in the air.`);

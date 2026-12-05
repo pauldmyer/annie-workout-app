@@ -91,7 +91,7 @@ Look at the 40 px and the dark-timer versions of every new picture before anyone
   - both sides do the same thing (`sides: "both"`: jumping jacks, lateral raise, plank jacks): **both sides forest**, each with its halo and joint dots
   - one side does the work (`sides: "one"` or `"alternating"`: side plank, fire hydrant, lateral lunge, single-arm moves): the working side forest, the other sage
 - **Face-on drawing:** a slim tapered torso (outline 4). Both sides' limbs hang *beside* it, never behind: the working side forest, the other side sage with its own halo (or both forest, above). A limb that really passes behind the body (rare) is listed in `behind`.
-- **Prefer the side view** when in doubt: face-on, limbs that bend toward or away from the viewer have to be drawn shorter (`scale` on that keyframe) and read less clearly. Curtsy Lunge, for example, is drawn from the side with a caption.
+- **Prefer the side view** when in doubt: face-on, limbs that bend toward or away from the viewer have to be drawn shorter (`scale` on that keyframe) and read less clearly. `scale` is also how a side view shows a knee lifting out toward the viewer (Fire Hydrant); keep it rare and say so in `reviewNotes`. Curtsy Lunge, for example, is drawn from the side with a caption.
 - **Lying moves:** the head goes on the **left** when lying on the back (`facing: 1`, the body's front is up), and on the **right** when lying face down (`facing: 1`, the front is down).
 
 ## 5. Keyframes, motion and tempo

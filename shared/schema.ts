@@ -40,7 +40,7 @@ export const ArtKey = z.object({
   pass: z.boolean().optional(),
   /** Overrides the picture's contacts for this keyframe ([] when in the air). */
   contacts: z.array(Contact).max(8).optional(),
-  /** Front view only: bones drawn shorter in THIS keyframe because they point toward or away from the viewer. */
+  /** Bones drawn shorter in THIS keyframe because they point toward or away from the viewer (rare: face-on lunges, a fire hydrant's knee). */
   scale: z.partialRecord(z.enum(['torso', 'upperArm', 'forearm', 'thigh', 'shin', 'upperArm2', 'forearm2', 'thigh2', 'shin2']), z.number().min(0.4).max(1)).optional(),
 }).refine((k) => !!k.el2 === !!k.ha2 && !!k.kn2 === !!k.ft2, 'Give el2 with ha2, and kn2 with ft2');
 /** Equipment held by the figure. It's drawn at the joint it's attached to, every frame. */
