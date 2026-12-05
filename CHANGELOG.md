@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 4, 2026:** Every Biceps exercise now has a moving picture (9), waiting for Annie's review.
+
 - **Dec 4, 2026:** Every Back exercise now has a moving picture (13 in all), waiting for Annie's review.
 
 - **Dec 4, 2026:** Every Chest and Shoulders exercise now has a moving picture (14 in all), waiting for Annie's review.

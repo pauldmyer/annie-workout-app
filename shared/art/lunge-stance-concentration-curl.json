@@ -1,0 +1,56 @@
+{
+  "exerciseId": "lunge-stance-concentration-curl",
+  "label": "Lunge-Stance Concentration Curl",
+  "note": "Split stance, front knee bent, leaning forward with the dark arm’s elbow braced on the front thigh; curl the dumbbell up and lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 2.8,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arm long",
+      "sh": [77.63, 60.97],
+      "hip": [57.15, 75.31],
+      "el": [73.39, 74.32],
+      "ha": [72.94, 87.31],
+      "kn": [77.82, 82.83],
+      "ft": [74, 104.5],
+      "el2": [63.91, 63.8],
+      "ha2": [74, 72],
+      "kn2": [53.64, 97.03],
+      "ft2": [32, 101],
+      "to2": [37.36, 105.5]
+    },
+    {
+      "label": "Curled",
+      "sh": [77.63, 60.97],
+      "hip": [57.15, 75.31],
+      "el": [73.39, 74.32],
+      "ha": [82.59, 65.12],
+      "kn": [77.82, 82.83],
+      "ft": [74, 104.5],
+      "el2": [63.91, 63.8],
+      "ha2": [74, 72],
+      "kn2": [53.64, 97.03],
+      "ft2": [32, 101],
+      "to2": [37.36, 105.5]
+    }
+  ],
+  "reviewNotes": "The curling arm and the front leg are dark; the other hand rests on the front thigh.",
+  "references": [
+    "Standard dumbbell curl form (ACE Exercise Library: Biceps Curl; ExRx: Dumbbell Curl)"
+  ]
+}

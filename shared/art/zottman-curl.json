@@ -1,0 +1,54 @@
+{
+  "exerciseId": "zottman-curl",
+  "label": "Zottman Curl",
+  "note": "Curl up with the palms up; at the top turn the palms down, then lower slowly.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "caption": "palms down to lower",
+  "keys": [
+    {
+      "label": "Arms long",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [57.27, 49.51],
+      "ha": [58.17, 62.48],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Curled",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [56.78, 49.47],
+      "ha": [63.28, 38.22],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms up and palms down both show the dumbbell end-on from the side, so the turn can’t show; a caption says \"palms down to lower\".",
+  "references": [
+    "Standard dumbbell curl form (ACE Exercise Library: Biceps Curl; ExRx: Dumbbell Curl)",
+    "ExRx: Dumbbell Zottman Curl"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "exerciseId": "alternating-cross-body-curl",
+  "label": "Alternating Cross-Body Curl",
+  "note": "Curl one dumbbell up and across the body toward the opposite shoulder, lower it, then the other arm.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 0,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [40, -4]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [-4, 40]
+    }
+  ],
+  "caption": "across the body",
+  "keys": [
+    {
+      "label": "Dark arm up",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [57.51, 49.52],
+      "ha": [66.7, 40.33],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5],
+      "el2": [57.27, 49.51],
+      "ha2": [58.17, 62.48]
+    },
+    {
+      "label": "Other arm up",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [57.27, 49.51],
+      "ha": [58.17, 62.48],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5],
+      "el2": [57.51, 49.52],
+      "ha2": [66.7, 40.33]
+    }
+  ],
+  "reviewNotes": "From the side, \"across the body\" can’t show, so a caption says it. Palms in (the dumbbell side-on). Alternating: one arm curls while the other waits.",
+  "references": [
+    "Standard dumbbell curl form (ACE Exercise Library: Biceps Curl; ExRx: Dumbbell Curl)",
+    "ExRx: Dumbbell Cross Body Hammer Curl"
+  ]
+}

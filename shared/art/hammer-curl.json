@@ -1,0 +1,54 @@
+{
+  "exerciseId": "hammer-curl",
+  "label": "Hammer Curl",
+  "note": "Palms facing in (neutral grip), elbows pinned; curl the dumbbells up to the shoulders and lower without swinging.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [-4, 30]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [-4, 30]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arms long",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [57.27, 49.51],
+      "ha": [58.17, 62.48],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Curled",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [56.78, 49.47],
+      "ha": [63.28, 38.22],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms in: the whole dumbbell shows side-on, square to the forearm. That’s how it differs from the Curl.",
+  "references": [
+    "Standard dumbbell curl form (ACE Exercise Library: Biceps Curl; ExRx: Dumbbell Curl)",
+    "ExRx: Dumbbell Hammer Curl"
+  ]
+}

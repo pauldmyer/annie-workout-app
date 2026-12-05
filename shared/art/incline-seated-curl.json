@@ -1,0 +1,66 @@
+{
+  "exerciseId": "incline-seated-curl",
+  "label": "Incline / Seated Curl",
+  "note": "Seated, leaning back on an incline bench so the arms hang behind the body; curl the dumbbells up, palms up, and lower to a full stretch.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3,
+  "still": 1,
+  "contacts": [
+    "hip@bench",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "bench",
+      "x1": 30,
+      "x2": 62,
+      "incline": {
+        "at": "left",
+        "deg": 60,
+        "length": 38
+      }
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arms back",
+      "sh": [24.26, 57.43],
+      "hip": [36, 79.5],
+      "el": [24.02, 71.42],
+      "ha": [24.25, 84.42],
+      "kn": [57.8, 82.49],
+      "ft": [57.8, 104.49]
+    },
+    {
+      "label": "Curled",
+      "sh": [24.26, 57.43],
+      "hip": [36, 79.5],
+      "el": [23.53, 71.41],
+      "ha": [30.99, 60.76],
+      "kn": [57.8, 82.49],
+      "ft": [57.8, 104.49]
+    }
+  ],
+  "reviewNotes": "Drawn on an incline bench (Annie lists only Dumbbells; her name says \"Incline / Seated\"). The arms hang behind the body for the stretch, as her cue says.",
+  "references": [
+    "Standard dumbbell curl form (ACE Exercise Library: Biceps Curl; ExRx: Dumbbell Curl)",
+    "ExRx: Dumbbell Incline Curl"
+  ]
+}

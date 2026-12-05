@@ -1,0 +1,60 @@
+{
+  "exerciseId": "concentration-curl",
+  "label": "Concentration Curl",
+  "note": "Seated, leaning forward with the dark arm’s elbow braced on the inside of the thigh; curl the dumbbell up and squeeze at the top. The other hand rests on the other knee.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 2.8,
+  "still": 1,
+  "contacts": [
+    "hip@bench",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "bench",
+      "x1": 22,
+      "x2": 50
+    }
+  ],
+  "keys": [
+    {
+      "label": "Arm long",
+      "sh": [59.15, 63.43],
+      "hip": [40, 79.5],
+      "el": [54.45, 76.62],
+      "ha": [54.45, 89.62],
+      "kn": [61.8, 82.49],
+      "ft": [61.8, 104.49],
+      "el2": [48.47, 72.49],
+      "ha2": [60, 78.5]
+    },
+    {
+      "label": "Squeeze",
+      "sh": [59.15, 63.43],
+      "hip": [40, 79.5],
+      "el": [54.45, 76.62],
+      "ha": [64.12, 67.92],
+      "kn": [61.8, 82.49],
+      "ft": [61.8, 104.49],
+      "el2": [48.47, 72.49],
+      "ha2": [60, 78.5]
+    }
+  ],
+  "reviewNotes": "Switch arms each set as Annie cues: the curling arm is dark. Seated on a bench (Annie lists only Dumbbells; any seat works).",
+  "references": [
+    "Standard dumbbell curl form (ACE Exercise Library: Biceps Curl; ExRx: Dumbbell Curl)",
+    "ACE Exercise Library: Concentration Curl"
+  ]
+}
