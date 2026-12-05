@@ -1,0 +1,87 @@
+{
+  "exerciseId": "alternating-floor-chest-press",
+  "label": "Alternating Floor Chest Press",
+  "note": "On the back on the mat; press one dumbbell up while the other stays down, then switch.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Far arm up",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [41.95, 103.72],
+      "ha": [41.95, 90.72],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "el2": [28, 88.5],
+      "ha2": [28, 75.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "el"
+      ]
+    },
+    {
+      "label": "Near arm up",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [28, 88.5],
+      "ha": [28, 75.5],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "el2": [41.95, 103.72],
+      "ha2": [41.95, 90.72],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "el2"
+      ]
+    }
+  ],
+  "reviewNotes": "Both arms show: one presses while the other waits on the floor, then they swap.",
+  "references": [
+    "Standard dumbbell floor press (ACE Exercise Library: Dumbbell Chest Press; ExRx: Dumbbell Floor Press)"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "exerciseId": "push-press",
+  "label": "Push Press",
+  "note": "Dumbbells at the shoulders; a small dip of the knees, then drive through the legs and press the dumbbells overhead.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2,
+  "loop": "cycle",
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "At the shoulders",
+      "sh": [60, 35.53],
+      "hip": [60, 60.53],
+      "el": [71.03, 44.15],
+      "ha": [70.13, 31.18],
+      "kn": [60.77, 82.51],
+      "ft": [60, 104.5]
+    },
+    {
+      "label": "Dip",
+      "sh": [60, 36.81],
+      "hip": [60, 61.81],
+      "el": [71.03, 45.43],
+      "ha": [70.13, 32.46],
+      "kn": [65.32, 83.15],
+      "ft": [60, 104.5]
+    },
+    {
+      "label": "Drive overhead",
+      "sh": [60, 35.53],
+      "hip": [60, 60.53],
+      "el": [63.15, 21.89],
+      "ha": [64.06, 8.92],
+      "kn": [60.77, 82.51],
+      "ft": [60, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms forward (end-on dumbbells), the same as the overhead press: see A7 in the open questions.",
+  "references": [
+    "Standard shoulder exercise form (ACE Exercise Library; ExRx shoulder exercises)",
+    "ExRx: Dumbbell Push Press"
+  ]
+}

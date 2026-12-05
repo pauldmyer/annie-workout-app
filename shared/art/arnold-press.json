@@ -1,0 +1,53 @@
+{
+  "exerciseId": "arnold-press",
+  "label": "Arnold Press",
+  "note": "Start with the dumbbells in front of the face, palms facing you and elbows in front; press up while rotating the palms to face forward at the top.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "caption": "palms rotate",
+  "keys": [
+    {
+      "label": "Palms in",
+      "sh": [56, 35.53],
+      "hip": [56, 60.53],
+      "el": [65.9, 45.43],
+      "ha": [64.77, 32.48],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Pressed",
+      "sh": [56, 35.53],
+      "hip": [56, 60.53],
+      "el": [59.15, 21.89],
+      "ha": [60.06, 8.92],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    }
+  ],
+  "reviewNotes": "The palm rotation can’t show from the side (the dumbbells look the same at both ends of the turn), so a caption says it.",
+  "references": [
+    "Standard shoulder exercise form (ACE Exercise Library; ExRx shoulder exercises)",
+    "ExRx: Arnold Press"
+  ]
+}

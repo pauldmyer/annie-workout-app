@@ -1,0 +1,72 @@
+{
+  "exerciseId": "glute-bridge-floor-chest-press",
+  "label": "Glute Bridge Floor Chest Press",
+  "note": "Hold a glute bridge (shoulders, hips and knees in one line) while pressing the dumbbells up from the floor over the chest.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Elbows down",
+      "sh": [28, 102.5],
+      "hip": [51.05, 92.81],
+      "el": [41.95, 103.72],
+      "ha": [41.95, 90.72],
+      "kn": [71.33, 84.28],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "el",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Pressed",
+      "sh": [28, 102.5],
+      "hip": [51.05, 92.81],
+      "el": [28, 88.5],
+      "ha": [28, 75.5],
+      "kn": [71.33, 84.28],
+      "ft": [80, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "The bridge stays up throughout; only the arms move.",
+  "references": [
+    "Standard dumbbell floor press (ACE Exercise Library: Dumbbell Chest Press; ExRx: Dumbbell Floor Press)",
+    "ACE Exercise Library: Glute Bridge"
+  ]
+}

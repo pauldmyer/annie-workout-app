@@ -1,0 +1,56 @@
+{
+  "exerciseId": "upright-row",
+  "label": "Upright Row",
+  "note": "Dumbbells in front of the thighs; lead with the elbows and pull them up along the body to chest height, elbows high, then lower.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [58.49, 49.52],
+      "ha": [60.75, 62.32],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Pulled up",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [49.73, 34.07],
+      "ha": [59.57, 42.56],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5],
+      "scale": {
+        "upperArm": 0.6,
+        "upperArm2": 0.6
+      }
+    }
+  ],
+  "reviewNotes": "The elbows rise out to the sides, toward the viewer, so the upper arms are drawn short at the top.",
+  "references": [
+    "Standard shoulder exercise form (ACE Exercise Library; ExRx shoulder exercises)",
+    "ExRx: Dumbbell Upright Row"
+  ]
+}

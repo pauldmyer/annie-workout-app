@@ -1,0 +1,73 @@
+{
+  "exerciseId": "dumbbell-squeeze-press",
+  "label": "Dumbbell Squeeze Press",
+  "note": "On the back, the two dumbbells pressed together over the chest (palms facing); press up while squeezing them together, lower to the chest.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "At the chest",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [41.95, 103.72],
+      "ha": [37.5, 91.5],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "el"
+      ]
+    },
+    {
+      "label": "Pressed",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [28.49, 88.51],
+      "ha": [28.49, 75.51],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "Palms face each other and the dumbbells touch, so they’re side-on and overlap. Elbows stay tucked.",
+  "references": [
+    "ExRx: Dumbbell Squeeze Press"
+  ]
+}

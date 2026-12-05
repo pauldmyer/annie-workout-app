@@ -1,0 +1,71 @@
+{
+  "exerciseId": "dumbbell-floor-fly",
+  "label": "Dumbbell Floor Chest Fly",
+  "note": "On the back, dumbbells over the chest with soft elbows; open the arms wide until the upper arms touch the mat, then squeeze back together.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "arms open wide",
+  "keys": [
+    {
+      "label": "Together",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [28.49, 88.51],
+      "ha": [27.13, 75.58],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    },
+    {
+      "label": "Open",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [33.92, 104.65],
+      "ha": [39.77, 104.65],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51],
+      "scale": {
+        "upperArm": 0.45,
+        "forearm": 0.45,
+        "upperArm2": 0.45,
+        "forearm2": 0.45
+      }
+    }
+  ],
+  "reviewNotes": "From the side, the arms opening out to the sides come toward and away from the viewer, so they’re drawn short and a caption says \"arms open wide\". Palms face each other (the dumbbells side-on).",
+  "references": [
+    "ACE Exercise Library: Dumbbell Chest Fly",
+    "ExRx: Dumbbell Fly"
+  ]
+}

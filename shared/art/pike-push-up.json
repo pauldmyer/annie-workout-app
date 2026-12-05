@@ -1,0 +1,42 @@
+{
+  "exerciseId": "pike-push-up",
+  "label": "Pike Push-Up",
+  "note": "Hips high in an inverted V, hands and toes on the floor; bend the elbows to lower the head toward the floor between the hands, then press back up.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ha",
+    "ha2",
+    "to",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Up",
+      "sh": [64.5, 79.65],
+      "hip": [52, 58],
+      "el": [68.71, 93],
+      "ha": [75.8, 103.9],
+      "kn": [45.04, 78.87],
+      "ft": [33.5, 97.6],
+      "to": [35.89, 104.18]
+    },
+    {
+      "label": "Head down",
+      "sh": [60.81, 82.91],
+      "hip": [53.5, 59],
+      "el": [65.37, 96.15],
+      "ha": [75.8, 103.9],
+      "kn": [46.51, 79.86],
+      "ft": [33.5, 97.6],
+      "to": [35.89, 104.18]
+    }
+  ],
+  "reviewNotes": "Seen from the side; the hips stay high while the head lowers.",
+  "references": [
+    "Standard shoulder exercise form (ACE Exercise Library; ExRx shoulder exercises)",
+    "ACE Exercise Library: Pike Push-up"
+  ]
+}

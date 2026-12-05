@@ -1,0 +1,73 @@
+{
+  "exerciseId": "dumbbell-floor-press",
+  "label": "Dumbbell Floor Chest Press",
+  "note": "On the back on the mat, knees bent; upper arms rest on the floor, then press the dumbbells straight up over the chest.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Elbows down",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [41.95, 103.72],
+      "ha": [41.95, 90.72],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51],
+      "contacts": [
+        "sh",
+        "hd",
+        "hip",
+        "ft",
+        "to",
+        "ft2",
+        "to2",
+        "el"
+      ]
+    },
+    {
+      "label": "Pressed",
+      "sh": [28, 102.5],
+      "hip": [53, 102.5],
+      "el": [28, 88.5],
+      "ha": [28, 75.5],
+      "kn": [66.12, 84.84],
+      "ft": [76, 104.5],
+      "hd": [18.05, 101.51]
+    }
+  ],
+  "reviewNotes": "Palms face the feet, so the dumbbells are seen end-on. The floor stops the elbows, as her cue says.",
+  "references": [
+    "Standard dumbbell floor press (ACE Exercise Library: Dumbbell Chest Press; ExRx: Dumbbell Floor Press)"
+  ]
+}

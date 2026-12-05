@@ -1,0 +1,52 @@
+{
+  "exerciseId": "front-raise",
+  "label": "Front Raise",
+  "note": "Arms long, raise the dumbbells straight in front to eye level, palms down, then lower slow and controlled.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [56, 35.53],
+      "hip": [56, 60.53],
+      "el": [57.22, 49.47],
+      "ha": [58.35, 62.42],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Eye level",
+      "sh": [56, 35.53],
+      "hip": [56, 60.53],
+      "el": [69.58, 32.14],
+      "ha": [82.08, 28.56],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5]
+    }
+  ],
+  "reviewNotes": "Palms down, so the dumbbells are end-on.",
+  "references": [
+    "Standard shoulder exercise form (ACE Exercise Library; ExRx shoulder exercises)",
+    "ACE Exercise Library: Front Raise"
+  ]
+}

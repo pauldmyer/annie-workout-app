@@ -1,0 +1,52 @@
+{
+  "exerciseId": "lateral-raise",
+  "label": "Lateral Raise",
+  "note": "Seen face-on: soft elbows, lead with the elbows and raise the dumbbells out to the sides to shoulder height, then lower slowly.",
+  "view": "front",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [60, 35.7],
+      "hip": [60, 60.7],
+      "el": [46, 48.35],
+      "ha": [49, 61],
+      "kn": [52.4, 82.6],
+      "ft": [54.5, 104.5]
+    },
+    {
+      "label": "Up",
+      "sh": [60, 35.7],
+      "hip": [60, 60.7],
+      "el": [38, 35.7],
+      "ha": [25.13, 33.89],
+      "kn": [52.4, 82.6],
+      "ft": [54.5, 104.5]
+    }
+  ],
+  "reviewNotes": "Face-on so the arms rising out to the sides show; both sides do the same thing, so both are dark. Elbows a touch higher than the hands (\"lead with the elbows\").",
+  "references": [
+    "Standard shoulder exercise form (ACE Exercise Library; ExRx shoulder exercises)",
+    "ACE Exercise Library: Lateral Raise"
+  ]
+}
