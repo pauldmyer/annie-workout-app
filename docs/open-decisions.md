@@ -36,7 +36,8 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | A3 | How the voice says names with " / " or a number: "donkey kicks", "toe touches", "incline curl", "diamond push-up", "V-sit biceps hold", "twenty-one curls", "five push-ups to ten mountain climbers", "J M press". "+" is said as "and". | As listed (`SPOKEN_OVERRIDES` in `scripts/import-sheet.ts`); a different wording means re-rendering that clip |
 | A4 | Stretch names (P3) | The 14 stretches open with the recorded "Start." until their names are recorded |
 | A5 | "Start run." was recorded too (the Friday Circuit's Run), beyond the list Luke gave | Used for the Run item between rounds |
-| A6 | **Which exercise pictures do clients see?** Every picture except the ones Annie marked "Needs a change", or **only the ones she approved** ("That's my version")? | **All except "Needs a change"** (Luke, Dec 2026), so new pictures show while Annie reviews them. Before launch, Annie may switch to approved-only: change `ART_CLIENT_VISIBILITY` in `shared/art-review.ts` to `'approved-only'`. Applies to "See the moves" and the timer (phones and the class TV); Studio always shows every picture. |
+| A6 | **Which exercise pictures do clients see?** Every picture except the ones Annie marked "Needs a change", or **only the ones she approved** ("That's my version")? | **All except "Needs a change"** while we build (Luke, Dec 2026), so new pictures show while Annie reviews them. **At launch it switches to approved-only** (HANDOFF.md → Launch checklist), so no picture reaches clients without Annie's approval: change `ART_CLIENT_VISIBILITY` in `shared/art-review.ts` to `'approved-only'`. Applies to "See the moves" and the timer (phones and the class TV); Studio always shows every picture. |
+| A7 | **Overhead press grip: palms forward or palms in?** | Drawn palms forward (the dumbbells show end-on). Palms in would show the whole dumbbell from the side. |
 
 ## Earlier questions
 

@@ -64,3 +64,7 @@
    - GitHub branch protection on `main` requiring the `check` and `e2e` CI jobs
    - nothing shared with Setwise
 8. **Real-device QA** per `docs/acceptance-tests.md`, then a rehearsal with Annie: her class TV and one travel workout.
+
+## Launch checklist (before any client gets access)
+
+- [ ] **Pictures: switch to approved-only.** In `shared/art-review.ts` set `ART_CLIENT_VISIBILITY = 'approved-only'`, so no picture reaches clients (phones or the class TV) until Annie marks it "That's my version" in Studio → Exercises → Pictures. That's the roadmap rule; while we build, every picture except "Needs a change" shows (`docs/open-decisions.md` A6). Run `npm test` and the e2e suite, and update the "pending: still shown" line in `e2e/moves.spec.ts`.

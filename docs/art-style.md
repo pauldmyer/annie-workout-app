@@ -25,6 +25,7 @@ Every exercise picture in Annie's app follows this page. It's the single source 
 | hand | `ha` / `ha2` | toe tip | `to` / `to2` (optional) |
 
 - No suffix means the **near** (forest) limb. Suffix `2` means the **far** (sage) limb.
+- **The colour rule everywhere: dark = the working side.** From the side, the working side is drawn nearest the viewer, so near = dark and far = sage. Face-on, see §4.
 - In the **front view**, `sh` and `hip` are the centres of the shoulders and pelvis. The renderer adds the shoulder width (±9) and hip width (±6) itself.
 
 ## 2. Proportions
@@ -56,15 +57,39 @@ Every figure is the same size. Bones must match these lengths within **±3%** in
 
 - **Line weights:** torso 11, thigh 8, shin 7, upper arm 6.5, forearm 5.5, foot 5.5, hand circle r 3, head r 6.5, floor 2.4. All ends and joins are round. Limbs taper from thick (upper bone) to thin (lower bone).
 - **Halo:** near-side limbs and all equipment get a 1.6-unit outline in the background colour, so they read in front of the body. Far-side limbs have no halo.
-- **Joint dots:** small light dots (r 1.15) on the near shoulder, elbow, hip and knee. They give the friendly, jointed-figure look and make each bend easy to read.
+- **Joint dots:** small light dots (r 1.15) on the near shoulder, elbow, hip and knee. They give the friendly, jointed-figure look and make each bend easy to read. **Below 60 px** (`SMALL_PX`: list thumbnails) the dots are left out, because they'd be sub-pixel specks.
 - The figure has no face, hair or clothes. It's friendly and gender-neutral.
 - **Layers, back to front:** floor and props → far-side equipment → far leg → far arm → torso and head → near leg → near arm → joint dots → near-side equipment → caption.
+
+## 3a. Readability at the sizes the app uses
+
+Every picture is checked at these sizes (`APP_SIZES` in `shared/art-style.ts`, shown by `npm run art:review -- … --sizes app`):
+
+| Where | Size (CSS px) | Background | Crop |
+| --- | --- | --- | --- |
+| Bank and picker lists | 40 | light `#f1f6ee` | the still pose, cropped to itself |
+| Builder rows / See the moves | 44 / 72 | light | the whole motion (fixed, so a moving thumbnail never jumps) |
+| Move sheet, Exercises | 150 | light | full grid |
+| Timer, phone, rest | ≈146 × 136 | pale sage `#d9e6d3` | full grid |
+| Timer, phone, work | ≈146 × 136 | forest (figure drawn light) | full grid |
+| TV | 320 and up | forest | full grid |
+
+What we found (Dec 2026):
+- At 40 px the silhouette, the bends and the dumbbells read; the joint dots didn't, so they're left out below 60 px.
+- A still thumbnail cropped to the whole motion showed a small figure; cropping a still to its own pose fills the tile. Moving thumbnails keep the whole-motion crop so they never change size.
+- On the dark timer field and the TV, the light figure with its forest halo is crisp; the sage far limbs stay visible.
+- Line weights are unchanged: thinner limbs vanished at 40 px in testing, and thicker ones merge the near and far limbs.
+
+Look at the 40 px and the dark-timer versions of every new picture before anyone else sees it.
 
 ## 4. Views
 
 - **Side view (the default).** The figure faces right (`facing: 1`). Use `-1` only when the move travels left, which should be rare.
 - **Front view**, for moves a side view can't show: movement out to the side, or a side-lying body. For example: lateral raise, lateral lunge, jumping jacks, fire hydrant (seen from behind, drawn the same way), side plank, skaters, wood chops, plank jacks, windshield wipers.
 - In the front view, `facing: 1` puts the forest limbs on the viewer's left. If the far limbs are left out, they mirror the near ones across the body's midline.
+- **Front-view colours follow "dark = the working side":**
+  - both sides do the same thing (`sides: "both"`: jumping jacks, lateral raise, plank jacks): **both sides forest**, each with its halo and joint dots
+  - one side does the work (`sides: "one"` or `"alternating"`: side plank, fire hydrant, lateral lunge, single-arm moves): the working side forest, the other sage
 - **Lying moves:** the head goes on the **left** when lying on the back (`facing: 1`, the body's front is up), and on the **right** when lying face down (`facing: 1`, the front is down).
 
 ## 5. Keyframes, motion and tempo
@@ -102,6 +127,13 @@ Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in ever
 | Both limbs work together (squat, row, press) | `both` | Both limbs. The far limb is a copy of the near one, 4.5 units behind it (side view), or a mirror (front view): leave `el2`/`ha2`/`kn2`/`ft2` out. |
 | One side at a time, switching sides (single-arm row, split squat) | `one` | The **working side nearest the viewer**, in forest. |
 | Alternating every rep (reverse lunge, renegade row, bicycle crunch) | `alternating` | **One side** only: the near (forest) limb does the move. Say "alternating" in `reviewNotes`. |
+
+## 7a. Block items (timer pictures that aren't exercises)
+
+- A picture can belong to a timer **block item** (between sets, closing) rather than an exercise. Its file is `shared/art/block-<name>.json` (`exerciseId: "block-run"`) and it lists the items it shows for: `"blockItems": ["Run"]`. The timer matches the item's name, case-insensitively.
+- An exercise picture can serve a block item too. Forearm Plank Hold has `"blockItems": ["Plank"]`, so the closing Plank shows it.
+- No picture for the generic **Cardio** item (the move changes each time), and none for the **stretches** until Annie names them. "Run or Farmer Carry" (a choice) has none; rename the item to "Run" or "Farmer Carry" in the builder to show one.
+- Annie reviews block-item pictures on the same Pictures page ("Timer items"). Those reviews are stored on their own (`/api/art-reviews`) and included in the backup.
 
 ## 8. Contacts
 
@@ -153,6 +185,7 @@ npm run art:review -- goblet-squat bent-over-row   # these exercises
 npm run art:review -- --category Squat             # one of Annie's categories
 npm run art:review -- --all                        # one sheet per category
 npm run art:review -- goblet-squat --size 300      # bigger, to inspect details
+npm run art:review -- --category Squat --sizes app # plus every size the app uses (always, for a batch)
 ```
 
 Sheets go to `art-review/` (git-ignored) as `.html` (animated) and `.png`. Each row shows the name, Annie's cue, the equipment, the view, every keyframe (the still outlined), a "motion" panel with the in-between frames overlaid, a live preview, the notes, and the check results.
@@ -162,11 +195,11 @@ Look at every picture yourself before anyone else does. Check:
 2. Is it the **main version**?
 3. Does the motion look natural, with no sliding feet or popping elbows?
 4. Is the equipment readable, in the right hand, and the right kind?
-5. Does it read at **44 px** (the list thumbnail)?
+5. Does it read at **40 px** and on the **dark timer** (`--sizes app`)?
 
 **Annie's review** (Studio → Exercises → Pictures): "That's my version" (approved) or "Needs a change", plus a note. Her review is saved with the picture's **version**, a fingerprint of the drawing (`shared/art-registry.ts`). When a picture is redrawn, its version changes and it comes back to her as pending, with her old note shown. Rewording `note` or `reviewNotes` doesn't change the version.
 
-**Who sees a picture:** `ART_CLIENT_VISIBILITY` in `shared/art-review.ts`. For now it's `all-except-changes-requested`: clients and the class TV see every picture except the ones Annie marked "Needs a change". Before launch, Annie can switch it to `approved-only` (`docs/open-decisions.md` → A6).
+**Who sees a picture:** `ART_CLIENT_VISIBILITY` in `shared/art-review.ts`. While we build it's `all-except-changes-requested`: clients and the class TV see every picture except the ones Annie marked "Needs a change". **At launch it switches to `approved-only`** (HANDOFF.md → Launch checklist; `docs/open-decisions.md` → A6).
 
 ## 13. A worked example: Goblet Squat
 
