@@ -1,0 +1,91 @@
+{
+  "exerciseId": "reverse-to-front-lunge",
+  "label": "Reverse-to-Front Lunge",
+  "note": "The same (dark) leg steps back into a reverse lunge, comes through standing, then steps forward into a front lunge; switch legs at 22 seconds.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 4,
+  "loop": "cycle",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [50, 35.74],
+      "hip": [50, 60.74],
+      "el": [49.76, 49.74],
+      "ha": [49.76, 62.74],
+      "kn": [53.24, 82.5],
+      "ft": [53, 104.5],
+      "kn2": [52.3, 82.62],
+      "ft2": [50, 104.5]
+    },
+    {
+      "label": "Back lunge",
+      "sh": [33.18, 56.33],
+      "hip": [31.87, 81.3],
+      "el": [32.94, 70.33],
+      "ha": [32.94, 83.33],
+      "kn": [29.96, 103.22],
+      "ft": [8.08, 100.92],
+      "kn2": [53.82, 82.83],
+      "ft2": [50, 104.5],
+      "to": [13.59, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    },
+    {
+      "label": "Stand again",
+      "sh": [50, 35.74],
+      "hip": [50, 60.74],
+      "el": [49.76, 49.74],
+      "ha": [49.76, 62.74],
+      "kn": [53.24, 82.5],
+      "ft": [53, 104.5],
+      "kn2": [52.3, 82.62],
+      "ft2": [50, 104.5]
+    },
+    {
+      "label": "Front lunge",
+      "sh": [68.87, 55.68],
+      "hip": [68, 80.67],
+      "el": [68.63, 69.68],
+      "ha": [68.63, 82.68],
+      "kn": [89.92, 82.58],
+      "ft": [88, 104.5],
+      "kn2": [71.95, 102.31],
+      "ft2": [50, 100.8],
+      "to2": [55.4, 105.25],
+      "contacts": [
+        "ft",
+        "to",
+        "to2"
+      ]
+    }
+  ],
+  "reviewNotes": "One continuous loop: back, through standing, forward. The dark leg does both lunges; switch at 22 seconds.",
+  "references": [
+    "Standard lunge form (ACE Exercise Library: lunge variations)"
+  ]
+}

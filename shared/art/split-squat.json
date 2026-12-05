@@ -1,0 +1,57 @@
+{
+  "exerciseId": "split-squat",
+  "label": "Split Squat",
+  "note": "Staggered stance, rear heel up and both feet planted; drop straight down until the front thigh is level and the back knee is near the floor. Dumbbells at the sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Top",
+      "sh": [53.5, 40.5],
+      "hip": [53.5, 65.5],
+      "el": [53.26, 54.5],
+      "ha": [53.26, 67.5],
+      "kn": [67.25, 82.67],
+      "ft": [70, 104.5],
+      "kn2": [43.9, 85.29],
+      "ft2": [28, 100.5],
+      "to2": [33.2, 105.18]
+    },
+    {
+      "label": "Bottom",
+      "sh": [50.44, 55.7],
+      "hip": [50, 80.7],
+      "el": [50.19, 69.7],
+      "ha": [50.19, 82.7],
+      "kn": [71.92, 82.58],
+      "ft": [70, 104.5],
+      "kn2": [49.89, 102.7],
+      "ft2": [28, 100.5],
+      "to2": [33.2, 105.18]
+    }
+  ],
+  "reviewNotes": "Switch each round: the working (front) leg is the near, dark one. Both feet stay planted.",
+  "references": [
+    "Standard lunge form (ACE Exercise Library: lunge variations)",
+    "ExRx: Dumbbell Split Squat"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "exerciseId": "forward-lunge",
+  "label": "Forward Lunge",
+  "note": "Step forward with the near (dark) leg, sink until both knees are at about 90 degrees, then drive back up to standing; dumbbells at the sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [33, 35.74],
+      "hip": [33, 60.74],
+      "el": [32.76, 49.74],
+      "ha": [32.76, 62.74],
+      "kn": [36.24, 82.5],
+      "ft": [36, 104.5],
+      "kn2": [35.3, 82.62],
+      "ft2": [33, 104.5]
+    },
+    {
+      "label": "Step",
+      "sh": [47.09, 37.59],
+      "hip": [46.22, 62.58],
+      "el": [46.85, 51.59],
+      "ha": [46.85, 64.59],
+      "kn": [64.7, 74.51],
+      "ft": [60, 96],
+      "kn2": [40.52, 83.83],
+      "ft2": [33, 104.5],
+      "pass": true,
+      "contacts": [
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Lunge",
+      "sh": [58.87, 55.68],
+      "hip": [58, 80.67],
+      "el": [58.63, 69.68],
+      "ha": [58.63, 82.68],
+      "kn": [79.92, 82.58],
+      "ft": [78, 104.5],
+      "kn2": [54.19, 102.33],
+      "ft2": [32.4, 99.3],
+      "to2": [36.04, 105.28],
+      "contacts": [
+        "ft",
+        "to",
+        "to2"
+      ]
+    }
+  ],
+  "reviewNotes": "One side shown: the near (dark) leg steps forward. Annie’s card doesn’t say whether it alternates; drawn as one leg stepping.",
+  "references": [
+    "Standard lunge form (ACE Exercise Library: lunge variations)"
+  ]
+}

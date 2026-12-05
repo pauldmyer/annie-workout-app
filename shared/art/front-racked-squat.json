@@ -1,0 +1,56 @@
+{
+  "exerciseId": "front-racked-squat",
+  "label": "Front-Racked Squat",
+  "note": "Dumbbells held at the front of the shoulders, elbows up and forward; torso stays upright as the hips sit down.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [-10, 14],
+      "offset": [2, 0]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [-10, 14],
+      "offset": [2, 0]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [69.47, 43.56],
+      "ha": [65.02, 31.34],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Bottom",
+      "sh": [56.83, 58.42],
+      "hip": [46.66, 81.25],
+      "el": [64.04, 70.42],
+      "ha": [64.95, 57.45],
+      "kn": [68.33, 85.08],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "The dumbbells rest on the front of the shoulders, ends pointing forward (seen side-on). Torso more upright than the goblet squat, as her cue says.",
+  "references": [
+    "Standard squat form (ACE Exercise Library: squat; NASM squat cues)",
+    "ExRx: Dumbbell Front Squat"
+  ]
+}

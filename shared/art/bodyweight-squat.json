@@ -1,0 +1,38 @@
+{
+  "exerciseId": "bodyweight-squat",
+  "label": "Bodyweight Squat",
+  "note": "Arms reach forward as the hips sit straight down, chest tall, heels down; drive through the heels to stand.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [58, 35.53],
+      "hip": [58, 60.53],
+      "el": [57.76, 49.52],
+      "ha": [57.76, 62.52],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Bottom",
+      "sh": [59.49, 60.77],
+      "hip": [45.51, 81.5],
+      "el": [73.46, 59.8],
+      "ha": [86.39, 58.44],
+      "kn": [67.3, 84.56],
+      "ft": [58, 104.5]
+    }
+  ],
+  "references": [
+    "Standard squat form (ACE Exercise Library: squat; NASM squat cues)"
+  ]
+}

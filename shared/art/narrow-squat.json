@@ -1,0 +1,52 @@
+{
+  "exerciseId": "narrow-squat",
+  "label": "Narrow Squat",
+  "note": "Feet close together, dumbbells at the sides; sit straight down with the knees travelling forward, chest tall.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "caption": "feet together",
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [60, 35.53],
+      "hip": [60, 60.53],
+      "el": [59.76, 49.52],
+      "ha": [59.76, 62.52],
+      "kn": [60.77, 82.51],
+      "ft": [60, 104.5]
+    },
+    {
+      "label": "Bottom",
+      "sh": [62.05, 58.45],
+      "hip": [50.31, 80.52],
+      "el": [60.83, 72.39],
+      "ha": [60.83, 85.39],
+      "kn": [71.66, 85.84],
+      "ft": [60, 104.5]
+    }
+  ],
+  "reviewNotes": "From the side, \"feet together\" can’t show, so a small caption says it. Annie lists Dumbbells / Bodyweight; drawn with dumbbells at the sides (her first option). More knee travel and a taller chest than the goblet squat, for \"more quad\".",
+  "references": [
+    "Standard squat form (ACE Exercise Library: squat; NASM squat cues)"
+  ]
+}

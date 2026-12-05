@@ -1,0 +1,63 @@
+{
+  "exerciseId": "lateral-lunge",
+  "label": "Lateral Lunge",
+  "note": "Seen face-on: step wide with the dark leg and sit back into that hip, the other leg long and straight; push back to the centre. Dumbbells at the sides.",
+  "view": "front",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [78, 35.6],
+      "hip": [78, 60.6],
+      "el": [66.06, 49.03],
+      "ha": [67, 62],
+      "kn": [70.79, 82.53],
+      "ft": [72, 104.5],
+      "el2": [89.94, 49.03],
+      "ha2": [89, 62],
+      "kn2": [85.21, 82.53],
+      "ft2": [84, 104.5]
+    },
+    {
+      "label": "Side lunge",
+      "sh": [50, 46.5],
+      "hip": [50, 71.5],
+      "el": [38.95, 60.16],
+      "ha": [41, 73],
+      "kn": [29.48, 82.64],
+      "ft": [32, 104.5],
+      "el2": [61.41, 60.08],
+      "ha2": [60, 73],
+      "kn2": [71.98, 86.07],
+      "ft2": [84, 104.5],
+      "scale": {
+        "thigh": 0.85
+      }
+    }
+  ],
+  "reviewNotes": "Face-on so the step out to the side shows. The bent (dark) thigh is drawn slightly shorter, as it angles toward the viewer. Alternating: the dark leg steps out.",
+  "references": [
+    "Standard lunge form (ACE Exercise Library: lunge variations)",
+    "ACE Exercise Library: Lateral Lunge"
+  ]
+}

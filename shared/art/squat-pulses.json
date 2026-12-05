@@ -1,0 +1,40 @@
+{
+  "exerciseId": "squat-pulses",
+  "label": "Squat Pulses",
+  "note": "Hold the bottom of a squat, arms forward, and pulse a few centimetres up and down, fast.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 0.9,
+  "still": 0,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Low",
+      "sh": [60.6, 60.98],
+      "hip": [46.26, 81.46],
+      "el": [74.59, 60.49],
+      "ha": [87.56, 59.58],
+      "kn": [67.99, 84.9],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Pulse up",
+      "sh": [57.93, 53.23],
+      "hip": [45.43, 74.88],
+      "el": [71.92, 52.74],
+      "ha": [84.89, 51.83],
+      "kn": [65.52, 83.83],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "Annie lists Bodyweight / Dumbbells; drawn bodyweight (her first option), arms reaching forward for balance. A pulse is small and quick (0.9 s a loop).",
+  "references": [
+    "Standard squat form (ACE Exercise Library: squat; NASM squat cues)"
+  ]
+}

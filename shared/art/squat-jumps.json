@@ -1,0 +1,53 @@
+{
+  "exerciseId": "squat-jumps",
+  "label": "Squat Jumps",
+  "note": "Squat with the arms swung back, then explode up, arms reaching overhead, feet leaving the floor; land soft back into the squat.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.5,
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Squat",
+      "sh": [61.17, 60.29],
+      "hip": [45.78, 79.99],
+      "el": [53.14, 71.76],
+      "ha": [46.64, 83.01],
+      "kn": [67.3, 84.56],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Drive",
+      "sh": [58.98, 35.9],
+      "hip": [57.24, 60.83],
+      "el": [72.98, 35.9],
+      "ha": [85.78, 33.64],
+      "kn": [60.3, 82.62],
+      "ft": [58, 104.5],
+      "pass": true
+    },
+    {
+      "label": "In the air",
+      "sh": [61.74, 30.23],
+      "hip": [60, 55.17],
+      "el": [72.15, 20.86],
+      "ha": [80.85, 11.2],
+      "kn": [63.82, 76.83],
+      "ft": [60, 98.5],
+      "to": [63.29, 104.68],
+      "contacts": []
+    }
+  ],
+  "reviewNotes": "Shows the jump. Her low-impact option (step it out) is the easier version, so it isn’t drawn.",
+  "references": [
+    "Standard squat form (ACE Exercise Library: squat; NASM squat cues)",
+    "ACE Exercise Library: Squat Jumps"
+  ]
+}

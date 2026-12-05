@@ -1,0 +1,63 @@
+{
+  "exerciseId": "curtsy-lunge",
+  "label": "Curtsy Lunge",
+  "note": "The dark leg steps back and across behind the other (a short step), then both knees bend and the hips drop straight down; dumbbells at the sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "caption": "crosses behind",
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [62, 35.74],
+      "hip": [62, 60.74],
+      "el": [61.76, 49.74],
+      "ha": [61.76, 62.74],
+      "kn": [62.24, 82.74],
+      "ft": [59, 104.5],
+      "kn2": [64.3, 82.62],
+      "ft2": [62, 104.5]
+    },
+    {
+      "label": "Curtsy",
+      "sh": [55.28, 44.82],
+      "hip": [52.67, 69.69],
+      "el": [54.55, 58.8],
+      "ha": [54.55, 71.8],
+      "kn": [59.63, 90.56],
+      "ft": [40, 100.5],
+      "kn2": [69.52, 83.83],
+      "ft2": [62, 104.5],
+      "to": [45.14, 105.25],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Drawn from the side: face-on the crossing leg was hard to read. From the side the cross-behind can’t show, so a small caption says it; the step back is shorter than a reverse lunge and the hips drop straight down. Alternating: the dark leg is the one that crosses.",
+  "references": [
+    "Standard lunge form (ACE Exercise Library: lunge variations)",
+    "ACE Exercise Library: Curtsy Lunge"
+  ]
+}

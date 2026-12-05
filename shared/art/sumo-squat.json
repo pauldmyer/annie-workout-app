@@ -1,0 +1,49 @@
+{
+  "exerciseId": "sumo-squat",
+  "label": "Sumo Squat",
+  "note": "Seen face-on: wide stance, toes out, one dumbbell hanging between the legs; sit straight down with the knees pushed out over the toes.",
+  "view": "front",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "angle": 90,
+      "show": "side",
+      "offset": [0, 3]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [60, 39],
+      "hip": [60, 64],
+      "el": [51.23, 52.98],
+      "ha": [59, 63.4],
+      "kn": [44.01, 83.34],
+      "ft": [38, 104.5]
+    },
+    {
+      "label": "Bottom",
+      "sh": [60, 55],
+      "hip": [60, 80],
+      "el": [51.77, 69],
+      "ha": [59, 79.8],
+      "kn": [32.73, 83.14],
+      "ft": [38, 104.5]
+    }
+  ],
+  "reviewNotes": "Face-on so the wide stance and knees-out show. Both sides do the same thing, so both are dark. One dumbbell held by its top plate, hanging between the legs.",
+  "references": [
+    "Standard squat form (ACE Exercise Library: squat; NASM squat cues)",
+    "ExRx: Dumbbell Sumo Squat"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "exerciseId": "reverse-lunge-to-knee-drive",
+  "label": "Reverse Lunge to Knee Drive",
+  "note": "Step back with the dark leg into a lunge, then drive that knee up to hip height and balance on the front leg; dumbbells at the sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 2.8,
+  "still": 2,
+  "contacts": [
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Lunge",
+      "sh": [47.18, 56.33],
+      "hip": [45.87, 81.3],
+      "el": [46.94, 70.33],
+      "ha": [46.94, 83.33],
+      "kn": [43.96, 103.22],
+      "ft": [22.08, 100.92],
+      "kn2": [67.82, 82.83],
+      "ft2": [64, 104.5],
+      "to": [27.59, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    },
+    {
+      "label": "Stand",
+      "sh": [64, 35.74],
+      "hip": [64, 60.74],
+      "el": [63.76, 49.74],
+      "ha": [63.76, 62.74],
+      "kn": [71.32, 81.49],
+      "ft": [58, 99],
+      "kn2": [66.3, 82.62],
+      "ft2": [64, 104.5],
+      "pass": true
+    },
+    {
+      "label": "Knee drive",
+      "sh": [64, 35.53],
+      "hip": [64, 60.53],
+      "el": [63.76, 49.52],
+      "ha": [63.76, 62.52],
+      "kn": [85.88, 58.23],
+      "ft": [85.11, 80.21],
+      "kn2": [64.77, 82.51],
+      "ft2": [64, 104.5]
+    }
+  ],
+  "reviewNotes": "Annie lists Dumbbells / Bodyweight; drawn with dumbbells (her first option). Same leg for the lunge and the knee drive.",
+  "references": [
+    "Standard lunge form (ACE Exercise Library: lunge variations)"
+  ]
+}

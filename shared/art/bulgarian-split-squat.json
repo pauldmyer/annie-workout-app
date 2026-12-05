@@ -1,0 +1,65 @@
+{
+  "exerciseId": "bulgarian-split-squat",
+  "label": "Bulgarian Split Squat",
+  "note": "Rear foot up on the bench, laces down; drop straight down on the front leg until the thigh is about level. Dumbbells at the sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2@bench",
+    "to2@bench"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "props": [
+    {
+      "item": "bench",
+      "x1": 4,
+      "x2": 32
+    }
+  ],
+  "keys": [
+    {
+      "label": "Top",
+      "sh": [53.87, 39.52],
+      "hip": [53, 64.5],
+      "el": [53.63, 53.51],
+      "ha": [53.63, 66.51],
+      "kn": [64.65, 83.16],
+      "ft": [70, 104.5],
+      "kn2": [47.57, 85.82],
+      "ft2": [26, 81.5],
+      "to2": [19, 81.5]
+    },
+    {
+      "label": "Bottom",
+      "sh": [53.61, 55.14],
+      "hip": [51, 80],
+      "el": [52.88, 69.12],
+      "ha": [52.88, 82.12],
+      "kn": [72.84, 82.68],
+      "ft": [70, 104.5],
+      "kn2": [39.58, 98.81],
+      "ft2": [26, 81.5],
+      "to2": [19, 81.5]
+    }
+  ],
+  "reviewNotes": "The working (front) leg is the near, dark one. The rear foot rests laces-down on the bench.",
+  "references": [
+    "Standard lunge form (ACE Exercise Library: lunge variations)",
+    "ACE Exercise Library: Bulgarian Split Squat"
+  ]
+}
