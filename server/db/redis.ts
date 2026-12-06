@@ -2,8 +2,8 @@
 // so the memory driver (dev and tests) and the Upstash driver (production, HANDOFF step 7)
 // are interchangeable. Values are always strings; documents are JSON parsed with zod on read.
 //
-// Upstash note for step 7: create the client with `automaticDeserialization: false`, so that
-// GET returns the raw string and every document still passes through zod.
+// Drivers: server/db/memory.ts and server/db/upstash.ts (Upstash's REST API over fetch: raw strings,
+// no SDK). Both pass the same contract (server/db/redis-contract.ts, run by redis.test.ts).
 
 export interface SetOptions {
   /** Only set if the key does not exist (SET NX). */
