@@ -1,16 +1,19 @@
 {
   "exerciseId": "russian-twist",
   "label": "Russian Twist",
-  "note": "Seen face-on: seated tall, leaning back a little, knees bent and feet down; hands clasped, rotate to tap the floor beside one hip, sweep back across the front of the body, then tap the other side.",
-  "view": "front",
+  "note": "Seen from the side: seated on the mat, leaning back with a long spine, knees bent and feet down; hands clasped and reaching toward the knees, rotate to tap the floor beside one hip, back through the middle, then tap beside the other hip.",
+  "view": "side",
   "facing": 1,
   "sides": "both",
+  "loop": "cycle",
   "tempo": 2.2,
-  "still": 0,
+  "still": 1,
   "contacts": [
     "hip",
     "ft",
-    "ft2"
+    "to",
+    "ft2",
+    "to2"
   ],
   "props": [
     {
@@ -19,75 +22,63 @@
       "x2": 116
     }
   ],
+  "caption": "twist side to side",
   "keys": [
     {
-      "label": "Tap left",
-      "sh": [54.35, 82.79],
-      "hip": [60, 102.5],
-      "el": [53.99, 96.92],
-      "ha": [42.5, 103],
-      "kn": [53.04, 93.14],
-      "ft": [42, 104.5],
-      "el2": [52.26, 90.61],
-      "ha2": [46, 102],
-      "kn2": [69.8, 90.95],
-      "ft2": [78, 104.5],
+      "label": "Centre",
+      "sh": [36.61, 82.8],
+      "hip": [52, 102.5],
+      "el": [48.74, 89.79],
+      "ha": [59.5, 82.5],
+      "kn": [66.14, 85.65],
+      "ft": [77.48, 104.5],
+      "el2": [48.68, 89.89],
+      "ha2": [60, 83.5],
+      "pass": true
+    },
+    {
+      "label": "Tap this side",
+      "sh": [40.12, 84.88],
+      "hip": [52, 102.5],
+      "el": [44.42, 98.2],
+      "ha": [55.5, 105],
+      "kn": [66.14, 85.65],
+      "ft": [77.48, 104.5],
+      "el2": [47.58, 96.73],
+      "ha2": [58, 104.5],
       "scale": {
-        "torso": 0.82,
-        "thigh": 0.5,
-        "thigh2": 0.5,
-        "shin": 0.72,
-        "shin2": 0.72
+        "torso": 0.85
       }
     },
     {
-      "label": "Through the middle",
-      "sh": [60, 82],
-      "hip": [60, 102.5],
-      "el": [57.33, 94.95],
-      "ha": [58.5, 82],
-      "kn": [51.59, 91.89],
-      "ft": [42, 104.5],
-      "el2": [62.67, 94.95],
-      "ha2": [61.5, 82],
-      "kn2": [68.41, 91.89],
-      "ft2": [78, 104.5],
-      "pass": true,
-      "scale": {
-        "torso": 0.82,
-        "thigh": 0.5,
-        "thigh2": 0.5,
-        "shin": 0.72,
-        "shin2": 0.72
-      }
+      "label": "Centre",
+      "sh": [36.61, 82.8],
+      "hip": [52, 102.5],
+      "el": [48.74, 89.79],
+      "ha": [59.5, 82.5],
+      "kn": [66.14, 85.65],
+      "ft": [77.48, 104.5],
+      "el2": [48.68, 89.89],
+      "ha2": [60, 83.5],
+      "pass": true
     },
     {
-      "label": "Tap right",
-      "sh": [65.65, 82.79],
-      "hip": [60, 102.5],
-      "el": [67.74, 90.61],
-      "ha": [74, 102],
-      "kn": [50.2, 90.95],
-      "ft": [42, 104.5],
-      "el2": [66.01, 96.92],
-      "ha2": [77.5, 103],
-      "kn2": [66.96, 93.14],
-      "ft2": [78, 104.5],
+      "label": "Tap the other side",
+      "sh": [40.12, 84.88],
+      "hip": [52, 102.5],
+      "el": [39.54, 98.87],
+      "ha": [51, 105],
+      "kn": [66.14, 85.65],
+      "ft": [77.48, 104.5],
+      "el2": [37.2, 98.57],
+      "ha2": [48.5, 105],
       "scale": {
-        "torso": 0.82,
-        "thigh": 0.5,
-        "thigh2": 0.5,
-        "shin": 0.72,
-        "shin2": 0.72
+        "torso": 0.85
       }
     }
   ],
-  "reviewNotes": "Redrawn again Dec 5 after Annie’s second note (\"terrible, reimagine, make it look natural\"): the torso stays tall with only a small lean toward each tap, the knees sit up in front of the body, and the clasped hands sweep across the front from one floor tap to the other. The legs only hold the body steady, so they’re drawn light, behind; the dark torso and arms do the twist. Seen face-on so left and right show. Annie lists Bodyweight / Dumbbells; drawn bodyweight with the feet down.",
+  "reviewNotes": "Redrawn a third time (Dec 5) after Annie’s note (\"terrible, reimagine, make it look natural\"). The face-on drawings kept turning into a tangle of crossing limbs, so it’s now drawn from the side, like the Boat Pose and V-Sit: a natural lean-back seat with the knees up. The clasped hands reach toward the knees, then sweep down to tap beside the hip, first on the near side (in front of the body) and then the far side. From the side the left and right taps look alike, so a small caption says \"twist side to side\". Drawn bodyweight with the feet down (Annie lists Bodyweight / Dumbbells).",
   "references": [
     "ACE Exercise Library: Russian Twist"
-  ],
-  "light": [
-    "leg",
-    "leg2"
   ]
 }
