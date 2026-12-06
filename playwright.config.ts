@@ -33,12 +33,15 @@ export default defineConfig({
       url: `http://localhost:${PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,
+      // Every test starts from fresh demo data: never load or save private/dev-store-*.json.
+      env: { ANNIE_DEV_PERSIST: '0' },
     },
     {
       command: `npx vite build --outDir ${PWA_OUT_DIR} --emptyOutDir --logLevel warn && npx vite preview --outDir ${PWA_OUT_DIR} --port ${PWA_PORT} --strictPort`,
       url: `http://localhost:${PWA_PORT}`,
       reuseExistingServer: false,
       timeout: 120_000,
+      env: { ANNIE_DEV_PERSIST: '0' },
     },
   ],
 });

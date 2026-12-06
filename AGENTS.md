@@ -40,6 +40,8 @@ Annie's Workout App is for Annie Myer, a personal trainer. She builds a workout 
 
 ```bash
 npm run dev        # http://localhost:5173 (also on the LAN for iPhone testing)
+                   # keeps its data (Annie's picture reviews, drafts…) in private/dev-store-<port>.json
+                   # across restarts; Reset in the dev bar clears it
 npm run check      # voice hashes + typecheck + vitest (incl. API and role isolation) + reference tests + build
 npm test           # vitest + reference timer tests
 npx playwright test # e2e on iPhone (WebKit) and desktop: the dev server's memory store, plus a production

@@ -44,7 +44,7 @@ function DevBar() {
           {users.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.role})</option>)}
         </select>
       </label>
-      <button className="proto-reset" onClick={() => { if (confirm('Reset the demo data?')) void resetDemo().then(() => go('/')); }}>Reset</button>
+      <button className="proto-reset" onClick={() => { if (confirm('Reset the demo data? This clears everything in development, including Annie’s picture reviews and notes.')) void resetDemo().then(() => go('/')); }}>Reset</button>
     </div>
   );
 }
