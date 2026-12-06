@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 5, 2026:** The timer now says "mountain climbers" with a silent b (Mountain Climbers, and 5 Push-Ups to 10 Mountain Climbers).
+
 - **Dec 5, 2026:** Clients can add the app to their Home Screen, and a workout they've opened once runs with no Wi-Fi: the timer, every voice cue and its pictures. Signing out removes it from the phone. When a new version comes out, the app offers "Reload", never in the middle of a workout.
 
 - **Dec 5, 2026:** The app is lighter for clients: their phones no longer download Annie's Studio, and each move picture loads only when it's shown.

@@ -9,10 +9,10 @@
     },
     "5-push-ups-to-10-mountain-climbers": {
       "file": "5-push-ups-to-10-mountain-climbers.wav",
-      "phrase": "Start five push-ups to ten mountain climbers.",
-      "seed": 39864,
-      "sha256": "1cd8da8b0570bfb659191ec21e715ceb1b28b3f433589f2ba65d25c7fa6f5c21",
-      "durationSec": 2.223
+      "phrase": "Start five push-ups to ten mountain clymers.",
+      "seed": 64846,
+      "sha256": "35bdf207760176d46e5f9fe470809c73f2daa049352d347bff92724eab48e2f9",
+      "durationSec": 2.082
     },
     "alternating-cross-body-curl": {
       "file": "alternating-cross-body-curl.wav",
@@ -483,10 +483,10 @@
     },
     "mountain-climbers": {
       "file": "mountain-climbers.wav",
-      "phrase": "Start mountain climbers.",
-      "seed": 10632,
-      "sha256": "1515c9caa4659219fdb6e41b0a12a7a76b934c16762b3e79f097a5e8226a0cee",
-      "durationSec": 1.351
+      "phrase": "Start mountain clymers.",
+      "seed": 16458,
+      "sha256": "8cb6bbbbc5f7a65e8fcd3335a2b24051beba14826e18a192251939ab21dd99f8",
+      "durationSec": 1.268
     },
     "overhead-press-to-triceps-extension": {
       "file": "overhead-press-to-triceps-extension.wav",
