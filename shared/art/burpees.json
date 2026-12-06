@@ -1,7 +1,7 @@
 {
   "exerciseId": "burpees",
   "label": "Burpees",
-  "note": "From standing, squat and put the hands down, jump the feet back and lower the chest toward the floor, jump the feet back in, then stand and reach up.",
+  "note": "Squat and put the hands down, jump the feet back and lower the chest toward the floor, jump the feet back in, then stand and hop up with a reach, so the feet leave the floor.",
   "view": "side",
   "facing": 1,
   "sides": "both",
@@ -15,13 +15,15 @@
   ],
   "keys": [
     {
-      "label": "Stand and reach",
-      "sh": [62, 35.53],
-      "hip": [62, 60.53],
-      "el": [69, 23.4],
-      "ha": [74.29, 11.53],
-      "kn": [62.77, 82.51],
-      "ft": [62, 104.5]
+      "label": "Hop and reach",
+      "sh": [65.07, 27.63],
+      "hip": [65.07, 52.63],
+      "el": [71.64, 15.27],
+      "ha": [76.51, 3.22],
+      "kn": [64.3, 74.62],
+      "ft": [62, 96.5],
+      "to": [66.02, 102.23],
+      "contacts": []
     },
     {
       "label": "Hands down",
@@ -74,7 +76,7 @@
       ]
     }
   ],
-  "reviewNotes": "Down, back to a plank, chest toward the floor, and back up the same way. Stepping back instead of jumping is the easier version, not drawn.",
+  "reviewNotes": "Redrawn Dec 5 (\"he should hop on the stand-up\"): the top is now a small hop with the arms reaching up, feet off the floor, toes pointed. Stepping back instead of jumping is the easier version, not drawn.",
   "references": [
     "Standard conditioning drill form (ACE Exercise Library; NASM)",
     "ACE Exercise Library: Burpee"

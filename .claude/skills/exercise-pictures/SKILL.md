@@ -90,7 +90,7 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 - In a maintainer session: a branch, a pull request, the preview link, and tell Paul: "Annie can review the new pictures in Studio → Exercises → Pictures, and tap 'That's my version' or 'Needs a change'." Ship only after "ship it".
 
 ### Lessons from drawing Annie's bank (read before drawing)
-- **Prefer the side view.** Use the front view only when the movement is out to the side (lateral lunge, sumo stance, jumping jacks, lateral raise). Face-on, legs crossing or bending toward the viewer read poorly. Curtsy Lunge is drawn from the side with a caption ("crosses behind").
+- **Prefer the side view.** Use the front view only when the movement is out to the side (lateral lunge, sumo stance, jumping jacks, lateral raise). Face-on, legs crossing or bending toward the viewer read poorly, unless the crossing is the point: Annie asked for Curtsy Lunge face-on "so you can see the leg cross behind" (the crossing leg is listed in `behind`, its thigh drawn a little short).
 - **Keep hands and dumbbells off the face.** Front-rack and overhead positions: put the hands at the front of the shoulders, or reach forward-up, so the head stays visible.
 - **Straight arms overhead hide the head** from the side. Reach them forward-up (about −45°) unless the move is truly overhead (a press).
 - **Out of reach:** if `art:build` says a hand or foot is out of reach, move the target a unit or two, or lower the hips. Bones never stretch.
@@ -99,6 +99,11 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 - **A joint dips through the floor "in motion":** a bent arm whose hand passes from behind the shoulder to in front of it flips its elbow; go through a straight-arm keyframe instead. In a plank the hips are only a thigh-length up, so a knee driving under the body needs the hips raised a little in that keyframe.
 - **A hand or foot sliding along the floor:** list it in `straight` so it travels in a line instead of swinging round the hip or shoulder.
 - **A straight-ish limb with a 1–2° bend the wrong way** keeps that wrong side through the motion. Give "straight" arms a slight natural bend (forearm a few degrees forward).
+- **A dumbbell keeps the same side toward the thumb in every keyframe.** A dumbbell flipped end for end looks identical in each still, but in motion it spins half a turn inside the fist (Annie: "not rotating naturally", four times). Keep its angle to the forearm the same (e.g. forearm angle − 90 in every keyframe); `npm test` now fails a flip over 150°.
+- **"One hand always on the ground"** (shoulder taps, and any move where limbs take turns): put a keyframe with both down between the two lifts and use `"loop": "cycle"`. Going straight from one lifted to the other lifts both halfway in between.
+- **Alternating moves show both turns** (dead bug, gorilla row): four keyframes in a `cycle`, rest → one side → rest → the other side.
+- **Head-on** (looking at the figure from in front of its head, Plank Jacks): front view, torso pointing away (`"torso": -90`, `scale.torso` 0.4), straight arms down to the floor, legs short (`scale` ~0.4–0.5, per keyframe so they stay straight) and `light` so they don't merge with the arms.
+- **Straight legs in a front-view plank or side plank:** work the hip height out from the line feet → shoulder → elbow on the floor (the front view's hip and shoulder corners sit 5.5 and 8 below the centre line), and give each straight leg a 1–2° bend the side that doesn't cave in while it breathes.
 - In zsh, pass spec files with a glob (`…/*.json`), not a variable holding several paths.
 
 ## When Annie taps "Needs a change"

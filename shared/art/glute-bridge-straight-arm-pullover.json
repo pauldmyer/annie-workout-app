@@ -1,7 +1,7 @@
 {
   "exerciseId": "glute-bridge-straight-arm-pullover",
   "label": "Glute Bridge Straight-Arm Pullover",
-  "note": "Hold a glute bridge with one dumbbell in both hands over the chest; sweep the straight arms back overhead toward the floor, then back over the chest.",
+  "note": "Hold a glute bridge with a dumbbell in each hand over the chest, palms facing each other; sweep the straight arms back overhead toward the floor, then back over the chest.",
   "view": "side",
   "facing": 1,
   "sides": "both",
@@ -20,8 +20,13 @@
       "item": "dumbbell",
       "at": "ha",
       "show": "side",
-      "angle": [90, 25],
-      "along": 5.5
+      "angle": [-180, 115]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [-180, 115]
     }
   ],
   "props": [
@@ -34,26 +39,26 @@
   "keys": [
     {
       "label": "Over the chest",
-      "sh": [34, 102.5],
-      "hip": [57.05, 92.81],
-      "el": [34, 88.5],
-      "ha": [34, 75.5],
-      "kn": [77.33, 84.28],
-      "ft": [86, 104.5],
-      "hd": [24.05, 101.51]
+      "sh": [38, 102.5],
+      "hip": [61.05, 92.81],
+      "el": [38, 88.5],
+      "ha": [38, 75.5],
+      "kn": [81.33, 84.28],
+      "ft": [90, 104.5],
+      "hd": [28.05, 101.51]
     },
     {
       "label": "Overhead",
-      "sh": [34, 102.5],
-      "hip": [57.05, 92.81],
-      "el": [21.31, 96.58],
-      "ha": [9.53, 91.09],
-      "kn": [77.33, 84.28],
-      "ft": [86, 104.5],
-      "hd": [24.05, 101.51]
+      "sh": [38, 102.5],
+      "hip": [61.05, 92.81],
+      "el": [25.31, 96.58],
+      "ha": [13.53, 91.09],
+      "kn": [81.33, 84.28],
+      "ft": [90, 104.5],
+      "hd": [28.05, 101.51]
     }
   ],
-  "reviewNotes": "One dumbbell held in both hands by one end, hanging along the forearms, and it turns with the arms as they sweep. Redrawn Dec 5 after Annie’s note (\"should be as if he’s holding it normally\").",
+  "reviewNotes": "Redrawn again Dec 5 (\"dumbbell is not held correctly\"): a dumbbell in each hand, held normally by the handle with the palms facing each other (side-on), and it stays fixed in the hand through the sweep. Annie lists Dumbbells.",
   "references": [
     "ExRx: Dumbbell Pullover",
     "ACE Exercise Library: Glute Bridge"

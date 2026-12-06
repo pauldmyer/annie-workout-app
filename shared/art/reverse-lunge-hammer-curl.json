@@ -19,21 +19,13 @@
       "item": "dumbbell",
       "at": "ha",
       "show": "side",
-      "angle": [
-        -4,
-        -4,
-        30
-      ]
+      "angle": [-4, -4, -150]
     },
     {
       "item": "dumbbell",
       "at": "ha2",
       "show": "side",
-      "angle": [
-        -4,
-        -4,
-        30
-      ]
+      "angle": [-4, -4, -150]
     }
   ],
   "keys": [

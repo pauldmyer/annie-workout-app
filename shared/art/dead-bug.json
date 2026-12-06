@@ -1,11 +1,12 @@
 {
   "exerciseId": "dead-bug",
   "label": "Dead Bug",
-  "note": "On the back, low back flat, arms up and knees over the hips; lower the dark arm overhead and the opposite leg long toward the floor, return, switch.",
+  "note": "On the back, low back flat, arms up and knees over the hips; lower one arm overhead and the opposite leg long toward the floor, return, then the other arm and leg.",
   "view": "side",
   "facing": 1,
   "sides": "alternating",
-  "tempo": 3.2,
+  "tempo": 5.6,
+  "loop": "cycle",
   "still": 1,
   "contacts": [
     "sh",
@@ -31,7 +32,7 @@
       "hd": [24.05, 101.51]
     },
     {
-      "label": "Lower opposite arm and leg",
+      "label": "Dark arm, far leg",
       "sh": [34, 102.5],
       "hip": [59, 102.5],
       "el": [20.21, 100.07],
@@ -43,9 +44,33 @@
       "kn2": [80.67, 98.68],
       "ft2": [102.33, 94.86],
       "hd": [24.05, 101.51]
+    },
+    {
+      "label": "Tabletop again",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [34, 88.5],
+      "ha": [33.09, 75.53],
+      "kn": [59, 80.5],
+      "ft": [81, 80.5],
+      "hd": [24.05, 101.51]
+    },
+    {
+      "label": "Far arm, dark leg",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [34, 88.5],
+      "ha": [33.09, 75.53],
+      "kn": [80.67, 98.68],
+      "ft": [102.33, 94.86],
+      "el2": [20.21, 100.07],
+      "ha2": [7.34, 98.26],
+      "kn2": [59, 80.5],
+      "ft2": [81, 80.5],
+      "hd": [24.05, 101.51]
     }
   ],
-  "reviewNotes": "Opposite arm and leg: the dark arm lowers overhead while the far (light) leg reaches long. Annie lists Bodyweight / Dumbbells; drawn bodyweight.",
+  "reviewNotes": "Redrawn Dec 5 (\"legs should be alternating\"): both sides now take turns. The dark arm lowers with the far (light) leg, back to tabletop, then the far arm with the dark leg. Annie lists Bodyweight / Dumbbells; drawn bodyweight.",
   "references": [
     "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
     "ACE Exercise Library: Dead Bug"

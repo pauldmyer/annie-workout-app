@@ -1,7 +1,7 @@
 {
   "exerciseId": "side-v-ups",
   "label": "Side V-Ups",
-  "note": "Seen face-on: lying on one side, the bottom arm long on the mat; lift the legs and the upper body together into a sideways V, then lower. Switch each round.",
+  "note": "Seen face-on: lying on one side, the bottom arm long and flat on the mat overhead; lift the legs and the upper body together into a sideways V, then lower. Switch each round.",
   "view": "front",
   "facing": -1,
   "sides": "one",
@@ -17,19 +17,22 @@
       "x2": 116
     }
   ],
+  "straight": [
+    "ha2"
+  ],
   "keys": [
     {
       "label": "Long",
-      "sh": [37.19, 95.95],
-      "hip": [62, 99],
-      "el": [52.13, 88.99],
-      "ha": [65.1, 89.9],
-      "kn": [84.67, 93.54],
-      "ft": [106.67, 93.54],
-      "el2": [24.46, 96.28],
-      "ha2": [14, 104],
-      "kn2": [83.33, 104.46],
-      "ft2": [105.33, 104.46],
+      "sh": [39.19, 95.95],
+      "hip": [64, 99],
+      "el": [54.13, 88.99],
+      "ha": [67.1, 89.9],
+      "kn": [86.67, 93.54],
+      "ft": [108.67, 93.54],
+      "el2": [24.21, 103.89],
+      "ha2": [11.21, 103.89],
+      "kn2": [85.33, 104.46],
+      "ft2": [107.33, 104.46],
       "contacts": [
         "ha2",
         "ft2"
@@ -37,19 +40,19 @@
     },
     {
       "label": "Side V",
-      "sh": [40.35, 86.5],
-      "hip": [62, 99],
-      "el": [57.51, 74.78],
-      "ha": [69.38, 69.5],
-      "kn": [84.52, 84.59],
-      "ft": [104.3, 74.95],
-      "el2": [22.36, 94.05],
-      "ha2": [14, 104],
-      "kn2": [79.35, 94.81],
-      "ft2": [99.45, 85.87]
+      "sh": [41.93, 87.26],
+      "hip": [64, 99],
+      "el": [58.84, 75.41],
+      "ha": [70.71, 70.12],
+      "kn": [86.36, 84.5],
+      "ft": [106.13, 74.86],
+      "el2": [25.28, 99.8],
+      "ha2": [13.32, 104.88],
+      "kn2": [81.52, 94.91],
+      "ft2": [101.61, 85.96]
     }
   ],
-  "reviewNotes": "Face-on so the sideways V shows. The top side (dark) does the work; the bottom arm stays long on the mat. Switch each round.",
+  "reviewNotes": "Redrawn Dec 5 (\"arm should be flat on the ground\"): the bottom arm stays straight and long on the mat overhead, never bent. Face-on so the sideways V shows. The top side (dark) does the work. Switch each round.",
   "references": [
     "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
     "Side V-up / oblique V-up (as widely taught)"

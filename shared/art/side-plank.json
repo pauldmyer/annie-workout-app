@@ -1,7 +1,7 @@
 {
   "exerciseId": "side-plank",
   "label": "Side Plank",
-  "note": "Seen face-on: on one forearm, elbow under the shoulder, feet stacked; lift the hips into a straight line from feet to head and hold, top arm reaching up.",
+  "note": "Seen face-on: on one forearm, elbow under the shoulder, legs straight with the feet stacked; lift the hips into a straight line from feet to head and hold, top arm reaching up.",
   "view": "front",
   "facing": -1,
   "sides": "one",
@@ -21,22 +21,22 @@
   "keys": [
     {
       "label": "Hold",
-      "sh": [84.34, 82.93],
-      "hip": [59.89, 88.13],
-      "el": [86.01, 104.76],
-      "ha": [91.21, 104.76],
-      "kn": [40.9, 102.37],
-      "ft": [19, 104.5],
-      "el2": [80.25, 61.32],
-      "ha2": [77.99, 48.52],
-      "kn2": [36.91, 85.43],
-      "ft2": [20, 99.5],
+      "sh": [84.31, 82.96],
+      "hip": [60, 88.8],
+      "el": [86.18, 104.74],
+      "ha": [91.38, 104.74],
+      "kn": [40.25, 100.58],
+      "ft": [18.52, 104.02],
+      "el2": [80.01, 61.4],
+      "ha2": [77.75, 48.6],
+      "kn2": [37.91, 90.61],
+      "ft2": [17.98, 99.91],
       "scale": {
         "forearm": 0.4
       }
     }
   ],
-  "reviewNotes": "Face-on so the hips lifting off the floor shows. The working (bottom) side is dark; the forearm points toward the viewer, so it’s drawn short. Top arm reaching up (Annie’s cue doesn’t say where it goes). Switch each round. A hold: the figure breathes slowly.",
+  "reviewNotes": "Redrawn Dec 5 (\"legs should be straight\"): both legs straight, in one line with the body from the feet to the head. Face-on so the hips lifting off the floor shows; the working (bottom) side is dark. Top arm reaching up. Switch each round. A hold: the figure breathes slowly.",
   "references": [
     "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
     "ACE Exercise Library: Side Plank"

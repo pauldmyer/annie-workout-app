@@ -1,7 +1,7 @@
 {
   "exerciseId": "forward-lunge",
   "label": "Forward Lunge",
-  "note": "Step forward with the near (dark) leg, sink until both knees are at about 90 degrees, then drive back up to standing; dumbbells at the sides.",
+  "note": "Step forward with the near (dark) leg, hinge slightly at the hips so the chest pitches a little forward, sink until both knees are at about 90 degrees, then drive back up; dumbbells at the sides.",
   "view": "side",
   "facing": 1,
   "sides": "alternating",
@@ -38,10 +38,10 @@
     },
     {
       "label": "Step",
-      "sh": [47.09, 37.59],
+      "sh": [49.7, 37.82],
       "hip": [46.22, 62.58],
-      "el": [46.85, 51.59],
-      "ha": [46.85, 64.59],
+      "el": [49.45, 51.82],
+      "ha": [49.45, 64.82],
       "kn": [64.7, 74.51],
       "ft": [60, 96],
       "kn2": [40.52, 83.83],
@@ -54,10 +54,10 @@
     },
     {
       "label": "Lunge",
-      "sh": [58.87, 55.68],
+      "sh": [64.89, 56.63],
       "hip": [58, 80.67],
-      "el": [58.63, 69.68],
-      "ha": [58.63, 82.68],
+      "el": [64.16, 70.62],
+      "ha": [64.16, 83.62],
       "kn": [79.92, 82.58],
       "ft": [78, 104.5],
       "kn2": [54.19, 102.33],
@@ -70,7 +70,7 @@
       ]
     }
   ],
-  "reviewNotes": "One side shown: the near (dark) leg steps forward. Annie’s card doesn’t say whether it alternates; drawn as one leg stepping.",
+  "reviewNotes": "Redrawn Dec 5: a slight forward hinge at the hips in the lunge (about 15° of lean), chest pitched a little forward, as Annie coaches. The dumbbells hang straight down.",
   "references": [
     "Standard lunge form (ACE Exercise Library: lunge variations)"
   ]

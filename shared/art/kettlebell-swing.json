@@ -1,7 +1,7 @@
 {
   "exerciseId": "kettlebell-swing",
   "label": "Kettlebell Swing",
-  "note": "Hike the bell back between the legs in a hinge, then snap the hips through to stand tall and float the bell to about eye level on straight arms.",
+  "note": "Hike the bell back between the legs in a hinge, then snap the hips through to stand tall and float the bell to about eye level on straight arms; the heels lift slightly at the top.",
   "view": "side",
   "facing": 1,
   "sides": "both",
@@ -32,17 +32,22 @@
     },
     {
       "label": "Snap",
-      "sh": [55.13, 35.52],
-      "hip": [56, 60.51],
-      "el": [68.99, 33.57],
-      "ha": [81.86, 31.76],
-      "kn": [56.38, 82.5],
-      "ft": [56, 104.5]
+      "sh": [54.96, 33.02],
+      "hip": [55.83, 58.01],
+      "el": [68.82, 31.07],
+      "ha": [81.7, 29.26],
+      "kn": [56.22, 80],
+      "ft": [56.6, 102],
+      "to": [63.14, 104.51],
+      "contacts": [
+        "to",
+        "to2"
+      ]
     }
   ],
-  "reviewNotes": "Annie lists Kettlebell / Dumbbells; drawn with the kettlebell (her first option). A hip hinge, not a squat; the arms are just along for the ride.",
+  "reviewNotes": "Updated Dec 5 (Annie: \"heels should slightly raise when the kettlebell is at its highest\"): at the top the heels come up a little, the toes stay down. Annie lists Kettlebell / Dumbbells; drawn with the kettlebell (her first option).",
   "references": [
-    "Standard hip-hinge form (ACE Exercise Library: deadlift and Romanian deadlift; NASM hip-hinge cues)",
+    "Standard hip hinge form (ACE Exercise Library: Kettlebell Swing)",
     "ACE Exercise Library: Kettlebell Swing"
   ]
 }

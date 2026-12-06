@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 5, 2026:** Sixteen pictures redrawn after the review: dumbbells now turn naturally with the hand (eight moves), Skaters is reimagined, Curtsy Lunge and Plank Jacks get new views, and Burpees, Dead Bug, Forward Lunge, Gorilla Row, Plank Shoulder Taps, Side Plank, Side V-Ups and Kettlebell Swing follow the notes. All wait for another look.
+
 - **Dec 5, 2026:** The timer now says "mountain climbers" with a silent b (Mountain Climbers, and 5 Push-Ups to 10 Mountain Climbers).
 
 - **Dec 5, 2026:** Clients can add the app to their Home Screen, and a workout they've opened once runs with no Wi-Fi: the timer, every voice cue and its pictures. Signing out removes it from the phone. When a new version comes out, the app offers "Reload", never in the middle of a workout.

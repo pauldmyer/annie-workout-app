@@ -19,13 +19,13 @@
       "item": "dumbbell",
       "at": "ha",
       "show": "side",
-      "angle": [0, 75]
+      "angle": [0, -99]
     },
     {
       "item": "dumbbell",
       "at": "ha2",
       "show": "side",
-      "angle": [0, 75]
+      "angle": [0, -99]
     }
   ],
   "props": [

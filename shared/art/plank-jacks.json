@@ -1,52 +1,65 @@
 {
   "exerciseId": "plank-jacks",
   "label": "Plank Jacks",
-  "note": "Hold a high plank with the hips steady; jump the feet out wide and back together, like a jumping jack.",
-  "view": "side",
+  "note": "Seen head-on: hold a high plank, hands under the shoulders and the hips steady; jump the feet out wide and back together, like a jumping jack.",
+  "view": "front",
   "facing": 1,
   "sides": "both",
   "tempo": 0.9,
-  "still": 0,
+  "still": 1,
   "contacts": [
     "ha",
-    "ha2"
+    "ha2",
+    "ft",
+    "ft2"
   ],
-  "caption": "feet jump wide and in",
   "keys": [
     {
       "label": "Feet in",
-      "sh": [84, 77.18],
-      "hip": [60.32, 85.2],
-      "el": [82.72, 91.12],
-      "ha": [84.5, 104],
-      "kn": [39.48, 92.25],
-      "ft": [18.64, 99.3],
-      "to": [20.89, 105.93],
-      "contacts": [
-        "ha",
-        "ha2",
-        "to",
-        "to2"
-      ]
+      "sh": [60, 77.5],
+      "hip": [60, 87.5],
+      "el": [52, 91.5],
+      "ha": [52, 104.5],
+      "kn": [52.49, 96.07],
+      "ft": [55, 104.5],
+      "kn2": [67.51, 96.07],
+      "ft2": [65, 104.5],
+      "hd": [60, 67.5],
+      "scale": {
+        "torso": 0.4,
+        "thigh": 0.4,
+        "shin": 0.4,
+        "thigh2": 0.4,
+        "shin2": 0.4
+      }
     },
     {
-      "label": "Hop",
-      "sh": [84, 77.18],
-      "hip": [59.97, 84.07],
-      "el": [82.72, 91.12],
-      "ha": [84.5, 104],
-      "kn": [38.82, 90.13],
-      "ft": [17.67, 96.2],
-      "to": [19.6, 102.93],
-      "contacts": [
-        "ha",
-        "ha2"
-      ]
+      "label": "Feet wide",
+      "sh": [60, 77.5],
+      "hip": [60, 87.5],
+      "el": [52, 91.5],
+      "ha": [52, 104.5],
+      "kn": [46.69, 94.6],
+      "ft": [43, 104.5],
+      "kn2": [73.31, 94.6],
+      "ft2": [77, 104.5],
+      "hd": [60, 67.5],
+      "scale": {
+        "torso": 0.4,
+        "thigh": 0.48,
+        "shin": 0.48,
+        "thigh2": 0.48,
+        "shin2": 0.48
+      }
     }
   ],
-  "reviewNotes": "From the side, the feet jumping out wide can’t show, so a caption says it; the picture shows the little hop.",
+  "reviewNotes": "Redrawn Dec 5 head-on, as asked: looking at the figure from in front of its head, so the body runs away from the viewer (drawn short), the arms come straight down to the floor, and the feet jump wide and back in behind them. The legs are drawn light, behind the arms, so arms and legs don’t merge into one shape.",
   "references": [
     "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
     "ExRx: Plank Jack"
+  ],
+  "light": [
+    "leg",
+    "leg2"
   ]
 }

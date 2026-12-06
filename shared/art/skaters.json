@@ -1,50 +1,82 @@
 {
   "exerciseId": "skaters",
   "label": "Skaters",
-  "note": "Seen face-on: bound sideways from one leg to the other, landing soft on a bent knee with the other leg trailing, arms swinging across.",
+  "note": "Seen face-on: bound sideways and land soft on one bent leg, body over it, the push-off leg reaching out to the other side with the foot just off the floor and the opposite arm swinging across low; then bound to the other side.",
   "view": "front",
   "facing": 1,
-  "sides": "both",
-  "tempo": 1.4,
+  "sides": "alternating",
+  "tempo": 1.6,
   "still": 0,
   "contacts": [],
   "keys": [
     {
       "label": "Land left",
-      "sh": [51.73, 48.22],
-      "hip": [44, 72],
-      "el": [55.74, 53.55],
-      "ha": [52, 66],
-      "kn": [22.88, 85.52],
-      "ft": [34, 104.5],
-      "el2": [70.92, 58.55],
-      "ha2": [62, 68],
-      "kn2": [60.96, 92.31],
-      "ft2": [40, 99],
+      "sh": [40.31, 53.07],
+      "hip": [44, 74],
+      "el": [21.35, 63.02],
+      "ha": [22, 76],
+      "kn": [27.2, 85.33],
+      "ft": [38, 104.5],
+      "el2": [42.82, 64.61],
+      "ha2": [35, 75],
+      "kn2": [65.97, 81.74],
+      "ft2": [70, 100],
       "contacts": [
         "ft",
         "to"
-      ]
+      ],
+      "scale": {
+        "torso": 0.85,
+        "thigh": 0.7,
+        "thigh2": 0.85,
+        "shin2": 0.85
+      }
+    },
+    {
+      "label": "In the air",
+      "sh": [60, 42.75],
+      "hip": [60, 64],
+      "el": [44.4, 54.51],
+      "ha": [48, 67],
+      "kn": [44.5, 75.71],
+      "ft": [53, 96],
+      "el2": [75.6, 54.51],
+      "ha2": [72, 67],
+      "kn2": [75.5, 75.71],
+      "ft2": [67, 96],
+      "pass": true,
+      "contacts": [],
+      "scale": {
+        "torso": 0.85,
+        "thigh": 0.7,
+        "thigh2": 0.7
+      }
     },
     {
       "label": "Land right",
-      "sh": [68.27, 48.22],
-      "hip": [76, 72],
-      "el": [48.33, 57.31],
-      "ha": [58, 66],
-      "kn": [59.04, 92.31],
-      "ft": [80, 99],
-      "el2": [64.26, 53.55],
-      "ha2": [68, 66],
-      "kn2": [97.12, 85.52],
-      "ft2": [86, 104.5],
+      "sh": [79.69, 53.07],
+      "hip": [76, 74],
+      "el": [77.18, 64.61],
+      "ha": [85, 75],
+      "kn": [54.03, 81.74],
+      "ft": [50, 100],
+      "el2": [98.65, 63.02],
+      "ha2": [98, 76],
+      "kn2": [92.8, 85.33],
+      "ft2": [82, 104.5],
       "contacts": [
         "ft2",
         "to2"
-      ]
+      ],
+      "scale": {
+        "torso": 0.85,
+        "thigh": 0.85,
+        "shin": 0.85,
+        "thigh2": 0.7
+      }
     }
   ],
-  "reviewNotes": "Face-on so the sideways bound shows; the trailing leg stays behind the landing leg. Stepping (instead of bounding) is the easier version, not drawn.",
+  "reviewNotes": "Reimagined Dec 5 (\"needs to be completely redone\"): a side-to-side bound seen face-on. Each landing is on one soft, bent leg with the body over it; the push-off leg reaches out long to the other side, foot just off the floor; the opposite arm swings across low and the other swings out. In between, both feet leave the floor. Stepping instead of bounding is the easier version, not drawn.",
   "references": [
     "Standard conditioning drill form (ACE Exercise Library; NASM)",
     "ACE Exercise Library: Skater Hops"

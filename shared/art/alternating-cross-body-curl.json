@@ -17,13 +17,13 @@
       "item": "dumbbell",
       "at": "ha",
       "show": "side",
-      "angle": [40, -4]
+      "angle": [40, 171]
     },
     {
       "item": "dumbbell",
       "at": "ha2",
       "show": "side",
-      "angle": [-4, 40]
+      "angle": [-4, -135]
     }
   ],
   "caption": "across the body",

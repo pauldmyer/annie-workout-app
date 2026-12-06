@@ -92,6 +92,12 @@ describe('the checks catch broken pictures', () => {
   test('equipment Annie lists but the picture leaves out', () => {
     expect(checkArt({ ...good, gear: [] }, BANK).join('\n')).toMatch(/Annie lists Dumbbells/);
   });
+  test('a dumbbell flipped end for end between keyframes (it would spin in the hand)', () => {
+    const curl = ART.get('hammer-curl')!;
+    expect(checkArt(curl, BANK)).toEqual([]);
+    const flipped: ArtData = { ...curl, gear: curl.gear.map((g) => ({ ...g, angle: (g.angle as number[]).map((a, i) => (i === 0 ? a : a <= 0 ? a + 180 : a - 180)) })) };
+    expect(checkArt(flipped, BANK).join('\n')).toMatch(/turns 1\d\d° in the hand/);
+  });
   test('an exercise that isn’t in the bank', () => {
     expect(checkArt({ ...good, exerciseId: 'not-a-move' }, BANK)[0]).toMatch(/No exercise "not-a-move"/);
   });

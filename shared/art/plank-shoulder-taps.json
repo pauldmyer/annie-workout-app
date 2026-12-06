@@ -1,16 +1,34 @@
 {
   "exerciseId": "plank-shoulder-taps",
   "label": "Plank Shoulder Taps",
-  "note": "High plank, hands under the shoulders; lift one hand to tap the opposite shoulder without the hips rocking, set it down, then the other.",
+  "note": "High plank, hands under the shoulders; lift one hand to tap the opposite shoulder while the other hand stays down, set it down, then the other.",
   "view": "side",
   "facing": 1,
   "sides": "alternating",
-  "still": 0,
+  "tempo": 2.4,
+  "loop": "cycle",
+  "still": 1,
   "contacts": [
     "to",
     "to2"
   ],
   "keys": [
+    {
+      "label": "Plank",
+      "sh": [84, 77.18],
+      "hip": [60.32, 85.19],
+      "el": [82.73, 91.12],
+      "ha": [84.5, 104],
+      "kn": [39.48, 92.25],
+      "ft": [18.64, 99.3],
+      "to": [20.88, 105.93],
+      "contacts": [
+        "ha",
+        "ha2",
+        "to",
+        "to2"
+      ]
+    },
     {
       "label": "Dark hand taps",
       "sh": [84, 77.18],
@@ -19,10 +37,26 @@
       "ha": [88.26, 82.8],
       "kn": [39.48, 92.25],
       "ft": [18.64, 99.3],
-      "el2": [81.79, 91],
-      "ha2": [81.5, 104],
+      "el2": [82.73, 91.12],
+      "ha2": [84.5, 104],
       "to": [20.88, 105.93],
       "contacts": [
+        "ha2",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Plank again",
+      "sh": [84, 77.18],
+      "hip": [60.32, 85.19],
+      "el": [82.73, 91.12],
+      "ha": [84.5, 104],
+      "kn": [39.48, 92.25],
+      "ft": [18.64, 99.3],
+      "to": [20.88, 105.93],
+      "contacts": [
+        "ha",
         "ha2",
         "to",
         "to2"
@@ -46,7 +80,7 @@
       ]
     }
   ],
-  "reviewNotes": "From the side, the hand comes up to the chest and shoulder; \"opposite\" can’t show. The hips stay level.",
+  "reviewNotes": "Redrawn Dec 5 (\"one arm should always be on the ground\"): each hand goes back down before the other lifts, so one hand is always planted. From the side, \"opposite\" can’t show; the hips stay level.",
   "references": [
     "Standard core exercise form (ACE Exercise Library core exercises; NASM core cues)",
     "ACE Exercise Library: Plank with Shoulder Taps"

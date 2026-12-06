@@ -153,6 +153,15 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
         const d = Math.abs(deg(turn(Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), Math.atan2(b1[1] - b0[1], b1[0] - b0[0]))));
         if (d > 150) out.push(`${where} → next: the ${what} turns ${d.toFixed(0)}°; add a keyframe in between.`);
       }
+      // A dumbbell turns WITH the hand. Flipped end for end between keyframes it looks the same in
+      // each still, but in motion it spins half a turn inside the fist (Annie: "not rotating naturally").
+      art.gear.forEach((g, j) => {
+        if (g.item !== 'dumbbell' || g.show === 'end' || (g.at !== 'ha' && g.at !== 'ha2')) return;
+        const fa = (x: Skeleton) => { const l = g.at === 'ha' ? x.arm : x.arm2; return Math.atan2(l.end[1] - l.mid[1], l.end[0] - l.mid[0]); };
+        const rel = (x: Skeleton) => (x.gearAngles[j]! * Math.PI) / 180 - fa(x);
+        const d = Math.abs(deg(turn(rel(s), rel(t))));
+        if (d > 150) out.push(`${where} → next: dumbbell ${j + 1} turns ${d.toFixed(0)}° in the hand (flipped end for end); keep the same angle to the forearm.`);
+      });
     }
   });
   // The motion in between: sample the loop.

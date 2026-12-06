@@ -1,11 +1,13 @@
 {
   "exerciseId": "gorilla-row",
   "label": "Gorilla Row",
-  "note": "Wide stance, deep hinge over two dumbbells on the floor; row one to the hip while the other hand stays down on its dumbbell, then switch.",
+  "note": "Wide, shallow squat with a flat back, two dumbbells hanging between the legs; rise slightly as you row one dumbbell to the ribs, lower it as you sink back down, then the other side. No twisting.",
   "view": "side",
   "facing": 1,
   "sides": "alternating",
-  "still": 0,
+  "tempo": 4,
+  "loop": "cycle",
+  "still": 1,
   "contacts": [
     "ft",
     "to",
@@ -16,55 +18,72 @@
     {
       "item": "dumbbell",
       "at": "ha",
-      "show": "side"
+      "show": "side",
+      "angle": [
+        -2,
+        5,
+        -2,
+        -2
+      ]
     },
     {
       "item": "dumbbell",
       "at": "ha2",
-      "show": "side"
+      "show": "side",
+      "angle": [
+        -2,
+        -2,
+        -2,
+        5
+      ]
     }
   ],
+  "caption": "wide stance",
   "keys": [
     {
-      "label": "Dark arm rows",
-      "sh": [70.33, 77.66],
-      "hip": [46.84, 69.11],
-      "el": [60.43, 67.76],
-      "ha": [59.3, 80.71],
-      "kn": [63.69, 83.25],
-      "ft": [58, 104.5],
-      "el2": [66.04, 90.98],
-      "ha2": [67.5, 103.9],
-      "contacts": [
-        "ft",
-        "to",
-        "ft2",
-        "to2",
-        "ha2"
-      ]
+      "label": "Sink",
+      "sh": [67.43, 55.01],
+      "hip": [46.22, 68.26],
+      "el": [67.43, 69.01],
+      "ha": [67.88, 82],
+      "kn": [62.57, 82.98],
+      "ft": [58, 104.5]
     },
     {
-      "label": "Other arm rows",
-      "sh": [70.33, 77.66],
-      "hip": [46.84, 69.11],
-      "el": [68.14, 91.49],
-      "ha": [72, 103.9],
-      "kn": [63.69, 83.25],
+      "label": "Rise, dark arm rows",
+      "sh": [69.05, 50.05],
+      "hip": [48.82, 64.75],
+      "el": [57.58, 42.02],
+      "ha": [56.45, 54.98],
+      "kn": [61.44, 82.77],
       "ft": [58, 104.5],
-      "el2": [60.43, 67.76],
-      "ha2": [59.3, 80.71],
-      "contacts": [
-        "ft",
-        "to",
-        "ft2",
-        "to2",
-        "ha"
-      ]
+      "el2": [69.05, 64.05],
+      "ha2": [69.5, 77.05]
+    },
+    {
+      "label": "Sink again",
+      "sh": [67.43, 55.01],
+      "hip": [46.22, 68.26],
+      "el": [67.43, 69.01],
+      "ha": [67.88, 82],
+      "kn": [62.57, 82.98],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Rise, other arm rows",
+      "sh": [69.05, 50.05],
+      "hip": [48.82, 64.75],
+      "el": [69.05, 64.05],
+      "ha": [69.5, 77.05],
+      "kn": [61.44, 82.77],
+      "ft": [58, 104.5],
+      "el2": [57.58, 42.02],
+      "ha2": [56.45, 54.98]
     }
   ],
-  "reviewNotes": "Both arms show: one rows while the other stays planted on its dumbbell, then they swap. The wide stance can’t show from the side.",
+  "reviewNotes": "Redrawn Dec 5 from Annie’s description: a wide, shallow squat with a flat back; the dumbbells hang between the legs (not on the floor); the body rises slightly with each row and sinks as it lowers; the arms take turns. The wide stance can’t show from the side, so a caption says it.",
   "references": [
     "Standard dumbbell row form (ACE Exercise Library: Bent-over Row; ExRx: Dumbbell Bent-over Row)",
-    "Gorilla row (a kettlebell/dumbbell row from a deep hinge, as widely taught)"
+    "Gorilla row (as Annie describes it)"
   ]
 }
