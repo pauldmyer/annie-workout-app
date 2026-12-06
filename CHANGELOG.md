@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 6, 2026:** Heel Taps now really tap the heels, and Leg Raises' ankles bend the right way; four more pictures had the same ankle slip and were fixed too. All wait for another look.
+
 - **Dec 6, 2026:** A long coaching cue no longer pushes the timer's Skip, Pause and +30 buttons off the screen: the cue folds to a few lines, and a tap shows all of it.
 
 - **Dec 5, 2026:** Sixteen pictures redrawn after the review: dumbbells now turn naturally with the hand (eight moves), Skaters is reimagined, Curtsy Lunge and Plank Jacks get new views, and Burpees, Dead Bug, Forward Lunge, Gorilla Row, Plank Shoulder Taps, Side Plank, Side V-Ups and Kettlebell Swing follow the notes. All wait for another look.

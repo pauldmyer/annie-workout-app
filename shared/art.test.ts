@@ -98,6 +98,12 @@ describe('the checks catch broken pictures', () => {
     const flipped: ArtData = { ...curl, gear: curl.gear.map((g) => ({ ...g, angle: (g.angle as number[]).map((a, i) => (i === 0 ? a : a <= 0 ? a + 180 : a - 180)) })) };
     expect(checkArt(flipped, BANK).join('\n')).toMatch(/turns 1\d\d° in the hand/);
   });
+  test('toes curled past pointed (Leg Raises as first drawn: "ankles are not hinging correctly")', () => {
+    const lr = ART.get('leg-raises')!;
+    expect(checkArt(lr, BANK)).toEqual([]);
+    const bad: ArtData = { ...lr, keys: lr.keys.map((k, i) => (i === 1 ? { ...k, to: [65.49, 53.58] as [number, number] } : k)) };
+    expect(checkArt(bad, BANK).join('\n')).toMatch(/ankle \(ft\) bends 4\d° past pointed toes/);
+  });
   test('an exercise that isn’t in the bank', () => {
     expect(checkArt({ ...good, exerciseId: 'not-a-move' }, BANK)[0]).toMatch(/No exercise "not-a-move"/);
   });

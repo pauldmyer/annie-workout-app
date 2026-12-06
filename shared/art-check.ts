@@ -43,6 +43,9 @@ function boneChecks(art: ArtData, s: Skeleton, where: string, keyScale: Record<s
   return out;
 }
 
+/** How far past fully pointed toes an ankle may look (degrees): a little, for the drawing's sake. */
+const MAX_POINT = 15;
+
 function rangeChecks(art: ArtData, s: Skeleton, where: string): string[] {
   const out: string[] = [];
   for (const [l, name, kind] of [[s.arm, 'el', 'elbow'], [s.arm2, 'el2', 'elbow'], [s.leg, 'kn', 'knee'], [s.leg2, 'kn2', 'knee']] as const) {
@@ -53,6 +56,17 @@ function rangeChecks(art: ArtData, s: Skeleton, where: string): string[] {
       // That's a fixed turning direction for a figure facing a given way, in any orientation.
       const backwards = kind === 'knee' ? b * art.facing < -MAX_HYPEREXTEND : b * art.facing > MAX_HYPEREXTEND;
       if (backwards) out.push(`${where}: the ${kind} (${name}) bends backwards.`);
+    }
+  }
+  if (art.view === 'side') {
+    // Ankles: fully pointed toes continue the shin's line; they can't curl further back than that
+    // (Annie: "ankles are not hinging correctly"). The other way, toes tucked under (a lunge's back
+    // foot, a plank) bend at the toe joint, which the one-piece foot shows as the ankle: allowed.
+    for (const [l, name] of [[s.leg, 'ft'], [s.leg2, 'ft2']] as const) {
+      if (!l.toe) continue;
+      const a = sub(l.end, l.mid), t = sub(l.toe, l.end);
+      const rel = deg(Math.atan2(cross(a, t), dot(a, t))) * art.facing;
+      if (rel > MAX_POINT) out.push(`${where}: the ankle (${name}) bends ${rel.toFixed(0)}° past pointed toes.`);
     }
   }
   if (art.view === 'front' && s.corners) {
