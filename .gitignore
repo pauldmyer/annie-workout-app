@@ -1,7 +1,7 @@
 node_modules/
-dist/
+/dist/
 # The production build the offline tests serve (playwright.config.ts).
-dist-e2e/
+/dist-e2e/
 .env*
 !.env.example
 .vercel/
