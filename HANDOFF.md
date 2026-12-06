@@ -24,7 +24,7 @@
 | "View as" bar, fictional clients | Real accounts via email invite and email-code sign-in |
 | Invite "sent" | A real email via Resend. Needs Luke's approval before the first send. |
 | Drafts saved locally | Server drafts with revision compare-and-set (cross-device sync) |
-| No service worker | A PWA service worker precaching the shell and voice. Snapshot kept in IndexedDB. |
+| No service worker | **Built (step 5):** installable, with a service worker for the shell and voice; each opened workout kept in IndexedDB with its clips and pictures cached. |
 | Text wordmark | Annie's logo file (Luke to supply) |
 | "Stretch 1–14", class transition order | Confirmed from a real Seconds Pro timer (`docs/open-decisions.md` #1–4) |
 | 3 named voice clips | Rendered clips for every name in the same voice (`docs/timing-rules.md` §Voice) |
@@ -49,10 +49,13 @@
    - Routes as in the spec, with idempotent publish (`SET NX idem:{key}`) and immutable publication snapshots.
    - Write role-isolation tests R2–R5 before writing any UI wiring.
 4. **Swap `store.ts` for API hooks** (TanStack Query or a thin fetch layer). Keep the same function names so the screens barely change.
-5. **PWA and offline.**
-   - Service worker precache (app shell + voice).
-   - Save the snapshot to IndexedDB when the timer opens.
-   - Manifest, icons and the Home Screen install prompt.
+5. **PWA and offline.** **Done (Dec 5 2026):** `docs/product-spec.md` → Offline; tests in `e2e/pwa.spec.ts` (production build, iPhone WebKit and desktop).
+   - Service worker (`sw/sw.ts`): app shell + the approved voice, served byte for byte; never `/api`.
+   - Opening a workout (page or timer) saves its snapshot in IndexedDB and caches its name clips and pictures; signing out wipes it.
+   - Manifest, icons (`npm run icons`, a placeholder "A" until Annie's logo) and the install hint / Install button.
+   - New versions wait for a safe moment: "A new version of the app is ready · Reload", never during a timer.
+   - Studio is its own bundle (clients never download it); main bundle 678 kB → 319 kB.
+   - Still to confirm on a real iPhone: `docs/acceptance-tests.md` → O7.
 6. **Voice extension.**
    - Extend `render-countdown.py` with `Start <name>.` prompts, render them, and listen to each one.
    - Move to one file per clip with a manifest. Keep the existing 8 clips byte-identical.
@@ -62,6 +65,7 @@
    - production-only environment variables
    - a Resend domain and the Resend `EmailSender`
    - GitHub branch protection on `main` requiring the `check` and `e2e` CI jobs
+   - optional: long-lived cache headers for `/assets/*` (content-hashed); `/sw.js` must stay revalidated (Vercel's default for static files is fine)
    - nothing shared with Setwise
 8. **Real-device QA** per `docs/acceptance-tests.md`, then a rehearsal with Annie: her class TV and one travel workout.
 

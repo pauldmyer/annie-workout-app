@@ -56,6 +56,18 @@ Status key:
 | T8 | Every work interval opens with its exercise's own recorded name: the first, after a rest, after a between-set block, every station in every round, after Skip. A missing clip falls back to the recorded "Start." (never silence, never a browser voice). Renamed exercises keep their clip. | U (every template, example and card) · P · D (listen) |
 | T9 | Start / Start again: "Starting in ten seconds.", a 10 s timer ending with the device's countdown (3 s Beeps: three low, one high), then the first exercise's name; Skip starts it now; not in workout times; not on Resume. | U · P · D |
 
+## Installable app and offline
+
+| ID | Test | Status |
+| --- | --- | --- |
+| O1 | Installable: manifest (name, short name, standalone, theme `#1f2b1d`), icons 192/512/maskable and the Apple touch icon; Install button where the browser offers one, the "Add to Home Screen" tip on iPhone/iPad Safari. | P (production build) · D (install on iPhone, iPad, Mac/PC Chrome) |
+| O2 | A workout opened once online runs start to finish with no connection: the app reopens, every cue plays (lead-in, each "Start <name>.", halfway, done), its pictures show. Only its clips and pictures are cached, not all 124. | P (`e2e/pwa.spec.ts`, airplane mode in the browser) · D |
+| O3 | The voice files come from the cache byte for byte (SHA-256 of `voice.js`, `phone-audio.js`, `voice-track-time.js`, the halfway clip and the workout's clips equals the files). | P |
+| O4 | Signing out wipes the person's saved Today, workouts, clips and pictures; someone else signing in (even without a sign-out) never sees them, online or offline. `/api` answers are `no-store` and never cached by the service worker. | P · U |
+| O5 | A new version never reloads a running or paused timer; after the workout, "A new version of the app is ready · Reload" appears, and the reload is the person's tap. | P |
+| O6 | Clients never download Studio code; the main bundle is under 500 kB. | P · build |
+| O7 | On a real iPhone, as a Home Screen app: steps in "Real-device QA" → Offline rows below. | D |
+
 ## Real-device QA plan (before Annie uses it with a client)
 
 Run one full 4x2, one full 3x3 and one full Friday Circuit on each row of the matrix below. On each run, listen for:
@@ -74,6 +86,9 @@ Run one full 4x2, one full 3x3 and one full Friday Circuit on each row of the ma
 | iPhone + **podcast playing** (Apple Podcasts / Overcast) | The voice plays over the podcast. The podcast keeps playing (audio session "playback" routing from phone-audio.js). Nothing ducks for too long. |
 | iPhone + **AirPods / Bluetooth** | Countdown alignment with the on-screen clock given Bluetooth latency of about 150–250 ms. Record the observed offset. |
 | iPhone, **Wi-Fi off after Start** | The whole workout finishes. Reopening Today offline shows the last loaded data. |
+| iPhone **Home Screen app, airplane mode from the start** (O7) | Online: open the app, open a workout (wait for "Saved on this device"). Close the app fully (swipe it away). Airplane mode on. Open from the Home Screen: Today shows "You're offline" and the workout; Start it and let it run to the end (voice and pictures). Then sign out, sign back in: nothing of the previous person's shows offline. |
+| iPhone **app update** | With the app open on the Home Screen, ship a change. Start a workout: no reload, no banner while it runs. Finish: "A new version of the app is ready · Reload". Tap it: the new version. |
+| iPhone **after 2+ weeks unused** | Open the Home Screen app offline: iOS may have cleared its storage (see the iOS limits in the PWA notes). Expected: "Can't reach the app" or Today with no saved workouts, never another person's data. |
 | iPad, portrait and landscape | Layout switch and controls. |
 | Laptop (Chrome and Safari) → **Annie's actual TV over HDMI** | Readable from the back of the room. Keyboard controls. Screen saver doesn't kick in. |
 | iPhone/iPad → **AirPlay mirroring to Annie's TV** | Letterboxing is acceptable. Audio comes out of the TV or the phone, as Annie prefers. Lag between phone and TV. |

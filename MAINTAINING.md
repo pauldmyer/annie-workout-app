@@ -43,6 +43,7 @@ Say it in your own words. Here's what Claude will do, and what you check.
 
 ## Ship it
 - When you're happy, tell Claude **"ship it"**. Claude merges the change, and the live version updates within a couple of minutes.
+- People who have the app open (or on their Home Screen) see **"A new version of the app is ready · Reload"** the next time they're not in the middle of a workout. Nobody's workout is ever interrupted by an update.
 - Claude can't ship until its automatic checks pass. If they fail, Claude fixes them first.
 
 ## Undo a change

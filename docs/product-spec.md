@@ -159,7 +159,7 @@ Either works with Upstash. Option (a) keeps us off a framework's account model.
 
 ## Stack
 
-- **App:** React 19 + TypeScript + Vite. A PWA with a service worker (Workbox or `vite-plugin-pwa`) that precaches the app shell and voice clips.
+- **App:** React 19 + TypeScript + Vite. An installable PWA (`public/manifest.webmanifest`, icons from `npm run icons`) with a small hand-written service worker (`sw/sw.ts`, built by `scripts/vite/pwa.ts`; no Workbox, so nothing can transform the voice files). It installs the app shell and the approved voice; each workout's name clips and pictures are cached when it opens. Studio is a separate bundle that only the trainer downloads.
 - **API:** Hono in one Vercel function.
 - **Data:** Upstash Redis. Keys come only from a `keys.ts` (prefix `aw:v1:`). Documents are validated with zod when read.
 - **Hosting:** Vercel. Use a **separate Vercel project and a separate Upstash database from Setwise**, with no shared environment files. Production-only environment variables, so previews can't touch real data.
@@ -168,6 +168,12 @@ Either works with Upstash. Option (a) keeps us off a framework's account model.
 ## Offline, sync, backup
 
 - Once loaded, a session's snapshot and clips live in memory and IndexedDB. Wi-Fi can drop after Start without interrupting anything.
+- **Offline (built Dec 2026):** a workout a person has opened once online (its page or its timer) runs start to finish with no connection: the app reopens from the Home Screen, Today shows what was saved, and the timer has every cue, its name clips and its pictures. How:
+  - the service worker installs the shell (page, scripts, styles, `voice.js`, `phone-audio.js`, `voice-track-time.js`, "That's halfway.", the clip list, icons) per app version, and serves the voice files exactly as stored, never transformed
+  - opening a workout saves its snapshot in IndexedDB and caches its clips (`?v=<clip hash>` addresses) and pictures (content-hashed files) in the "workout" cache (`src/offline.ts`)
+  - **privacy:** `/api/*` is never cached by the service worker and is sent `no-store`; saved data belongs to the one person signed in on the device, and signing out, a session ending (401) or someone else signing in wipes it, clips and pictures included
+  - **updates:** a new version installs in the background and waits; the app offers "A new version of the app is ready · Reload", never while a timer is running or paused
+  - not offline: the Studio (needs a connection; offline, Annie sees the workouts saved on her device with Run on TV), sign-in, publishing, Annie's form videos and YouTube links.
 - Drafts autosave (debounced) with revision compare-and-set. A conflict shows "Edited on another device: keep mine / use theirs".
 - Backups:
   - `GET /api/export` (one JSON file) for Annie or Luke

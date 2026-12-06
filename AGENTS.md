@@ -42,7 +42,10 @@ Annie's Workout App is for Annie Myer, a personal trainer. She builds a workout 
 npm run dev        # http://localhost:5173 (also on the LAN for iPhone testing)
 npm run check      # voice hashes + typecheck + vitest (incl. API and role isolation) + reference tests + build
 npm test           # vitest + reference timer tests
-npx playwright test # e2e on iPhone (WebKit) and desktop, against the dev server's memory store
+npx playwright test # e2e on iPhone (WebKit) and desktop: the dev server's memory store, plus a production
+                    # build (dist-e2e/, `vite preview`) for the installable app and offline (e2e/pwa.spec.ts)
+npm run preview    # the production build locally (service worker on), same memory API
+npm run icons      # re-render the Home Screen icons (public/icons/) from scripts/make-icons.ts
 npm run typecheck
 npm run build
 ```
