@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { boot, clearNotice, devUsers, resetDemo, resolveConflict, setViewer, useStore } from './store';
+import { boot, clearNotice, dayLabel, devUsers, resetDemo, resolveConflict, setViewer, useStore } from './store';
 import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
 import { Player } from './player/Player';
 import { Icon } from './ui/icons';
 import { Sheet } from './ui/Sheet';
+import { applyUpdate, usePwa } from './pwa/register';
+import { fmtLong } from '../shared/compile';
 
 // Annie's Studio is its own bundle, loaded only when she opens it: clients never download it.
 const StudioApp = lazy(() => import('./studio/StudioApp'));
@@ -80,6 +82,43 @@ function Notice() {
   );
 }
 
+/** A new version is installed and waiting. Shown only at a safe moment: never while a timer runs. */
+function UpdateBanner() {
+  const { updateReady, busy } = usePwa();
+  if (!updateReady || busy) return null;
+  return (
+    <div className="update-banner" role="status" data-testid="update-ready">
+      <span>A new version of the app is ready.</span>
+      <button className="btn small" onClick={applyUpdate} data-testid="update-reload">Reload</button>
+    </div>
+  );
+}
+
+/** Annie without a connection: the Studio needs one, but the workouts she opened here still run. */
+function OfflineStudio() {
+  const pubs = useStore((s) => s.publications);
+  return (
+    <main className="center-page">
+      <div className="empty-card" data-testid="offline-studio">
+        <Brand />
+        <h1>You’re offline</h1>
+        <p className="muted">The Studio needs a connection. Workouts you opened on this device still run:</p>
+        {pubs.length ? (
+          <ul className="list-card">
+            {pubs.map((p) => (
+              <li key={p.id} className="row-link">
+                <div><strong>{p.snapshot.title}</strong><span className="muted small">{dayLabel(p.date)} · {fmtLong(p.snapshot.totalSeconds)}</span></div>
+                <a className="btn small" href={`#/tv/${p.id}`}>Run on TV</a>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="muted">None yet: open a workout while online to keep it here.</p>}
+        <button className="btn primary" onClick={() => void boot()}>Try again</button>
+      </div>
+    </main>
+  );
+}
+
 function ConflictSheet() {
   const conflict = useStore((s) => s.conflict);
   if (!conflict) return null;
@@ -98,6 +137,7 @@ export function App() {
   const route = useRoute();
   const status = useStore((s) => s.status);
   const viewer = useStore((s) => s.viewer);
+  const offline = useStore((s) => s.offline);
   const [a, b] = route;
   useEffect(() => { void boot(); }, []);
   const isTv = a === 'tv';
@@ -108,7 +148,8 @@ export function App() {
   else if (status === 'signed-out') page = <SignIn />;
   else if (status === 'error') page = <main className="center-page"><div className="empty-card"><h1>Can’t reach the app</h1><p className="muted">Check your connection and try again.</p><button className="btn primary" onClick={() => void boot()}>Try again</button></div></main>;
   else if (!a || a === 'studio') {
-    if (viewer.role === 'trainer') page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={a ? route : ['studio']} /></Suspense>;
+    if (viewer.role === 'trainer' && offline) page = <OfflineStudio />;
+    else if (viewer.role === 'trainer') page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={a ? route : ['studio']} /></Suspense>;
     else page = a ? <NotForClients /> : <Today />;
   } else if (a === 'today') page = <Today />;
   else if (a === 'workout' && b) page = <WorkoutDetail id={b} />;
@@ -120,6 +161,7 @@ export function App() {
     <div className={'app' + (isTv || a === 'play' ? ' fullbleed' : '')}>
       {import.meta.env.DEV && !isTv && a !== 'play' && <DevBar />}
       <Notice />
+      <UpdateBanner />
       {page}
       <ConflictSheet />
     </div>

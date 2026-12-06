@@ -1,4 +1,4 @@
-import { clipIdsFor, LEAD_IN_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
+import { clipIdsFor, clipUrl, LEAD_IN_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
 // Thin typed adapter over the approved reference voice (public/timer/*.js, byte-identical
 // to AnnieTimerReference/dist). Nothing here synthesizes speech: if a move has no
 // recorded "Start <name>" clip, voice.js's own fallback plays the generic "Start." clip.
@@ -121,8 +121,9 @@ export class VoiceDriver {
       const [, manifest] = await Promise.all([loadExtraClips(), loadManifest()]);
       this.manifest = manifest;
       await Promise.all(clipIdsFor(this.steps, manifest).map(async (id) => {
-        const file = manifest.clips[id]?.file;
-        const audio = file ? await fetchBase64(`/timer/names/${file}`) : undefined;
+        const entry = manifest.clips[id];
+        const url = entry && clipUrl(entry);
+        const audio = url ? await fetchBase64(url) : undefined;
         if (audio) this.files[id] = audio;
       }));
     })();

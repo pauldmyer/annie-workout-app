@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { describe, expect, test } from 'vitest';
 import { BANK } from '../../shared/bank';
-import { BUILTIN_CLIPS, clipIdsFor, LEAD_IN_ID, LEAD_IN_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
+import { BUILTIN_CLIPS, clipIdsFor, clipUrl, LEAD_IN_ID, LEAD_IN_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
 
 // Clips are found by exercise id, so renaming an exercise never silences it. Checked through the
 // approved, unmodified voice.js (same bytes as public/timer/voice.js; this copy loads as CommonJS).
@@ -96,5 +96,14 @@ describe('every exercise says its name', () => {
         expect(TimerVoice.cuesFor('start', s, assets)).toEqual([`start:${s.name}`]);
       }
     }
+  });
+});
+
+describe('clip addresses', () => {
+  test('carry the clip’s own hash, so a re-rendered clip gets a new address (safe to cache forever)', () => {
+    expect(clipUrl({ phrase: 'Start goblet squat.', file: 'goblet-squat.wav', sha256: '921d5f52e85477b4226e72f870dbfdc8' })).toBe('/timer/names/goblet-squat.wav?v=921d5f52e854');
+    expect(clipUrl({ phrase: 'x', file: 'a.wav' })).toBe('/timer/names/a.wav');
+    expect(clipUrl({ phrase: 'Start narrow squats.', builtin: 'start:Narrow Squat' })).toBeUndefined();
+    for (const [id, c] of Object.entries(MANIFEST.clips)) if (c.file) expect(clipUrl(c), id).toMatch(/\?v=[0-9a-f]{12}$/);
   });
 });

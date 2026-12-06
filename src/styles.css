@@ -615,3 +615,12 @@ a { color: var(--forest-3); }
   .month-chips { display: grid; gap: 2px; }
 }
 .month-day.has { cursor: pointer; }
+
+/* ── Installable app and offline (src/pwa/, src/offline.ts) ── */
+.update-banner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0.9rem; padding-top: max(0.45rem, env(safe-area-inset-top)); background: var(--sage-soft); color: var(--forest); font-size: 0.9rem; border-bottom: 1px solid var(--line); }
+.update-banner .btn { min-height: 44px; }
+.offline-note { background: var(--sage-soft); color: var(--forest); border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.85rem; font-size: 0.9rem; margin: 0 0 1rem; }
+.offline-ready, .pl-offline { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pl-offline { color: var(--forest-3); margin-top: 0.6rem; }
+[data-testid="offline-studio"] .list-card { text-align: left; margin: 1rem 0; }
+[data-testid="offline-studio"] .row-link { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }

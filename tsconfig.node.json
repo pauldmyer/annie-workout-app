@@ -27,6 +27,7 @@
     "e2e",
     "scripts",
     "playwright.config.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "sw/**/*.test.ts"
   ]
 }

@@ -4,6 +4,8 @@ import { artStatus, clientSeesArt, reviewViewsFor, type ArtReviewView } from '..
 import { hasArt, versionOf } from './ui/art-store';
 import { dayLabel, localDate } from '../shared/dates';
 import { api, ApiError, whenSignedOut } from './api';
+import { forgetEverything, rememberUser, savedPublication, savedSession, type SavedToday } from './offline';
+import { whenIdle } from './pwa/register';
 
 // ─────────────────────────────────────────────────────────────────────────
 // DATA LAYER. A cache in front of the API (docs/product-spec.md §API), with the same
@@ -41,9 +43,11 @@ export interface State {
   artReviews: Record<string, ArtReviewView>;
   /** Trainer: her reviews of block-item pictures (Run, Farmer Carry), keyed by picture id. */
   blockReviews: Record<string, ArtReview>;
+  /** Opened without a connection: showing what was saved on this device (src/offline.ts). */
+  offline: boolean;
 }
 
-const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {} };
+const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false };
 
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
@@ -73,7 +77,8 @@ export const clearNotice = () => mutate((d) => { d.notice = null; });
 
 // ── Loading and signing in ──
 
-whenSignedOut(() => { if (state.status === 'ready') commit({ ...EMPTY, status: 'signed-out' }); });
+// The session ended (expired, or signed out on another device): this person's saved data goes too.
+whenSignedOut(() => { void forgetEverything(); if (state.status === 'ready') commit({ ...EMPTY, status: 'signed-out' }); });
 
 async function load(me: Me) {
   const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId, name: me.name };
@@ -87,10 +92,25 @@ async function load(me: Me) {
     ]);
     for (const w of workouts) serverRev.set(w.id, w.revision);
     commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients, blockReviews });
+    void rememberUser(me);
   } else {
-    const t = await api<{ class: PublicPublication[]; mine: PublicPublication[]; artReviews?: Record<string, ArtReviewView> }>('GET', `/api/today?date=${localDate()}`);
+    const t = await api<SavedToday>('GET', `/api/today?date=${localDate()}`);
     commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine], artReviews: t.artReviews ?? {} });
+    // Kept on this device for opening Today offline (wiped on sign-out; src/offline.ts).
+    void rememberUser(me, t);
   }
+}
+
+/** No connection: open with what was saved on this device for the person signed in here, if anything. */
+async function loadSaved(): Promise<boolean> {
+  const saved = await savedSession();
+  if (!saved) return false;
+  const { me, today, pubs } = saved;
+  const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId ?? '', name: me.name };
+  const fromToday = today ? [...today.class, ...today.mine] : [];
+  const publications = [...fromToday, ...pubs.filter((p) => !fromToday.some((x) => x.id === p.id))];
+  commit({ ...EMPTY, status: 'ready', viewer, publications, artReviews: today?.artReviews ?? {}, offline: true });
+  return true;
 }
 
 /** Called once at start-up: who is signed in on this device? */
@@ -98,7 +118,10 @@ export async function boot() {
   try {
     await load(await api<Me>('GET', '/api/me'));
   } catch (e) {
-    commit({ ...EMPTY, status: e instanceof ApiError && e.status === 401 ? 'signed-out' : 'error', notice: e instanceof ApiError && e.status !== 401 ? e.message : null });
+    const status = e instanceof ApiError ? e.status : -1;
+    if (status === 0 && (await loadSaved())) return;
+    if (status === 401) await forgetEverything();
+    commit({ ...EMPTY, status: status === 401 ? 'signed-out' : 'error', notice: e instanceof ApiError && status !== 401 ? e.message : null });
   }
 }
 export const reload = () => boot();
@@ -108,6 +131,8 @@ export async function verifyCode(email: string, code: string) { await load(await
 export async function signOut() {
   await flushAll().catch(() => {});
   await api('POST', '/api/auth/logout').catch(() => {});
+  // Nothing of this person's stays on the device: saved Today, workouts, clips and pictures.
+  await forgetEverything();
   commit({ ...EMPTY, status: 'signed-out' });
 }
 export const getInvite = (token: string) => api<{ name: string }>('GET', `/api/invites/${encodeURIComponent(token)}`);
@@ -175,7 +200,12 @@ export function usePublication(id: string): { state: 'loading' } | { state: 'mis
     let live = true;
     api<Pub>('GET', `/api/publications/${encodeURIComponent(id)}`)
       .then((pub) => { if (live) setR({ state: 'ok', pub }); })
-      .catch(() => { if (live) setR({ state: 'missing' }); });
+      // No connection: the copy saved on this device when it was opened before, if any.
+      // (A "not found" from the server is final: it's gone or not theirs.)
+      .catch(async (e) => {
+        const saved = e instanceof ApiError && e.status === 0 ? await savedPublication(id) : undefined;
+        if (live) setR(saved ? { state: 'ok', pub: saved } : { state: 'missing' });
+      });
     return () => { live = false; };
   }, [id, r.state]);
   return r;
@@ -236,7 +266,11 @@ async function flush(id: string): Promise<void> {
 async function flushAll() { await Promise.all([...pending.keys()].map(flush)); }
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => { void flushAll(); });
-  window.addEventListener('online', () => { void flushAll(); });
+  window.addEventListener('online', () => {
+    void flushAll();
+    // Opened offline: load the real data once the connection is back (never mid-workout).
+    if (state.offline) whenIdle(() => { if (state.offline) void boot(); });
+  });
 }
 
 /** Resolve "Edited on another device". */

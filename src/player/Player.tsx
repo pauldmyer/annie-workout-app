@@ -11,6 +11,8 @@ import type { CountdownSeconds } from '../timer/engine';
 import { Sheet } from '../ui/Sheet';
 import { WatchHow } from '../client/Today';
 import { Icon } from '../ui/icons';
+import { setBusy } from '../pwa/register';
+import { useKeepOffline } from '../pwa/useKeepOffline';
 
 // One timer for every screen. `mode="tv"` is the high-contrast landscape view Annie
 // mirrors to the class TV (AirPlay, or HDMI from a laptop). The session runs from the
@@ -63,6 +65,11 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   const artId = lead ? artOf(nextWork) : resting ? (TIMER_DEFAULTS.artDuringRest ? artOf(nextWork) : undefined) : artOf(cur ?? undefined);
   const [online, setOnline] = useState(navigator.onLine);
   const [settings, setSettings] = useState(false);
+  // Opening the timer keeps this workout on the device: it then runs start to finish offline.
+  const offline = useKeepOffline(pub);
+  // While a workout runs (or is paused), nothing may reload the page: no app update, no re-load.
+  useEffect(() => { setBusy(running || paused); }, [running, paused]);
+  useEffect(() => () => setBusy(false), []);
 
   useEffect(() => {
     const on = () => setOnline(navigator.onLine);
@@ -108,6 +115,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
             <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the sound</button>
           </div>
           <button className="pl-start" onClick={t.toggle} data-testid="pl-start"><Icon name="play" size={28} /> Start</button>
+          {offline === 'ready' && <p className="pl-fine pl-offline" data-testid="offline-ready"><Icon name="check" size={14} /> Saved on this device: runs without Wi-Fi</p>}
           <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · → = skip · + = add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
         </section>
       )}

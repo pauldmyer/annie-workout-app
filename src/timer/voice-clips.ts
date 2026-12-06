@@ -37,6 +37,16 @@ export const LEAD_IN_KEY = 'startingIn';
 
 type StepLike = { kind: string; name: string; exerciseId?: string };
 
+/**
+ * Where a rendered clip is fetched from. The query carries the clip's own hash, so a re-rendered
+ * clip gets a new address: the offline cache (sw/sw.ts) can keep each address forever.
+ * The file itself is served untouched; the query only names the version.
+ */
+export function clipUrl(c: ClipEntry): string | undefined {
+  if (!c.file) return undefined;
+  return `/timer/names/${c.file}${c.sha256 ? `?v=${c.sha256.slice(0, 12)}` : ''}`;
+}
+
 /** The manifest id whose clip opens this step, or undefined (→ the recorded "Start."). */
 export function clipIdFor(step: StepLike, manifest: ClipManifest): string | undefined {
   if (step.kind !== 'work') return undefined;

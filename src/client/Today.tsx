@@ -4,6 +4,8 @@ import { addDays, dayLabel, localDate, signOut, useClientArt, usePublication, us
 import { MoveThumb } from '../ui/Art';
 import { MoveMedia } from './MoveMedia';
 import { Icon } from '../ui/icons';
+import { InstallHint } from '../pwa/InstallHint';
+import { useKeepOffline } from '../pwa/useKeepOffline';
 
 // Clients see only: live class workouts, and workouts addressed to them. No bank, drafts,
 // roster or publishing controls exist on these screens. In production the API returns
@@ -12,6 +14,7 @@ import { Icon } from '../ui/icons';
 export function Today() {
   const viewer = useStore((s) => s.viewer);
   const all = useStore(visiblePublications);
+  const offline = useStore((s) => s.offline);
   const today = localDate();
   if (viewer.role === 'trainer') {
     return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>{import.meta.env.DEV ? 'Switch “View as” to a client to see it.' : 'This is what your clients see. To run a class, use Run on TV from Workouts.'}</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
@@ -32,6 +35,7 @@ export function Today() {
         <span className="hello">Hi, {viewer.name?.split(' ')[0]}</span>
       </header>
       <main className="client-main">
+        {offline && <p className="offline-note" role="status" data-testid="offline-note">You’re offline. These are the workouts saved on this device; the ones you’ve opened before run without Wi-Fi.</p>}
         {lead ? (
           <WorkoutCard p={lead} kicker={lead.date === today ? `Today’s class · ${dayLabel(lead.date).replace('Today · ', '')}` : `Next class · ${dayLabel(lead.date)}`} big />
         ) : (
@@ -59,7 +63,7 @@ export function Today() {
             </ul>
           </section>
         )}
-        <p className="hint center">Tip: in Safari, tap Share → Add to Home Screen to keep this one tap away.</p>
+        <InstallHint />
         <p className="hint center"><button className="link" onClick={() => void signOut()}>Sign out</button></p>
       </main>
     </div>
@@ -86,6 +90,8 @@ function WorkoutCard({ p, kicker, big }: { p: Pub; kicker: string; big?: boolean
 export function WorkoutDetail({ id }: { id: string }) {
   const r = usePublication(id);
   const showArt = useClientArt(r.state === 'ok' ? r.pub : undefined);
+  // Opening a workout keeps it on this device, so it runs offline later.
+  const kept = useKeepOffline(r.state === 'ok' ? r.pub : null);
   if (r.state === 'loading') return <main className="center-page" aria-busy="true"><Brand /></main>;
   if (r.state === 'missing') return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href="#/today">Go to Today</a></div></main>;
   const p = r.pub;
@@ -98,6 +104,7 @@ export function WorkoutDetail({ id }: { id: string }) {
         <h1 className="serif">{s.title}</h1>
         <p className="meta-line"><Icon name="clock" size={16} /> {fmtLong(s.totalSeconds)} <span className="dot" /> {s.equipment.join(', ')}</p>
         <div className="chips">{s.focus.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+        {kept === 'ready' && <p className="hint offline-ready" data-testid="offline-ready"><Icon name="check" size={14} /> Saved on this device: runs without Wi-Fi</p>}
         {p.note && <p className="note">“{p.note}” <span className="muted">— Annie</span></p>}
         {s.sections.map((sec, i) => (
           <section key={i} className="detail-sec">
