@@ -1,0 +1,51 @@
+import { expect, test, type Page } from '@playwright/test';
+import { signInAs, switchTo } from './helpers';
+
+// A long cue (Annie can write up to 500 characters) must never push the timer's controls off
+// the screen: the controls stay put and the middle gives way (scrolls, the cue folds to a few lines).
+const LONG_CUE = 'Hold one dumbbell upright at your chest with both hands, elbows tucked in. Sit the hips straight down between the heels until the thighs are parallel, chest tall and knees tracking over the toes, then drive through the whole foot to stand. Breathe in on the way down and out on the way up. Keep the weight in the heels.';
+
+async function controlsOnScreen(page: Page) {
+  const vh = page.viewportSize()!.height;
+  for (const id of ['skip', 'toggle', 'add-rest']) {
+    const box = (await page.getByTestId(id).boundingBox())!;
+    expect(box.y + box.height, `${id} bottom`).toBeLessThanOrEqual(vh);
+    expect(box.y, `${id} top`).toBeGreaterThanOrEqual(0);
+  }
+}
+
+test('a long cue never pushes the timer controls off a small phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.clock.install();
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/exercises');
+  await page.getByTestId('bank-row').filter({ has: page.locator('strong').getByText('Goblet Squat', { exact: true }) }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('dialog').getByLabel('Coaching cue (one line)').fill(LONG_CUE);
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await page.keyboard.press('Escape');
+  await page.goto('/#/studio');
+  await page.getByTestId('example-3x3').click();
+  await page.getByTestId('preview-publish').click();
+  await page.getByTestId('day-today').click();
+  await page.getByTestId('publish').click();
+  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByTestId('start').click();
+  await expect(page.getByTestId('pl-start')).toBeInViewport();
+  await page.getByTestId('pl-start').click();
+  await expect(page.getByTestId('move')).toHaveText('Goblet Squat'); // the lead-in shows the first move and its cue
+  await controlsOnScreen(page);
+  await page.getByTestId('skip').click(); // work
+  await expect(page.getByTestId('phase')).toHaveText('Work');
+  await expect(page.locator('.pl-cue')).toContainText('Hold one dumbbell upright');
+  await controlsOnScreen(page);
+  // The cue folds to a few lines; a tap shows all of it.
+  const cue = page.locator('.pl-cue');
+  const folded = (await cue.boundingBox())!.height;
+  await cue.click();
+  await expect(cue).toHaveAttribute('aria-expanded', 'true');
+  expect((await cue.boundingBox())!.height).toBeGreaterThan(folded);
+  await controlsOnScreen(page);
+});

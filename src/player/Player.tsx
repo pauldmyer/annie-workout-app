@@ -135,7 +135,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
                 <p className="pl-label">First up · get set up</p>
                 <h1 className="pl-move" data-testid="move">{nextWork?.name}</h1>
                 {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
-                {nextWork?.cue && <p className="pl-cue">{nextWork.cue}</p>}
+                {nextWork?.cue && <Cue key={nextWork.cue} text={nextWork.cue} />}
                 {demoFor(nextWork?.exerciseId) && <p className="pl-watch"><WatchHow url={demoFor(nextWork?.exerciseId)!} name={nextWork!.name} compact /></p>}
               </>
             ) : resting ? (
@@ -143,14 +143,14 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
                 <p className="pl-label">Up next — grab your weights</p>
                 <h1 className="pl-move" data-testid="move">{nextWork?.name ?? 'Finish'}</h1>
                 {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
-                {nextWork?.cue && <p className="pl-cue">{nextWork.cue}</p>}
+                {nextWork?.cue && <Cue key={nextWork.cue} text={nextWork.cue} />}
                 {demoFor(nextWork?.exerciseId) && <p className="pl-watch"><WatchHow url={demoFor(nextWork?.exerciseId)!} name={nextWork!.name} compact /></p>}
               </>
             ) : (
               <>
                 <h1 className="pl-move" data-testid="move">{cur.name}</h1>
                 {cur.sideNote && <p className="pl-side">{cur.sideNote}</p>}
-                {cur.cue && <p className="pl-cue">{cur.cue}</p>}
+                {cur.cue && <Cue key={cur.cue} text={cur.cue} />}
                 {demoFor(cur.exerciseId) && <p className="pl-watch"><WatchHow url={demoFor(cur.exerciseId)!} name={cur.name} compact /></p>}
                 <p className="pl-next">Next: {v.next ? `${v.next.kind === 'rest' && v.next.name === 'Rest' ? 'Rest' : v.next.name} · ${fmt(v.next.seconds)}` : 'Finish'}{v.next?.kind === 'rest' && nextWork ? ` → ${nextWork.name}` : ''}</p>
               </>
@@ -188,6 +188,17 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
         <p className="pl-status" role="status">{!online ? 'Offline — this workout is loaded and keeps running. ' : ''}{t.message} {mode === 'solo' && running ? t.wakeStatus : ''}</p>
       )}
     </div>
+  );
+}
+
+/** Annie's cue. A long one folds to four lines (so the controls stay on screen); a tap shows the rest. */
+const LONG_CUE_CHARS = 110;
+function Cue({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  if (text.length <= LONG_CUE_CHARS) return <p className="pl-cue">{text}</p>;
+  return (
+    <p className={'pl-cue long' + (open ? ' open' : '')} role="button" tabIndex={0} aria-expanded={open}
+      onClick={() => setOpen(!open)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setOpen(!open); } }}>{text}</p>
   );
 }
 
