@@ -60,6 +60,7 @@
    - Extend `render-countdown.py` with `Start <name>.` prompts, render them, and listen to each one.
    - Move to one file per clip with a manifest. Keep the existing 8 clips byte-identical.
 7. **Provisioning (only with Luke; Paul owns and creates every account, per `docs/ACCOUNTS.md`):**
+   **Code ready (Dec 6 2026), nothing created:** the Upstash driver (`server/db/upstash.ts`, same contract tests as memory), the Vercel function (`server/vercel-function.ts`, bundled by `npm run build:vercel` into Vercel's build output, `scripts/vercel/output.mjs`), the Resend sender chosen by configuration (`server/production.ts`), `.env.example`, and the step-by-step checklist in `docs/ACCOUNTS.md` → First deploy. The first preview deploy is when the iPhone checks (O7) happen.
    - add the Upstash driver behind `RedisLike` and the Vercel function entry for `/api`
    - a **new** Vercel project (Pro) and a **new** Upstash database (Vercel Marketplace), both under Paul
    - production-only environment variables

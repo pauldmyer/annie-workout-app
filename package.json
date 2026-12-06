@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Annie's Workout App — design prototype (Cowork phase). Mock data only; no server, no sends.",
+  "description": "Annie's Workout App \u2014 design prototype (Cowork phase). Mock data only; no server, no sends.",
   "engines": {
     "node": ">=22.12"
   },
@@ -23,7 +23,8 @@
     "art:build": "vite-node scripts/art/build.ts --",
     "art:missing": "vite-node scripts/art/missing.ts --",
     "art:notes": "vite-node scripts/art/notes.ts --",
-    "icons": "vite-node scripts/make-icons.ts"
+    "icons": "vite-node scripts/make-icons.ts",
+    "build:vercel": "npm run build && node scripts/vercel/output.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

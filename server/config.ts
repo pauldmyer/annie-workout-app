@@ -51,19 +51,40 @@ export const DEFAULTS = {
 
 const DEV_SECRET = 'dev-only-secret-not-for-production';
 
-/** Production config from the environment. Refuses to start without the secrets it needs. */
+/** Where the API is running: Vercel's VERCEL_ENV, or NODE_ENV when not on Vercel. */
+export type Stage = 'production' | 'preview' | 'development';
+export function stageOf(env: Record<string, string | undefined>): Stage {
+  if (env.VERCEL_ENV === 'production' || env.VERCEL_ENV === 'preview') return env.VERCEL_ENV;
+  if (env.VERCEL_ENV === 'development') return 'development';
+  return env.NODE_ENV === 'production' ? 'production' : 'development';
+}
+
+/**
+ * Config from the environment (the Vercel function, server/vercel-function.ts). Refuses to start without what
+ * it needs, with a message that names the setting (never its value):
+ *  - production: AUTH_SECRET, APP_URL and TRAINER_EMAILS
+ *  - trial versions (preview): AUTH_SECRET; the address is the trial version's own. With
+ *    DEMO_MODE=1 (preview only) the fictional demo people are used and Annie is annie@example.com.
+ */
 export function configFromEnv(env: Record<string, string | undefined>): Config {
-  const production = env.NODE_ENV === 'production' || env.VERCEL_ENV === 'production';
-  const authSecret = env.AUTH_SECRET ?? (production ? '' : DEV_SECRET);
-  if (production && authSecret.length < 32) throw new Error('AUTH_SECRET (32+ chars) is required in production.');
-  if (production && !env.APP_URL) throw new Error('APP_URL is required in production.');
+  const stage = stageOf(env);
+  const deployed = stage !== 'development';
+  const demo = env.DEMO_MODE === '1';
+  if (demo && stage === 'production') throw new Error('DEMO_MODE is for trial versions only; remove it from Production.');
+  const authSecret = env.AUTH_SECRET ?? (deployed ? '' : DEV_SECRET);
+  if (deployed && authSecret.length < 32) throw new Error(`AUTH_SECRET (32+ characters) is required (${stage}).`);
+  const host = env.VERCEL_BRANCH_URL ?? env.VERCEL_URL;
+  const appUrl = env.APP_URL ?? (stage === 'preview' && host ? `https://${host}` : undefined);
+  if (stage === 'production' && !env.APP_URL) throw new Error('APP_URL is required in production.');
+  const trainerEmails = (env.TRAINER_EMAILS ?? (demo ? 'annie@example.com' : '')).split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (stage === 'production' && !trainerEmails.length) throw new Error('TRAINER_EMAILS is required in production (Annie’s address).');
   return {
     ...DEFAULTS,
     authSecret,
-    cookieSecure: production,
-    appUrl: env.APP_URL,
+    cookieSecure: deployed,
+    appUrl,
     ...(env.VIDEO_QUOTA_BYTES ? { videoQuotaBytes: Number(env.VIDEO_QUOTA_BYTES) } : {}),
-    trainerEmails: (env.TRAINER_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+    trainerEmails,
     devTools: false,
   };
 }

@@ -28,6 +28,15 @@ Settings Paul types in himself (Vercel → Project → Settings → Environment 
 | `RESEND_API_KEY` | The key from Resend | Resend → API Keys |
 | `EMAIL_FROM` | e.g. `Annie <workouts@example.com>` | A verified domain in Resend |
 
+Settings for **Preview** only (trial versions):
+
+| Name | What to put | Why |
+| --- | --- | --- |
+| `AUTH_SECRET` | A **different** random password, 40 or more characters | Trial versions sign people in too |
+| `DEMO_MODE` | `1` | Trial versions use the fictional demo people (Maya, Jordan…, Annie as `annie@example.com`). No email is ever sent from a trial version: the sign-in code appears in Vercel → Logs. Refused in Production. |
+
+Every setting is listed, without values, in `.env.example`.
+
 **Not needed by anyone working on the code.** Local development, the automatic checks, and Claude sessions all use a built-in in-memory database, fictional demo people, local video files and emails printed to the screen. They need no keys.
 
 ## Two free-plan rules to know
@@ -110,9 +119,54 @@ Check the current prices on each pricing page before deciding. Paul approves any
 | See or change secrets, billing, plans | ✅ | Only if Paul asks | ❌ Never |
 | Delete or bulk-change saved data, or video files | After a backup | After a backup | Only with Paul's explicit OK, after a backup |
 
+## First deploy (HANDOFF step 7): who clicks what
+
+The code is ready: the API as one Vercel function (`server/vercel-function.ts`, bundled with the app by `npm run build:vercel`), `vercel.json`, the Upstash driver and the Resend sender. Nothing below has been done yet. Luke and Paul do it together on a call; Claude creates nothing and pushes nothing.
+
+**What the first deploy is for:** a trial version at an `https://…vercel.app` address. That's when we do the iPhone checks (`docs/acceptance-tests.md` → O7): installing to the Home Screen and running a workout in airplane mode both need https, which `npm run dev` on the Wi-Fi can't give. Production (Annie's real data and real emails) comes after, once Resend is verified.
+
+Pick **one** option for the build month (rule 2 above). Both cost nothing for the accounts except Pro in option (b).
+
+### Option (a): public repository on Vercel Hobby (free)
+
+| # | Who | Where | What to click or do | Cost |
+|---|---|---|---|---|
+| a1 | Luke | Terminal | `npm run check` and `npx playwright test` pass on `main`. `git ls-files private .env` prints nothing (no family files, no secrets in git). | Free |
+| a2 | Paul | github.com | **New repository** → name `annie-workout-app` → **Public** → no README → **Create**. Then **Settings → Collaborators → Add people** → Luke → **Write**. | Free |
+| a3 | Luke | Terminal | Only after Paul's OK on the call: `git remote add origin https://github.com/<paul>/annie-workout-app.git` then `git push -u origin main`. | Free |
+| a4 | Paul | vercel.com | **Sign Up → Continue with GitHub** → plan **Hobby**. **Add New → Project** → **Import** `annie-workout-app`. Leave the settings Vercel shows (it reads `vercel.json`: install `npm ci`, build `npm run build:vercel`, which writes the app and the API in Vercel's own output format). **Deploy**. The site appears; the API answers "Not configured" until a5–a7. | Free |
+| a5 | Paul | Vercel → the project → **Storage** | **Create Database → Upstash → Redis** → free plan → name `annie-production` → region Washington, D.C. (iad1) → **Connect** to **Production** only. If the free plan allows a second database: `annie-preview`, connected to **Preview** only. (Without it, trial versions use a memory store that resets; fine for the iPhone check.) | Free |
+| a6 | Paul | Vercel → **Settings → Environment Variables** | **Preview**: `AUTH_SECRET` (a new random password, 40+ characters, from Apple Passwords) and `DEMO_MODE` = `1`. **Production**: `AUTH_SECRET` (a different one), `TRAINER_EMAILS` (Annie's address), `APP_URL` (the project's `https://…vercel.app` address for now). | Free |
+| a7 | Paul | Vercel → **Settings → Deployment Protection** | For the iPhone check only: switch **Vercel Authentication** off, so the Home Screen app can open the trial version (it has its own storage and can't sign in to Vercel). The trial version only holds fictional demo people. **Switch it back on afterwards.** | Free |
+| a8 | Luke | Terminal | `git switch -c first-preview && git push -u origin first-preview`. Vercel builds a trial version; its address is under the project's **Deployments**. Open `<address>/api/health`: it should say `"ok": true`. | Free |
+| a9 | Luke (and Paul) | iPhone | The O7 steps (`docs/acceptance-tests.md`). Sign in as `maya@example.com`; the 6-digit code is in Vercel → **Logs** (search "not sent"). Annie's Studio: `annie@example.com`. | Free |
+| a10 | Paul | Vercel | Turn **Vercel Authentication** back on (a7). | Free |
+| a11 | Paul | github.com | **Before launch** (before any real client's data): **Settings → General → Danger Zone → Change visibility → Private**. From then on only Paul's commits deploy on Hobby (rule 2), which suits life after launch. | Free |
+
+### Option (b): Vercel Pro for the build month (private repository)
+
+| # | Who | Where | What to click or do | Cost |
+|---|---|---|---|---|
+| b1 | Luke | Terminal | As a1. | Free |
+| b2 | Paul | github.com | **New repository** → `annie-workout-app` → **Private** → **Create**. **Settings → Collaborators → Add people** → Luke → **Write**. | Free |
+| b3 | Luke | Terminal | As a3 (after Paul's OK). | Free |
+| b4 | Paul | vercel.com | Sign up with GitHub as in a4, then **Settings → Billing → Upgrade to Pro** (check the price on Vercel's pricing page first: about $20 a month per member; Vercel sometimes offers a trial). **Settings → Members → Invite** Luke. Then **Add New → Project → Import** `annie-workout-app` → **Deploy**. | Pro: about $20/month per member (Paul, and Luke's seat) |
+| b5 | Paul | Vercel | As a5, a6 and a7. | Free |
+| b6 | Luke | Terminal, iPhone | As a8, a9 (Luke's own commits now deploy, because he's a member). | Free |
+| b7 | Paul | Vercel | As a10. **Before launch**: remove Luke's seat and go back to **Hobby** (Settings → Billing), unless you decide to stay on Pro (`docs/roadmap.md` item 5). | Back to $0 |
+
+### Then, for launch (both options)
+
+1. **Resend** (Setup steps, section 5): verify the sending domain, then Paul adds `RESEND_API_KEY` and `EMAIL_FROM` for **Production**. Until both exist, Production refuses to start and says which one is missing (`/api/health`). No email goes out before Luke says the app is ready.
+2. **Vercel Blob** (section 4), connected to Production, for Annie's videos.
+3. Merge to `main` (Paul, or Luke on Paul's OK): Production deploys. Open `/api/health` on the live address: `"ok": true, "store": "upstash"`.
+4. The HANDOFF launch checklist (pictures approved-only), then Annie's rehearsal.
+
+**What is free:** GitHub, Vercel Hobby, Upstash (free plan), Vercel Blob (1 GB with Hobby), Resend (free plan). **What costs money:** only Vercel Pro in option (b), and only while it's on.
+
 ## Still to decide (Luke)
 
-1. **Which build-phase option** for the Hobby deploy rule: (a), (b) or (c) above.
-2. **Trial-version data.** Trial versions can't use real data. Either a second small free Upstash database `annie-preview` connected to **Preview** only, with the fictional demo people (recommended), or the in-memory store. Video uploads stay switched off in trial versions unless a separate Blob store is added.
+1. **Which build-phase option** for the Hobby deploy rule: (a), (b) or (c) above. Steps for (a) and (b): First deploy.
+2. **Trial-version data.** Trial versions can't use real data. Either a second small free Upstash database `annie-preview` connected to **Preview** only, with the fictional demo people (recommended; `DEMO_MODE=1`), or the in-memory store (what a trial version uses when no database is connected; it resets). Video uploads stay switched off in trial versions unless a separate Blob store is added.
 3. **Paul in the Studio?** To download backups and report problems himself, Paul needs his email in `TRAINER_EMAILS`. That also lets him publish. Yes or no?
 4. **The domain.** Who owns Annie's domain, and which address should the app and its emails use?
