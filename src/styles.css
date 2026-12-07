@@ -587,6 +587,15 @@ a { color: var(--forest-3); }
   .player .pl-info, .player.tv .pl-info { display: block; }
   .player .pl-info > .pl-art, .player.tv .pl-info > .pl-art { height: clamp(70px, 24vh, 110px); margin: 0 0 0.3rem; }
 }
+/* The smallest phones on their side (4-inch iPhone SE, 320 px tall): everything a little tighter, so the
+   picture's top and the second line of "Next" aren't cut off. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .player .pl-stage { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .player .pl-info > .pl-art, .player.tv .pl-info > .pl-art { height: 56px; margin: 0 0 0.2rem; }
+  .player.tv .pl-move, .player.solo .pl-move { font-size: 1.35rem; }
+  .player .pl-cue, .player.tv .pl-cue, .player .pl-next, .player.tv .pl-next { font-size: 0.9rem; }
+  .player .pl-next { margin-top: 0.35rem; }
+}
 /* On the dark work field, draw the figure light; on the pale rest field, the usual forest. */
 .player:not(.is-rest) { --art-near: #f4f7f1; --art-far: var(--sage); --art-iron: #d5e3d0; --art-floor: rgba(255, 255, 255, 0.22); --art-prop: rgba(255, 255, 255, 0.16); --art-mat: rgba(255, 255, 255, 0.1); --art-halo: var(--forest); }
 .player.is-rest { --art-halo: #d9e6d3; }
