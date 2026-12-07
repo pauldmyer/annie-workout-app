@@ -67,6 +67,8 @@ test('installable: manifest, icons and theme; Studio and the name clips are not 
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/icons/apple-touch-icon.png');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1f2b1d');
+  // A dark status bar on the iPhone Home Screen; every screen starts below it (src/styles.css → --safe-top).
+  await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute('content', 'black-translucent');
   await appInstalled(page);
   const shellName = (await cacheNames(page)).find((n) => n.startsWith('annie-shell-'))!;
   const shell = await cached(page, shellName);
