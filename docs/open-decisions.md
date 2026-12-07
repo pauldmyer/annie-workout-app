@@ -41,6 +41,12 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | A7 | **Overhead press grip: palms forward or palms in?** | Drawn palms forward (the dumbbells show end-on). Palms in would show the whole dumbbell from the side. |
 | A8 | **Windshield Wipers has no picture. A short video from you, or leave it?** | No picture (Luke, Dec 2026): it only reads from above, and we won't add a top-down view for one move. Until then the move sheet, "See the moves" and the timer show its name and your cue, like any move without a picture. A video: Studio → Exercises → Windshield Wipers → Edit → upload or paste a link. |
 
+## For Annie: how the timer behaves
+
+| # | Question for Annie | What the app does now |
+| --- | --- | --- |
+| A9 | **Leaving the app mid-workout: pause (current) or keep counting silently and catch up?** (Luke's iPhone check, Dec 7 2026: switching to another app or locking the phone pauses the timer.) | **Pauses**, and offers Resume when the client comes back (see #14 below). Keeping count would mean the timer jumps ahead to wherever the workout would be, with no voice cues for the part that was missed. No code change until Annie answers. |
+
 ## Earlier questions
 
 | # | Question | What the sources say | Prototype default | Owner |
