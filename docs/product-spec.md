@@ -121,7 +121,7 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 
 | Route | Role | Notes |
 | --- | --- | --- |
-| `POST /api/auth/code`, `POST /api/auth/verify` | anyone | Email a 6-digit code; verify it and set an HttpOnly session cookie |
+| `POST /api/auth/code`, `POST /api/auth/verify` | anyone | Email a 6-digit code (to joined people, and to an address with a live invite, which verify then claims once); verify it and set an HttpOnly session cookie |
 | `GET /api/invites/:token`, `POST /api/invites/:token/accept` | anyone | One-use token, tied to an email, expires after 7 days |
 | `GET /api/today` | client | Live class publications and the caller's own. Server filters. |
 | `GET /api/publications/:id` | client/trainer | 404 unless visible to the caller ("missing" and "not yours" look the same) |
@@ -145,7 +145,8 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 
 The flow:
 1. Annie adds a name and email. The server creates a one-use invite token (expires after 7 days) and emails the link.
-2. The client opens the link, confirms the email with a code, sees "Add to Home Screen" steps, then signs in once more inside the Home Screen app with a code.
+2. **One code per client.** On an iPhone or iPad (Safari, not yet installed) the invite page shows "Add to Home Screen" steps first, with a small "Continue in Safari instead". Inside the Home Screen app, normal sign-in works for an invited address: a person with a live invite (invited, not yet joined, not expired) gets a code, and verifying it joins them, claiming the invite exactly once, as the link does. The emailed code proves the address, and Annie's invite is tied to that address. On a laptop or Android the link flow stays: confirm the email with a code on the invite page, and that's it (an installed Android app shares Chrome's sign-in). Someone who joins in iPhone Safari anyway signs in once more inside the Home Screen app, which keeps its own storage.
+   - Unknown addresses, and invites that are used, replaced or expired, get the same answer as anyone and no code.
 3. The session is a rolling ~180-day HttpOnly cookie, stored in Redis.
 4. Recovery is the same code flow.
 

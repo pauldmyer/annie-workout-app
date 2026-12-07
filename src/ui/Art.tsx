@@ -32,7 +32,7 @@ function Shapes({ shapes }: { shapes: Shape[] }) {
           case 'rect': return <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} fill={col} transform={s.t} />;
           case 'poly': return <polygon key={i} points={s.pts.map((p) => p.join(',')).join(' ')} fill={col} stroke={col} strokeWidth={s.w} strokeLinejoin="round" />;
           case 'arc': return <path key={i} d={s.d} fill="none" stroke={col} strokeWidth={s.w} strokeLinecap="round" transform={s.t} />;
-          case 'text': return <text key={i} x={s.x} y={s.y} textAnchor={s.end ? 'end' : 'start'} fontSize={6.5} fontWeight={600} fill={col}>{s.text}</text>;
+          case 'text': return <text key={i} x={s.x} y={s.y} textAnchor={s.mid ? 'middle' : s.end ? 'end' : 'start'} fontSize={6.5} fontWeight={600} fill={col}>{s.text}</text>;
         }
       })}
     </>
@@ -54,7 +54,7 @@ export function PoseArt({ id, frame = 'still', size = 120, title, crop }: { id: 
   const i = frame === 'still' ? art.still : Math.min(frame, art.keys.length - 1);
   const pose = keyPose(art, i);
   // A still thumbnail crops to its own pose, so the figure fills the tile.
-  return <Frame shapes={shapesFor(art, pose, size < SMALL_PX)} size={size} title={title} box={crop ? motionBox(art, [pose], pose) : undefined} />;
+  return <Frame shapes={shapesFor(art, pose, size < SMALL_PX, !crop && size >= SMALL_PX)} size={size} title={title} box={crop ? motionBox(art, [pose], pose) : undefined} />;
 }
 
 /** Moving thumbnails crop to the move's whole extent of motion (sampled once), so they never jump. */
@@ -141,7 +141,7 @@ export function PoseLoop({ id, size = 120, budget = false, crop = false }: { id:
   const pose = moving ? poseAt(art, now / 1000 / loopSeconds(art)) : keyPose(art, art.still);
   return (
     <span ref={box} className="pose-loop" data-moving={moving || undefined} style={style}>
-      <Frame shapes={shapesFor(art, pose, size < SMALL_PX)} size={size} box={crop ? cropOf(art) : undefined} />
+      <Frame shapes={shapesFor(art, pose, size < SMALL_PX, !crop && size >= SMALL_PX)} size={size} box={crop ? cropOf(art) : undefined} />
     </span>
   );
 }

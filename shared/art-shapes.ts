@@ -13,7 +13,7 @@ export type Shape =
   | { k: 'rect'; x: number; y: number; w: number; h: number; rx: number; paint: Paint; t?: string }
   | { k: 'poly'; pts: Pt[]; paint: Paint; w: number }
   | { k: 'arc'; d: string; paint: Paint; w: number; t?: string }
-  | { k: 'text'; x: number; y: number; text: string; paint: Paint; end?: boolean };
+  | { k: 'text'; x: number; y: number; text: string; paint: Paint; end?: boolean; mid?: boolean };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const tf = (at: Pt, deg: number) => `translate(${r2(at[0])} ${r2(at[1])}) rotate(${r2(deg)})`;
@@ -108,24 +108,34 @@ function armShapes(l: Limb, paint: Paint, halo: boolean): Shape[] {
 
 const NEAR_JOINTS = new Set(['ha', 'hip', 'sh']);
 
-/** Where a caption goes: the first of four spots (top-left, top-right, then mid-height left and right) the figure never enters. */
-const captionCache = new WeakMap<ArtData, { x: number; y: number; end: boolean; clear: boolean }>();
-export function captionSpot(art: ArtData): { x: number; y: number; end: boolean; clear: boolean } {
+/**
+ * Where a caption goes: centred above the figure (Luke, Dec 7 2026) if the figure never enters that
+ * spot during the loop, else the first clear one of top-left, top-right, then mid-height left and right.
+ */
+type CaptionSpot = { x: number; y: number; end: boolean; mid: boolean; clear: boolean };
+const captionCache = new WeakMap<ArtData, CaptionSpot>();
+export function captionSpot(art: ArtData): CaptionSpot {
   const hit = captionCache.get(art);
   if (hit) return hit;
   const width = (art.caption?.length ?? 0) * 3.4 + 2; // ≈ the text width at font-size 6.5
-  const spots = [{ x: 4, y: 9, end: false }, { x: GRID.w - 4, y: 9, end: true }, { x: 4, y: 46, end: false }, { x: GRID.w - 4, y: 46, end: true }];
-  const clear = spots.map(() => true);
-  for (let i = 0; i < 24; i++) {
+  const frames = Array.from({ length: 24 }, (_, i) => {
     const s = poseAt(art, i / 24);
-    const pts: [Pt, number][] = [[s.hd, HEAD_R], [s.sh, 6], [s.hip, 6], ...[s.arm, s.arm2, s.leg, s.leg2].flatMap((l) => [[l.mid, 4], [l.end, 4]] as [Pt, number][]), ...art.gear.map((g) => [gearAnchor(art, s, g), gearReach(g)] as [Pt, number])];
+    return [[s.hd, HEAD_R], [s.sh, 6], [s.hip, 6], ...[s.arm, s.arm2, s.leg, s.leg2].flatMap((l) => [[l.mid, 4], [l.end, 4]] as [Pt, number][]), ...art.gear.map((g) => [gearAnchor(art, s, g), gearReach(g)] as [Pt, number])] as [Pt, number][];
+  });
+  // The figure's horizontal middle over the whole loop, kept far enough in that the text fits the grid.
+  let x0 = Infinity, x1 = -Infinity;
+  for (const pts of frames) for (const [p, r] of pts) { x0 = Math.min(x0, p[0] - r); x1 = Math.max(x1, p[0] + r); }
+  const cx = Math.min(Math.max((x0 + x1) / 2, width / 2 + 2), GRID.w - width / 2 - 2);
+  const spots = [{ x: cx, y: 9, end: false, mid: true }, { x: 4, y: 9, end: false, mid: false }, { x: GRID.w - 4, y: 9, end: true, mid: false }, { x: 4, y: 46, end: false, mid: false }, { x: GRID.w - 4, y: 46, end: true, mid: false }];
+  const clear = spots.map(() => true);
+  for (const pts of frames) {
     spots.forEach((spot, k) => {
-      const x0 = spot.end ? spot.x - width : spot.x, x1 = spot.end ? spot.x : spot.x + width;
-      for (const [p, r] of pts) if (p[1] + r > spot.y - 8 && p[1] - r < spot.y + 2 && p[0] + r > x0 && p[0] - r < x1) clear[k] = false;
+      const a = spot.mid ? spot.x - width / 2 : spot.end ? spot.x - width : spot.x, b = spot.mid ? spot.x + width / 2 : spot.end ? spot.x : spot.x + width;
+      for (const [p, r] of pts) if (p[1] + r > spot.y - 8 && p[1] - r < spot.y + 2 && p[0] + r > a && p[0] - r < b) clear[k] = false;
     });
   }
   const k = clear.indexOf(true);
-  const spot = { ...(spots[k] ?? spots[0]!), clear: k >= 0 };
+  const spot = { ...(spots[k] ?? spots[1]!), clear: k >= 0 };
   captionCache.set(art, spot);
   return spot;
 }
@@ -143,7 +153,8 @@ function withHalo(shapes: Shape[]): Shape[] {
 }
 
 /** Everything to draw for one pose of a picture. `small`: a thumbnail under SMALL_PX (no joint dots). */
-export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
+/** `small`: under SMALL_PX, no joint dots. `caption`: off for small pictures and cropped thumbnails (see Art.tsx). */
+export function shapesFor(art: ArtData, s: Skeleton, small = false, caption = !small): Shape[] {
   const out: Shape[] = [{ k: 'line', pts: [[6, FLOOR_Y + STROKE.floor / 2], [GRID.w - 6, FLOOR_Y + STROKE.floor / 2]], paint: 'floor', w: STROKE.floor }];
   for (const p of art.props) out.push(...propShapes(p));
   // A far-hand item is behind the body from the side; face-on both hands are beside it, so it's drawn in front.
@@ -185,8 +196,9 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
     // The hand closes over the handle (not over an end-on plate, which would hide it).
     if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end')) out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
   }
-  // A caption sits in a top corner the figure never reaches; too small to read under SMALL_PX.
-  if (art.caption && !small) { const c = captionSpot(art); out.push({ k: 'text', x: c.x, y: c.y, text: art.caption, paint: 'iron', end: c.end }); }
+  // A caption sits above the figure (or in a corner) where the figure never reaches; too small to read
+  // under SMALL_PX, and left out of cropped thumbnails, which sit beside the move's name anyway.
+  if (art.caption && caption) { const c = captionSpot(art); out.push({ k: 'text', x: c.x, y: c.y, text: art.caption, paint: 'iron', end: c.end, mid: c.mid }); }
   return out;
 }
 
@@ -203,7 +215,7 @@ export function shapesToSvg(shapes: Shape[]): string {
       case 'rect': return `<rect x="${r2(s.x)}" y="${r2(s.y)}" width="${r2(s.w)}" height="${r2(s.h)}" rx="${s.rx}" fill="${col}"${s.t ? ` transform="${s.t}"` : ''}/>`;
       case 'poly': return `<polygon points="${ptsAttr(s.pts)}" fill="${col}" stroke="${col}" stroke-width="${s.w}" stroke-linejoin="round"/>`;
       case 'arc': return `<path d="${s.d}" fill="none" stroke="${col}" stroke-width="${s.w}" stroke-linecap="round"${s.t ? ` transform="${s.t}"` : ''}/>`;
-      case 'text': return `<text x="${s.x}" y="${s.y}" text-anchor="${s.end ? 'end' : 'start'}" font-size="6.5" font-family="system-ui, sans-serif" font-weight="600" fill="${col}">${esc(s.text)}</text>`;
+      case 'text': return `<text x="${s.x}" y="${s.y}" text-anchor="${s.mid ? 'middle' : s.end ? 'end' : 'start'}" font-size="6.5" font-family="system-ui, sans-serif" font-weight="600" fill="${col}">${esc(s.text)}</text>`;
     }
   }).join('');
 }

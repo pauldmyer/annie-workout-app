@@ -3,18 +3,23 @@
 **Folder:** `/Users/lukemyer/Documents/AnnieMyerWorkoutApp-V2`. Open this folder in Claude Code and continue here.
 **Gate:** the production build starts only after Luke approves the design. (Approved; the build is well under way.)
 
-## Where things stand (Dec 7 2026)
+## Where things stand (Dec 7 2026, evening)
 
-- **Built and tested locally:** steps 1–6 below, and step 7 in code. Nothing is pushed, deployed or created on any service. There is no git remote yet.
-- **Tests:** `npm run check` (711 unit tests, voice hashes, typecheck, build) and `npx playwright test` (86 tests on iPhone WebKit and desktop, plus the installed/offline app) all pass. Every commit was gated by both.
-- **Templates:** Paul answered most of his doc on Dec 6 2026 (`docs/open-decisions.md` → Pending Paul): between sets 3:45, a 3-move 3x3 core, Friday break 1:30, the 14 stretch names, and the countdown only at the end of exercises. Totals: 4x2 50:15, 3x3 51:15, Friday Circuit 53:30 with stretches. His blank rows keep their defaults.
-- **Pictures:** 121 of Annie's 122 exercises are drawn (Windshield Wipers has none, by decision: A8), plus Run and Farmer Carry. Luke reviewed them in the dev Studio, and every "Needs a change" note has been redrawn. They wait for Annie's review; launch switches clients to approved-only (Launch checklist below).
+- **Online for testing (option (a), `docs/ACCOUNTS.md`):** the code is on GitHub at `pauldmyer/annie-workout-app`, **public for the build month** (Annie agreed), so Vercel Hobby deploys Luke's commits. It goes back to private before launch (Launch checklist). Luke is a collaborator.
+  - **Vercel** (Paul's Hobby account, team "Annie Exercises"): project `annie-workout-app`, production branch `main`. Production is https://annie-workout-app.vercel.app and answers "Not configured: No email" until Resend is set up (expected). Each branch gets a test version at `https://annie-workout-app-git-<branch>-annie-exercises.vercel.app`.
+  - **Upstash:** one free database, `annie-production`, Production only. The free plan allows one database, so test versions use the memory store (it resets, and each running copy of the function has its own: `docs/ACCOUNTS.md` → Trial-version data).
+  - **Settings:** Production has `AUTH_SECRET`, `TRAINER_EMAILS` (Annie and Paul) and `APP_URL`. Preview has `AUTH_SECRET` and `DEMO_MODE=1`. No Resend, domain or Blob yet.
+  - **Domain:** Annie's `annieeatsandexercises.com` (Squarespace). Planned: `app.annieeatsandexercises.com` for the app, `mail.annieeatsandexercises.com` for Resend. Paul's own Claude does the Resend, Vercel and DNS clicks (`docs/ACCOUNTS.md` → Next: Resend, domain, Blob).
+- **iPhone check (O7), Dec 7:** passed on Luke's iPhone (`docs/qa-log.md`). Still open: the update banner after a finished workout.
+- **Branch `first-preview`** (pull request into `main`): "Run on TV" fits a phone, a bigger picture on a phone on its side, picture notes centred above the figure; plus the smallest-iPhone-SE fix, no notes in small thumbnails, test versions showing the sign-in code on screen, the dark status bar, one code per iPhone client (add to the Home Screen first, join inside the app), and these docs. Luke merges on GitHub.
+- **Tests:** `npm run check` and `npx playwright test` (iPhone WebKit and desktop, plus the installed/offline app) pass on this Mac. CI runs both jobs on every pull request and on `main`.
+- **Pictures:** 121 of Annie's 122 exercises are drawn (Windshield Wipers has none, by decision: A8), plus Run and Farmer Carry. They wait for Annie's review, on the live app once it's up; launch switches clients to approved-only (Launch checklist).
 - **Voice:** every exercise, block item and stretch says its own name. Waiting for a listen on `/#/studio/voice-check`: the 8 stretch clips (Dec 6) and "mountain clymers" (Dec 5).
 - **Waiting on people:**
-  - **Luke:** choose first-deploy option (a) or (b) in `docs/ACCOUNTS.md`. Settle beeps vs a spoken countdown (P10). Do the two listens above.
-  - **Paul:** create the accounts per the checklist, and answer his doc's blank rows (Friday run length, 12 or 13 stations, a switch before the run, a Friday plank, rests before the plank and between stretches, 0:30 per stretch).
-  - **Annie:** review the pictures. Confirm the 3x3 core (3 moves) and the questions in `docs/open-decisions.md` → For Annie.
-- **Next build step:** the first preview deploy (step 7, with Paul), then the iPhone checks O7 and step 8.
+  - **Luke:** merge the `first-preview` pull request. Settle beeps vs a spoken countdown (P10). Do the two listens above. Check the update banner on the iPhone (O7).
+  - **Paul (with his Claude):** Resend + the domain + Blob (`docs/ACCOUNTS.md` → Next). Answer his doc's blank rows (Friday run length, 12 or 13 stations, a switch before the run, a Friday plank, rests before the plank and between stretches, 0:30 per stretch).
+  - **Annie:** review the pictures. Confirm the 3x3 core (3 moves) and the questions in `docs/open-decisions.md` → For Annie (new: A9, leaving the app mid-workout).
+- **Next build step:** Resend and the domain (Paul), then step 8: the real-device QA and a rehearsal with Annie.
 - **Dev server:** `npm run dev` keeps its data, including Luke's picture reviews and notes, in `private/dev-store-5173.json` (git-ignored). Exports of the reviews are in `private/reviews-2026-12-0*.json`.
 
 ## Done (design phase)
@@ -74,16 +79,20 @@
    - Extend `render-countdown.py` with `Start <name>.` prompts, render them, and listen to each one.
    - Move to one file per clip with a manifest. Keep the existing 8 clips byte-identical.
 7. **Provisioning (only with Luke; Paul owns and creates every account, per `docs/ACCOUNTS.md`):**
-   **Code ready (Dec 6 2026), nothing created:** the Upstash driver (`server/db/upstash.ts`, same contract tests as memory), the Vercel function (`server/vercel-function.ts`, bundled by `npm run build:vercel` into Vercel's build output, `scripts/vercel/output.mjs`), the Resend sender chosen by configuration (`server/production.ts`), `.env.example`, and the step-by-step checklist in `docs/ACCOUNTS.md` → First deploy. The first preview deploy is when the iPhone checks (O7) happen.
-   - add the Upstash driver behind `RedisLike` and the Vercel function entry for `/api`
-   - a **new** Vercel project (Hobby with a public repo, or Pro for the build month: Luke picks, `docs/ACCOUNTS.md`) and a **new** Upstash database (Vercel Marketplace), both under Paul
-   - production-only environment variables
-   - a Resend domain and the Resend `EmailSender`
-   - GitHub branch protection on `main` requiring the `check` and `e2e` CI jobs
+   **Done (Dec 7 2026), option (a): Vercel Hobby with a public repository** for the build month, switched to private before launch. GitHub (`pauldmyer/annie-workout-app`, Luke a collaborator), the Vercel project with `main` as production, the Upstash database `annie-production` (Production only; the free plan allows one, so test versions use the memory store), and the Production and Preview settings. The first test version passed the iPhone check (O7).
+   - [x] the Upstash driver behind `RedisLike` and the Vercel function entry for `/api`
+   - [x] a **new** Vercel project (Hobby, public repository) and a **new** Upstash database (Vercel Marketplace), both under Paul
+   - [x] production-only environment variables (and `AUTH_SECRET` + `DEMO_MODE=1` for Preview)
+   - [ ] a Resend domain (`mail.annieeatsandexercises.com`), `RESEND_API_KEY` and `EMAIL_FROM` (Paul's Claude: `docs/ACCOUNTS.md` → Next)
+   - [ ] the app's address `app.annieeatsandexercises.com`, then `APP_URL` moves to it
+   - [ ] Vercel Blob for Annie's videos, connected to Production
+   - [ ] optional while the repository is public: GitHub branch protection on `main` requiring the `check` and `e2e` CI jobs (free for public repositories; GitHub Free drops it for private ones)
    - optional: long-lived cache headers for `/assets/*` (content-hashed); `/sw.js` must stay revalidated (Vercel's default for static files is fine)
    - nothing shared with Setwise
 8. **Real-device QA** per `docs/acceptance-tests.md`, then a rehearsal with Annie: her class TV and one travel workout.
 
 ## Launch checklist (before any client gets access)
 
+- [ ] **Make the repository private** (Paul: GitHub → Settings → General → Danger Zone → Change visibility → Private). From then on only Paul's commits deploy on Hobby, which suits life after launch (`docs/ACCOUNTS.md`, rule 2).
+- [ ] **Turn Vercel Authentication back on** for test versions (Paul: Vercel → the project → Settings → Deployment Protection). It was switched off so a Home Screen app could open a test version.
 - [ ] **Pictures: switch to approved-only.** In `shared/art-review.ts` set `ART_CLIENT_VISIBILITY = 'approved-only'`, so no picture reaches clients (phones or the class TV) until Annie marks it "That's my version" in Studio → Exercises → Pictures. That's the roadmap rule; while we build, every picture except "Needs a change" shows (`docs/open-decisions.md` A6). Run `npm test` and the e2e suite, and update the "pending: still shown" line in `e2e/moves.spec.ts`.

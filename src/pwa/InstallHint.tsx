@@ -13,8 +13,10 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => { deferred = null; listeners.forEach((l) => l()); });
 }
 
-const standalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-const appleMobile = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** Opened from the Home Screen (or installed as an app). */
+export const standalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+/** iPhone or iPad (iPadOS reports itself as a Mac with touch). */
+export const appleMobile = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function InstallHint() {
   const [, setTick] = useState(0);

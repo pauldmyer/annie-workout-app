@@ -4,6 +4,16 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** iPhone clients type one code, not two. Opening Annie's invite in Safari now asks them to add the app to their Home Screen first; inside the app they sign in with the address Annie invited, and that joins them. Laptops and Android work as before.
+
+- **Dec 7, 2026:** On an iPhone's Home Screen the app has a dark status bar, and every screen (sign-in, Today, the workout, the timer, the Studio and its sheets) starts below it, clear of the notch.
+
+- **Dec 7, 2026:** Test versions (never the live app) show the sign-in code on the sign-in screen: "Test version: your code is …", for the made-up example.com people only.
+
+- **Dec 7, 2026:** A picture's little note ("elbows high, wide", "hands wide"…) now sits centred above the figure instead of in a corner, everywhere pictures show. Arnold Press keeps its note in the corner, because the arms go overhead. The small list pictures leave the note out, since it would be a speck there.
+
+- **Dec 7, 2026:** "Run on TV" now fits a phone. Upright, the class timer stacks the clock, picture and move like the phone timer instead of running off the right edge; on its side, the picture gets its own column beside the name, about as big as when the phone is upright, and the name, cue and "Next" stay above the buttons (the phone timer too), even on the smallest iPhone SE. The class TV itself looks the same.
+
 - **Dec 6, 2026:** The workout templates follow Paul's answers: between sets the run or carry is 1:00 and the break 1:45 (3:45 in all), the 3x3's core set has 3 moves, and the Friday Circuit's break is 1:30. A 4x2 now runs 50:15, a 3x3 51:15 and a Friday Circuit 53:30. The 14 closing stretches have their names (Child's Pose, Cat Cow…), and the timer says each one. The countdown now plays only at the end of an exercise, not at the end of a rest.
 
 - **Dec 6, 2026:** Heel Taps now really tap the heels, and Leg Raises' ankles bend the right way; four more pictures had the same ankle slip and were fixed too. All wait for another look.

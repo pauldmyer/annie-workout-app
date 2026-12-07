@@ -4,36 +4,36 @@
 
 > **Never share passwords, keys or codes in a chat, an email, or this repository.** Paste a secret only into the place it's used: Vercel's Environment Variables screen. Claude never asks for one. If anyone, including Claude, asks you to paste a key into a chat, say no.
 
-Nothing on this page exists yet. Paul does these steps at HANDOFF step 7, with Luke on a call.
+**Where it stands (Dec 7 2026):** GitHub, Vercel (Hobby) and the Upstash database exist, with option (a) below: the repository is **public for the build month** and goes back to private before launch. Not yet: Resend, the domain and Blob, which Paul does with his own Claude (**Next: Resend, the domain and Blob**, below).
 
 ## The services
 
 | Service | Owner | Plan | What it's for | Settings it gives the app |
 | --- | --- | --- | --- | --- |
-| **GitHub** | Paul's personal account | **Free**, private repository. Luke is a collaborator. | Holds the code; runs the automatic checks on every change | None |
-| **Vercel** | Paul's personal account | **Hobby** (free): personal, non-commercial use. One person only. | Hosts the app; builds a trial version of every change; runs the live version from `main` | Automatic: `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` |
-| **Upstash Redis** | Created **inside Paul's Vercel project** through the Vercel Marketplace. No separate Upstash login. | **Free** | Stores workouts, Annie's exercises, clients and sign-ins | Automatic when connected: the database address and token (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`; the app accepts either pair) |
+| **GitHub** | Paul's personal account (`pauldmyer/annie-workout-app`) | **Free**. Public for the build month (option (a)), private before launch. Luke is a collaborator. | Holds the code; runs the automatic checks on every change | None |
+| **Vercel** | Paul's personal account (team "Annie Exercises", project `annie-workout-app`) | **Hobby** (free): personal, non-commercial use. One person only. | Hosts the app; builds a trial version of every change; runs the live version from `main` | Automatic: `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` |
+| **Upstash Redis** | Created **inside Paul's Vercel project** through the Vercel Marketplace. No separate Upstash login. | **Free**: one database only (`annie-production`, Production) | Stores workouts, Annie's exercises, clients and sign-ins | Automatic when connected: the database address and token (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`; the app accepts either pair) |
 | **Vercel Blob** | Created **inside Paul's Vercel project** | Included with Hobby: **1 GB stored, 10 GB transferred a month** | Annie's own form videos | Automatic when connected: `BLOB_READ_WRITE_TOKEN` |
 | **Resend** | Paul's account | **Free** | Sends sign-in codes and invite emails | `RESEND_API_KEY` (Paul pastes it into Vercel) |
 | **Claude** (claude.ai) | Paul's account | A plan that includes Claude Code on the web | How Paul asks for changes after launch (see `MAINTAINING.md`) | None |
-| **Domain** (optional) | Whoever owns Annie's domain today. To be confirmed. | — | A friendly address for the app, and a sending address for Resend | — |
+| **Domain** | Annie's `annieeatsandexercises.com`, registered on Squarespace | Her existing plan | `app.annieeatsandexercises.com` for the app, `mail.annieeatsandexercises.com` for Resend's emails | None: DNS records only (below) |
 
 Settings Paul types in himself (Vercel → Project → Settings → Environment Variables, **Production only**):
 
 | Name | What to put | Where it comes from |
 | --- | --- | --- |
 | `AUTH_SECRET` | A random password, 40 or more characters | Generate it in Apple Passwords or 1Password, then paste it straight into Vercel. Don't save it anywhere else. |
-| `APP_URL` | The app's address, e.g. `https://workouts.example.com` | The Vercel domain, or Annie's domain |
-| `TRAINER_EMAILS` | Annie's email address. Add Paul's too if he should be able to open the Studio. | Annie |
+| `APP_URL` | The app's address. Now `https://annie-workout-app.vercel.app`; **moves to `https://app.annieeatsandexercises.com`** once Vercel says that domain is valid (N1 below) | The Vercel domain, then Annie's |
+| `TRAINER_EMAILS` | Annie's address and Paul's (set Dec 7 2026, so Paul can download backups and report problems) | Annie |
 | `RESEND_API_KEY` | The key from Resend | Resend → API Keys |
-| `EMAIL_FROM` | e.g. `Annie <workouts@example.com>` | A verified domain in Resend |
+| `EMAIL_FROM` | `Annie <workouts@mail.annieeatsandexercises.com>` (the part before @ is up to Annie), **once Resend says the domain is Verified** (N2 below) | A verified domain in Resend |
 
 Settings for **Preview** only (trial versions):
 
 | Name | What to put | Why |
 | --- | --- | --- |
 | `AUTH_SECRET` | A **different** random password, 40 or more characters | Trial versions sign people in too |
-| `DEMO_MODE` | `1` | Trial versions use the fictional demo people (Maya, Jordan…, Annie as `annie@example.com`). No email is ever sent from a trial version: the sign-in code appears in Vercel → Logs. Refused in Production. |
+| `DEMO_MODE` | `1` | Trial versions use the fictional demo people (Maya, Jordan…, Annie as `annie@example.com`). No email is ever sent from a trial version: after "Email me a code" the sign-in screen shows "Test version: your code is …" (for the fictional `example.com` addresses only; any other address's code is only in Vercel → Logs). Refused in Production: it won't start with `DEMO_MODE` set. |
 
 Every setting is listed, without values, in `.env.example`.
 
@@ -43,14 +43,14 @@ Every setting is listed, without values, in `.env.example`.
 
 **1. Vercel Hobby is one person.** Luke can't be added as a member of a Hobby account. Luke signs in to Paul's Vercel account through the shared password group. Sign-in codes for two-step verification go to Paul's device, so plan a call for anything Luke does there.
 
-**2. On Hobby, a private repository only deploys commits written by the account owner (Paul).**
+**2. On Hobby, a private repository only deploys commits written by the account owner (Paul).** **Chosen: option (a), done Dec 7 2026** (public until launch).
 - **After launch** this suits us: Paul's Claude sessions commit as Paul, so his trial versions and his "ship it" merges deploy normally.
 - **During the build**, Luke writes the commits, so Vercel won't deploy them. Pick one option for the build month:
   - **(a) Make the repository public** while building. Free and simple, but anyone can read the code. Secrets are never in the code, and Annie's source files are never committed. Switch it back to private before launch.
   - **(b) Vercel Pro for the build month** (about $20; check Vercel's pricing page), with Luke as a member. Then go back to Hobby before launch.
   - **(c) Paul merges.** Luke opens a pull request; Paul merges it on GitHub, which creates a commit by Paul that deploys. Luke's own trial versions still won't build.
 
-**GitHub Free and private repositories:** branch protection ("main needs passing checks") isn't available on GitHub Free for private repositories. Until Paul decides otherwise, the protection is:
+**GitHub Free and private repositories:** branch protection ("main needs passing checks") isn't available on GitHub Free for private repositories. While the repository is public it is (Settings → Branches), but it lapses when the repository goes private. Until Paul decides otherwise, the protection is:
 - the automatic checks on every pull request, and
 - Claude's own rules: never push to `main` (blocked in `.claude/settings.json`) and merge only after Paul says "ship it".
 
@@ -121,7 +121,9 @@ Check the current prices on each pricing page before deciding. Paul approves any
 
 ## First deploy (HANDOFF step 7): who clicks what
 
-The code is ready: the API as one Vercel function (`server/vercel-function.ts`, bundled with the app by `npm run build:vercel`), `vercel.json`, the Upstash driver and the Resend sender. Nothing below has been done yet. Luke and Paul do it together on a call; Claude creates nothing and pushes nothing.
+**Done Dec 7 2026 with option (a)**, steps a1–a9 (a10 and a11 are in the HANDOFF launch checklist). The Upstash free plan allowed only one database, so there's no `annie-preview` (a5): test versions use the memory store. Kept below as the record of what was clicked.
+
+The code: the API as one Vercel function (`server/vercel-function.ts`, bundled with the app by `npm run build:vercel`), `vercel.json`, the Upstash driver and the Resend sender. Luke and Paul did it together; Claude created nothing.
 
 **What the first deploy is for:** a trial version at an `https://…vercel.app` address. That's when we do the iPhone checks (`docs/acceptance-tests.md` → O7): installing to the Home Screen and running a workout in airplane mode both need https, which `npm run dev` on the Wi-Fi can't give. Production (Annie's real data and real emails) comes after, once Resend is verified.
 
@@ -143,7 +145,7 @@ Pick **one** option for the build month (rule 2 above). Both cost nothing for th
 | a10 | Paul | Vercel | Turn **Vercel Authentication** back on (a7). | Free |
 | a11 | Paul | github.com | **Before launch** (before any real client's data): **Settings → General → Danger Zone → Change visibility → Private**. From then on only Paul's commits deploy on Hobby (rule 2), which suits life after launch. | Free |
 
-### Option (b): Vercel Pro for the build month (private repository)
+### Option (b): Vercel Pro for the build month (private repository): not used
 
 | # | Who | Where | What to click or do | Cost |
 |---|---|---|---|---|
@@ -155,18 +157,44 @@ Pick **one** option for the build month (rule 2 above). Both cost nothing for th
 | b6 | Luke | Terminal, iPhone | As a8, a9 (Luke's own commits now deploy, because he's a member). | Free |
 | b7 | Paul | Vercel | As a10. **Before launch**: remove Luke's seat and go back to **Hobby** (Settings → Billing), unless you decide to stay on Pro (`docs/roadmap.md` item 5). | Back to $0 |
 
-### Then, for launch (both options)
+## Next: Resend, the domain and Blob (Paul, with his Claude)
 
-1. **Resend** (Setup steps, section 5): verify the sending domain, then Paul adds `RESEND_API_KEY` and `EMAIL_FROM` for **Production**. Until both exist, Production refuses to start and says which one is missing (`/api/health`). No email goes out before Luke says the app is ready.
-2. **Vercel Blob** (section 4), connected to Production, for Annie's videos.
-3. Merge to `main` (Paul, or Luke on Paul's OK): Production deploys. Open `/api/health` on the live address: `"ok": true, "store": "upstash"`.
-4. The HANDOFF launch checklist (pictures approved-only), then Annie's rehearsal.
+Paul does the clicks; his Claude reads the screens with him and checks each step. Nobody pastes a key into a chat: keys go straight from Resend into Vercel. No email goes to Annie or a client until Luke says the app is ready. Until `RESEND_API_KEY` and `EMAIL_FROM` exist, Production answers "Not configured: No email" (`/api/health`), as now.
+
+**Adding a DNS record on Squarespace** (used in N1 and N2): Squarespace → **Domains** → `annieeatsandexercises.com` → **DNS** → **DNS Settings** → **Custom records** → **Add record**. Copy Type, Priority (MX only) and Data/Value exactly as Vercel or Resend shows them. In **Host**, type **only the part before `.annieeatsandexercises.com`**: Squarespace adds the rest. So `app.annieeatsandexercises.com` is Host `app`, a Resend name like `resend._domainkey.mail.annieeatsandexercises.com` is Host `resend._domainkey.mail`, and `send.mail.annieeatsandexercises.com` (Resend's MX and SPF) is Host `send.mail`. (The sending domain is `mail.…`, not `send.…`: Resend already puts its MX and SPF on a `send` name, so `send.…` would give confusing `send.send` hosts.) Leave the existing records (Annie's website) alone.
+
+### N1. The app's address: `app.annieeatsandexercises.com`
+1. Vercel → project `annie-workout-app` → **Settings → Domains** → **Add** → `app.annieeatsandexercises.com`, for **Production**.
+2. Vercel shows one record (usually a CNAME, Name `app`). Add it on Squarespace as above: Host `app`, Data exactly as Vercel shows.
+3. Wait until Vercel says **Valid Configuration** (minutes, sometimes an hour or two). Vercel makes the https certificate itself.
+4. Vercel → **Settings → Environment Variables** → `APP_URL` (Production) → **Edit** → `https://app.annieeatsandexercises.com`. It takes effect at the next production deployment (the next merge to `main`). Invite emails then link to the new address.
+5. The old `annie-workout-app.vercel.app` keeps working. A Home Screen app keeps the address it was added from, so anyone testing adds it again from the new address (and signs in again).
+
+### N2. Resend: `mail.annieeatsandexercises.com`
+1. Sign up at resend.com with Paul's email (free plan).
+2. **Domains → Add domain** → `mail.annieeatsandexercises.com`, region **North Virginia (us-east-1)**, closest to the app (Vercel `iad1`).
+3. Resend lists DNS records: **DKIM** (TXT), and **MX** and **SPF** (TXT) for its sending subdomain. Add each on Squarespace as above (Host = Resend's name without `.annieeatsandexercises.com`; MX with Resend's priority). DMARC is optional: skip it for now.
+4. Press **Verify** in Resend and wait for **Verified** (minutes to a few hours).
+5. **API Keys → Create API key**: name `annie-workout-app`, permission **Sending access**, domain `mail.annieeatsandexercises.com`. Copy it once, straight into Vercel → **Settings → Environment Variables** → `RESEND_API_KEY`, **Production** only, marked Sensitive.
+6. Same screen: `EMAIL_FROM` (Production) = `Annie <workouts@mail.annieeatsandexercises.com>`.
+7. The first real email (a sign-in code to Paul's own address) is a real send: only with Luke's OK.
+
+### N3. Vercel Blob: Annie's videos
+1. Vercel → the project → **Storage → Create → Blob**, name `annie-videos`, access **Public** (the app uses public, unguessable addresses: `docs/open-decisions.md` → Annie's videos), region Washington, D.C. (`iad1`). **Connect** to **Production** only.
+2. Check **Settings → Environment Variables** now lists `BLOB_READ_WRITE_TOKEN` for Production. If Vercel only offers a private store, or adds no such token, stop and ask Luke: the upload code expects a public store and that token.
+
+### N4. Then
+1. Luke merges the next change to `main` (or Paul, on Luke's OK): Production deploys. Open `https://app.annieeatsandexercises.com/api/health`: `"ok": true, "store": "upstash"`.
+2. Paul signs in to the Studio with his own address (the first real email, N2 step 7).
+3. The HANDOFF launch checklist (private repository, Vercel Authentication back on, pictures approved-only), then Annie's rehearsal.
 
 **What is free:** GitHub, Vercel Hobby, Upstash (free plan), Vercel Blob (1 GB with Hobby), Resend (free plan). **What costs money:** only Vercel Pro in option (b), and only while it's on.
 
-## Still to decide (Luke)
+## Decided (Dec 7 2026)
 
-1. **Which build-phase option** for the Hobby deploy rule: (a), (b) or (c) above. Steps for (a) and (b): First deploy.
-2. **Trial-version data.** Trial versions can't use real data. Either a second small free Upstash database `annie-preview` connected to **Preview** only, with the fictional demo people (recommended; `DEMO_MODE=1`), or the in-memory store (what a trial version uses when no database is connected; it resets). Video uploads stay switched off in trial versions unless a separate Blob store is added.
-3. **Paul in the Studio?** To download backups and report problems himself, Paul needs his email in `TRAINER_EMAILS`. That also lets him publish. Yes or no?
-4. **The domain.** Who owns Annie's domain, and which address should the app and its emails use?
+1. **Build-phase option:** (a), a public repository on Vercel Hobby, private again before launch.
+2. **Trial-version data:** the in-memory store, because Upstash's free plan allows one database and that one is Production's. Video uploads stay off in trial versions.
+   - **Its limit:** each running copy of the function has its own memory. A sign-in code, a session, or anything Annie changes lives in the copy that handled it. If Vercel sends the next request to another copy, the code "didn't work", the person looks signed out, or a change seems gone. A quiet test version is usually answered by one copy, which is why the iPhone check worked. `server/production.test.ts` shows both cases.
+   - **Smallest fix, if it bites:** a second database, connected to **Preview** only (with `DEMO_MODE=1`); the app already uses it when connected, so nothing in the code changes. The free plan's one database is taken, so check the options and prices first (a paid Upstash plan, or a free Redis database elsewhere). It's Paul's decision.
+3. **Paul in the Studio:** yes, his address is in `TRAINER_EMAILS` (he can download backups, report problems, and publish).
+4. **The domain:** Annie's `annieeatsandexercises.com` on Squarespace: `app.` for the app, `send.` for Resend (Next, above).

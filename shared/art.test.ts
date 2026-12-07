@@ -5,8 +5,9 @@ import { checkArt } from './art-check';
 import { dist, keyPose, poseAt, segmentAt } from './art-pose';
 import { ART, artVersion, blockArtId, parseArt } from './art-registry';
 import { artStatus, clientSeesArt, reviewIsStale, reviewViewsFor } from './art-review';
-import { shapesFor, svgFor } from './art-shapes';
+import { captionSpot, shapesFor, svgFor } from './art-shapes';
 import type { ArtData } from './types';
+import { GRID } from './art-style';
 
 // The automated style checks (docs/art-style.md → "What the checks enforce"), for EVERY picture file.
 const dir = new URL('./art/', import.meta.url);
@@ -152,5 +153,36 @@ describe('Annie’s review and who sees a picture', () => {
   test('only the reviews of the moves asked about are sent', () => {
     const bank = BANK.map((e) => (e.id === 'goblet-squat' || e.id === 'curl' ? { ...e, artReview: { status: 'change' as const, at: '2026-12-04T00:00:00.000Z', v, note: 'Annie’s private note' } } : e));
     expect(reviewViewsFor(bank, ['goblet-squat', 'bent-over-row'])).toEqual({ 'goblet-squat': { status: 'change', v } });
+  });
+});
+
+describe('captions', () => {
+  test('every caption has a clear spot and stays inside the frame', () => {
+    for (const art of ART.values()) {
+      if (!art.caption) continue;
+      const s = captionSpot(art), w = art.caption.length * 3.4 + 2;
+      const [a, b] = s.mid ? [s.x - w / 2, s.x + w / 2] : s.end ? [s.x - w, s.x] : [s.x, s.x + w];
+      expect(s.clear, art.exerciseId).toBe(true);
+      expect(a, art.exerciseId).toBeGreaterThanOrEqual(0);
+      expect(b, art.exerciseId).toBeLessThanOrEqual(GRID.w);
+    }
+  });
+  test('sit centred above the figure when it never gets in the way (Luke, Dec 7 2026)', () => {
+    const art = ART.get('kettlebell-high-pull')!;
+    const spot = captionSpot(art);
+    expect(spot).toMatchObject({ mid: true, clear: true, y: 9 });
+    const xs = Array.from({ length: 24 }, (_, i) => poseAt(art, i / 24)).flatMap((p) => [p.hd[0], p.hip[0], p.arm.end[0], p.leg.end[0]]);
+    expect(Math.abs(spot.x - (Math.min(...xs) + Math.max(...xs)) / 2)).toBeLessThan(8);
+    expect(svgFor(art, keyPose(art, 0))).toContain('text-anchor="middle"');
+  });
+  test('fall back to a clear corner when the figure reaches the top centre (Arnold Press, arms overhead)', () => {
+    expect(captionSpot(ART.get('arnold-press')!)).toMatchObject({ mid: false, clear: true });
+  });
+  test('are left out of small pictures and cropped thumbnails, where they would be a speck (Dec 7 2026)', () => {
+    const art = ART.get('arnold-press')!;
+    const texts = (shapes: ReturnType<typeof shapesFor>) => shapes.filter((s) => s.k === 'text').length;
+    expect(texts(shapesFor(art, keyPose(art, 0)))).toBe(1);
+    expect(texts(shapesFor(art, keyPose(art, 0), true))).toBe(0);
+    expect(texts(shapesFor(art, keyPose(art, 0), false, false))).toBe(0);
   });
 });

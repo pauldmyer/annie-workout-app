@@ -49,3 +49,31 @@ test('a long cue never pushes the timer controls off a small phone screen', asyn
   expect((await cue.boundingBox())!.height).toBeGreaterThan(folded);
   await controlsOnScreen(page);
 });
+
+// "Run on TV" opened on a phone (Luke's iPhone, Dec 7 2026): the TV layout put the clock and the move
+// side by side on an upright phone, so the picture, name and "Next" ran off the right edge, and on its
+// side the name was cut off by the controls. Upright it now stacks like the phone timer; on its side the
+// picture gets its own column beside the name, and everything sizes by the screen's height too.
+for (const [label, size] of [['upright', { width: 390, height: 844 }], ['on its side', { width: 844, height: 390 }], ['on its side (4-inch iPhone SE)', { width: 568, height: 320 }]] as const) {
+  test(`the class TV timer fits a phone held ${label}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await signInAs(page, 'annie');
+    await page.getByRole('link', { name: 'Run on TV' }).first().click();
+    await page.getByTestId('pl-start').click();
+    await page.getByTestId('skip').click(); // past the lead-in, into the first work interval
+    await expect(page.getByTestId('phase')).toHaveText('Work');
+    await controlsOnScreen(page);
+    const controlsTop = (await page.getByTestId('toggle').boundingBox())!.y;
+    const stageTop = (await page.locator('.pl-stage').boundingBox())!.y;
+    for (const sel of ['[data-testid="clock"]', '[data-testid="pl-art"]', '[data-testid="move"]', '.pl-cue', '.pl-next']) {
+      const box = (await page.locator(sel).boundingBox())!;
+      expect(box.x, `${sel} left`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${sel} right`).toBeLessThanOrEqual(size.width);
+      expect(box.y + box.height, `${sel} bottom, above the controls`).toBeLessThanOrEqual(controlsTop);
+      expect(box.y, `${sel} top, not cut off under the progress bar`).toBeGreaterThanOrEqual(stageTop);
+    }
+    // On its side the picture sits beside the name, about as tall as on an upright phone (Luke, Dec 7).
+    // Small phones (under 740 px wide) put it back above the name instead.
+    if (size.width > size.height && size.width >= 740) expect((await page.getByTestId('pl-art').boundingBox())!.height).toBeGreaterThanOrEqual(0.4 * size.height);
+  });
+}

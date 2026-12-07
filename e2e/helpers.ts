@@ -102,9 +102,20 @@ export async function recordCues(page: Page) {
 
 /** The "Get ready" lead-in: "Starting in ten seconds." (1.8 s), then a 10 s timer. Not part of the workout. */
 export const LEAD_IN_MS = 11_800;
+/**
+ * Stop the fake clock flowing by itself: from here the timer only moves when the test says so
+ * (runFor). With the clock left running, a slow machine (GitHub's runners, Dec 2026) drifted a
+ * second or more while a test was still looking, and "0:30" became "0:29". Call it just before
+ * tapping Start when a test checks exact times; pastLeadIn calls it too.
+ */
+export async function holdClock(page: Page) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50));
+}
+
 /** After tapping Start: check the lead-in, then let it run out (fake clock installed). */
 export async function pastLeadIn(page: Page) {
   await expect(page.getByTestId('phase')).toHaveText('Starting in');
+  await holdClock(page);
   await page.clock.runFor(LEAD_IN_MS);
   await expect(page.getByTestId('phase')).not.toHaveText('Starting in');
 }

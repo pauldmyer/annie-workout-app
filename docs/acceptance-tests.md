@@ -40,6 +40,7 @@ Status key:
 | R3 | A client opening any Studio URL gets "not available". In production, every `/api/workouts`, `/api/exercises`, `/api/clients`, `/api/invites`, publish and unpublish route returns 403/404 to a client cookie. | U (every route, and nothing changes) · P |
 | R4 | The client bundle receives no drafts, roster or other people's assignments (check the network payloads). | U (payload scan) |
 | R5 | An invite is one-use, tied to its email, and expires after 7 days. Reusing it, using it from another email, or using it after expiry fails. Recovery is by email code. | U · P (invite → code → Today) |
+| R5b | **One code per iPhone client.** On iPhone/iPad Safari the invite page shows "Add to Home Screen" steps before asking for the email ("Continue in Safari instead" keeps the old flow). In the Home Screen app, normal sign-in with the invited address sends a code and joins, claiming the invite once. Expired, used or replaced invites and unknown addresses get the same answer and no code. Laptops and Android keep the link flow. | U (`server/isolation.test.ts` → R5) · P (iPhone WebKit: Safari steps → Home Screen app → one code → Today) · D (a real iPhone: one code from invite to Today) |
 | R6 | Unpublishing removes the workout from Today on the next load. A client already mid-workout finishes it. | U (API) · D (mid-workout) |
 
 ## Timer and voice (unit)

@@ -13,6 +13,12 @@ export interface Config {
   trainerEmails: string[];
   /** Mounts /api/dev/* (seed, login-as, outbox). Never true in production. */
   devTools: boolean;
+  /**
+   * Trial versions only (VERCEL_ENV=preview with DEMO_MODE=1): the sign-in screen shows the code
+   * ("Test version: your code is 123456"), for the fictional example.com people only. Never in
+   * production: configFromEnv refuses DEMO_MODE there, and depsFromEnv checks this again.
+   */
+  showCodeOnScreen: boolean;
 
   sessionDays: number;
   sessionRefreshHours: number;
@@ -45,6 +51,7 @@ export const DEFAULTS = {
   recentClassWorkouts: 5,
   justForYouDaysBack: 7,
   seedPastCards: true,
+  showCodeOnScreen: false,
   videoQuotaBytes: VIDEO_LIMITS.quotaBytes,
   videoMaxFileBytes: VIDEO_LIMITS.maxFileBytes,
 } satisfies Partial<Config>;
@@ -86,6 +93,7 @@ export function configFromEnv(env: Record<string, string | undefined>): Config {
     ...(env.VIDEO_QUOTA_BYTES ? { videoQuotaBytes: Number(env.VIDEO_QUOTA_BYTES) } : {}),
     trainerEmails,
     devTools: false,
+    showCodeOnScreen: demo && stage === 'preview',
   };
 }
 

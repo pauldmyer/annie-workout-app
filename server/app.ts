@@ -170,11 +170,12 @@ export function createApp(deps: Deps) {
   const me = (c: C) => c.get('user')!;
 
   // ── Auth: email a 6-digit code, verify it, set the cookie ──
-  async function sendCode(addr: string, inviteHash?: string): Promise<boolean> {
+  /** Emails a new code. Returns it (for testCodeFor only), or null when the person asked too often. */
+  async function sendCode(addr: string, inviteHash?: string): Promise<string | null> {
     const rateKey = keys.codeRate(addr);
     const n = await redis.incr(rateKey);
     if (n === 1) await redis.expire(rateKey, config.codeRequestWindowSeconds);
-    if (n > config.codeRequestsPerWindow) return false;
+    if (n > config.codeRequestsPerWindow) return null;
     const code = newCode();
     const rec: CodeRecord = { hash: hmacCode(config.authSecret, addr, code), createdAt: now().toISOString(), inviteHash };
     await redis.set(keys.code(addr), JSON.stringify(rec), { ex: config.codeTtlSeconds });
@@ -184,16 +185,33 @@ export function createApp(deps: Deps) {
       subject: `${code} is your sign-in code for Annie’s workouts`,
       text: `Your code is ${code}\n\nType it into the app to sign in. It works for ${Math.round(config.codeTtlSeconds / 60)} minutes.\nIf you didn’t ask for it, you can ignore this email.`,
     });
-    return true;
+    return code;
   }
+  /**
+   * Trial versions (config.showCodeOnScreen) answer with the code, so the sign-in screen can show it,
+   * but only for the reserved fictional domains (example.com/.org/.net): a real person's code never
+   * appears on a screen, even on a trial version.
+   */
+  const testCodeFor = (addr: string, code: string | null) =>
+    config.showCodeOnScreen && code && /@example\.(com|org|net)$/.test(addr) ? { testCode: code } : {};
 
   app.post('/auth/code', async (c) => {
     const addr = normalizeEmail(EmailBody.parse(await c.req.json()).email);
     const user = await repo.getUserByEmail(addr);
-    // Only people who have joined get a code. Everyone gets the same answer, so this
-    // can't be used to find out who is on Annie's roster.
-    if (user?.joinedAt) {
-      if (!(await sendCode(addr))) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
+    // Who gets a code: people who have joined, and people with a live invite to this address (an
+    // iPhone client joins inside the Home Screen app, which never saw the invite link: one code, not
+    // two). The emailed code proves the address; verify then claims the invite exactly once, as the
+    // link does. Everyone else gets the same answer and no code, so this can't be used to find out
+    // who is on Annie's roster.
+    let inviteHash: string | undefined;
+    if (user && !user.joinedAt && user.inviteHash) {
+      const invite = await loadInvite(user.inviteHash);
+      if (invite.state === 'ok' && invite.doc.email === addr) inviteHash = user.inviteHash;
+    }
+    if (user?.joinedAt || inviteHash) {
+      const code = await sendCode(addr, inviteHash);
+      if (!code) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
+      return c.json({ ok: true, ...testCodeFor(addr, code) });
     }
     return c.json({ ok: true });
   });
@@ -266,8 +284,9 @@ export function createApp(deps: Deps) {
     if (s.state !== 'ok') return inviteError(c, s);
     const addr = normalizeEmail(EmailBody.parse(await c.req.json()).email);
     if (addr !== s.doc.email) return err(c, 403, 'This invite is for a different email address.');
-    if (!(await sendCode(addr, hash))) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
-    return c.json({ ok: true });
+    const code = await sendCode(addr, hash);
+    if (!code) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
+    return c.json({ ok: true, ...testCodeFor(addr, code) });
   });
 
   // ── Client: Today and publications ──
