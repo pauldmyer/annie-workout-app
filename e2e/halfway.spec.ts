@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pastLeadIn, recordCues, signInAs } from './helpers';
+import { holdClock, pastLeadIn, recordCues, signInAs } from './helpers';
 
 // "That's halfway": once per work interval at exactly half its length, queued through the
 // approved voice, shown on screen, never in rests, never replayed after resume.
@@ -8,6 +8,7 @@ test('"That\'s halfway" at 22.5 s of a 45 s move, once', async ({ page }) => {
   await page.clock.install();
   await signInAs(page, 'maya');
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
+  await holdClock(page); // exact times below: the timer moves only with runFor
   await page.getByTestId('pl-start').click();
   await pastLeadIn(page);
   const halfway = page.getByTestId('halfway');
@@ -26,7 +27,7 @@ test('"That\'s halfway" at 22.5 s of a 45 s move, once', async ({ page }) => {
   await page.getByTestId('toggle').click();
   await page.clock.runFor(10_000);
   await page.getByTestId('toggle').click();
-  await page.clock.runFor(19_000); // into the 15 s rest, then 4 s of rest
+  await page.clock.runFor(23_000); // 25.7 s + 23 s = 48.7 s: 3.7 s into the 15 s rest
   await expect(page.getByTestId('phase')).toHaveText('Rest');
   await page.clock.runFor(7_000); // midpoint of the rest passes
   await expect(halfway).toHaveCount(0);
