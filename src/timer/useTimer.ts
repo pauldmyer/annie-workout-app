@@ -3,11 +3,12 @@ import { createTimer, type CountdownSeconds, type HalfwayRule, type Timer, type 
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
 import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
-import type { RunStep } from './run-steps';
+import { countsDown, type RunStep } from './run-steps';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")
-// - countdown joins mid-way at a whole word (or whole-second beep), never mid-number
+// - countdown joins mid-way at a whole word (or whole-second beep), never mid-number;
+//   only at the end of exercises (and block items, and the lead-in), not rests (countsDown)
 // - natural ends go straight into the next opening cue (no "Time." since Dec 2026), queued, no overlap
 // - skip/pause stop the voice and beeps; +30 s fades the active countdown
 // - a "Get ready" lead-in on Start / Start again: "Starting in ten seconds.", a 10-second timer
@@ -102,8 +103,9 @@ export function useTimer(steps: readonly RunStep[]) {
   };
   /** The countdown length: the device's setting, the lead-in included (3 s by default). */
   const effCountdown = () => countdownRef.current;
-  /** Start (or join) this interval's countdown in the chosen style. */
+  /** Start (or join) this interval's countdown in the chosen style. Rests stay quiet (`countsDown`). */
   const countdownCue = (leftMs: number) => {
+    if (!countsDown(machine.current.view().current)) return;
     if (styleRef.current === 'beeps') beeper.schedule(leftMs, effCountdown());
     else driver.voice?.countdown(leftMs);
   };
@@ -125,7 +127,7 @@ export function useTimer(steps: readonly RunStep[]) {
     if (soundRef.current && !opening.current && event === 'count') countdownCue(v.left);
     // Beeps are scheduled half a second BEFORE the count starts, on the audio clock, so the
     // first low beep is never missed because a tick ran late (3 low beeps, then the high one).
-    else if (soundRef.current && !opening.current && styleRef.current === 'beeps' && v.phase === 'running' && v.left <= (effCountdown() + BEEP_LOOKAHEAD) * 1000) beeper.schedule(v.left, effCountdown());
+    else if (soundRef.current && !opening.current && styleRef.current === 'beeps' && v.phase === 'running' && countsDown(v.current) && v.left <= (effCountdown() + BEEP_LOOKAHEAD) * 1000) beeper.schedule(v.left, effCountdown());
     if (event === 'halfway') {
       // On screen always (TV, sound off); spoken only with sound on, queued behind any cue.
       setHalfway(true);

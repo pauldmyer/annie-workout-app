@@ -32,8 +32,8 @@ Success at launch:
   - a forest header with the name, an optional label ("Core finisher · on the floor") and the section's time
   - one **How it runs** control: "Circuit · N× through" (A B A B), "Straight sets · N× each" (A A B B) or "One pass", with N inline and a sentence such as "Goes through these 4 moves 2 times"
   - a timing chip (work/rest for the set, or **different each round**, e.g. the Friday Circuit's 1:00/0:15 · 1:00/0:15 · 0:30/0:10)
-  - for circuits with more than one round, a **Between rounds** row (e.g. Run 1:30 · Break 2:00)
-  - an "Unconfirmed" flag when a template value is pending (e.g. "3 or 4 core exercises?"), and a move count per template ("2 of 4 moves")
+  - for circuits with more than one round, a **Between rounds** row (e.g. Run 1:30 · Break 1:30)
+  - an "Unconfirmed" flag when a template value is pending (e.g. "the run's length"), and a move count per template ("2 of 4 moves")
   - a numbered move list with a thumbnail and Annie's focus label
   - **Add exercises**
 - Tapping a move opens a sheet with its animation (large), its cue and **Swap** (primary), Timing, Move up/down, Remove and **Edit exercise**, plus a **Show animation in the timer** switch for that move in this workout. Move rows show the animated thumbnail.

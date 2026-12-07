@@ -2,7 +2,7 @@
 
 `compile(workout)` in `shared/compile.ts` is the only code that expands a workout into timer steps. Preview, the durations shown on Today and on the Workouts home, the phone timer and the TV all use what it returns. Tests: `src/timer/engine.test.ts` (engine and compile) and `shared/templates.test.ts` (template totals and shapes).
 
-**Every template and timer default lives in one file: `shared/template-defaults.ts`.** Values marked "pending Paul" wait on Paul's doc "Annie's Workout App: Workout Templates to Confirm" (see `docs/open-decisions.md`). To change one, edit that file, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if the change is intended.
+**Every template and timer default lives in one file: `shared/template-defaults.ts`.** Paul answered most of his doc on Dec 6 2026; values still marked "pending Paul" wait on the rest of his doc "Annie's Workout App: Workout Templates to Confirm" (see `docs/open-decisions.md`). To change one, edit that file, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if the change is intended.
 
 ## Defaults
 
@@ -30,21 +30,23 @@ The builder shows one control per set, "How it runs", with a sentence such as "G
 5. Items set to 0 s are dropped. Sets with no moves are skipped.
 6. A program never ends on a rest: trailing rests are removed.
 
-## Templates (values in `shared/template-defaults.ts`, all pending Paul)
+## Templates (values in `shared/template-defaults.ts`; Paul's answers of Dec 6 2026)
 
 | Template | Shape | Between | Closing | Total |
 | --- | --- | --- | --- | --- |
-| **4x2** | Sets 1–3: 4 moves, circuit, 2× through. Set 4 (core): 4 moves, 2×. 45/15. | After sets 1–3: Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:30 · Break 1:30 (4:00) | Plank 1:00, then Stretch 1–14 × 0:30, no rests (8:00) | **51:00** (3060 s) |
-| **3x3** | Sets 1–3: 3 moves, 3× through. Set 4 (core): 4 moves, 2×. | Same as 4x2 | Same as 4x2 | **54:00** (3240 s) |
-| **Friday Circuit** | 13 stations, 3 rounds, same order each round. Round 1: 1:00 work / 0:15 switch. Round 2: same. Round 3 (lightning round): 0:30 / 0:10. | Between rounds 1→2 and 2→3: Run 1:30 · Break 2:00 (no run after round 3) | Stretch 1–14 × 0:30 (no plank by default) | **47:30** (2850 s) before stretches, **54:30** (3270 s) with them |
+| **4x2** | Sets 1–3: 4 moves, circuit, 2× through. Set 4 (core): 4 moves, 2×. 45/15. | After sets 1–3: Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:00 · Break 1:45 (3:45) | Straight from the last core move: Plank 1:00, then the 14 stretches × 0:30, no rests (8:00) | **50:15** (3015 s) |
+| **3x3** | Sets 1–3: 3 moves, 3× through. Set 4 (core): 3 moves, 2×. | Same as 4x2 | Same as 4x2 | **51:15** (3075 s) |
+| **Friday Circuit** | 13 stations, 3 rounds, same order each round. Round 1: 1:00 work / 0:15 switch. Round 2: same. Round 3 (lightning round): 0:30 / 0:10. | Between rounds 1→2 and 2→3: Run 1:30 · Break 1:30 (no run after round 3) | The 14 stretches × 0:30 (no plank by default) | **46:30** (2790 s) before stretches, **53:30** (3210 s) with them |
 | **Blank** | One empty set, circuit 2×, 45/15 | — | — | — |
 
-Arithmetic (pinned in `shared/templates.test.ts`):
-- 4x2: a 4-move set twice through = 8 × 45 + 7 × 15 = 465 s. 4 × 465 + 3 × 240 + 480 = **3060 s**.
-- 3x3: a 3-move set three times = 9 × 45 + 8 × 15 = 525 s. 3 × 525 + 465 + 3 × 240 + 480 = **3240 s**.
-- Friday Circuit: round 1 = 13 × 60 + 12 × 15 = 960, + run & break 210 = 1170; round 2 the same; round 3 = 13 × 30 + 12 × 10 = 510. 1170 + 1170 + 510 = **2850 s**, + 14 × 30 = **3270 s**.
+**The 14 stretches**, in order (the repeats are the second side): Child’s Pose, Cat Cow, Straight Leg Up, Leg Crossover, Figure 4, Straight Leg Up, Leg Crossover, Figure 4, Runner Lunge, Pull Back, Runner Lunge, Pull Back, Standing Quad Stretch, Standing Quad Stretch.
 
-**Examples** (Use example on the home screen): the 4x2 example is card #01 Back, Biceps & Legs with the 4x2 blocks (the card itself says 2:30 between sets; the example notes this). The 3x3 example is the "Upper Back, Biceps & Quads 3×3" card as printed: its core set has 3 moves, flagged "3 or 4 core exercises?" (52:00). The Friday Circuit and Blank have no example; none is invented from bank moves.
+Arithmetic (pinned in `shared/templates.test.ts`):
+- 4x2: a 4-move set twice through = 8 × 45 + 7 × 15 = 465 s. 4 × 465 + 3 × 225 + 480 = **3015 s**.
+- 3x3: a 3-move set three times = 9 × 45 + 8 × 15 = 525 s; the 3-move core twice = 6 × 45 + 5 × 15 = 345 s. 3 × 525 + 345 + 3 × 225 + 480 = **3075 s**.
+- Friday Circuit: round 1 = 13 × 60 + 12 × 15 = 960, + run & break 180 = 1140; round 2 the same; round 3 = 13 × 30 + 12 × 10 = 510. 1140 + 1140 + 510 = **2790 s**, + 14 × 30 = **3210 s**.
+
+**Examples** (Use example on the home screen): the 4x2 example is card #01 Back, Biceps & Legs with the 4x2 blocks (the card itself says 2:30 between sets; the example notes this). The 3x3 example is the "Upper Back, Biceps & Quads 3×3" card as printed: its 3-move core set now matches the template (51:15). The Friday Circuit and Blank have no example; none is invented from bank moves.
 
 **Annie's cards as printed** (2:30 rest between sets, no closing) are kept unchanged and seeded as Past workouts. Card #01 runs 38:30 as printed.
 
@@ -62,7 +64,8 @@ Shown on screen only; no spoken cue (open decision 5).
 - Deadline-based. One tick can cross several intervals, so it recovers after the phone throttles timers.
 - Pause keeps the remaining milliseconds. Skip starts the next step from now.
 - **+30 s** applies only while the current step is a rest.
-- The countdown is **3 s (default), 5 s or 10 s**, style **Beeps** (default) or **Count** (spoken). Chosen per device and changeable on the Ready screen or **during a workout** from the timer's header ("3s · Count"). A change applies from the next whole second; the timer keeps running.
+- The countdown is **3 s (default), 5 s or 10 s**, style **Beeps** (default) or **Count** (spoken).
+- It plays at the **end of exercises only** (Paul, Dec 6 2026): every work interval, block item (cardio, run/carry, plank, stretches) and the lead-in. Rests, switches and breaks run out quietly, then "Start [name]." marks the change. `TIMER_DEFAULTS.countdownInRests` turns it back on for rests; the rule is `countsDown()` in `src/timer/run-steps.ts`. Chosen per device and changeable on the Ready screen or **during a workout** from the timer's header ("3s · Count"). A change applies from the next whole second; the timer keeps running.
 - **Halfway** is an opt-in engine event (rules below). Without it, the engine's events are exactly the reference's.
 
 ## Lead-in ("Get ready")
@@ -82,10 +85,10 @@ All speech is Annie's approved recording (Supertonic 3 · F2 · 24 kHz mono). Br
 | Cue | When | Clip |
 | --- | --- | --- |
 | "Starting in ten seconds." | Start / Start again, before the 10-second lead-in | `public/timer/names/lead-starting-in.wav` |
-| "Start [name]." | Every work interval: the first exercise, after a rest, the first of each set after a block, every circuit station in every round (the lightning round too), after Skip | One clip per exercise, found by **exercise id** (`public/timer/names/<id>.wav`; the original three inside `voice-track-time.js`). Block items by name: Cardio, Run or Farmer Carry, Plank, Run |
-| "Start." | A work interval with no recorded name (the explicit fallback; today only the 14 stretches) | `start` |
+| "Start [name]." | Every work interval: the first exercise, after a rest, the first of each set after a block, every circuit station in every round (the lightning round too), after Skip | One clip per exercise, found by **exercise id** (`public/timer/names/<id>.wav`; the original three inside `voice-track-time.js`). Block items by name: Cardio, Run or Farmer Carry, Plank, Run, and the 8 stretch names |
+| "Start." | A work interval with no recorded name (the explicit fallback; e.g. a block item Annie renames, or a move she adds later) | `start` |
 | "Rest." | A rest or switch begins | `rest` |
-| "Three, two, one" (or 5 / 10) | The countdown, in Count style | `countdown` track, joined at a whole word |
+| "Three, two, one" (or 5 / 10) | The countdown, in Count style, at the end of exercises (not rests) | `countdown` track, joined at a whole word |
 | "That's halfway." | Halfway through a work interval (rules below) | `public/timer/thats-halfway.wav` |
 | "You are all done." | The workout ends | `done` |
 

@@ -2,25 +2,26 @@
 
 Each item below is unconfirmed. Until it is settled, the app makes the choice configurable and labels it in the UI ("Unconfirmed"). Owner: **A** = Annie, **P** = Paul, **L** = Luke.
 
-## Pending Paul: "Annie's Workout App: Workout Templates to Confirm"
+## Paul's doc: "Annie's Workout App: Workout Templates to Confirm"
 
-Defaults from Luke and Paul's call, used until Paul fills in the Google Doc. **Every value is in `shared/template-defaults.ts`**: when Paul answers, change that file only, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if they move.
+Paul started answering on **Dec 6 2026**. **Every value is in `shared/template-defaults.ts`**: when Paul answers, change that file only, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if they move. **Confirmed** rows hold his answer; the rest are still waiting.
 
-| # | Question for Paul | Default now | Where in `template-defaults.ts` |
+| # | Question for Paul | Value now | Where in `template-defaults.ts` |
 | --- | --- | --- | --- |
-| P1 | Between sets in the 4x2 and 3x3: order and length of each item | Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:30 · Break 1:30 (4:00), after sets 1–3, replacing the set's last rest | `BETWEEN_SETS` |
-| P2 | The 4x2 / 3x3 closing: plank length; straight from the last core move? | Plank 1:00, then the stretches, no rest before or between | `CLOSING_PLANK_AND_STRETCH`, `STRETCHES` |
-| P3 | Names, order and length of the 14 stretches; any rest between them? | "Stretch 1–14", 0:30 each, no rests ("Name needed from Annie") | `STRETCHES` |
-| P4 | 4x2 layout | Sets 1–3: 4 moves, 2× through; core: 4 moves, 2×; 45/15 → **51:00** | `TEMPLATES['4x2']` |
-| P5 | 3x3 layout, and the core set: 3 or 4 moves? (the 3x3 card prints 3) | Sets 1–3: 3 moves, 3×; core: 4 moves, 2× → **54:00**. The example keeps the card's 3 and is flagged | `TEMPLATES['3x3']`, `EXAMPLES['3x3'].coreFlag` |
-| P6 | Friday Circuit: number of stations, work/switch per round | 13 stations; rounds 1–2: 1:00 / 0:15; round 3 (lightning): 0:30 / 0:10 → **47:30** | `FRIDAY_CIRCUIT.stations`, `.rounds` |
-| P7 | Friday Circuit: what runs between rounds; does it end with a plank too? | Run 1:30 · Break 2:00 after rounds 1 and 2; closing = stretches only → **54:30** with them | `FRIDAY_CIRCUIT.betweenRounds`, `.closingPlank` |
+| P1 | Between sets in the 4x2 and 3x3: order and length of each item | **Confirmed (Paul, Dec 6):** Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry **1:00** · Break **1:45** (**3:45**), after sets 1–3, replacing the set's last rest | `BETWEEN_SETS` |
+| P2 | The 4x2 / 3x3 closing: plank length; straight from the last core move? | **Confirmed (Paul):** no cardio after the core set, straight into the plank. **Still pending:** a rest before the plank? (blank; none for now) and the plank's length (1:00) | `CLOSING_PLANK_AND_STRETCH`, `STRETCHES` |
+| P3 | Names, order and length of the 14 stretches; any rest between them? | **Names confirmed (Paul's doc):** Child’s Pose, Cat Cow, Straight Leg Up, Leg Crossover, Figure 4, Straight Leg Up, Leg Crossover, Figure 4, Runner Lunge, Pull Back, Runner Lunge, Pull Back, Standing Quad Stretch, Standing Quad Stretch. Each says its own name. **Still pending:** 0:30 each (time column blank), and rests between them (blank; none for now) | `STRETCHES` |
+| P4 | 4x2 layout | Sets 1–3: 4 moves, 2× through; core: 4 moves, 2×; 45/15 → **50:15** (was 51:00; Paul: "I was off by 15 sec total" per between-set block) | `TEMPLATES['4x2']` |
+| P5 | 3x3 layout, and the core set: 3 or 4 moves? | Sets 1–3: 3 moves, 3×; core: **3 moves, 2×** (Paul: "I think it is only three exercises two times through", matching the card) → **51:15**. Annie to confirm | `TEMPLATES['3x3']` |
+| P6 | Friday Circuit: number of stations, work/switch per round | 13 stations; rounds 1–2: 1:00 / 0:15; round 3 (lightning): 0:30 / 0:10 (**confirmed**) → **46:30**. **Still pending:** 12 or 13 stations; the same stations in the same order each round; a 0:15 switch before the run? | `FRIDAY_CIRCUIT.stations`, `.rounds` |
+| P7 | Friday Circuit: what runs between rounds; does it end with a plank too? | Run 1:30 · Break **1:30** (Paul: "Go with 1:30") after rounds 1 and 2, no run after the lightning round (**confirmed**) → **53:30** with the stretches. **Still pending:** the run's length (blank; the 4x2's run is 1:00), and a plank at the end (no for now) | `FRIDAY_CIRCUIT.betweenRounds`, `.closingPlank` |
 | P8 | Is the 4x2 example right? (card #01 with the 4x2 blocks, not its printed 2:30) | Card #01 + 4x2 blocks, noted in the draft | `EXAMPLES['4x2']` |
-| P9 | "That's halfway" in block items (cardio, run/carry, plank, stretches)? | Off | `TIMER_DEFAULTS.halfway.inBlocks` |
-| P10 | Countdown default for a new device | 3 s, **Beeps** (three low, one high; Luke, Dec 4 2026) | `TIMER_DEFAULTS.countdownSeconds`, `.countdownStyle` |
-| P11 | "That's halfway" on at all; skip rules | On; skip under 10 s or within 1.5 s of the countdown | `TIMER_DEFAULTS.halfway` |
-| P12 | Default work / rest | 45 s / 15 s | `DEFAULT_WORK_SECONDS`, `DEFAULT_REST_SECONDS` |
-| P13 | Default publish day | Tomorrow, weekends included | `PUBLISH_DEFAULTS.daysAhead` |
+| P9 | "That's halfway" in block items (cardio, run/carry, plank, stretches)? | **Confirmed (Paul):** off, "just during regular exercise" | `TIMER_DEFAULTS.halfway.inBlocks` |
+| P10 | Countdown default for a new device | 3 s (**confirmed**), **Beeps** (Luke, Dec 4 2026). **For Luke and Paul:** Paul's doc said yes to a *spoken* "3, 2, 1", but that row predates the switch to beeps | `TIMER_DEFAULTS.countdownSeconds`, `.countdownStyle` |
+| P10b | Countdown at the end of rests too? | **Confirmed (Paul):** "Only end of exercises". Rests, switches and breaks run out quietly; exercises, cardio, run, plank, stretches and the lead-in keep it | `TIMER_DEFAULTS.countdownInRests` |
+| P11 | "That's halfway" on at all; skip rules | **Confirmed (Paul):** on, at the middle of every exercise. Skip under 10 s or within 1.5 s of the countdown | `TIMER_DEFAULTS.halfway` |
+| P12 | Default work / rest | **Confirmed (Paul):** 45 s / 15 s | `DEFAULT_WORK_SECONDS`, `DEFAULT_REST_SECONDS` |
+| P13 | Default publish day | **Confirmed (Paul):** tomorrow, weekends included | `PUBLISH_DEFAULTS.daysAhead` |
 | P15 | **Lead-in** before the first exercise: on? how long? | On: "Starting in ten seconds.", a 10 s timer ending with the device's countdown (3 low beeps + 1 high by default); not part of workout times | `TIMER_DEFAULTS.leadIn` |
 | P16 | Show the **next move's animation during a rest**? | On | `TIMER_DEFAULTS.artDuringRest` |
 | P14 | Past workouts: the exact dates of card #02 (shown as "mid-October 2026") and Lower Back, Triceps & Glutes ("early November 2026") | Oct 15 and Nov 2, both marked approximate | `server/seed.ts` → `PAST_CARDS` |
@@ -34,7 +35,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | A1 | **Kettlebell High Pull** is on her "Upper Back, Shoulders & Legs" card but not in the spreadsheet. Keep it? Which category? | Kept, tagged "On a card, not in the spreadsheet", category **Back** (a guess) |
 | A2 | 23 coaching cues differ between her cards and the spreadsheet (the importer's report lists them) | The spreadsheet's wording is used; the card wording is gone |
 | A3 | How the voice says names with " / " or a number: "donkey kicks", "toe touches", "incline curl", "diamond push-up", "V-sit biceps hold", "twenty-one curls", "five push-ups to ten mountain climbers", "J M press". "+" is said as "and". | As listed (`SPOKEN_OVERRIDES` in `scripts/import-sheet.ts`); a different wording means re-rendering that clip |
-| A4 | Stretch names (P3) | The 14 stretches open with the recorded "Start." until their names are recorded |
+| A4 | Stretch names (P3) | Named in Paul's doc (Dec 6 2026) and rendered in the same voice ("Start child's pose.", "Start figure four."…): waiting for Luke's or Annie's listen on the Voice check page |
 | A5 | "Start run." was recorded too (the Friday Circuit's Run), beyond the list Luke gave | Used for the Run item between rounds |
 | A6 | **Which exercise pictures do clients see?** Every picture except the ones Annie marked "Needs a change", or **only the ones she approved** ("That's my version")? | **All except "Needs a change"** while we build (Luke, Dec 2026), so new pictures show while Annie reviews them. **At launch it switches to approved-only** (HANDOFF.md → Launch checklist), so no picture reaches clients without Annie's approval: change `ART_CLIENT_VISIBILITY` in `shared/art-review.ts` to `'approved-only'`. Applies to "See the moves" and the timer (phones and the class TV); Studio always shows every picture. |
 | A7 | **Overhead press grip: palms forward or palms in?** | Drawn palms forward (the dumbbells show end-on). Palms in would show the whole dumbbell from the side. |
@@ -44,12 +45,12 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 
 | # | Question | What the sources say | Prototype default | Owner |
 | --- | --- | --- | --- | --- |
-| 1 | What runs between sets? | Every card prints **"2:30 rest between sets."** Paul describes rest 15 · cardio 30 · rest 15 · run/carry 1:30 · recovery 1:45. | **Updated after Luke & Paul's call:** 4x2 and 3x3 use Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:30 · **Break 1:30**, marked **Unconfirmed** (see P1). Cards as printed keep 2:30. | **P (pending)** |
+| 1 | What runs between sets? | Every card prints **"2:30 rest between sets."** Paul describes rest 15 · cardio 30 · rest 15 · run/carry 1:30 · recovery 1:45. | **Confirmed by Paul, Dec 6 2026:** 4x2 and 3x3 use Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:00 · **Break 1:45** (3:45; see P1). Cards as printed keep 2:30. | **P (done)** |
 | 2 | How does the last move lead into cardio (build plan Q1)? Is it the normal 15 s rest, or an extra 15 s? | Not specified | The block starts with its own Rest 0:15, which replaces the move's normal rest (see P1) | **P (pending)** |
 | 3 | What happens right after the core set (build plan Q2)? | "All workouts end with a timed 1 minute plank, then … 14 directed stretches at 30 s each." | **Updated:** straight from the last core move into Plank 1:00, then Stretch 1–14, no rests (see P2). The Friday Circuit ends with stretches only (P7). | **P (pending)** |
-| 4 | The **names and order of the 14 stretches**. Is there any rest between them? | Missing from every source | "Stretch 1…14", no rests, shown as "Name needed" | A |
+| 4 | The **names and order of the 14 stretches**. Is there any rest between them? | Paul's doc, Dec 6 2026 (see P3) | Named; no rests until Paul answers | **P (rests pending)** |
 | 5 | Side switches: a spoken "Switch sides" halfway? (build plan Q7) | The cards say "switch at 22s" and "switch each round". Paul: "She usually calls out switch sides." | On-screen note only, no sound | A |
-| 6 | What do "about 40 / 44 minutes" include? (build plan Q4) | Superseded by the call's templates: 4x2 = 51:00, 3x3 = 54:00, Friday Circuit = 47:30 + 7:00 of stretches. A card as printed = 38:30. | Totals always come from compile() and are pinned in `shared/templates.test.ts` | P |
+| 6 | What do "about 40 / 44 minutes" include? (build plan Q4) | Superseded by the templates (Paul's doc, Dec 6 2026): 4x2 = 50:15, 3x3 = 51:15, Friday Circuit = 46:30 + 7:00 of stretches. A card as printed = 38:30. | Totals always come from compile() and are pinned in `shared/templates.test.ts` | P |
 | 7 | Countdown style | Seconds Pro beeps for the last 3 s. The approved voice counts 10 (or 5). | Each client picks 10 / 5 / 3 s and Count or Beeps, also mid-workout. **Default: 3 s Count** (see P10). "Time." is no longer spoken. | **P (pending)** |
 | 8 | Annie's **logo file** | The newsletter uses a horizontal logo (triangle mark + "Annie · eats and exercises") | Text wordmark | L to supply the file |
 | 9 | Numbering for circuits without a number in their file name | Only #01 and #02 are numbered | Shown by title and date | A |

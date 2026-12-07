@@ -5,9 +5,9 @@ import { signInAs } from './helpers';
 
 test('start each template', async ({ page }) => {
   await signInAs(page, 'annie');
-  await expect(page.getByTestId('template-4x2')).toContainText('51 min');
-  await expect(page.getByTestId('template-3x3')).toContainText('54 min');
-  await expect(page.getByTestId('template-friday')).toContainText('55 min'); // 54:30 with stretches
+  await expect(page.getByTestId('template-4x2')).toContainText('50 min'); // 50:15
+  await expect(page.getByTestId('template-3x3')).toContainText('51 min'); // 51:15
+  await expect(page.getByTestId('template-friday')).toContainText('54 min'); // 53:30 with stretches
   await expect(page.getByTestId('example-friday')).toHaveCount(0); // no invented example
   await expect(page.getByTestId('example-blank')).toHaveCount(0);
 
@@ -22,14 +22,14 @@ test('start each template', async ({ page }) => {
   await expect(page.locator('.sec-card')).toHaveCount(4);
   await expect(page.getByTestId('add-0')).toContainText('0 of 4 moves');
   await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 2× through');
-  await expect(page.getByTestId('between-block').first()).toContainText('Between sets · 4:00');
-  await expect(page.getByTestId('between-block').first()).toContainText('Unconfirmed');
+  await expect(page.getByTestId('between-block').first()).toContainText('Between sets · 3:45');
+  await expect(page.getByTestId('between-block').first()).not.toContainText('Unconfirmed'); // Paul confirmed it
   await expect(page.getByTestId('closing-block')).toContainText('Plank & stretch · 8:00');
 
   await open('start-3x3');
   await expect(page.getByTestId('add-0')).toContainText('0 of 3 moves');
   await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 3× through');
-  await expect(page.getByTestId('add-3')).toContainText('0 of 4 moves');
+  await expect(page.getByTestId('add-3')).toContainText('0 of 3 moves');
   await expect(page.getByTestId('how-label-3')).toHaveText('Circuit · 2× through');
 
   await open('start-friday');
@@ -38,7 +38,7 @@ test('start each template', async ({ page }) => {
   await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 3 rounds');
   await expect(page.getByTestId('add-0')).toContainText('0 of 13 stations');
   await expect(page.getByTestId('timing-0')).toHaveText('1:00/0:15 · 1:00/0:15 · 0:30/0:10 switch');
-  await expect(page.getByTestId('between-rounds-0')).toContainText('Between rounds · 3:30');
+  await expect(page.getByTestId('between-rounds-0')).toContainText('Between rounds · 3:00');
   await expect(page.getByTestId('closing-block')).toContainText('Stretch · 7:00');
   // Per-round timing is visible and editable.
   await page.getByTestId('timing-0').click();
@@ -54,13 +54,13 @@ test('start each template', async ({ page }) => {
   await expect(page.locator('.sec-card')).toHaveCount(1);
   await expect(page.getByTestId('default-timing')).toHaveText('Work 45s · Rest 15s');
 
-  // Examples: the cards in the templates, noted and flagged.
+  // Examples: the cards in the templates, noted.
   await open('example-4x2');
-  await expect(page.getByTestId('total-time')).toHaveText('51:00');
+  await expect(page.getByTestId('total-time')).toHaveText('50:15');
   await expect(page.locator('.origin')).toContainText('2:30 rest between sets');
   await open('example-3x3');
-  await expect(page.getByTestId('total-time')).toHaveText('52:00');
-  await expect(page.getByTestId('section-3')).toContainText('3 or 4 core exercises?');
+  await expect(page.getByTestId('total-time')).toHaveText('51:15');
+  await expect(page.getByTestId('section-3')).not.toContainText('Unconfirmed'); // 3 core moves, like the template
 });
 
 test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview and timer', async ({ page }) => {
@@ -72,7 +72,7 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await page.getByTestId('add-picked').click();
   await expect(page.getByTestId('add-0')).toContainText('13 of 13 stations');
   await expect(page.getByTestId('section-0').getByTestId('move-row').nth(4)).toContainText('Station 5');
-  await expect(page.getByTestId('total-time')).toHaveText('54:30');
+  await expect(page.getByTestId('total-time')).toHaveText('53:30');
 
   await page.getByTestId('preview-publish').click();
   const heads = page.locator('.tl-head');
@@ -80,7 +80,7 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await expect(heads.filter({ hasText: 'Circuit · Round 3 of 3 · Lightning round' })).toHaveCount(1);
   await expect(page.locator('.tl-row.work').nth(4)).toContainText('Station 5 ·');
   await expect(page.locator('.tl-row').filter({ hasText: 'Switch' }).first()).toContainText('0:15');
-  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('54:30');
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:30');
   await page.getByTestId('publish').click();
   await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
   const tv = (await page.getByRole('link', { name: 'Run on TV' }).getAttribute('href'))!;

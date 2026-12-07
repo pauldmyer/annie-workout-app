@@ -26,7 +26,7 @@
 | Drafts saved locally | Server drafts with revision compare-and-set (cross-device sync) |
 | No service worker | **Built (step 5):** installable, with a service worker for the shell and voice; each opened workout kept in IndexedDB with its clips and pictures cached. |
 | Text wordmark | Annie's logo file (Luke to supply) |
-| "Stretch 1–14", class transition order | Confirmed from a real Seconds Pro timer (`docs/open-decisions.md` #1–4) |
+| Class transition order | Confirmed from a real Seconds Pro timer (`docs/open-decisions.md` #1–4). The 14 stretch names came from Paul's doc (Dec 6 2026) |
 | 3 named voice clips | Rendered clips for every name in the same voice (`docs/timing-rules.md` §Voice) |
 
 ## First implementation steps (after approval)

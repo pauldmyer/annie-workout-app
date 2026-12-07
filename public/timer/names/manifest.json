@@ -87,6 +87,47 @@
         "Cardio"
       ]
     },
+    "block-cat-cow": {
+      "file": "block-cat-cow.wav",
+      "phrase": "Start cat cow.",
+      "seed": 52867,
+      "sha256": "a1787fbb81a9400e7e51329b6c0749735f7aec357588ba5ce1ed029fffc6aa65",
+      "durationSec": 0.998,
+      "names": [
+        "Cat Cow"
+      ]
+    },
+    "block-childs-pose": {
+      "file": "block-childs-pose.wav",
+      "phrase": "Start child's pose.",
+      "seed": 25108,
+      "sha256": "184b505a77959aa35e99720cb234db5d1c997f9dc509e0768bc557e564863d7b",
+      "durationSec": 1.123,
+      "names": [
+        "Child\u2019s Pose",
+        "Child's Pose"
+      ]
+    },
+    "block-figure-4": {
+      "file": "block-figure-4.wav",
+      "phrase": "Start figure four.",
+      "seed": 37377,
+      "sha256": "21d889e56ca0e0af466eb74d5d3b2cf7390d72e2649f5757822b3ef3ba0074e8",
+      "durationSec": 1.072,
+      "names": [
+        "Figure 4"
+      ]
+    },
+    "block-leg-crossover": {
+      "file": "block-leg-crossover.wav",
+      "phrase": "Start leg crossover.",
+      "seed": 82069,
+      "sha256": "445a3ead3a3df91e7845358041f9983e953c3732c276ea1a04bdfa5f21d1cf62",
+      "durationSec": 1.06,
+      "names": [
+        "Leg Crossover"
+      ]
+    },
     "block-plank": {
       "file": "block-plank.wav",
       "phrase": "Start plank.",
@@ -95,6 +136,16 @@
       "durationSec": 0.886,
       "names": [
         "Plank"
+      ]
+    },
+    "block-pull-back": {
+      "file": "block-pull-back.wav",
+      "phrase": "Start pull back.",
+      "seed": 70618,
+      "sha256": "bf3773a8ad446116ef23aca75c6b06a7c14453c07b5d102dc520802477c559fa",
+      "durationSec": 0.876,
+      "names": [
+        "Pull Back"
       ]
     },
     "block-run": {
@@ -115,6 +166,36 @@
       "durationSec": 1.259,
       "names": [
         "Run or Farmer Carry"
+      ]
+    },
+    "block-runner-lunge": {
+      "file": "block-runner-lunge.wav",
+      "phrase": "Start runner lunge.",
+      "seed": 23389,
+      "sha256": "5fc171c0cdfc4f66d1d7cf3cc49fd715ca7326719e4fba3a26fa03f9f95bdac6",
+      "durationSec": 0.978,
+      "names": [
+        "Runner Lunge"
+      ]
+    },
+    "block-standing-quad-stretch": {
+      "file": "block-standing-quad-stretch.wav",
+      "phrase": "Start standing quad stretch.",
+      "seed": 72539,
+      "sha256": "649d829b4520c0649f72c14490586fa8b1bea50a33ae3367b10c1c6c978e73fa",
+      "durationSec": 1.432,
+      "names": [
+        "Standing Quad Stretch"
+      ]
+    },
+    "block-straight-leg-up": {
+      "file": "block-straight-leg-up.wav",
+      "phrase": "Start straight leg up.",
+      "seed": 69754,
+      "sha256": "a23cfce0149b5d8b82001443d9ff837e5ba6a0606a45f7f4a9da623d038ae8f9",
+      "durationSec": 1.107,
+      "names": [
+        "Straight Leg Up"
       ]
     },
     "boat-pose-hold": {

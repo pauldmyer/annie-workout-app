@@ -99,8 +99,8 @@ describe('compile', () => {
       const steps = compile(w, byId);
       const names = steps.map((s) => s.name);
       expect(names.filter((n) => n === 'Cardio')).toHaveLength(3);
-      expect(names.filter((n) => n.startsWith('Stretch'))).toHaveLength(14);
-      expect(steps.at(-1)!.name).toBe('Stretch 14');
+      expect(steps.filter((s) => s.block === 'Plank & stretch' && s.name !== 'Plank')).toHaveLength(14);
+      expect(steps.at(-1)!.name).toBe('Standing Quad Stretch');
     }
   });
   test('empty sections are skipped', () => {

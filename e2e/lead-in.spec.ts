@@ -100,10 +100,10 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
   await page.getByTestId('preview-publish').click();
   await expect(page.getByTestId('tl-lead')).toContainText('Get ready');
   await expect(page.getByTestId('tl-lead')).toContainText('“Starting in 10 seconds” (not counted)');
-  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('51:00');
-  // 16 exercises + Cardio, Run or Farmer Carry and Plank say their names; the 14 stretches wait for theirs.
-  await expect(page.getByTestId('voice-summary')).toContainText('19 of 33 moves say their own name');
-  await expect(page.getByTestId('voice-summary')).toContainText('Stretch 1, Stretch 2');
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('50:15');
+  // 16 exercises, Cardio, Run or Farmer Carry, Plank and the 8 different stretches (14, with sides) all say their names.
+  await expect(page.getByTestId('voice-summary')).toContainText('27 of 27 moves say their own name');
+  await expect(page.getByTestId('voice-summary')).not.toContainText('open with the recorded');
   await expect(page.getByTestId('voice-summary')).not.toContainText('Cardio');
   await expect(page.getByTestId('lead-in-missing')).toHaveCount(0);
 });
@@ -111,7 +111,7 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
 test('dev voice check lists every clip, and no exercise is missing one', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.goto('/#/studio/voice-check');
-  await expect(page.getByTestId('voice-clips').locator('li')).toHaveCount(127); // 124 rendered + the 3 original recordings
+  await expect(page.getByTestId('voice-clips').locator('li')).toHaveCount(135); // 132 rendered + the 3 original recordings
   await expect(page.getByText('Every exercise in the bank says its name.')).toBeVisible();
   await page.getByTestId('voice-clips').locator('li').filter({ hasText: 'Start goblet squat.' }).getByRole('button', { name: 'Re-render' }).click();
   await expect(page.getByTestId('redo-command')).toContainText('render-names.py --only goblet-squat');

@@ -1,8 +1,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // EVERY template and timer default lives in this one file.
 //
-// Values marked "pending Paul" come from Luke and Paul's call (Dec 2026) and wait on
-// Paul's Google Doc "Annie's Workout App: Workout Templates to Confirm".
+// Values marked "pending Paul" come from Luke and Paul's call (Dec 2026) and still wait on
+// Paul's Google Doc "Annie's Workout App: Workout Templates to Confirm". Values marked
+// "Paul, Dec 6 2026" are his answers in that doc.
 // docs/open-decisions.md lists each one. When Paul answers, change the values HERE ONLY,
 // then run `npm test` (the template totals are pinned in shared/templates.test.ts) and
 // update those expected totals if the change is intended.
@@ -11,14 +12,24 @@
 // ── Timer ────────────────────────────────────────────────────────────────────
 
 export const TIMER_DEFAULTS = {
-  /** Countdown length for a device that hasn't chosen one. Options are 10, 5 and 3. (pending Paul) */
+  /** Countdown length for a device that hasn't chosen one. Options are 10, 5 and 3. (Paul, Dec 6 2026: 3) */
   countdownSeconds: 3 as 10 | 5 | 3,
-  /** "beeps" = tones (default since Dec 4 2026, Luke); "voice" = the approved spoken count. (pending Paul) */
+  /**
+   * "beeps" = tones (default since Dec 4 2026, Luke); "voice" = the approved spoken count.
+   * Paul's doc (Dec 6 2026) said yes to a spoken "3, 2, 1", but that row was written before Luke
+   * switched to beeps. Beeps stay until Luke and Paul pick one.
+   */
   countdownStyle: 'beeps' as 'voice' | 'beeps',
+  /**
+   * Play the countdown at the end of rests (Rest, Switch, Break) too? Paul, Dec 6 2026: "Only end
+   * of exercises", so a rest runs out quietly and the next "Start …" marks the change. Exercises
+   * and block items (cardio, run, plank, stretches) and the "Get ready" lead-in keep it.
+   */
+  countdownInRests: false,
   halfway: {
-    /** Play "That's halfway" in work intervals. (pending Paul) */
+    /** Play "That's halfway" in work intervals. (Paul, Dec 6 2026: yes) */
     enabled: true,
-    /** Also in block items: cardio, run/carry, plank, stretches. Open question in Paul's doc. (pending Paul) */
+    /** Also in block items: cardio, run/carry, plank, stretches. (Paul, Dec 6 2026: "just during regular exercise") */
     inBlocks: false,
     /** No halfway cue in intervals shorter than this, in seconds. (pending Paul) */
     minIntervalSeconds: 10,
@@ -47,39 +58,47 @@ export const TIMER_DEFAULTS = {
 
 export type TemplateId = '4x2' | '3x3' | 'friday' | 'blank';
 
-/** Work and rest for every move unless a workout, set, round or move says otherwise. */
+/** Work and rest for every move unless a workout, set, round or move says otherwise. (Paul, Dec 6 2026: yes) */
 export const DEFAULT_WORK_SECONDS = 45;
 export const DEFAULT_REST_SECONDS = 15;
 
 export interface ItemDefault { name: string; kind: 'work' | 'rest'; seconds: number; cue?: string }
 
-/** Runs after each of sets 1–3 in the 4x2 and 3x3, replacing the set's last rest. (pending Paul) */
+/** Runs after each of sets 1–3 in the 4x2 and 3x3, replacing the set's last rest. (Paul, Dec 6 2026: 3:45) */
 export const BETWEEN_SETS = {
   name: 'Between sets',
-  unconfirmed: 'From Luke and Paul’s call, pending Paul’s template doc: order and times of the between-set block.',
   items: [
     { name: 'Rest', kind: 'rest', seconds: 15 },
     { name: 'Cardio', kind: 'work', seconds: 30, cue: 'Annie calls the cardio move.' },
     { name: 'Rest', kind: 'rest', seconds: 15 },
-    { name: 'Run or Farmer Carry', kind: 'work', seconds: 90, cue: 'Run, or carry heavy dumbbells at your sides.' },
-    { name: 'Break', kind: 'rest', seconds: 90 },
+    { name: 'Run or Farmer Carry', kind: 'work', seconds: 60, cue: 'Run, or carry heavy dumbbells at your sides.' },
+    { name: 'Break', kind: 'rest', seconds: 105 },
   ] as ItemDefault[],
 };
 
-/** The stretches that end a workout. Names are still needed from Annie. (pending Paul) */
+/**
+ * The 14 stretches that end a workout, in order (Paul's doc, Dec 6 2026). The repeated names are
+ * the second side. Each one says its own name ("Start child's pose."): tools/render-names.py →
+ * BLOCK_ITEMS. If a name changes here, render its clip again.
+ */
 export const STRETCHES = {
-  count: 14,
+  names: [
+    'Child’s Pose', 'Cat Cow',
+    'Straight Leg Up', 'Leg Crossover', 'Figure 4',
+    'Straight Leg Up', 'Leg Crossover', 'Figure 4',
+    'Runner Lunge', 'Pull Back', 'Runner Lunge', 'Pull Back',
+    'Standing Quad Stretch', 'Standing Quad Stretch',
+  ],
+  /** 0:30 each. (pending Paul: the time column is blank in his doc) */
   seconds: 30,
   /** Rest between stretches, in seconds. 0 = straight from one to the next. (pending Paul) */
   restBetween: 0,
-  nameFor: (n: number) => `Stretch ${n}`,
-  cue: 'Name needed from Annie.',
 };
 
-/** The 4x2 and 3x3 closing: plank, then the stretches, no rests. (pending Paul) */
+/** The 4x2 and 3x3 closing: straight from the last core move into the plank (Paul, Dec 6 2026), then the stretches. */
 export const CLOSING_PLANK_AND_STRETCH = {
   name: 'Plank & stretch',
-  unconfirmed: 'Pending Paul’s template doc: plank length, and the names and order of the 14 stretches.',
+  unconfirmed: 'Pending Paul: the plank’s length, and any rest between the stretches.',
   plank: { name: 'Plank', kind: 'work', seconds: 60, cue: 'Elbows under the shoulders, squeeze, hips level.' } as ItemDefault,
 };
 
@@ -92,19 +111,19 @@ export const FRIDAY_CIRCUIT = {
     { work: 60, rest: 15 },
     { work: 30, rest: 10, label: 'Lightning round' },
   ],
-  /** After every round except the last, replacing the last station's switch. (pending Paul) */
+  /** After every round except the last, replacing the last station's switch. Break 1:30 (Paul, Dec 6 2026). */
   betweenRounds: {
     name: 'Between rounds',
-    unconfirmed: 'Pending Paul’s template doc: run and break lengths between rounds.',
+    unconfirmed: 'Pending Paul: the run’s length (1:30 here; the 4x2’s run is 1:00).',
     items: [
       { name: 'Run', kind: 'work', seconds: 90 },
-      { name: 'Break', kind: 'rest', seconds: 120 },
+      { name: 'Break', kind: 'rest', seconds: 90 },
     ] as ItemDefault[],
   },
   /** Closing: stretches. A plank too? Open question in Paul's doc. (pending Paul) */
   closingPlank: false,
   closingName: 'Stretch',
-  closingUnconfirmed: 'Pending Paul’s template doc: does the Friday Circuit end with a plank too? Stretch names needed.',
+  closingUnconfirmed: 'Pending Paul: does the Friday Circuit end with a plank too?',
 };
 
 /** Set layout per template. `moves` is how many exercises a set is built for (a hint; any number works). */
@@ -124,8 +143,9 @@ export const TEMPLATES: Record<TemplateId, {
   },
   '3x3': {
     title: '3x3',
-    summary: '3 sets of 3 moves, 3× through · core set of 4, 2× · plank & 14 stretches',
-    sets: [{ moves: 3, rounds: 3 }, { moves: 3, rounds: 3 }, { moves: 3, rounds: 3 }, { moves: 4, rounds: 2, label: 'Core finisher · on the floor' }],
+    summary: '3 sets of 3 moves, 3× through · core set of 3, 2× · plank & 14 stretches',
+    // Core: 3 moves, 2× (Paul, Dec 6 2026: "I think it is only three exercises two times through").
+    sets: [{ moves: 3, rounds: 3 }, { moves: 3, rounds: 3 }, { moves: 3, rounds: 3 }, { moves: 3, rounds: 2, label: 'Core finisher · on the floor' }],
     betweenSets: true,
     closing: 'plank-and-stretch',
   },
@@ -146,7 +166,7 @@ export const TEMPLATES: Record<TemplateId, {
 };
 
 /** Filled examples from Annie's cards. The Friday Circuit and Blank have none. (pending Paul) */
-export const EXAMPLES: Partial<Record<TemplateId, { card: string; note: string; coreFlag?: string }>> = {
+export const EXAMPLES: Partial<Record<TemplateId, { card: string; note: string }>> = {
   '4x2': {
     card: 'c01',
     note: 'Example: card #01 Back, Biceps & Legs. The card says 2:30 rest between sets; this example uses the 4x2 between-set block instead.',
@@ -154,13 +174,12 @@ export const EXAMPLES: Partial<Record<TemplateId, { card: string; note: string; 
   '3x3': {
     card: 'ubbq',
     note: 'Example: card “Upper Back, Biceps & Quads 3×3”, as printed.',
-    coreFlag: '3 or 4 core exercises? The card prints 3; the 3x3 template has 4.',
   },
 };
 
 // ── Publishing ───────────────────────────────────────────────────────────────
 
 export const PUBLISH_DEFAULTS = {
-  /** The day Preview & publish starts on: 1 = tomorrow (weekends included). (pending Paul) */
+  /** The day Preview & publish starts on: 1 = tomorrow (weekends included). (Paul, Dec 6 2026: yes) */
   daysAhead: 1,
 };

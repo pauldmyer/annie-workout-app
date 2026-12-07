@@ -33,3 +33,11 @@ export function workoutOffsets(steps: readonly RunStep[]): number[] {
   let at = 0;
   return steps.map((s) => { const o = at; if (!s.lead) at += s.seconds; return o; });
 }
+
+/**
+ * Does this step end with the countdown (beeps or "three, two, one")? Exercises, block items and
+ * the lead-in do. Rests, switches and breaks don't, unless TIMER_DEFAULTS.countdownInRests is on
+ * (Paul, Dec 6 2026: "Only end of exercises"). On screen the clock looks the same either way.
+ */
+export const countsDown = (step: RunStep | null | undefined): boolean =>
+  !!step && (step.kind !== 'rest' || TIMER_DEFAULTS.countdownInRests);

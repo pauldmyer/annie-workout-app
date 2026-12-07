@@ -48,6 +48,15 @@ BLOCK_ITEMS = [
     ("block-run-or-farmer-carry", "run or farmer carry", ["Run or Farmer Carry"]),
     ("block-plank", "plank", ["Plank"]),
     ("block-run", "run", ["Run"]),
+    # The 14 closing stretches (shared/template-defaults.ts → STRETCHES; Paul's doc, Dec 6 2026).
+    ("block-childs-pose", "child's pose", ["Child’s Pose", "Child's Pose"]),
+    ("block-cat-cow", "cat cow", ["Cat Cow"]),
+    ("block-straight-leg-up", "straight leg up", ["Straight Leg Up"]),
+    ("block-leg-crossover", "leg crossover", ["Leg Crossover"]),
+    ("block-figure-4", "figure four", ["Figure 4"]),
+    ("block-runner-lunge", "runner lunge", ["Runner Lunge"]),
+    ("block-pull-back", "pull back", ["Pull Back"]),
+    ("block-standing-quad-stretch", "standing quad stretch", ["Standing Quad Stretch"]),
 ]
 LEAD_IN = ("lead-starting-in", "Starting in ten seconds.")  # keep in step with TIMER_DEFAULTS.leadIn.countSeconds
 

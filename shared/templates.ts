@@ -11,14 +11,14 @@ export const uid = (p = 'id') => `${p}_${Date.now().toString(36)}${(n++).toStrin
 // ── Named, editable blocks (values from ./template-defaults.ts) ─────────────
 
 const items = (list: ItemDefault[]) => list.map((it) => ({ id: uid('it'), ...it }));
-const stretches = () => Array.from({ length: STRETCHES.count }, (_, i) => [
+const stretches = () => STRETCHES.names.map((name, i) => [
   ...(i > 0 && STRETCHES.restBetween > 0 ? [{ id: uid('it'), name: 'Rest', kind: 'rest' as const, seconds: STRETCHES.restBetween }] : []),
-  { id: uid('it'), name: STRETCHES.nameFor(i + 1), kind: 'work' as const, seconds: STRETCHES.seconds, cue: STRETCHES.cue },
+  { id: uid('it'), name, kind: 'work' as const, seconds: STRETCHES.seconds },
 ]).flat();
 
-/** The between-set block of the 4x2 and 3x3 (Luke and Paul's call; pending Paul). */
+/** The between-set block of the 4x2 and 3x3 (confirmed in Paul's doc, Dec 6 2026). */
 export function classTransition(): Block {
-  return { id: uid('blk'), name: BETWEEN_SETS.name, preset: 'class-transition', unconfirmed: BETWEEN_SETS.unconfirmed, items: items(BETWEEN_SETS.items) };
+  return { id: uid('blk'), name: BETWEEN_SETS.name, preset: 'class-transition', items: items(BETWEEN_SETS.items) };
 }
 
 /** What every card says: "2:30 rest between sets". */
@@ -176,8 +176,6 @@ export function exampleFrom(id: TemplateId): Workout | null {
     s.slots = shape.sections[i]?.slots;
     s.after = i < w.sections.length - 1 && TEMPLATES[id].betweenSets ? classTransition() : null;
   });
-  const core = w.sections.at(-1);
-  if (ex.coreFlag && core) core.unconfirmed = ex.coreFlag;
   w.closing = shape.closing;
   return w;
 }

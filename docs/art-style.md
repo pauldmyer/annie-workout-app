@@ -137,7 +137,7 @@ Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in ever
 
 - A picture can belong to a timer **block item** (between sets, closing) rather than an exercise. Its file is `shared/art/block-<name>.json` (`exerciseId: "block-run"`) and it lists the items it shows for: `"blockItems": ["Run"]`. The timer matches the item's name, case-insensitively.
 - An exercise picture can serve a block item too. Forearm Plank Hold has `"blockItems": ["Plank"]`, so the closing Plank shows it.
-- No picture for the generic **Cardio** item (the move changes each time), and none for the **stretches** until Annie names them. "Run or Farmer Carry" (a choice) has none; rename the item to "Run" or "Farmer Carry" in the builder to show one.
+- No picture for the generic **Cardio** item (the move changes each time), and none yet for the **stretches**: they have names (Dec 2026) but no cues, so ask Annie how she teaches each one first. "Run or Farmer Carry" (a choice) has none; rename the item to "Run" or "Farmer Carry" in the builder to show one.
 - Annie reviews block-item pictures on the same Pictures page ("Timer items"). Those reviews are stored on their own (`/api/art-reviews`) and included in the backup.
 
 ## 8. Contacts

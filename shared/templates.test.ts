@@ -2,12 +2,14 @@ import { describe, expect, test } from 'vitest';
 import { BANK } from './bank';
 import { compile, fmt, total } from './compile';
 import * as S from './schema';
-import { FRIDAY_CIRCUIT } from './template-defaults';
+import { BETWEEN_SETS, FRIDAY_CIRCUIT, STRETCHES } from './template-defaults';
 import { blankFrom, CIRCUITS, exampleFrom, TEMPLATE_IDS } from './templates';
 import type { Workout } from './types';
 
 // The template totals, pinned. If a value in template-defaults.ts changes on purpose
 // (Paul's answers), update the expected totals here in the same change.
+// Dec 6 2026, Paul's doc: between sets 3:45 (run 1:00, break 1:45), 3x3 core 3 moves,
+// Friday break 1:30.
 
 const byId = new Map(BANK.map((e) => [e.id, e]));
 /** Fill every set with as many bank moves as the template builds it for. */
@@ -19,17 +21,22 @@ function filled(w: Workout): Workout {
 const secs = (w: Workout) => total(compile(w, byId));
 
 describe('template totals', () => {
-  test('4x2 = 3060 s (51:00)', () => {
-    expect(secs(filled(blankFrom('4x2')))).toBe(3060);
-    expect(fmt(3060)).toBe('51:00');
+  test('between sets = 225 s (3:45): Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:00 · Break 1:45', () => {
+    expect(BETWEEN_SETS.items.map((i) => `${i.name} ${i.seconds}`)).toEqual(['Rest 15', 'Cardio 30', 'Rest 15', 'Run or Farmer Carry 60', 'Break 105']);
+    expect(BETWEEN_SETS.items.reduce((t, i) => t + i.seconds, 0)).toBe(225);
   });
-  test('3x3 = 3240 s (54:00)', () => {
-    expect(secs(filled(blankFrom('3x3')))).toBe(3240);
+  test('4x2 = 3015 s (50:15)', () => {
+    expect(secs(filled(blankFrom('4x2')))).toBe(3015);
+    expect(fmt(3015)).toBe('50:15');
   });
-  test('Friday Circuit = 2850 s before the closing, 3270 s with it', () => {
+  test('3x3 = 3075 s (51:15)', () => {
+    expect(secs(filled(blankFrom('3x3')))).toBe(3075);
+    expect(fmt(3075)).toBe('51:15');
+  });
+  test('Friday Circuit = 2790 s (46:30) before the closing, 3210 s (53:30) with it', () => {
     const w = filled(blankFrom('friday'));
-    expect(secs(w)).toBe(3270);
-    expect(secs({ ...w, closing: null })).toBe(2850);
+    expect(secs(w)).toBe(3210);
+    expect(secs({ ...w, closing: null })).toBe(2790);
   });
   test('Blank starts empty with one set at 45/15', () => {
     const w = blankFrom('blank');
@@ -48,7 +55,13 @@ describe('template shapes', () => {
       expect(names.filter((n) => n === 'Break')).toHaveLength(3);
       const plank = names.indexOf('Plank');
       expect(steps[plank - 1]!.kind).toBe('work'); // the last core move, no rest before the plank
-      expect(names.slice(plank + 1)).toEqual(Array.from({ length: 14 }, (_, i) => `Stretch ${i + 1}`));
+      expect(names.slice(plank + 1)).toEqual([
+        'Child’s Pose', 'Cat Cow', 'Straight Leg Up', 'Leg Crossover', 'Figure 4', 'Straight Leg Up', 'Leg Crossover', 'Figure 4',
+        'Runner Lunge', 'Pull Back', 'Runner Lunge', 'Pull Back', 'Standing Quad Stretch', 'Standing Quad Stretch',
+      ]);
+      expect(steps.slice(plank + 1).every((s) => s.seconds === 30 && s.kind === 'work')).toBe(true);
+      // Confirmed by Paul: the between-set block carries no "Unconfirmed" label.
+      expect(blankFrom(id).sections[0]!.after?.unconfirmed).toBeUndefined();
       // A between-set block replaces the set's last rest: Rest 0:15 opens it.
       const cardio = names.indexOf('Cardio');
       expect(steps[cardio - 2]!.kind).toBe('work');
@@ -69,11 +82,11 @@ describe('template shapes', () => {
     expect(steps.filter((s) => s.name === 'Switch' && s.round === 1).map((s) => s.seconds)).toEqual(Array(12).fill(15));
     expect(steps.filter((s) => s.name === 'Switch' && s.round === 3).map((s) => s.seconds)).toEqual(Array(12).fill(10));
     expect(steps.filter((s) => s.block === 'Between rounds').map((s) => `${s.name} ${s.seconds} r${s.round}`))
-      .toEqual(['Run 90 r1', 'Break 120 r1', 'Run 90 r2', 'Break 120 r2']);
+      .toEqual(['Run 90 r1', 'Break 90 r1', 'Run 90 r2', 'Break 90 r2']);
     // Labels: "Round 2 of 3 · Station 5 of 13".
     expect(work[13 + 4]).toMatchObject({ round: 2, rounds: 3, station: 5, stations: 13 });
     // The lightning round runs straight into the stretches (no run, no rest).
-    const firstStretch = steps.findIndex((s) => s.name === 'Stretch 1');
+    const firstStretch = steps.findIndex((s) => s.name === STRETCHES.names[0]);
     expect(steps[firstStretch - 1]).toMatchObject({ round: 3, station: 13 });
     expect(steps.some((s) => s.name === 'Plank')).toBe(FRIDAY_CIRCUIT.closingPlank);
   });
@@ -103,13 +116,14 @@ describe('examples from Annie’s cards', () => {
     const w = exampleFrom('4x2')!;
     expect(w.title).toBe('Back, Biceps & Legs');
     expect(w.origin).toMatch(/2:30 rest between sets/);
-    expect(secs(w)).toBe(3060);
+    expect(secs(w)).toBe(3015);
   });
-  test('3x3 example: card as printed (3 core moves), flagged', () => {
+  test('3x3 example: card as printed, 3 core moves like the template', () => {
     const w = exampleFrom('3x3')!;
     expect(w.sections.at(-1)!.moves).toHaveLength(3);
-    expect(w.sections.at(-1)!.unconfirmed).toMatch(/3 or 4 core exercises/);
-    expect(secs(w)).toBe(3240 - 120); // one core move short of the template: 2 × 45 + 2 × 15
+    expect(w.sections.at(-1)!.slots).toBe(3);
+    expect(w.sections.at(-1)!.unconfirmed).toBeUndefined();
+    expect(secs(w)).toBe(3075);
   });
   test('no invented examples for the Friday Circuit or Blank', () => {
     expect(exampleFrom('friday')).toBeNull();

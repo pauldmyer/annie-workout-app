@@ -88,4 +88,12 @@ test('default beeps: three low, then one high, scheduled ahead of the count', as
   await expect(page.getByTestId('clock')).toHaveText('0:04');
   await expect.poll(lows).toBe(before.lows + 3);
   expect(await highs()).toBe(before.highs + 1);
+  // The rest after it runs out quietly (Paul, Dec 6 2026: "Only end of exercises").
+  await page.clock.runFor(4_000);
+  await expect(page.getByTestId('phase')).toHaveText('Rest');
+  await page.clock.runFor(15_000);
+  await expect(page.getByTestId('phase')).toHaveText('Work');
+  await expect(page.getByTestId('clock')).toHaveText('0:45');
+  expect(await lows()).toBe(before.lows + 3);
+  expect(await highs()).toBe(before.highs + 1);
 });
