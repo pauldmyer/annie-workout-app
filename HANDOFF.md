@@ -9,7 +9,7 @@
   - **Vercel** (Paul's Hobby account, team "Annie Exercises"): project `annie-workout-app`, production branch `main`. Production is https://annie-workout-app.vercel.app and answers "Not configured: No email" until Resend is set up (expected). Each branch gets a test version at `https://annie-workout-app-git-<branch>-annie-exercises.vercel.app`.
   - **Upstash:** one free database, `annie-production`, Production only. The free plan allows one database, so test versions use the memory store (it resets, and each running copy of the function has its own: `docs/ACCOUNTS.md` → Trial-version data).
   - **Settings:** Production has `AUTH_SECRET`, `TRAINER_EMAILS` (Annie and Paul) and `APP_URL`. Preview has `AUTH_SECRET` and `DEMO_MODE=1`. No Resend, domain or Blob yet.
-  - **Domain:** Annie's `annieeatsandexercises.com` (Squarespace). Planned: `app.annieeatsandexercises.com` for the app, `send.annieeatsandexercises.com` for Resend. Paul's own Claude does the Resend, Vercel and DNS clicks (`docs/ACCOUNTS.md` → Next: Resend, domain, Blob).
+  - **Domain:** Annie's `annieeatsandexercises.com` (Squarespace). Planned: `app.annieeatsandexercises.com` for the app, `mail.annieeatsandexercises.com` for Resend. Paul's own Claude does the Resend, Vercel and DNS clicks (`docs/ACCOUNTS.md` → Next: Resend, domain, Blob).
 - **iPhone check (O7), Dec 7:** passed on Luke's iPhone (`docs/qa-log.md`). Still open: the update banner after a finished workout.
 - **Branch `first-preview`** (pull request into `main`): "Run on TV" fits a phone, a bigger picture on a phone on its side, picture notes centred above the figure; plus the smallest-iPhone-SE fix, no notes in small thumbnails, test versions showing the sign-in code on screen, the dark status bar, one code per iPhone client (add to the Home Screen first, join inside the app), and these docs. Luke merges on GitHub.
 - **Tests:** `npm run check` and `npx playwright test` (iPhone WebKit and desktop, plus the installed/offline app) pass on this Mac. CI runs both jobs on every pull request and on `main`.
@@ -83,7 +83,7 @@
    - [x] the Upstash driver behind `RedisLike` and the Vercel function entry for `/api`
    - [x] a **new** Vercel project (Hobby, public repository) and a **new** Upstash database (Vercel Marketplace), both under Paul
    - [x] production-only environment variables (and `AUTH_SECRET` + `DEMO_MODE=1` for Preview)
-   - [ ] a Resend domain (`send.annieeatsandexercises.com`), `RESEND_API_KEY` and `EMAIL_FROM` (Paul's Claude: `docs/ACCOUNTS.md` → Next)
+   - [ ] a Resend domain (`mail.annieeatsandexercises.com`), `RESEND_API_KEY` and `EMAIL_FROM` (Paul's Claude: `docs/ACCOUNTS.md` → Next)
    - [ ] the app's address `app.annieeatsandexercises.com`, then `APP_URL` moves to it
    - [ ] Vercel Blob for Annie's videos, connected to Production
    - [ ] optional while the repository is public: GitHub branch protection on `main` requiring the `check` and `e2e` CI jobs (free for public repositories; GitHub Free drops it for private ones)

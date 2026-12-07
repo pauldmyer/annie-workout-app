@@ -16,7 +16,7 @@
 | **Vercel Blob** | Created **inside Paul's Vercel project** | Included with Hobby: **1 GB stored, 10 GB transferred a month** | Annie's own form videos | Automatic when connected: `BLOB_READ_WRITE_TOKEN` |
 | **Resend** | Paul's account | **Free** | Sends sign-in codes and invite emails | `RESEND_API_KEY` (Paul pastes it into Vercel) |
 | **Claude** (claude.ai) | Paul's account | A plan that includes Claude Code on the web | How Paul asks for changes after launch (see `MAINTAINING.md`) | None |
-| **Domain** | Annie's `annieeatsandexercises.com`, registered on Squarespace | Her existing plan | `app.annieeatsandexercises.com` for the app, `send.annieeatsandexercises.com` for Resend's emails | None: DNS records only (below) |
+| **Domain** | Annie's `annieeatsandexercises.com`, registered on Squarespace | Her existing plan | `app.annieeatsandexercises.com` for the app, `mail.annieeatsandexercises.com` for Resend's emails | None: DNS records only (below) |
 
 Settings Paul types in himself (Vercel → Project → Settings → Environment Variables, **Production only**):
 
@@ -26,7 +26,7 @@ Settings Paul types in himself (Vercel → Project → Settings → Environment 
 | `APP_URL` | The app's address. Now `https://annie-workout-app.vercel.app`; **moves to `https://app.annieeatsandexercises.com`** once Vercel says that domain is valid (N1 below) | The Vercel domain, then Annie's |
 | `TRAINER_EMAILS` | Annie's address and Paul's (set Dec 7 2026, so Paul can download backups and report problems) | Annie |
 | `RESEND_API_KEY` | The key from Resend | Resend → API Keys |
-| `EMAIL_FROM` | `Annie <workouts@send.annieeatsandexercises.com>` (the part before @ is up to Annie), **once Resend says the domain is Verified** (N2 below) | A verified domain in Resend |
+| `EMAIL_FROM` | `Annie <workouts@mail.annieeatsandexercises.com>` (the part before @ is up to Annie), **once Resend says the domain is Verified** (N2 below) | A verified domain in Resend |
 
 Settings for **Preview** only (trial versions):
 
@@ -161,7 +161,7 @@ Pick **one** option for the build month (rule 2 above). Both cost nothing for th
 
 Paul does the clicks; his Claude reads the screens with him and checks each step. Nobody pastes a key into a chat: keys go straight from Resend into Vercel. No email goes to Annie or a client until Luke says the app is ready. Until `RESEND_API_KEY` and `EMAIL_FROM` exist, Production answers "Not configured: No email" (`/api/health`), as now.
 
-**Adding a DNS record on Squarespace** (used in N1 and N2): Squarespace → **Domains** → `annieeatsandexercises.com` → **DNS** → **DNS Settings** → **Custom records** → **Add record**. Copy Type, Priority (MX only) and Data/Value exactly as Vercel or Resend shows them. In **Host**, type **only the part before `.annieeatsandexercises.com`**: Squarespace adds the rest. So `app.annieeatsandexercises.com` is Host `app`, and a Resend name like `resend._domainkey.send.annieeatsandexercises.com` is Host `resend._domainkey.send`. Leave the existing records (Annie's website) alone.
+**Adding a DNS record on Squarespace** (used in N1 and N2): Squarespace → **Domains** → `annieeatsandexercises.com` → **DNS** → **DNS Settings** → **Custom records** → **Add record**. Copy Type, Priority (MX only) and Data/Value exactly as Vercel or Resend shows them. In **Host**, type **only the part before `.annieeatsandexercises.com`**: Squarespace adds the rest. So `app.annieeatsandexercises.com` is Host `app`, a Resend name like `resend._domainkey.mail.annieeatsandexercises.com` is Host `resend._domainkey.mail`, and `send.mail.annieeatsandexercises.com` (Resend's MX and SPF) is Host `send.mail`. (The sending domain is `mail.…`, not `send.…`: Resend already puts its MX and SPF on a `send` name, so `send.…` would give confusing `send.send` hosts.) Leave the existing records (Annie's website) alone.
 
 ### N1. The app's address: `app.annieeatsandexercises.com`
 1. Vercel → project `annie-workout-app` → **Settings → Domains** → **Add** → `app.annieeatsandexercises.com`, for **Production**.
@@ -170,13 +170,13 @@ Paul does the clicks; his Claude reads the screens with him and checks each step
 4. Vercel → **Settings → Environment Variables** → `APP_URL` (Production) → **Edit** → `https://app.annieeatsandexercises.com`. It takes effect at the next production deployment (the next merge to `main`). Invite emails then link to the new address.
 5. The old `annie-workout-app.vercel.app` keeps working. A Home Screen app keeps the address it was added from, so anyone testing adds it again from the new address (and signs in again).
 
-### N2. Resend: `send.annieeatsandexercises.com`
+### N2. Resend: `mail.annieeatsandexercises.com`
 1. Sign up at resend.com with Paul's email (free plan).
-2. **Domains → Add domain** → `send.annieeatsandexercises.com`, region **North Virginia (us-east-1)**, closest to the app (Vercel `iad1`).
+2. **Domains → Add domain** → `mail.annieeatsandexercises.com`, region **North Virginia (us-east-1)**, closest to the app (Vercel `iad1`).
 3. Resend lists DNS records: **DKIM** (TXT), and **MX** and **SPF** (TXT) for its sending subdomain. Add each on Squarespace as above (Host = Resend's name without `.annieeatsandexercises.com`; MX with Resend's priority). DMARC is optional: skip it for now.
 4. Press **Verify** in Resend and wait for **Verified** (minutes to a few hours).
-5. **API Keys → Create API key**: name `annie-workout-app`, permission **Sending access**, domain `send.annieeatsandexercises.com`. Copy it once, straight into Vercel → **Settings → Environment Variables** → `RESEND_API_KEY`, **Production** only, marked Sensitive.
-6. Same screen: `EMAIL_FROM` (Production) = `Annie <workouts@send.annieeatsandexercises.com>`.
+5. **API Keys → Create API key**: name `annie-workout-app`, permission **Sending access**, domain `mail.annieeatsandexercises.com`. Copy it once, straight into Vercel → **Settings → Environment Variables** → `RESEND_API_KEY`, **Production** only, marked Sensitive.
+6. Same screen: `EMAIL_FROM` (Production) = `Annie <workouts@mail.annieeatsandexercises.com>`.
 7. The first real email (a sign-in code to Paul's own address) is a real send: only with Luke's OK.
 
 ### N3. Vercel Blob: Annie's videos
