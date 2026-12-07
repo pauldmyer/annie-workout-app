@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** "Run on TV" now fits a phone. Upright, the class timer stacks the clock, picture and move like the phone timer instead of running off the right edge; on its side, the name, cue and "Next" stay above the buttons. The class TV itself looks the same.
+
 - **Dec 6, 2026:** The workout templates follow Paul's answers: between sets the run or carry is 1:00 and the break 1:45 (3:45 in all), the 3x3's core set has 3 moves, and the Friday Circuit's break is 1:30. A 4x2 now runs 50:15, a 3x3 51:15 and a Friday Circuit 53:30. The 14 closing stretches have their names (Child's Pose, Cat Cow…), and the timer says each one. The countdown now plays only at the end of an exercise, not at the end of a rest.
 
 - **Dec 6, 2026:** Heel Taps now really tap the heels, and Leg Raises' ankles bend the right way; four more pictures had the same ankle slip and were fixed too. All wait for another look.

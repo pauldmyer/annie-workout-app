@@ -561,6 +561,22 @@ a { color: var(--forest-3); }
 }
 @media (orientation: landscape) and (max-height: 520px) { .pl-art { height: clamp(80px, 24vh, 120px); } }
 .player.tv .pl-art { margin: 0 0 1vh; height: clamp(160px, 32vh, 420px); }
+/* "Run on TV" opened on a phone (Dec 2026). Upright: the TV's colours with the phone's stacked
+   layout, centred, so nothing runs off the right edge. On its side: sized by the screen's height
+   too, so the name, cue and "Next" stay above the controls. TVs and laptops are unchanged. */
+@media (max-aspect-ratio: 1/1) {
+  .player.tv .pl-stage { flex-direction: column; align-items: stretch; gap: 1rem; padding: 1rem 1.25rem; }
+  .player.tv .pl-clockwrap, .player.tv .pl-info { flex: none; }
+  .player.tv .pl-info { text-align: center; }
+  .player.tv .pl-cue { margin-left: auto; margin-right: auto; }
+  .player.tv .pl-art { margin: 0 auto 0.4rem; height: clamp(84px, 18vh, 220px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .player.tv .pl-clock { font-size: clamp(4.5rem, min(19vw, 40vh), 16rem); }
+  .player .pl-art, .player.tv .pl-art { height: clamp(60px, 19vh, 110px); margin-bottom: 0.3rem; }
+  .player.tv .pl-move, .player.solo .pl-move { font-size: clamp(1.6rem, min(4.6vw, 9vh), 4.4rem); }
+  .player.tv .pl-cue, .player.tv .pl-next { font-size: 1rem; }
+}
 /* On the dark work field, draw the figure light; on the pale rest field, the usual forest. */
 .player:not(.is-rest) { --art-near: #f4f7f1; --art-far: var(--sage); --art-iron: #d5e3d0; --art-floor: rgba(255, 255, 255, 0.22); --art-prop: rgba(255, 255, 255, 0.16); --art-mat: rgba(255, 255, 255, 0.1); --art-halo: var(--forest); }
 .player.is-rest { --art-halo: #d9e6d3; }

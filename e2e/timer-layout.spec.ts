@@ -49,3 +49,26 @@ test('a long cue never pushes the timer controls off a small phone screen', asyn
   expect((await cue.boundingBox())!.height).toBeGreaterThan(folded);
   await controlsOnScreen(page);
 });
+
+// "Run on TV" opened on a phone (Luke's iPhone, Dec 7 2026): the TV layout put the clock and the move
+// side by side on an upright phone, so the picture, name and "Next" ran off the right edge, and on its
+// side the name was cut off by the controls. Upright it now stacks like the phone timer; on its side it
+// sizes by the screen's height too.
+for (const [label, size] of [['upright', { width: 390, height: 844 }], ['on its side', { width: 844, height: 390 }]] as const) {
+  test(`the class TV timer fits a phone held ${label}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await signInAs(page, 'annie');
+    await page.getByRole('link', { name: 'Run on TV' }).first().click();
+    await page.getByTestId('pl-start').click();
+    await page.getByTestId('skip').click(); // past the lead-in, into the first work interval
+    await expect(page.getByTestId('phase')).toHaveText('Work');
+    await controlsOnScreen(page);
+    const controlsTop = (await page.getByTestId('toggle').boundingBox())!.y;
+    for (const sel of ['[data-testid="clock"]', '[data-testid="pl-art"]', '[data-testid="move"]', '.pl-cue', '.pl-next']) {
+      const box = (await page.locator(sel).boundingBox())!;
+      expect(box.x, `${sel} left`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${sel} right`).toBeLessThanOrEqual(size.width);
+      expect(box.y + box.height, `${sel} bottom, above the controls`).toBeLessThanOrEqual(controlsTop);
+    }
+  });
+}
