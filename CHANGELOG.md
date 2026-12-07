@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** iPhone clients type one code, not two. Opening Annie's invite in Safari now asks them to add the app to their Home Screen first; inside the app they sign in with the address Annie invited, and that joins them. Laptops and Android work as before.
+
 - **Dec 7, 2026:** On an iPhone's Home Screen the app has a dark status bar, and every screen (sign-in, Today, the workout, the timer, the Studio and its sheets) starts below it, clear of the notch.
 
 - **Dec 7, 2026:** Test versions (never the live app) show the sign-in code on the sign-in screen: "Test version: your code is …", for the made-up example.com people only.

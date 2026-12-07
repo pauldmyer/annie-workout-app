@@ -97,6 +97,7 @@ a { color: var(--forest-3); }
 .flag { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--warn); background: var(--warn-soft); padding: 0.1rem 0.4rem; border-radius: 5px; align-self: flex-start; }
 .flag-note { background: var(--warn-soft); color: #5e3a0c; padding: 0.6rem 0.75rem; border-radius: 10px; font-size: 0.85rem; }
 .link { border: 0; background: none; color: var(--forest-3); text-decoration: underline; padding: 0; }
+.link.tap { min-height: 44px; padding: 0 0.5rem; }
 .filter-row { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.15rem 0 0.5rem; scrollbar-width: none; }
 .filter-row::-webkit-scrollbar { display: none; }
 .filter-row.wrap { flex-wrap: wrap; overflow: visible; }

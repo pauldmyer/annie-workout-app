@@ -218,12 +218,66 @@ describe('R5: invites are one-use, tied to one email, and expire after 7 days', 
     expect((await w.s.agent().get(`/api/invites/${fresh}`)).status).toBe(200);
   });
 
-  test('someone invited but not joined cannot sign in with a code', async () => {
+  // One code per iPhone client: the Home Screen app never sees the invite link, so an invited address
+  // joins through normal sign-in. The emailed code proves the address; the invite is claimed once.
+  test('someone invited joins through normal sign-in, and the invite is claimed exactly once', async () => {
     await w.annie.post('/api/clients', { name: 'Ash Test', email: 'ash@test.example' });
+    const token = inviteTokenIn(w.s.outbox.last('ash@test.example')!.text)!;
+    const app = w.s.agent(); // the Home Screen app: its own cookies, no invite link
+    const unknown = await w.s.agent().post('/api/auth/code', { email: 'nobody@test.example' });
+    const asked = await app.post('/api/auth/code', { email: 'ash@test.example' });
+    expect(asked.text).toBe(unknown.text); // the same answer as anyone gets
+    const code = codeIn(w.s.outbox.last('ash@test.example')!.text)!;
+    expect((await app.post('/api/auth/verify', { email: 'Ash@Test.example', code })).status).toBe(200);
+    expect((await app.get('/api/today')).status).toBe(200);
+    const roster = (await w.annie.get('/api/clients')).body as { email: string; status: string }[];
+    expect(roster.find((c) => c.email === 'ash@test.example')!.status).toBe('joined');
+    // The invite link is used up now, and signing in again is the normal flow.
+    expect((await w.s.agent().get(`/api/invites/${token}`)).status).toBe(410);
+    expect((await w.s.agent().post(`/api/invites/${token}/accept`, { email: 'ash@test.example' })).status).toBe(410);
+    expect((await (await signIn(w.s, 'ash@test.example')).get('/api/today')).status).toBe(200);
+  });
+
+  test('an expired invite gets no code through sign-in: the same answer, no email', async () => {
+    await w.annie.post('/api/clients', { name: 'Ash Test', email: 'ash@test.example' });
+    w.s.advance(7 * DAY + 60_000);
     const sent = w.s.outbox.sent.length;
     const r = await w.s.agent().post('/api/auth/code', { email: 'ash@test.example' });
-    expect(r.status).toBe(200); // same answer as for anyone, so it doesn't reveal who is on the roster
+    const unknown = await w.s.agent().post('/api/auth/code', { email: 'nobody@test.example' });
+    expect([r.status, r.text]).toEqual([unknown.status, unknown.text]);
     expect(w.s.outbox.sent.length).toBe(sent);
+  });
+
+  test('an invite that runs out while the code is being typed can’t be claimed through sign-in either', async () => {
+    await w.annie.post('/api/clients', { name: 'Ash Test', email: 'ash@test.example' });
+    w.s.advance(7 * DAY - 60_000);
+    const app = w.s.agent();
+    await app.post('/api/auth/code', { email: 'ash@test.example' });
+    w.s.advance(2 * 60_000);
+    const r = await app.post('/api/auth/verify', { email: 'ash@test.example', code: codeIn(w.s.outbox.last('ash@test.example')!.text) });
+    expect(r.status).toBe(410);
+    expect((await app.get('/api/today')).status).toBe(401);
+  });
+
+  test('a used or replaced invite gives sign-in nothing to claim', async () => {
+    // Used: joined through the link on a laptop; a code asked for earlier in the app no longer works.
+    await w.annie.post('/api/clients', { name: 'Ash Test', email: 'ash@test.example' });
+    const app = w.s.agent();
+    await app.post('/api/auth/code', { email: 'ash@test.example' });
+    const early = codeIn(w.s.outbox.last('ash@test.example')!.text)!;
+    const token = inviteTokenIn(w.s.outbox.sent.filter((e) => e.to === 'ash@test.example').map((e) => e.text).find((t) => inviteTokenIn(t))!)!;
+    const laptop = w.s.agent();
+    await laptop.post(`/api/invites/${token}/accept`, { email: 'ash@test.example' });
+    expect((await laptop.post('/api/auth/verify', { email: 'ash@test.example', code: codeIn(w.s.outbox.last('ash@test.example')!.text) })).status).toBe(200);
+    expect((await app.post('/api/auth/verify', { email: 'ash@test.example', code: early })).status).toBe(401);
+    // Replaced: Annie sent a new invite; a code carrying the old one can't claim anything.
+    const kim = await w.annie.post('/api/clients', { name: 'Kim Test', email: 'kim@test.example' });
+    const kimApp = w.s.agent();
+    await kimApp.post('/api/auth/code', { email: 'kim@test.example' });
+    const kimCode = codeIn(w.s.outbox.last('kim@test.example')!.text)!;
+    await w.annie.post('/api/invites', { clientId: kim.body.id });
+    expect((await kimApp.post('/api/auth/verify', { email: 'kim@test.example', code: kimCode })).status).toBe(410);
+    expect((await kimApp.get('/api/today')).status).toBe(401);
   });
 
   test('unknown emails get the same answer and no email', async () => {

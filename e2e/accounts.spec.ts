@@ -1,7 +1,47 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 import { lastEmail, signInAs } from './helpers';
 
 const codeIn = (text: string) => /\b(\d{6})\b/.exec(text)![1]!;
+
+// One code per iPhone client. In iPhone Safari the invite asks to add the app to the Home Screen first;
+// the Home Screen app (its own storage, never saw the link) opens on sign-in, and the invited address
+// joins there with one code. The invite is then used up.
+test('iPhone: add to the Home Screen first, then join inside the app with one code', async ({ page, browser }) => {
+  test.skip(test.info().project.name !== 'iphone', 'iPhone/iPad Safari only; laptops keep the link flow');
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/clients');
+  await page.getByPlaceholder('First and last name').fill('Rae Okafor');
+  await page.getByPlaceholder('name@example.com').fill('rae@example.org');
+  await page.getByRole('button', { name: 'Add invite' }).click();
+  await expect(page.locator('.client-row').filter({ hasText: 'Rae Okafor' })).toContainText('Invited');
+  const link = /#\/invite\/[A-Za-z0-9_-]+/.exec((await lastEmail(page, 'rae@example.org')).text)![0];
+  await page.request.post('/api/auth/logout', { data: {} });
+
+  // Safari: the steps, and no email field until "Continue in Safari instead".
+  await page.goto('/' + link);
+  await expect(page.getByRole('heading', { name: 'Hi Rae' })).toBeVisible();
+  await expect(page.getByTestId('home-screen-first')).toContainText('Add to Home Screen');
+  await expect(page.getByTestId('email')).toHaveCount(0);
+
+  // The Home Screen app: a separate browser storage, opened at the app's start page.
+  const app = await browser.newContext({ ...devices['iPhone 13'], baseURL: test.info().project.use.baseURL });
+  await app.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+  const home = await app.newPage();
+  await home.goto('/');
+  await expect(home.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(home.getByText('New here? Use the email address Annie invited.')).toBeVisible();
+  await home.getByTestId('email').fill('rae@example.org');
+  await home.getByTestId('send-code').click();
+  await home.getByTestId('code').fill(codeIn((await lastEmail(page, 'rae@example.org')).text));
+  await home.getByTestId('verify').click();
+  await expect(home.getByText('Hi, Rae')).toBeVisible();
+  await expect(home.getByTestId('workout-card').first()).toBeVisible();
+  await app.close();
+
+  // One code was enough: the invite is used, and Annie's roster says joined.
+  await page.goto('/' + link);
+  await expect(page.getByRole('heading', { name: 'This invite has expired' })).toBeVisible();
+});
 
 // R5 end to end: Annie invites someone; they join from the link with an emailed code.
 test('invite → confirm email with a code → Today', async ({ page }) => {
@@ -19,6 +59,9 @@ test('invite → confirm email with a code → Today', async ({ page }) => {
 
   await page.goto('/' + link);
   await expect(page.getByRole('heading', { name: 'Hi Sam' })).toBeVisible();
+  // iPhone Safari asks to add the app to the Home Screen first (next test); this person stays in Safari.
+  if (test.info().project.name === 'iphone') await page.getByTestId('continue-in-safari').click();
+  else await expect(page.getByTestId('home-screen-first')).toHaveCount(0); // laptops keep today's flow
   await page.getByTestId('email').fill('someone-else@example.org');
   await page.getByTestId('send-code').click();
   await expect(page.getByRole('alert')).toContainText('different email');

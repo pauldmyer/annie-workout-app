@@ -198,10 +198,18 @@ export function createApp(deps: Deps) {
   app.post('/auth/code', async (c) => {
     const addr = normalizeEmail(EmailBody.parse(await c.req.json()).email);
     const user = await repo.getUserByEmail(addr);
-    // Only people who have joined get a code. Everyone gets the same answer, so this
-    // can't be used to find out who is on Annie's roster.
-    if (user?.joinedAt) {
-      const code = await sendCode(addr);
+    // Who gets a code: people who have joined, and people with a live invite to this address (an
+    // iPhone client joins inside the Home Screen app, which never saw the invite link: one code, not
+    // two). The emailed code proves the address; verify then claims the invite exactly once, as the
+    // link does. Everyone else gets the same answer and no code, so this can't be used to find out
+    // who is on Annie's roster.
+    let inviteHash: string | undefined;
+    if (user && !user.joinedAt && user.inviteHash) {
+      const invite = await loadInvite(user.inviteHash);
+      if (invite.state === 'ok' && invite.doc.email === addr) inviteHash = user.inviteHash;
+    }
+    if (user?.joinedAt || inviteHash) {
+      const code = await sendCode(addr, inviteHash);
       if (!code) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
       return c.json({ ok: true, ...testCodeFor(addr, code) });
     }

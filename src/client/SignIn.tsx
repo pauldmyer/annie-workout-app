@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Brand, go } from '../App';
+import { InstallHint, appleMobile, standalone } from '../pwa/InstallHint';
 import { acceptInvite, ApiError, getInvite, requestCode, verifyCode } from '../store';
 
 // Sign-in by 6-digit email code (not a magic link): on iOS a Home Screen app keeps its own
 // cookies, so the code must be typed where the app will be used (docs/product-spec.md §Auth).
+// One code per iPhone client: the invite page in iPhone/iPad Safari asks them to add the app to the
+// Home Screen first; inside it, normal sign-in with the invited address joins them.
 
 function CodeStep({ email, testCode: firstTestCode, onBack, onDone, resend }: { email: string; testCode?: string; onBack: () => void; onDone: () => void; resend: () => Promise<{ testCode?: string }> }) {
   const [code, setCode] = useState('');
@@ -59,7 +62,7 @@ export function SignIn() {
             </label>
             {error && <p className="warn-text" role="alert">{error}</p>}
             <button className="btn primary block-btn" disabled={!ok || busy} data-testid="send-code">{busy ? 'Sending…' : 'Email me a code'}</button>
-            <p className="hint">New here? Use the invite link Annie sent you.</p>
+            <p className="hint">New here? Use the email address Annie invited.</p>
           </form>
         ) : (
           <CodeStep email={email.trim()} testCode={sent.testCode} onBack={() => setSent(null)} onDone={() => go('/')} resend={() => requestCode(email.trim())} />
@@ -74,6 +77,9 @@ export function InvitePage({ token }: { token: string }) {
   const [email, setEmail] = useState('');
   const [step, setStep] = useState<'email' | 'code' | 'joined'>('email');
   const [testCode, setTestCode] = useState<string>();
+  // iPhone/iPad Safari: add to the Home Screen first and join there (one code). "Continue in Safari" skips it.
+  const [inSafari, setInSafari] = useState(false);
+  const iosBrowser = appleMobile() && !standalone();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -101,19 +107,40 @@ export function InvitePage({ token }: { token: string }) {
         {step === 'joined' ? (
           <>
             <h1>You’re in</h1>
-            <p>Keep Annie’s workouts one tap away:</p>
-            <ol className="steps">
-              <li>In Safari, tap <strong>Share</strong>.</li>
-              <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-              <li>Open the new icon and sign in once more with your email. The Home Screen app keeps its own sign-in.</li>
-            </ol>
+            {iosBrowser ? (
+              <>
+                {/* Only here does a second sign-in still apply: they chose to join in Safari, and the Home Screen app keeps its own. */}
+                <p>Keep Annie’s workouts one tap away:</p>
+                <ol className="steps">
+                  <li>Tap <strong>Share</strong>.</li>
+                  <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+                  <li>Open the new icon and sign in with your email. The Home Screen app keeps its own sign-in.</li>
+                </ol>
+              </>
+            ) : (
+              <>
+                <p>Annie’s workouts for you and the class are on Today.</p>
+                <InstallHint />
+              </>
+            )}
             <a className="btn primary block-btn" href="#/today" data-testid="go-today">Go to Today</a>
           </>
         ) : (
           <>
             <h1>Hi {invite.name.split(' ')[0]}</h1>
-            <p>Annie invited you to her workouts. Confirm your email to join.</p>
-            {step === 'email' ? (
+            {iosBrowser && !inSafari && step === 'email' ? (
+              <div data-testid="home-screen-first">
+                <p>Annie invited you to her workouts. Add the app to your Home Screen first, so you only sign in once:</p>
+                <ol className="steps">
+                  <li>Tap <strong>Share</strong> in Safari.</li>
+                  <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+                  <li>Open the new <strong>Annie</strong> icon and sign in with the email Annie used. Your invite is waiting there.</li>
+                </ol>
+                <p className="hint center"><button type="button" className="link tap" onClick={() => setInSafari(true)} data-testid="continue-in-safari">Continue in Safari instead</button></p>
+              </div>
+            ) : step === 'email' ? (
+              <>
+              <p>Annie invited you to her workouts. Confirm your email to join.</p>
               <form className="form" onSubmit={async (e) => {
                 e.preventDefault();
                 if (!ok || busy) return;
@@ -126,6 +153,7 @@ export function InvitePage({ token }: { token: string }) {
                 {error && <p className="warn-text" role="alert">{error}</p>}
                 <button className="btn primary block-btn" disabled={!ok || busy} data-testid="send-code">{busy ? 'Sending…' : 'Email me a code'}</button>
               </form>
+              </>
             ) : (
               <CodeStep email={email.trim()} testCode={testCode} onBack={() => setStep('email')} onDone={() => setStep('joined')} resend={() => acceptInvite(token, email.trim())} />
             )}
