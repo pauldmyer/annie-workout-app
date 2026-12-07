@@ -4,11 +4,16 @@
 
 ## Notes for Claude Code
 
-- Start with `HANDOFF.md` → "First implementation steps". The approved prototype is the starting point. Evolve it into production in place, and don't rebuild it from scratch.
+- Start with `HANDOFF.md` → "Where things stand" (the current state and who is waiting on what), then "First implementation steps". The approved prototype is the starting point. Evolve it into production in place, and don't rebuild it from scratch.
+- At the end of a work session, bring `HANDOFF.md` → "Where things stand", `CHANGELOG.md` and any doc you changed the rules of up to date.
+- With Luke (during the build): run `npm run check` **and** the full `npx playwright test` before every commit, commit in plain-English steps (`Area: what changed for Annie or her clients`), and never push. End with a report: what you did, what needs Luke, and anything still open.
 - Before changing timing, voice or publishing, re-read `docs/timing-rules.md` and run `npm test`.
 - Stop and ask Luke before any of these: creating Vercel or Upstash resources, adding secrets, sending email, pushing to a remote, or deploying.
 - Any decision listed in `docs/open-decisions.md` is Annie's or Paul's call. Keep it configurable until it's confirmed.
 - All services belong to Paul (`docs/ACCOUNTS.md`). Never ask for, read or store credentials.
+- Paul's answers come from his Google Doc "Annie's Workout App: Workout Templates to Confirm" (`docs/open-decisions.md` → Pending Paul). Apply them in `shared/template-defaults.ts` only, mark the row confirmed, and list his blank rows back to Luke. Don't edit the Google Doc unless Luke asks.
+- New or re-rendered voice clips (`tools/render-names.py`) need Luke's or Annie's listen on `/#/studio/voice-check` before they ship. Say so in the report.
+- `.agents/` is an untracked copy of the pictures skill made by another tool. It may reappear: don't commit it, and leave it alone unless Luke asks. The real skill is `.claude/skills/exercise-pictures/`.
 - Everything runs locally without secrets: `npm run dev`, `npm run check` and `npx playwright test` use the in-memory store, fictional demo people, and emails printed to the terminal. Keep it that way. A new feature must never need a key to run or test.
 
 ## Maintainer mode (Paul's sessions, after launch)

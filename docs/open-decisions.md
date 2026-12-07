@@ -2,9 +2,9 @@
 
 Each item below is unconfirmed. Until it is settled, the app makes the choice configurable and labels it in the UI ("Unconfirmed"). Owner: **A** = Annie, **P** = Paul, **L** = Luke.
 
-## Paul's doc: "Annie's Workout App: Workout Templates to Confirm"
+## Pending Paul: "Annie's Workout App: Workout Templates to Confirm"
 
-Paul started answering on **Dec 6 2026**. **Every value is in `shared/template-defaults.ts`**: when Paul answers, change that file only, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if they move. **Confirmed** rows hold his answer; the rest are still waiting.
+Paul's Google Doc (owned by Luke, shared with Paul). Paul started answering on **Dec 6 2026**. **Every value is in `shared/template-defaults.ts`**: when Paul answers, change that file only, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if they move. **Confirmed** rows hold his answer; the rest are still waiting.
 
 | # | Question for Paul | Value now | Where in `template-defaults.ts` |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | --- | --- | --- | --- | --- |
 | 1 | What runs between sets? | Every card prints **"2:30 rest between sets."** Paul describes rest 15 · cardio 30 · rest 15 · run/carry 1:30 · recovery 1:45. | **Confirmed by Paul, Dec 6 2026:** 4x2 and 3x3 use Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:00 · **Break 1:45** (3:45; see P1). Cards as printed keep 2:30. | **P (done)** |
 | 2 | How does the last move lead into cardio (build plan Q1)? Is it the normal 15 s rest, or an extra 15 s? | Not specified | The block starts with its own Rest 0:15, which replaces the move's normal rest (see P1) | **P (pending)** |
-| 3 | What happens right after the core set (build plan Q2)? | "All workouts end with a timed 1 minute plank, then … 14 directed stretches at 30 s each." | **Updated:** straight from the last core move into Plank 1:00, then Stretch 1–14, no rests (see P2). The Friday Circuit ends with stretches only (P7). | **P (pending)** |
+| 3 | What happens right after the core set (build plan Q2)? | "All workouts end with a timed 1 minute plank, then … 14 directed stretches at 30 s each." | **Updated:** straight from the last core move into Plank 1:00, then the 14 named stretches, no rests (see P2, P3; confirmed by Paul, Dec 6 2026). The Friday Circuit ends with stretches only (P7). | **P (pending)** |
 | 4 | The **names and order of the 14 stretches**. Is there any rest between them? | Paul's doc, Dec 6 2026 (see P3) | Named; no rests until Paul answers | **P (rests pending)** |
 | 5 | Side switches: a spoken "Switch sides" halfway? (build plan Q7) | The cards say "switch at 22s" and "switch each round". Paul: "She usually calls out switch sides." | On-screen note only, no sound | A |
 | 6 | What do "about 40 / 44 minutes" include? (build plan Q4) | Superseded by the templates (Paul's doc, Dec 6 2026): 4x2 = 50:15, 3x3 = 51:15, Friday Circuit = 46:30 + 7:00 of stretches. A card as printed = 38:30. | Totals always come from compile() and are pinned in `shared/templates.test.ts` | P |

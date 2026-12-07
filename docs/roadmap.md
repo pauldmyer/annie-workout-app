@@ -12,7 +12,7 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
   - clearer joints and equipment (dumbbell, kettlebell, bench, mat)
   - one written style guide, `docs/art-style.md`: grid, proportions, colours, line weights, camera angle and how equipment is drawn
 - **Who sees them:** while we build, every picture except "Needs a change"; **at launch the setting switches to approved-only**, so no picture reaches clients until Annie marks it "That's my version" (HANDOFF.md → Launch checklist).
-- **Then:** about 115 exercises still have no picture (Studio → Exercises → Pictures). Draw them only once the style is final, so nothing is drawn twice.
+- **Then (done Dec 5–6 2026):** every exercise was drawn in the final style, and Luke's "Needs a change" notes were redrawn. Next: Annie's own review. The 14 stretches have names now but no cues; ask Annie how she teaches each before drawing them.
 
 ## 2. A Claude skill for pictures: `.claude/skills/exercise-pictures/SKILL.md`
 
@@ -45,6 +45,8 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
 - **What:** about $20 a month per member (check Vercel's pricing page). Changing `VIDEO_LIMITS.quotaBytes` in `shared/video-limits.ts` raises the app's storage limit.
 
 ## 6. A Claude skill: "record voice for new exercises"
+
+**Status (Dec 2026):** not a skill yet. `CLAUDE.md` → Maintainer mode → recipe 8 covers the same steps, and they were used for "clymers" (Dec 5) and the 14 stretches (Dec 6).
 
 - **When:** once Annie starts adding exercises in the app (each new one says just "Start." until recorded).
 - **What it does:**
