@@ -32,7 +32,7 @@ function Shapes({ shapes }: { shapes: Shape[] }) {
           case 'rect': return <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} fill={col} transform={s.t} />;
           case 'poly': return <polygon key={i} points={s.pts.map((p) => p.join(',')).join(' ')} fill={col} stroke={col} strokeWidth={s.w} strokeLinejoin="round" />;
           case 'arc': return <path key={i} d={s.d} fill="none" stroke={col} strokeWidth={s.w} strokeLinecap="round" transform={s.t} />;
-          case 'text': return <text key={i} x={s.x} y={s.y} textAnchor={s.end ? 'end' : 'start'} fontSize={6.5} fontWeight={600} fill={col}>{s.text}</text>;
+          case 'text': return <text key={i} x={s.x} y={s.y} textAnchor={s.mid ? 'middle' : s.end ? 'end' : 'start'} fontSize={6.5} fontWeight={600} fill={col}>{s.text}</text>;
         }
       })}
     </>
