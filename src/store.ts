@@ -126,7 +126,9 @@ export async function boot() {
 }
 export const reload = () => boot();
 
-export async function requestCode(email: string) { await api('POST', '/api/auth/code', { email }); }
+/** On a trial version the answer can hold the code itself (`testCode`), shown on the sign-in screen. */
+type CodeSent = { testCode?: string };
+export async function requestCode(email: string): Promise<CodeSent> { return api<CodeSent>('POST', '/api/auth/code', { email }); }
 export async function verifyCode(email: string, code: string) { await load(await api<Me>('POST', '/api/auth/verify', { email, code })); }
 export async function signOut() {
   await flushAll().catch(() => {});
@@ -136,7 +138,7 @@ export async function signOut() {
   commit({ ...EMPTY, status: 'signed-out' });
 }
 export const getInvite = (token: string) => api<{ name: string }>('GET', `/api/invites/${encodeURIComponent(token)}`);
-export async function acceptInvite(token: string, email: string) { await api('POST', `/api/invites/${encodeURIComponent(token)}/accept`, { email }); }
+export async function acceptInvite(token: string, email: string): Promise<CodeSent> { return api<CodeSent>('POST', `/api/invites/${encodeURIComponent(token)}/accept`, { email }); }
 
 // ── Dev only: the "View as" switcher (fictional demo people, memory store) ──
 

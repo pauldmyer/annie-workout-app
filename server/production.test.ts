@@ -5,6 +5,7 @@ import { UpstashRedis } from './db/upstash';
 import { ConsoleEmailSender, ResendEmailSender } from './email';
 import { deployedApp, depsFromEnv } from './production';
 import { BlobVideoStore } from './videos';
+import { inviteTokenIn, makeServer, signIn, TRAINER_EMAIL } from './test-kit';
 
 // The deployed API (server/vercel-function.ts → server/production.ts): which store, email and video storage each
 // stage uses, and what it refuses to start without. No network: Upstash is a fake endpoint, Resend
@@ -102,3 +103,87 @@ describe('the Resend sender', () => {
   });
 });
 
+
+// Trial versions show the sign-in code on screen (no email leaves them). Production never can.
+describe('sign-in codes on screen: trial versions with DEMO_MODE=1 only', () => {
+  const PREVIEW_DEMO = { VERCEL_ENV: 'preview', AUTH_SECRET: SECRET, VERCEL_URL: 'annie-abc.vercel.app', DEMO_MODE: '1' };
+  const post = (app: Pick<ReturnType<typeof deployedApp>, 'fetch'>, path: string, body: unknown, cookie = '') =>
+    app.fetch(new Request(`https://annie-abc.vercel.app${path}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) }));
+  const quiet = () => vi.spyOn(console, 'log').mockImplementation(() => {});
+
+  test('a trial version answers with the code, and it signs Maya in', async () => {
+    const spy = quiet();
+    try {
+      const app = deployedApp(PREVIEW_DEMO);
+      const sent = (await (await post(app, '/api/auth/code', { email: 'maya@example.com' })).json()) as { testCode?: string };
+      expect(sent.testCode).toMatch(/^\d{6}$/);
+      expect((await post(app, '/api/auth/verify', { email: 'maya@example.com', code: sent.testCode })).status).toBe(200);
+    } finally { spy.mockRestore(); }
+  });
+
+  test('only in a trial version with DEMO_MODE=1, never in production, without it, or on a laptop', () => {
+    expect(depsFromEnv(PREVIEW_DEMO).deps.config.showCodeOnScreen).toBe(true);
+    expect(depsFromEnv({ VERCEL_ENV: 'preview', AUTH_SECRET: SECRET }).deps.config.showCodeOnScreen).toBe(false);
+    expect(depsFromEnv({ ...PROD }, { fetch: noNetwork, resendFetch: noNetwork }).deps.config.showCodeOnScreen).toBe(false);
+    expect(depsFromEnv({ VERCEL_ENV: 'development', DEMO_MODE: '1' }).deps.config.showCodeOnScreen).toBe(false);
+    // Production can't be switched on by accident: DEMO_MODE stops it from starting at all,
+    // whether Vercel says production or only NODE_ENV does.
+    expect(() => depsFromEnv({ ...PROD, DEMO_MODE: '1' }, { fetch: noNetwork, resendFetch: noNetwork })).toThrow(/DEMO_MODE/);
+    expect(() => depsFromEnv({ ...without('VERCEL_ENV' as keyof typeof PROD), NODE_ENV: 'production', DEMO_MODE: '1' }, { fetch: noNetwork, resendFetch: noNetwork })).toThrow(/DEMO_MODE/);
+  });
+
+  test('production never answers with the code, even for an example.com address', async () => {
+    const fake = fakeUpstash('tok');
+    const emails: string[] = [];
+    const resendFetch = (async (_url: string, init: { body: string }) => { emails.push(init.body); return { ok: true, status: 200, text: async () => '' }; }) as never;
+    const app = deployedApp({ ...PROD }, { fetch: fake.fetchFn, resendFetch });
+    const r = await post(app, '/api/auth/code', { email: 'annie@example.com' });
+    expect(r.status).toBe(200);
+    expect(emails).toHaveLength(1); // the code went by email (to the fake Resend)
+    expect(await r.json()).toEqual({ ok: true });
+  });
+
+  test('a real person’s address never gets its code on screen, even on a trial version (joining by invite too)', async () => {
+    const s = makeServer({ showCodeOnScreen: true });
+    const annie = await signIn(s, TRAINER_EMAIL);
+    const created = await annie.post('/api/clients', { name: 'Real Person', email: 'someone@gmail.com' });
+    const token = inviteTokenIn(s.outbox.last('someone@gmail.com')!.text)!;
+    const accepted = await s.agent().post(`/api/invites/${token}/accept`, { email: 'someone@gmail.com' });
+    expect(created.status).toBe(201);
+    expect(accepted.body).toEqual({ ok: true });
+    // An example.com invite on the same trial version does show it.
+    await annie.post('/api/clients', { name: 'Test Person', email: 'test@example.com' });
+    const t2 = inviteTokenIn(s.outbox.last('test@example.com')!.text)!;
+    expect((await s.agent().post(`/api/invites/${t2}/accept`, { email: 'test@example.com' })).body.testCode).toMatch(/^\d{6}$/);
+  });
+
+  // The known limit of a trial version without a database (memory store): each running copy of the
+  // function keeps its own memory. A code (or a session) made by one copy is unknown to another, so
+  // if Vercel sends the next request to a second copy, the code "didn't work" or the person looks
+  // signed out. One copy usually answers a quiet trial version, which is why it worked on Luke's
+  // iPhone. The fix is a database for Preview (docs/ACCOUNTS.md → Trial-version data).
+  test('memory store: a code from one running copy does not work on another (why trial versions want a database)', async () => {
+    const spy = quiet();
+    try {
+      const [a, b] = [deployedApp(PREVIEW_DEMO), deployedApp(PREVIEW_DEMO)];
+      const { testCode } = (await (await post(a, '/api/auth/code', { email: 'maya@example.com' })).json()) as { testCode: string };
+      expect((await post(b, '/api/auth/verify', { email: 'maya@example.com', code: testCode })).status).toBe(401);
+      const ok = await post(a, '/api/auth/verify', { email: 'maya@example.com', code: testCode });
+      const cookie = ok.headers.get('set-cookie')!.split(';')[0]!;
+      const today = (app: typeof a) => app.fetch(new Request('https://annie-abc.vercel.app/api/today', { headers: { cookie } }));
+      expect((await today(a)).status).toBe(200);
+      expect((await today(b)).status).toBe(401);
+    } finally { spy.mockRestore(); }
+  });
+
+  test('with a shared database, a code from one copy works on another', async () => {
+    const spy = quiet();
+    try {
+      const fake = fakeUpstash('tok');
+      const env = { ...PREVIEW_DEMO, ...UP };
+      const [a, b] = [deployedApp(env, { fetch: fake.fetchFn }), deployedApp(env, { fetch: fake.fetchFn })];
+      const { testCode } = (await (await post(a, '/api/auth/code', { email: 'maya@example.com' })).json()) as { testCode: string };
+      expect((await post(b, '/api/auth/verify', { email: 'maya@example.com', code: testCode })).status).toBe(200);
+    } finally { spy.mockRestore(); }
+  });
+});

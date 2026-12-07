@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** Test versions (never the live app) show the sign-in code on the sign-in screen: "Test version: your code is …", for the made-up example.com people only.
+
 - **Dec 7, 2026:** A picture's little note ("elbows high, wide", "hands wide"…) now sits centred above the figure instead of in a corner, everywhere pictures show. Arnold Press keeps its note in the corner, because the arms go overhead. The small list pictures leave the note out, since it would be a speck there.
 
 - **Dec 7, 2026:** "Run on TV" now fits a phone. Upright, the class timer stacks the clock, picture and move like the phone timer instead of running off the right edge; on its side, the picture gets its own column beside the name, about as big as when the phone is upright, and the name, cue and "Next" stay above the buttons (the phone timer too), even on the smallest iPhone SE. The class TV itself looks the same.

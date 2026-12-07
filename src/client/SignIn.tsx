@@ -5,8 +5,10 @@ import { acceptInvite, ApiError, getInvite, requestCode, verifyCode } from '../s
 // Sign-in by 6-digit email code (not a magic link): on iOS a Home Screen app keeps its own
 // cookies, so the code must be typed where the app will be used (docs/product-spec.md §Auth).
 
-function CodeStep({ email, onBack, onDone, resend }: { email: string; onBack: () => void; onDone: () => void; resend: () => Promise<void> }) {
+function CodeStep({ email, testCode: firstTestCode, onBack, onDone, resend }: { email: string; testCode?: string; onBack: () => void; onDone: () => void; resend: () => Promise<{ testCode?: string }> }) {
   const [code, setCode] = useState('');
+  // Trial versions only: no email leaves them, so the server hands the code back to show here.
+  const [testCode, setTestCode] = useState(firstTestCode);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -19,6 +21,7 @@ function CodeStep({ email, onBack, onDone, resend }: { email: string; onBack: ()
       try { await verifyCode(email, code.trim()); onDone(); } catch (err) { setError(err instanceof Error ? err.message : 'That didn’t work.'); } finally { setBusy(false); }
     }}>
       <p>We emailed a 6-digit code to <strong>{email}</strong>. It works for 10 minutes.</p>
+      {testCode && <p className="test-code" role="status" data-testid="test-code">Test version: your code is <strong>{testCode}</strong></p>}
       <label className="field"><span>Code</span>
         <input value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d]/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" autoFocus placeholder="123456" data-testid="code" />
       </label>
@@ -27,7 +30,7 @@ function CodeStep({ email, onBack, onDone, resend }: { email: string; onBack: ()
       <button className="btn primary block-btn" disabled={!ok || busy} data-testid="verify">{busy ? 'Checking…' : 'Sign in'}</button>
       <div className="form-actions">
         <button type="button" className="btn ghost" onClick={onBack}>Use a different email</button>
-        <button type="button" className="btn ghost" onClick={async () => { setError(''); try { await resend(); setNote('A new code is on its way.'); } catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t send.'); } }}>Send a new code</button>
+        <button type="button" className="btn ghost" onClick={async () => { setError(''); try { setTestCode((await resend()).testCode); setNote('A new code is on its way.'); } catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t send.'); } }}>Send a new code</button>
       </div>
     </form>
   );
@@ -35,7 +38,7 @@ function CodeStep({ email, onBack, onDone, resend }: { email: string; onBack: ()
 
 export function SignIn() {
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<{ testCode?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
@@ -49,7 +52,7 @@ export function SignIn() {
             e.preventDefault();
             if (!ok || busy) return;
             setBusy(true); setError('');
-            try { await requestCode(email.trim()); setSent(true); } catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t send a code.'); } finally { setBusy(false); }
+            try { setSent(await requestCode(email.trim())); } catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t send a code.'); } finally { setBusy(false); }
           }}>
             <label className="field"><span>Your email</span>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="name@example.com" data-testid="email" />
@@ -59,7 +62,7 @@ export function SignIn() {
             <p className="hint">New here? Use the invite link Annie sent you.</p>
           </form>
         ) : (
-          <CodeStep email={email.trim()} onBack={() => setSent(false)} onDone={() => go('/')} resend={() => requestCode(email.trim())} />
+          <CodeStep email={email.trim()} testCode={sent.testCode} onBack={() => setSent(null)} onDone={() => go('/')} resend={() => requestCode(email.trim())} />
         )}
       </div>
     </main>
@@ -70,6 +73,7 @@ export function InvitePage({ token }: { token: string }) {
   const [invite, setInvite] = useState<{ name: string } | 'loading' | 'gone' | 'missing'>('loading');
   const [email, setEmail] = useState('');
   const [step, setStep] = useState<'email' | 'code' | 'joined'>('email');
+  const [testCode, setTestCode] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -114,7 +118,7 @@ export function InvitePage({ token }: { token: string }) {
                 e.preventDefault();
                 if (!ok || busy) return;
                 setBusy(true); setError('');
-                try { await acceptInvite(token, email.trim()); setStep('code'); } catch (err) { setError(err instanceof Error ? err.message : 'That didn’t work.'); } finally { setBusy(false); }
+                try { setTestCode((await acceptInvite(token, email.trim())).testCode); setStep('code'); } catch (err) { setError(err instanceof Error ? err.message : 'That didn’t work.'); } finally { setBusy(false); }
               }}>
                 <label className="field"><span>The email Annie used</span>
                   <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" data-testid="email" />
@@ -123,7 +127,7 @@ export function InvitePage({ token }: { token: string }) {
                 <button className="btn primary block-btn" disabled={!ok || busy} data-testid="send-code">{busy ? 'Sending…' : 'Email me a code'}</button>
               </form>
             ) : (
-              <CodeStep email={email.trim()} onBack={() => setStep('email')} onDone={() => setStep('joined')} resend={() => acceptInvite(token, email.trim())} />
+              <CodeStep email={email.trim()} testCode={testCode} onBack={() => setStep('email')} onDone={() => setStep('joined')} resend={() => acceptInvite(token, email.trim())} />
             )}
           </>
         )}

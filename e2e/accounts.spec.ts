@@ -44,6 +44,8 @@ test('sign in with an emailed code, sign out', async ({ page }) => {
 
   await page.getByTestId('email').fill('maya@example.com');
   await page.getByTestId('send-code').click();
+  await expect(page.getByTestId('code')).toBeVisible();
+  await expect(page.getByTestId('test-code')).toHaveCount(0); // only trial versions show the code
   await page.getByTestId('code').fill('000000' === codeIn((await lastEmail(page, 'maya@example.com')).text) ? '111111' : '000000');
   await page.getByTestId('verify').click();
   await expect(page.getByRole('alert')).toContainText('didn’t work');
@@ -52,6 +54,27 @@ test('sign in with an emailed code, sign out', async ({ page }) => {
   await page.getByTestId('verify').click();
   await expect(page.getByText('Hi, Maya')).toBeVisible();
   await expect(page.getByTestId('workout-card').filter({ hasText: 'Hotel gym' })).toBeVisible();
+});
+
+// A trial version (DEMO_MODE=1 on Vercel Preview) answers "Email me a code" with the code itself, and the
+// sign-in screen shows it. The dev server is never a trial version (server/production.test.ts covers which
+// servers answer this way), so here its answer gets the code it just emailed, as a trial version's would.
+test('a trial version shows the sign-in code on screen, and it works', async ({ page }) => {
+  await signInAs(page, 'maya');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.route('**/api/auth/code', async (route) => {
+    const res = await route.fetch();
+    const testCode = codeIn((await lastEmail(page, 'maya@example.com')).text);
+    await route.fulfill({ response: res, json: { ...(await res.json()), testCode } });
+  });
+  await page.getByTestId('email').fill('maya@example.com');
+  await page.getByTestId('send-code').click();
+  const shown = page.getByTestId('test-code');
+  await expect(shown).toContainText('Test version: your code is');
+  const code = /\d{6}/.exec((await shown.textContent())!)![0];
+  await page.getByTestId('code').fill(code);
+  await page.getByTestId('verify').click();
+  await expect(page.getByText('Hi, Maya')).toBeVisible();
 });
 
 // S11 (one device): drafts live on the server, not in this browser.

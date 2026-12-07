@@ -31,6 +31,8 @@ export function depsFromEnv(env: Record<string, string | undefined>, opts: { fet
   const stage = stageOf(env);
   const config = configFromEnv(env);
   const demo = env.DEMO_MODE === '1';
+  // A second, independent lock: sign-in codes on screen only ever on a trial version.
+  if (config.showCodeOnScreen && stage !== 'preview') throw new Error('Sign-in codes on screen are for trial versions only.');
 
   let redis: RedisLike | null = UpstashRedis.fromEnv(env, opts.fetch);
   if (!redis && stage === 'production') throw new Error('No database: connect the Upstash Redis store to Production (KV_REST_API_URL / KV_REST_API_TOKEN).');

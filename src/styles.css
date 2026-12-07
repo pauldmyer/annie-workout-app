@@ -472,6 +472,9 @@ a { color: var(--forest-3); }
 .field textarea { min-height: 0; resize: vertical; font-family: var(--sans); line-height: 1.4; }
 .signin { text-align: left; max-width: 26rem; width: 100%; }
 .signin .brand { margin-bottom: 0.75rem; }
+/* Trial versions only: the sign-in code, shown because no email leaves them. */
+.test-code { margin: 0 0 0.75rem; padding: 0.6rem 0.8rem; border: 1px dashed var(--forest-3); border-radius: 10px; background: var(--sage-soft); color: var(--forest); font-size: 0.95rem; }
+.test-code strong { font-feature-settings: 'tnum'; letter-spacing: 0.08em; }
 .steps { padding-left: 1.2rem; line-height: 1.5; margin: 0 0 1rem; }
 .notice { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.9rem; background: var(--warn-soft); color: var(--warn); font-size: 0.9rem; border-bottom: 1px solid #efdfb8; }
 .studio-foot { padding: 1.5rem 1rem calc(1.5rem + 64px); text-align: center; color: var(--subtle); font-size: 0.85rem; }
