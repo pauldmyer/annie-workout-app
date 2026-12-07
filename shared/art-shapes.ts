@@ -153,7 +153,8 @@ function withHalo(shapes: Shape[]): Shape[] {
 }
 
 /** Everything to draw for one pose of a picture. `small`: a thumbnail under SMALL_PX (no joint dots). */
-export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
+/** `small`: under SMALL_PX, no joint dots. `caption`: off for small pictures and cropped thumbnails (see Art.tsx). */
+export function shapesFor(art: ArtData, s: Skeleton, small = false, caption = !small): Shape[] {
   const out: Shape[] = [{ k: 'line', pts: [[6, FLOOR_Y + STROKE.floor / 2], [GRID.w - 6, FLOOR_Y + STROKE.floor / 2]], paint: 'floor', w: STROKE.floor }];
   for (const p of art.props) out.push(...propShapes(p));
   // A far-hand item is behind the body from the side; face-on both hands are beside it, so it's drawn in front.
@@ -195,8 +196,9 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false): Shape[] {
     // The hand closes over the handle (not over an end-on plate, which would hide it).
     if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end')) out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
   }
-  // A caption sits in a top corner the figure never reaches; too small to read under SMALL_PX.
-  if (art.caption && !small) { const c = captionSpot(art); out.push({ k: 'text', x: c.x, y: c.y, text: art.caption, paint: 'iron', end: c.end, mid: c.mid }); }
+  // A caption sits above the figure (or in a corner) where the figure never reaches; too small to read
+  // under SMALL_PX, and left out of cropped thumbnails, which sit beside the move's name anyway.
+  if (art.caption && caption) { const c = captionSpot(art); out.push({ k: 'text', x: c.x, y: c.y, text: art.caption, paint: 'iron', end: c.end, mid: c.mid }); }
   return out;
 }
 

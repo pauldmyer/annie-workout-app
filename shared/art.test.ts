@@ -7,6 +7,7 @@ import { ART, artVersion, blockArtId, parseArt } from './art-registry';
 import { artStatus, clientSeesArt, reviewIsStale, reviewViewsFor } from './art-review';
 import { captionSpot, shapesFor, svgFor } from './art-shapes';
 import type { ArtData } from './types';
+import { GRID } from './art-style';
 
 // The automated style checks (docs/art-style.md → "What the checks enforce"), for EVERY picture file.
 const dir = new URL('./art/', import.meta.url);
@@ -156,6 +157,16 @@ describe('Annie’s review and who sees a picture', () => {
 });
 
 describe('captions', () => {
+  test('every caption has a clear spot and stays inside the frame', () => {
+    for (const art of ART.values()) {
+      if (!art.caption) continue;
+      const s = captionSpot(art), w = art.caption.length * 3.4 + 2;
+      const [a, b] = s.mid ? [s.x - w / 2, s.x + w / 2] : s.end ? [s.x - w, s.x] : [s.x, s.x + w];
+      expect(s.clear, art.exerciseId).toBe(true);
+      expect(a, art.exerciseId).toBeGreaterThanOrEqual(0);
+      expect(b, art.exerciseId).toBeLessThanOrEqual(GRID.w);
+    }
+  });
   test('sit centred above the figure when it never gets in the way (Luke, Dec 7 2026)', () => {
     const art = ART.get('kettlebell-high-pull')!;
     const spot = captionSpot(art);
@@ -166,5 +177,12 @@ describe('captions', () => {
   });
   test('fall back to a clear corner when the figure reaches the top centre (Arnold Press, arms overhead)', () => {
     expect(captionSpot(ART.get('arnold-press')!)).toMatchObject({ mid: false, clear: true });
+  });
+  test('are left out of small pictures and cropped thumbnails, where they would be a speck (Dec 7 2026)', () => {
+    const art = ART.get('arnold-press')!;
+    const texts = (shapes: ReturnType<typeof shapesFor>) => shapes.filter((s) => s.k === 'text').length;
+    expect(texts(shapesFor(art, keyPose(art, 0)))).toBe(1);
+    expect(texts(shapesFor(art, keyPose(art, 0), true))).toBe(0);
+    expect(texts(shapesFor(art, keyPose(art, 0), false, false))).toBe(0);
   });
 });

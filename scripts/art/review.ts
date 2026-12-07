@@ -50,7 +50,7 @@ function appSizes(art: ArtData): string {
     const h = z.crop ? z.size : Math.round((z.size * GRID.h) / GRID.w);
     // Lists show the still cropped to itself; See the moves moves, so it crops to the whole motion.
     const box = z.crop === 'still' ? own : z.crop === 'motion' ? motion : undefined;
-    return `<figure style="background:${f.bg};${f.vars}"><svg viewBox="${box ? box.join(' ') : `0 0 ${GRID.w} ${GRID.h}`}" width="${z.size}" height="${h}">${shapesToSvg(shapesFor(art, pose, z.size < SMALL_PX))}</svg><figcaption style="color:${z.field === 'dark' ? '#b3ccae' : '#5b6857'}">${z.label}</figcaption></figure>`;
+    return `<figure style="background:${f.bg};${f.vars}"><svg viewBox="${box ? box.join(' ') : `0 0 ${GRID.w} ${GRID.h}`}" width="${z.size}" height="${h}">${shapesToSvg(shapesFor(art, pose, z.size < SMALL_PX, !z.crop && z.size >= SMALL_PX))}</svg><figcaption style="color:${z.field === 'dark' ? '#b3ccae' : '#5b6857'}">${z.label}</figcaption></figure>`;
   }).join('')}</div>`;
 }
 
