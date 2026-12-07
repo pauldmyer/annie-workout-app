@@ -52,8 +52,8 @@ test('a long cue never pushes the timer controls off a small phone screen', asyn
 
 // "Run on TV" opened on a phone (Luke's iPhone, Dec 7 2026): the TV layout put the clock and the move
 // side by side on an upright phone, so the picture, name and "Next" ran off the right edge, and on its
-// side the name was cut off by the controls. Upright it now stacks like the phone timer; on its side it
-// sizes by the screen's height too.
+// side the name was cut off by the controls. Upright it now stacks like the phone timer; on its side the
+// picture gets its own column beside the name, and everything sizes by the screen's height too.
 for (const [label, size] of [['upright', { width: 390, height: 844 }], ['on its side', { width: 844, height: 390 }]] as const) {
   test(`the class TV timer fits a phone held ${label}`, async ({ page }) => {
     await page.setViewportSize(size);
@@ -70,5 +70,7 @@ for (const [label, size] of [['upright', { width: 390, height: 844 }], ['on its 
       expect(box.x + box.width, `${sel} right`).toBeLessThanOrEqual(size.width);
       expect(box.y + box.height, `${sel} bottom, above the controls`).toBeLessThanOrEqual(controlsTop);
     }
+    // On its side the picture sits beside the name, about as tall as on an upright phone (Luke, Dec 7).
+    if (size.width > size.height) expect((await page.getByTestId('pl-art').boundingBox())!.height).toBeGreaterThanOrEqual(0.4 * size.height);
   });
 }
