@@ -1,5 +1,6 @@
-# Runs on every branch and pull request. Branch protection on `main` requires both jobs
-# ("check" and "e2e") to pass before anything can be merged (shipped). See docs/ACCOUNTS.md.
+# Runs on every pull request (each new push to its branch runs it again) and on every push to `main`.
+# A branch pushed without a pull request doesn't run it: open the pull request to see both jobs.
+# Both jobs ("check" and "e2e") must pass before anything is merged (shipped). See docs/ACCOUNTS.md.
 # Needs no secrets: the API runs on the in-memory store with fictional demo data.
 name: CI
 on:
