@@ -712,7 +712,15 @@ html[data-text-size='largest'] { font-size: 125%; }
 /* ── The client app's tab bar: Today and Settings ── */
 .client-nav { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: center; gap: 0.5rem; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); margin-top: auto; }
 .client-nav .nav-item { min-height: 52px; min-width: 96px; justify-content: center; }
-.client:has(.client-nav) .client-main { padding-bottom: 2rem; }
+.client:has(.client-nav) .client-main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+/* Tab bars are FIXED to the bottom of the screen on phones. "position: sticky" inside the reversed flex
+   column let iPhone float the bar mid-page while scrolling, with page content showing below it (Luke,
+   Dec 8). The page leaves room for the bar instead. The laptop sidebar is unchanged. */
+.client-nav { position: fixed; left: 0; right: 0; bottom: 0; margin-top: 0; z-index: 20; }
+@media (max-width: 959.98px) {
+  .studio-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; }
+  .studio-main { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
 
 /* ── Settings ── */
 .settings h1 { font-size: 2rem; margin: 0.1rem 0 0.8rem; }
@@ -1013,6 +1021,16 @@ kbd { font: inherit; font-size: 0.85em; font-weight: 650; padding: 0.05rem 0.35r
 .tl-at { font-size: 0.85rem; color: var(--muted); }
 .tl-row.rest { color: var(--muted); font-size: 0.88rem; }
 .nav-item { color: var(--muted); font-size: 0.75rem; }
+/* The tab you're on is unmistakable (Luke, Dec 8): on phones a filled pill behind its icon and a bold label;
+   on a laptop the whole row fills. The other tabs stay quiet. Works in both themes via the tokens. */
+.nav-item svg { box-sizing: content-box; padding: 0.22rem 0.95rem; border-radius: 999px; transition: background-color 0.15s, color 0.15s; }
+.nav-item.on { color: var(--forest); font-weight: 800; }
+.nav-item.on svg { background: var(--forest); color: var(--on-primary); }
+@media (min-width: 960px) {
+  .nav-item svg { padding: 0; border-radius: 0; }
+  .nav-item.on { background: var(--forest); color: var(--on-primary); }
+  .nav-item.on svg { background: none; color: inherit; }
+}
 .studio-foot, .studio-foot .link { color: var(--muted); }
 .month-dow { color: var(--muted); }
 .player .seg button small, .player .cd-seg small { color: inherit; }
