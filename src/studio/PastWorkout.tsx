@@ -11,6 +11,7 @@ import { Sheet } from '../ui/Sheet';
 import { Timeline } from './Publish';
 import { audienceOf, PublishChoice, readyToSend, sendLabel, shortDay, usePublishChoice } from './PublishChoice';
 import { pubDate } from './PastWorkouts';
+import { hasStations } from '../player/stations';
 
 /** Past workouts → one workout, read-only, with "Publish again" and "Edit a copy". */
 export function PastWorkout({ id, again: againDay }: { id: string; again?: string }) {
@@ -68,6 +69,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
               <button className="btn primary" onClick={() => setAgain(true)} data-testid="publish-again"><Icon name="calendar" size={18} /> Send again</button>
               <button className="btn" onClick={() => { const nid = editCopyOf(p); if (nid) go(`/studio/w/${nid}`); else setError('This one can’t be copied.'); }} data-testid="edit-copy"><Icon name="copy" size={18} /> Edit a copy</button>
               <a className="btn" href={`#/tv/${p.id}`} data-testid="run-on-tv"><Icon name="tv" size={18} /> Run on TV</a>
+              {hasStations(s) && <a className="btn" href={`#/studio/signs/${p.id}`} data-testid="print-signs-link"><Icon name="list" size={18} /> Print station signs</a>}
             </div>
             {error && !again && <p className="warn-text" role="alert">{error}</p>}
           </div>
