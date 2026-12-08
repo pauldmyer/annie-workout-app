@@ -121,7 +121,7 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 
 ## Timer items (Run, Farmer Carry, Plank)
 
-Timer block items can have a picture too (`docs/art-style.md` §7a): `shared/art/block-<name>.json` with `"blockItems": ["Run"]`. The timer matches the item's name. Forearm Plank Hold carries `"blockItems": ["Plank"]`. Don't draw the generic "Cardio" item. The 14 stretches are named now (`STRETCHES` in `shared/template-defaults.ts`) but have no cues: ask Annie how she teaches each one before drawing it.
+Timer block items can have a picture too (`docs/art-style.md` §7a): `shared/art/block-<name>.json` with `"blockItems": ["Run"]`. The timer matches the item's name. Forearm Plank Hold carries `"blockItems": ["Plank"]`. Don't draw the generic "Cardio" item (the timer shows a beating heart). The 8 different cool-down stretches are drawn (`block-childs-pose` … `block-standing-quad-stretch`, Dec 8 2026), from Luke's answers about how Annie does them; if Annie asks for a change, redraw as usual.
 
 ## Reference
 

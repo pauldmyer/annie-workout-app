@@ -1,0 +1,38 @@
+{
+  "exerciseId": "block-standing-quad-stretch",
+  "label": "Standing Quad Stretch",
+  "note": "Standing tall on one leg, the other heel drawn to the glute by the same-side hand, knees together.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 0,
+  "contacts": [
+    "ft2",
+    "to2"
+  ],
+  "blockItems": [
+    "Standing Quad Stretch"
+  ],
+  "keys": [
+    {
+      "label": "Hold",
+      "sh": [58.69, 35.53],
+      "hip": [60, 60.5],
+      "el": [51.59, 47.6],
+      "ha": [50, 60.5],
+      "kn": [62.65, 82.34],
+      "ft": [50.5, 64],
+      "el2": [65.69, 47.66],
+      "ha2": [76.95, 54.16],
+      "kn2": [60, 82.5],
+      "ft2": [60, 104.5],
+      "hd": [58.69, 25.53],
+      "to": [45.14, 59.5],
+      "to2": [67, 104.5]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. Common version: standing on one leg, the same-side hand holds the foot, knees together; the free arm hangs forward a little for balance (no wall drawn). A hold.",
+  "references": [
+    "ACE Exercise Library: Standing Quadriceps Stretch"
+  ]
+}

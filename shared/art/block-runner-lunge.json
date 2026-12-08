@@ -1,0 +1,49 @@
+{
+  "exerciseId": "block-runner-lunge",
+  "label": "Runner Lunge",
+  "note": "Low lunge: front foot flat with the knee over the ankle, back knee down on the mat, hands on the mat beside the front foot.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 0,
+  "contacts": [
+    "ft",
+    "to",
+    "kn2",
+    "ft2",
+    "to2",
+    "ha"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "blockItems": [
+    "Runner Lunge",
+    "Runner’s Lunge",
+    "Runner's Lunge"
+  ],
+  "keys": [
+    {
+      "label": "Low lunge",
+      "sh": [78.36, 79.55],
+      "hip": [53.9, 84.75],
+      "el": [81.61, 93.17],
+      "ha": [87, 105],
+      "kn": [75.82, 82.83],
+      "ft": [72, 104.5],
+      "kn2": [43.24, 103.99],
+      "ft2": [21.24, 104.49],
+      "hd": [88.21, 77.82],
+      "to": [79, 104.5],
+      "to2": [14.24, 104.49]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. Luke, Dec 8: back knee down, hands beside the front foot. A hold: the app adds a slow breath.",
+  "references": [
+    "ACE Exercise Library: Low Lunge / Kneeling Hip Flexor Stretch"
+  ]
+}

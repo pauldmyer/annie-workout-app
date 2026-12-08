@@ -1,0 +1,52 @@
+{
+  "exerciseId": "block-cat-cow",
+  "label": "Cat Cow",
+  "note": "On hands and knees: round the back and drop the head (cat), then lift the head and chest and let the back sag (cow).",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 4.4,
+  "still": 0,
+  "contacts": [
+    "ha",
+    "kn",
+    "to"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "round, then arch",
+  "blockItems": [
+    "Cat Cow",
+    "Cat-Cow"
+  ],
+  "keys": [
+    {
+      "label": "Cat",
+      "sh": [80.01, 79.05],
+      "hip": [55.2, 82.1],
+      "el": [75.38, 92.27],
+      "ha": [78, 105],
+      "kn": [53.28, 104.02],
+      "ft": [31.29, 104.52],
+      "hd": [81.75, 88.9],
+      "to": [24.29, 104.52]
+    },
+    {
+      "label": "Cow",
+      "sh": [79.2, 81.56],
+      "hip": [54.2, 82],
+      "el": [71.91, 93.52],
+      "ha": [78, 105],
+      "kn": [54.97, 103.99],
+      "ft": [32.97, 104.49],
+      "hd": [86.27, 74.49],
+      "to": [25.97, 104.49]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. Common version, slow. In this style the spine is one straight line, so the round and the arch show through the head, the shoulders and the tilt of the hips, plus a small caption."
+}

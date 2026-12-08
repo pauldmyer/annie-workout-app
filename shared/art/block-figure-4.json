@@ -1,0 +1,42 @@
+{
+  "exerciseId": "block-figure-4",
+  "label": "Figure 4",
+  "note": "Lying on the back, one ankle crossed over the other knee, hands draw that thigh toward the chest.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 0,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "blockItems": [
+    "Figure 4",
+    "Figure Four"
+  ],
+  "keys": [
+    {
+      "label": "Pull in",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.64, 99.36],
+      "ha": [58, 91.5],
+      "kn": [40.18, 91.11],
+      "ft": [61, 84],
+      "kn2": [57.08, 80.58],
+      "ft2": [79.08, 80.58],
+      "hd": [24.05, 101.51],
+      "to": [64.5, 77.94],
+      "to2": [79.08, 73.58]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. Luke, Dec 8: on the back, ankle over the other knee, hands pull that thigh in. The crossed leg (dark, the one being stretched) opens toward you; the supporting leg is behind it. A hold."
+}
