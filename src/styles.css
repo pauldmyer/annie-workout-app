@@ -12,11 +12,11 @@
   --mist: #f5f8f3;
   --paper: #ffffff;
   --ink: #1b2219;
-  --muted: #5b6857;
-  --subtle: #87937f;
+  --muted: #4d5a49; /* ≥ 4.5:1 on every light surface, the rest field included (Dec 2026) */
+  --subtle: #5a6656;
   --line: #dde7d8;
   --line-2: #c9d8c2;
-  --warn: #9a5b12;
+  --warn: #8a500e;
   --warn-soft: #fbf0dd;
   --danger: #a3372d;
   /* Status labels: joined/live (ok), invited (info), expired/taken down (warn, above). */
@@ -988,5 +988,25 @@ kbd { font: inherit; font-size: 0.85em; font-weight: 650; padding: 0.05rem 0.35r
 .day-head { font-size: 1rem; }
 .signin .annie-mark { margin-bottom: 0.6rem; }
 
+/* ── Readable text (Dec 2026): every secondary text at least 4.5:1 (WCAG AA), on every background it sits on.
+   Past days and other months were faded with opacity, which faded their text too: now a quiet tint. ── */
+.seg button small, .cd-seg small { opacity: 1; color: var(--muted); }
+.seg button.on small { color: var(--forest-3); }
+.sched-day.past, .month-day.past, .month-day.other { opacity: 1; background: var(--mist); }
+.sched-day.past .day-head, .month-day.other .month-num, .month-day.past .month-num { color: var(--muted); }
+.sched-day.past .sched-card { background: var(--paper); }
+.month-day.other .month-chip, .month-day.past .month-chip { color: var(--muted); }
+/* One size step up for the secondary text that carries meaning. */
+.hint { font-size: 0.94rem; }
+.muted.small, .row-link .muted, .pub-main .muted { font-size: 0.9rem; }
+.section-title { font-size: 0.85rem; color: var(--forest-3); font-weight: 700; }
+.block-kicker { font-size: 0.74rem; color: var(--muted); }
+.how-kicker { font-size: 0.74rem; }
+.tl-at { font-size: 0.85rem; color: var(--muted); }
+.tl-row.rest { color: var(--muted); font-size: 0.88rem; }
+.nav-item { color: var(--muted); font-size: 0.75rem; }
+.studio-foot, .studio-foot .link { color: var(--muted); }
+.month-dow { color: var(--muted); }
+.player .seg button small, .player .cd-seg small { color: inherit; }
 .chip-btn.date { position: relative; min-height: 44px; }
 .chip-btn.date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
