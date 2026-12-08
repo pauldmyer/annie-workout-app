@@ -10,7 +10,7 @@ import { InstallSection } from '../pwa/InstallHint';
 import { useReducedMotion } from '../ui/Art';
 import { ReportProblem } from '../ui/ReportProblem';
 import { Sheet } from '../ui/Sheet';
-import { Icon } from '../ui/icons';
+import { Icon, type IconName } from '../ui/icons';
 import { dayLabel } from '../store';
 import { ClientNav } from './ClientNav';
 
@@ -20,31 +20,73 @@ import { ClientNav } from './ClientNav';
 //  - Offline: what this device keeps (src/offline.ts).
 //  - App: Add to Home Screen, the version and updates, Report a problem, Contact Annie.
 
-/** The client app's Settings tab (#/settings). */
-export function ClientSettings() {
+/** The client app's Settings tab (#/settings, and #/settings/<section>). */
+export function ClientSettings({ section }: { section?: string }) {
   return (
     <div className="client">
       <header className="client-head"><Brand /></header>
       <main className="client-main settings">
-        <h1 className="serif">Settings</h1>
-        <SettingsSections />
+        {!isSection(section) && <h1 className="serif">Settings</h1>}
+        <SettingsSections base="#/settings" section={section} />
       </main>
       <ClientNav active="settings" />
     </div>
   );
 }
 
-/** Every section for everyone; `admin` (Studio only) goes after them. */
-export function SettingsSections({ admin }: { admin?: ReactNode }) {
+/** Everyone's sections; the Studio adds Admin (trainers only). */
+const SECTIONS = [
+  { id: 'account', title: 'Account', icon: 'user', page: () => <AccountSection /> },
+  { id: 'timer', title: 'Timer', icon: 'clock', page: () => <TimerSection /> },
+  { id: 'display', title: 'Display', icon: 'eye', page: () => <DisplaySection /> },
+  { id: 'offline', title: 'Offline', icon: 'download', page: () => <OfflineSection /> },
+  { id: 'app', title: 'App', icon: 'settings', page: () => <AppSection /> },
+] as const satisfies readonly { id: string; title: string; icon: IconName; page: () => ReactNode }[];
+export const isSection = (id?: string) => id === 'admin' || SECTIONS.some((s) => s.id === id);
+
+/**
+ * Settings as a short list (Account, Timer, Display, Offline, App, and Admin for trainers); each opens
+ * its own page with a back arrow. `base` is the list's address (#/settings, or #/studio/settings).
+ */
+export function SettingsSections({ base, section, admin }: { base: string; section?: string; admin?: { summary: string; page: ReactNode; ownBack?: boolean } }) {
+  const viewer = useStore((s) => s.viewer);
+  const account = useStore((s) => s.account);
+  const prefs = usePrefs();
+  useStore((s) => s.app.timerDefaults);
+  const open = SECTIONS.find((s) => s.id === section);
+  if (open || (section === 'admin' && admin)) {
+    return (
+      <div className="settings-detail" data-testid="settings">
+        {!(section === 'admin' && admin?.ownBack) && <a className="back-link settings-back" href={base} data-testid="settings-back"><Icon name="back" size={18} /> Settings</a>}
+        {open ? open.page() : admin!.page}
+      </div>
+    );
+  }
+  const summary: Record<(typeof SECTIONS)[number]['id'], string> = {
+    account: [viewer.name, account?.email].filter(Boolean).join(' · '),
+    timer: `${deviceCountdown()} sec · ${deviceCountdownStyle() === 'beeps' ? 'Beeps' : 'Count'} · Sound ${prefs.sound ? 'on' : 'off'}`,
+    display: `${{ normal: 'Normal', large: 'Large', largest: 'Largest' }[prefs.textSize]} text`,
+    offline: 'Workouts kept on this device',
+    app: 'Home Screen, updates, report a problem',
+  };
+  const items = [...SECTIONS.map((s) => ({ id: s.id as string, title: s.title as string, icon: s.icon as IconName, summary: summary[s.id] })), ...(admin ? [{ id: 'admin', title: 'Admin', icon: 'users' as IconName, summary: admin.summary }] : [])];
+  return <SettingsList base={base} items={items} testId="settings" />;
+}
+
+/** A list of settings pages: title, a one-line summary of what's set, and a chevron. */
+export function SettingsList({ base, items, testId }: { base: string; items: { id: string; title: string; icon?: IconName; summary: string }[]; testId: string }) {
   return (
-    <div className="settings-sections" data-testid="settings">
-      <AccountSection />
-      <TimerSection />
-      <DisplaySection />
-      <OfflineSection />
-      <AppSection />
-      {admin}
-    </div>
+    <ul className="list-card settings-nav" data-testid={testId}>
+      {items.map((it) => (
+        <li key={it.id}>
+          <a className="row-link settings-link" href={`${base}/${it.id}`} data-testid={`settings-link-${it.id}`}>
+            {it.icon && <span className="settings-link-icon" aria-hidden="true"><Icon name={it.icon} size={20} /></span>}
+            <div><strong>{it.title}</strong><span className="muted">{it.summary}</span></div>
+            <Icon name="chevron" />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 

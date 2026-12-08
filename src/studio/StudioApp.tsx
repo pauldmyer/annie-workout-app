@@ -27,7 +27,7 @@ export default function StudioApp({ route }: { route: string[] }) {
   if (b === 'schedule') return <StudioFrame active="/studio/schedule"><SchedulePage key={c ?? ''} day={/^\d{4}-\d{2}-\d{2}$/.test(c ?? '') ? c : undefined} /></StudioFrame>;
   if (b === 'voice-check' && import.meta.env.DEV) return <StudioFrame active="/studio/exercises"><VoiceCheck /></StudioFrame>;
   if (b === 'exercises') return <StudioFrame active="/studio/exercises"><BankPage /></StudioFrame>;
-  if (b === 'settings') return <StudioFrame active="/studio/settings"><StudioSettings /></StudioFrame>;
+  if (b === 'settings') return <StudioFrame active="/studio/settings"><StudioSettings key={`${c}/${d}`} section={c} sub={d} /></StudioFrame>;
   if (b === 'clients') return <StudioFrame active="/studio/clients"><ClientsPage /></StudioFrame>;
   if (b === 'art') return <StudioFrame active="/studio/exercises"><PicturesPage /></StudioFrame>;
   return <StudioFrame active="/studio"><StudioHome /></StudioFrame>;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Choice, Section, SettingsSections, Toggle } from '../client/Settings';
+import { Choice, isSection, Section, SettingsList, SettingsSections, Toggle } from '../client/Settings';
 import { addTrainer, refreshAdmin, removeTrainer, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
 import type { AppSettingsPatch, ArtVisibility } from '../../shared/types';
 import { Sheet } from '../ui/Sheet';
@@ -8,40 +8,78 @@ import { Icon } from '../ui/icons';
 // Studio → Settings: everyone's sections, then Admin (trainers only; the server checks every change:
 // server/app.ts → /api/settings, /api/trainers).
 
-export function StudioSettings() {
+/** #/studio/settings[/<section>[/<admin item>]] */
+export function StudioSettings({ section, sub }: { section?: string; sub?: string }) {
+  const admin = useStore((s) => s.admin);
+  const listing = !isSection(section);
+  const summary = admin ? `${admin.trainers.length} ${admin.trainers.length === 1 ? 'trainer' : 'trainers'} · email to clients ${admin.settings.emailToClients ? 'on' : 'off'} · class days · defaults · backup` : 'Trainers, email, class days, defaults, backup';
   return (
     <div className="page settings">
-      <header className="page-head"><div><p className="kicker">Your studio</p><h1>Settings</h1></div></header>
-      <SettingsSections admin={<Admin />} />
+      {listing && <header className="page-head"><div><p className="kicker">Your studio</p><h1>Settings</h1></div></header>}
+      <SettingsSections base="#/studio/settings" section={section} admin={{ summary, page: <Admin sub={sub} />, ownBack: !!sub }} />
     </div>
   );
 }
 
 const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+const ADMIN_BASE = '#/studio/settings/admin';
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function Admin() {
+/** Settings → Admin: a list of its own pages, grouped the same way as Settings. */
+function Admin({ sub }: { sub?: string }) {
   const admin = useStore((s) => s.admin);
   const [error, setError] = useState('');
   useEffect(() => { refreshAdmin().catch((e) => setError(message(e, 'Couldn’t load the settings.'))); }, []);
   const save = (patch: AppSettingsPatch) => { setError(''); saveSettings(patch).catch((e) => setError(message(e, 'Couldn’t save.'))); };
   if (!admin) return <Section id="admin" title="Admin">{error ? <p className="warn-text">{error}</p> : <p className="muted">Loading…</p>}</Section>;
   const s = admin.settings;
+  const pages: { id: string; title: string; summary: string; page: () => React.ReactNode }[] = [
+    { id: 'trainers', title: 'Trainers', summary: admin.trainers.map((t) => t.name || t.email).join(', '), page: () => <Trainers /> },
+    { id: 'email', title: 'Email to clients', summary: s.emailToClients ? 'On' : 'Off: invites are copied as links', page: () => <EmailSwitch /> },
+    { id: 'pictures', title: 'Pictures', summary: s.artVisibility === 'approved-only' ? 'Clients see approved pictures only' : 'Clients see all except “Needs a change”', page: Pictures },
+    { id: 'class', title: 'Class schedule', summary: s.classSchedule.days.length ? s.classSchedule.days.map((d) => DAY_NAMES[d]).join(', ') : 'No class days set', page: () => <ClassSchedule /> },
+    { id: 'upcoming', title: 'Clients and upcoming workouts', summary: s.clientsSeeUpcoming === 'this-week' ? 'This week' : 'Off', page: Upcoming },
+    { id: 'defaults', title: 'Workout defaults', summary: `Work ${s.workoutDefaults.work} s · Rest ${s.workoutDefaults.rest} s · ${s.timerDefaults.countdownSeconds} sec countdown`, page: Defaults },
+    { id: 'video', title: 'Video storage', summary: 'Your form videos', page: () => <VideoStorage /> },
+    { id: 'data', title: 'Data and status', summary: 'Download a backup, the app’s status', page: () => <DataAndStatus /> },
+  ];
+  const open = pages.find((p) => p.id === sub);
+  if (open) {
+    return (
+      <div className="settings-admin" id="admin">
+        <a className="back-link settings-back" href={ADMIN_BASE} data-testid="admin-back"><Icon name="back" size={18} /> Admin</a>
+        {error && <p className="warn-text" role="alert">{error}</p>}
+        {open.page()}
+      </div>
+    );
+  }
   return (
     <div className="settings-admin" id="admin">
-      <h2 className="section-title settings-admin-title">Admin <span className="muted small">· trainers only</span></h2>
+      <h2 className="settings-admin-title serif">Admin <span className="muted small">· trainers only</span></h2>
       {error && <p className="warn-text" role="alert">{error}</p>}
-      <Trainers />
-      <EmailSwitch />
+      <SettingsList base={ADMIN_BASE} items={pages} testId="admin-list" />
+    </div>
+  );
+
+  function Pictures() {
+    return (
       <Section id="admin-pictures" title="Pictures" note="Which exercise pictures clients see, on their phones and on the class TV. The Studio always shows every picture.">
         <Choice<ArtVisibility> label="Clients see" value={s.artVisibility} onChange={(v) => save({ artVisibility: v })} testId="art-visibility"
           options={[{ value: 'all-except-changes-requested', label: <>All except<small>“Needs a change”</small></> }, { value: 'approved-only', label: <>Approved only<small>“That’s my version”</small></> }]} />
         <p className="hint">Before launch this switches to <strong>Approved only</strong>, once the pictures have been reviewed in Exercises → Pictures.</p>
       </Section>
-      <ClassSchedule />
+    );
+  }
+  function Upcoming() {
+    return (
       <Section id="admin-upcoming" title="Clients and upcoming workouts" note="Off: clients see today’s class (or the next one), their own workouts and recent classes, as before. This week: their Today also lists their own class and personal workouts for the rest of the week, never anyone else’s.">
         <Choice<'off' | 'this-week'> label="Clients can see upcoming workouts" value={s.clientsSeeUpcoming} onChange={(v) => save({ clientsSeeUpcoming: v })} testId="see-upcoming"
           options={[{ value: 'off', label: 'Off' }, { value: 'this-week', label: 'This week' }]} />
       </Section>
+    );
+  }
+  function Defaults() {
+    return (
       <Section id="admin-defaults" title="Workout defaults" note="New blank workouts start with this work and rest. The 4x2, 3x3 and Friday Circuit templates keep their own times.">
         <Choice<number> label="Work" value={s.workoutDefaults.work} onChange={(v) => save({ workoutDefaults: { ...s.workoutDefaults, work: v } })} testId="default-work"
           options={[30, 40, 45, 60].map((v) => ({ value: v, label: `${v} s` }))} />
@@ -53,10 +91,8 @@ function Admin() {
         <Choice<'beeps' | 'voice'> label="Countdown sound" value={s.timerDefaults.countdownStyle} onChange={(v) => save({ timerDefaults: { ...s.timerDefaults, countdownStyle: v } })} testId="default-style"
           options={[{ value: 'beeps', label: 'Beeps' }, { value: 'voice', label: 'Count' }]} />
       </Section>
-      <VideoStorage />
-      <DataAndStatus />
-    </div>
-  );
+    );
+  }
 }
 
 function Trainers() {

@@ -892,3 +892,14 @@ html[data-text-size='largest'] { font-size: 125%; }
 .person-email { font-size: 0.92rem; overflow-wrap: anywhere; }
 .person-status { display: flex; }
 .person-action { justify-self: end; min-height: 44px; }
+
+/* ── Settings (Dec 2026): a short list, each section its own page ── */
+.settings-nav { max-width: 720px; }
+.settings-link { min-height: 64px; }
+.settings-link > div { flex: 1; min-width: 0; }
+.settings-link strong { font-size: 1.05rem; }
+.settings-link .muted { font-size: 0.92rem; }
+.settings-link-icon { flex: none; display: inline-flex; width: 38px; height: 38px; border-radius: 10px; align-items: center; justify-content: center; background: var(--sage-soft); color: var(--forest-3); }
+.settings-detail { max-width: 720px; }
+.settings-back { min-height: 44px; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
+.settings-admin-title { font-weight: 400; font-size: 1.4rem; margin: 0.25rem 0 0.6rem; }

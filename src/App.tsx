@@ -167,8 +167,8 @@ export function App() {
   } else if (a === 'today') page = <Today />;
   else if (a === 'settings') {
     // Trainers have Settings in the Studio (with Admin); offline, the client version works for anyone.
-    if (viewer.role === 'trainer' && !offline) page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={['studio', 'settings']} /></Suspense>;
-    else page = <ClientSettings />;
+    if (viewer.role === 'trainer' && !offline) page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={['studio', ...route]} /></Suspense>;
+    else page = <ClientSettings section={b} />;
   }
   else if (a === 'workout' && b) page = <WorkoutDetail id={b} />;
   else if (a === 'play' && b) page = <Player key={b} pubId={b} mode="solo" />;

@@ -78,7 +78,7 @@ test('Settings → Admin → Pictures “Approved only”: only approved picture
   await page.goto('/#/studio/art');
   await page.getByTestId('review-goblet-squat').getByTestId('mine').click();
   await expect(page.getByTestId('review-goblet-squat')).toHaveAttribute('data-status', 'approved');
-  await page.goto('/#/studio/settings');
+  await page.goto('/#/studio/settings/admin/pictures');
   await page.getByTestId('art-visibility-approved-only').click();
   await expect(page.getByTestId('art-visibility-approved-only')).toHaveAttribute('aria-checked', 'true');
   await page.goto('/#/studio/art');

@@ -149,6 +149,8 @@ test('class days (Settings → Class schedule): a class day with no class workou
   await openSchedule(page, 'week');
   await expect(page.getByTestId('class-flag')).toHaveCount(0); // nothing assumed until set
   await page.getByTestId('studio-tab-settings').click();
+  await page.getByTestId('settings-link-admin').click();
+  await page.getByTestId('settings-link-class').click();
   await page.getByTestId('class-day-3').click(); // Wed
   await page.getByTestId('class-day-5').click(); // Fri
   await page.getByTestId('class-time').fill('06:15');
@@ -212,7 +214,7 @@ test('clients see "This week" only when Settings says so, and only their own', a
   await expect(page.getByTestId('this-week')).toHaveCount(0); // off: exactly as before
 
   await switchTo(page, 'annie');
-  await page.goto('/#/studio/settings');
+  await page.goto('/#/studio/settings/admin/upcoming');
   await page.getByTestId('see-upcoming-this-week').click();
   await expect(page.getByTestId('see-upcoming-this-week')).toHaveAttribute('aria-checked', 'true');
   await switchTo(page, 'maya');

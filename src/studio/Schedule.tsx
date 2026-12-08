@@ -123,7 +123,7 @@ export function SchedulePage({ day }: { day?: string }) {
         <button className="btn small ghost" onClick={() => setAnchor(view === 'week' ? addDays(anchor, 7) : addMonths(anchor, 1))} aria-label={view === 'week' ? 'Next week' : 'Next month'}><Icon name="chevron" size={16} /></button>
         <h2 className="cal-title" data-testid="cal-title">{view === 'week' ? weekLabel(anchor) : monthLabel(anchor)}</h2>
       </div>
-      {!classSchedule?.days.length && <p className="hint">Tip: set the class days in <a href="#/studio/settings">Settings → Class schedule</a>, and days without a class workout are flagged here.</p>}
+      {!classSchedule?.days.length && <p className="hint">Tip: set the class days in <a href="#/studio/settings/admin/class">Settings → Class schedule</a>, and days without a class workout are flagged here.</p>}
 
       {view === 'week' ? (
         <ol className="sched-week" data-testid="sched-week">
