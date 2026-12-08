@@ -32,11 +32,14 @@ export function ClientsPage() {
       </form>
       <ul className="list-card">
         {clients.map((c) => (
-          <li key={c.id} className="client-row">
+          <li key={c.id} className="client-row person-row" data-testid="client-row">
             <span className="avatar" aria-hidden="true">{c.name.split(' ').map((p) => p[0]).join('')}</span>
-            <span className="move-text"><strong>{c.name}</strong><span className="muted small">{c.email} · Main class</span></span>
-            <span className={'status ' + c.status}>{label[c.status]}{c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span>
-            {c.status !== 'joined' && <button className="btn small" onClick={() => { setCopied(false); reinvite(c.id).then(setSent).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t re-invite.')); }} data-testid="reinvite">{c.status === 'expired' ? 'Re-invite' : 'New link'}</button>}
+            <span className="person-text">
+              <strong className="person-name" data-testid="client-name">{c.name}</strong>
+              <span className="person-email muted">{c.email}</span>
+            </span>
+            <span className="person-status"><span className={'status ' + c.status} data-testid="client-status">{label[c.status]}{c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span></span>
+            {c.status !== 'joined' && <button className="btn small person-action" onClick={() => { setCopied(false); reinvite(c.id).then(setSent).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t re-invite.')); }} data-testid="reinvite">{c.status === 'expired' ? 'Re-invite' : 'New link'}</button>}
           </li>
         ))}
       </ul>

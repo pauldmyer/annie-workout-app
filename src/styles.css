@@ -881,3 +881,14 @@ html[data-text-size='largest'] { font-size: 125%; }
   .editor-body .editor-main { max-width: none; padding-left: 0; padding-right: 0; }
   .editor-preview { display: block; position: sticky; top: calc(var(--safe-top) + 80px); margin-top: 0.75rem; max-height: calc(100vh - var(--safe-top) - 100px); overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* ── Clients (Dec 2026): name and email on their own lines, the status beneath, the button on the right ── */
+.person-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar text text' 'avatar status action'; align-items: center; gap: 0.3rem 0.75rem; flex-wrap: nowrap; }
+.person-row .avatar { grid-area: avatar; align-self: start; margin-top: 0.15rem; }
+.person-text { grid-area: text; display: grid; gap: 0.15rem; min-width: 0; }
+.person-status { grid-area: status; }
+.person-action { grid-area: action; }
+.person-name { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.person-email { font-size: 0.92rem; overflow-wrap: anywhere; }
+.person-status { display: flex; }
+.person-action { justify-self: end; min-height: 44px; }
