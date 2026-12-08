@@ -7,7 +7,9 @@ import { ReportProblem } from '../ui/ReportProblem';
 // The Studio's frame (side nav on wide screens, tabs on phones) and footer. Part of the Studio
 // bundle, which only Annie downloads (src/App.tsx loads src/studio/StudioApp.tsx on demand).
 
+// Schedule first (what runs when), then Workouts (the builder; still the Studio's start page).
 const TABS: { path: string; label: string; icon: IconName }[] = [
+  { path: '/studio/schedule', label: 'Schedule', icon: 'calendar' },
   { path: '/studio', label: 'Workouts', icon: 'list' },
   { path: '/studio/exercises', label: 'Exercises', icon: 'dumbbell' },
   { path: '/studio/clients', label: 'Clients', icon: 'users' },
@@ -20,7 +22,7 @@ export function StudioFrame({ active, children }: { active: string; children: Re
       <nav className="studio-nav" aria-label="Studio">
         <div className="studio-nav-brand"><Brand small /><span className="studio-word">Studio</span></div>
         {TABS.map((t) => (
-          <a key={t.path} href={'#' + t.path} className={'nav-item' + (active === t.path ? ' on' : '')} aria-current={active === t.path ? 'page' : undefined}>
+          <a key={t.path} href={'#' + t.path} className={'nav-item' + (active === t.path ? ' on' : '')} aria-current={active === t.path ? 'page' : undefined} data-testid={`studio-tab-${t.label.toLowerCase()}`}>
             <Icon name={t.icon} /><span>{t.label}</span>
           </a>
         ))}

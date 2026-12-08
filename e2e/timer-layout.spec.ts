@@ -58,7 +58,10 @@ for (const [label, size] of [['upright', { width: 390, height: 844 }], ['on its 
   test(`the class TV timer fits a phone held ${label}`, async ({ page }) => {
     await page.setViewportSize(size);
     await signInAs(page, 'annie');
-    await page.getByRole('link', { name: 'Run on TV' }).first().click();
+    await page.goto('/#/studio/schedule');
+    await page.getByTestId('view-week').click();
+    await page.getByTestId('sched-card').first().click();
+    await page.getByTestId('act-tv').click();
     await page.getByTestId('pl-start').click();
     await page.getByTestId('skip').click(); // past the lead-in, into the first work interval
     await expect(page.getByTestId('phase')).toHaveText('Work');

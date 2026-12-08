@@ -16,6 +16,7 @@ export function Today() {
   const viewer = useStore((s) => s.viewer);
   const all = useStore(visiblePublications);
   const offline = useStore((s) => s.offline);
+  const thisWeekIds = useStore((s) => s.thisWeek);
   const today = localDate();
   if (viewer.role === 'trainer') {
     return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>{import.meta.env.DEV ? 'Switch “View as” to a client to see it.' : 'This is what your clients see. To run a class, use Run on TV from Workouts.'}</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
@@ -28,6 +29,8 @@ export function Today() {
   const recent = cls.filter((p) => p.date < today).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   const lead = todayClass[0] ?? upcoming[0];
   const justForYou = mine.filter((p) => p.date >= addDays(today, -7)).sort((a, b) => a.date.localeCompare(b.date));
+  // Only when Annie turned on "Clients can see upcoming workouts: This week" (the server decides what's in it).
+  const thisWeek = (thisWeekIds ?? []).map((id) => live.find((p) => p.id === id)).filter((p): p is Pub => !!p && p.date > today && p.id !== lead?.id);
 
   return (
     <div className="client">
@@ -47,6 +50,17 @@ export function Today() {
           <section className="block" aria-labelledby="jfy">
             <h2 id="jfy" className="section-title"><Icon name="user" size={16} /> Just for you</h2>
             {justForYou.map((p) => <WorkoutCard key={p.id} p={p} kicker={`From Annie · ${dayLabel(p.date)}`} />)}
+          </section>
+        )}
+
+        {thisWeek.length > 0 && (
+          <section className="block" aria-labelledby="week-h" data-testid="this-week">
+            <h2 id="week-h" className="section-title"><Icon name="calendar" size={16} /> This week</h2>
+            <ul className="list-card">
+              {thisWeek.map((p) => (
+                <li key={p.id}><a className="row-link" href={`#/workout/${p.id}`}><div><strong>{p.snapshot.title}</strong><span className="muted">{dayLabel(p.date)} · {p.audience.type === 'class' ? 'Class' : 'Just for you'} · {fmtLong(p.snapshot.totalSeconds)}</span></div><Icon name="chevron" /></a></li>
+              ))}
+            </ul>
           </section>
         )}
 

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fmt, fmtLong, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
-import { useClientArt, usePublication, useStore, type Pub } from '../store';
+import { markStarted, useClientArt, usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
 import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
@@ -70,6 +70,9 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   // While a workout runs (or is paused), nothing may reload the page: no app update, no re-load.
   useEffect(() => { setBusy(running || paused); }, [running, paused]);
   useEffect(() => () => setBusy(false), []);
+  // Started once in this session: counted on the server (Schedule → Unpublish says whether anyone has run it).
+  const counted = useRef(false);
+  useEffect(() => { if (running && !counted.current) { counted.current = true; markStarted(pub.id); } }, [running, pub.id]);
 
   useEffect(() => {
     const on = () => setOnline(navigator.onLine);

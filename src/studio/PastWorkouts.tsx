@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
-import { addMonths, byDay, inMonth, monthGrid, monthLabel, rangeOf, weekDays, weekLabel, within, type DateFilter } from '../../shared/calendar';
+import { rangeOf, within, type DateFilter } from '../../shared/calendar';
 import { fmtLong } from '../../shared/compile';
 import { addDays } from '../../shared/dates';
 import { TEMPLATES, type TemplateId } from '../../shared/template-defaults';
 import { dayLabel, localDate, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
-import { Sheet } from '../ui/Sheet';
 
-// Studio → Workouts → Past workouts: everything ever published, as a list or on a calendar.
-// Days in the future show what's scheduled, labelled "Published for": completion isn't tracked.
+// Studio → Workouts → Past workouts: everything ever published, as a list to reuse from (open one
+// to publish it again or edit a copy). The calendar of what runs when is Studio → Schedule.
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const TEMPLATE_FILTERS: (TemplateId | 'all' | 'custom')[] = ['all', '4x2', '3x3', 'friday', 'blank', 'custom'];
@@ -24,14 +23,11 @@ export const pubDate = (p: Pub) => (p.dateNote ? `~ ${p.dateNote}` : dayLabel(p.
 export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
   const clients = useStore((s) => s.clients);
   const today = localDate();
-  const [view, setView] = useState<'list' | 'week' | 'month'>('list');
   const [q, setQ] = useState('');
   const [template, setTemplate] = useState<(typeof TEMPLATE_FILTERS)[number]>('all');
   const [dateFilter, setDateFilter] = useState<(typeof DATE_FILTERS)[number]['id']>('all');
   const [custom, setCustom] = useState({ from: addDays(today, -30), to: today });
-  const [anchor, setAnchor] = useState(today);
   const [all, setAll] = useState(false);
-  const [openDay, setOpenDay] = useState<string | null>(null);
   const who = (p: Pub) => (p.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
 
   // Search and template filters apply to every view.
@@ -57,34 +53,13 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
   }, [visible, range?.from, range?.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const filtering = !!words.length || template !== 'all' || dateFilter !== 'all';
   const shown = all || filtering ? groups : groups.slice(0, SHOW);
-  const days = useMemo(() => byDay([...visible].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt))), [visible]);
-
-  const card = (p: Pub) => (
-    <a key={p.id} className="cal-card" href={`#/studio/past/${p.id}`} data-testid="cal-card">
-      <strong>{p.snapshot.title}</strong>
-      <span className="muted small">{who(p)} · {templateTitle(p.snapshot.template)} · {fmtLong(p.snapshot.totalSeconds)}{p.status === 'unpublished' ? ' · unpublished' : ''}</span>
-    </a>
-  );
-  const nav = (label: string, step: (d: string, n: number) => string) => (
-    <div className="cal-nav">
-      <button className="btn small ghost" onClick={() => setAnchor(step(anchor, -1))} aria-label="Previous"><Icon name="back" size={16} /> Previous</button>
-      <button className="btn small" onClick={() => setAnchor(today)}>Today</button>
-      <button className="btn small ghost" onClick={() => setAnchor(step(anchor, 1))} aria-label="Next">Next <Icon name="chevron" size={16} /></button>
-      <h3 className="cal-title" data-testid="cal-title">{label}</h3>
-    </div>
-  );
-
   return (
     <section aria-labelledby="past-h" className="block">
       <div className="past-head">
         <h2 id="past-h" className="section-title">Past workouts</h2>
-        <div className="seg view-switch" role="radiogroup" aria-label="View">
-          {(['list', 'week', 'month'] as const).map((v) => (
-            <button key={v} role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)} data-testid={`view-${v}`}>{v === 'list' ? 'List' : v === 'week' ? 'Week' : 'Month'}</button>
-          ))}
-        </div>
+        <a className="btn small ghost" href="#/studio/schedule"><Icon name="calendar" size={16} /> On the calendar</a>
       </div>
-      <p className="hint">Everything you’ve published. Open one to publish it again, edit a copy, or run it on the TV.</p>
+      <p className="hint">Everything you’ve published, to reuse. Open one to publish it again, edit a copy, or run it on the TV.</p>
       <div className="search">
         <Icon name="search" size={18} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, muscle group or exercise" aria-label="Search past workouts" data-testid="past-search" />
@@ -97,8 +72,7 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
         ))}
       </div>
 
-      {view === 'list' && (
-        <>
+      <>
           <div className="filter-row" role="group" aria-label="Date">
             {DATE_FILTERS.map((f) => (
               <button key={f.id} className={'chip-btn small' + (dateFilter === f.id ? ' on' : '')} aria-pressed={dateFilter === f.id} onClick={() => setDateFilter(f.id)}>{f.label}</button>
@@ -129,55 +103,8 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
             })}
           </ul>
           {!all && !filtering && groups.length > SHOW && <button className="btn ghost wide-btn" onClick={() => setAll(true)}>Show all {groups.length}</button>}
-        </>
-      )}
+      </>
 
-      {view === 'week' && (
-        <div className="cal-week" data-testid="cal-week">
-          {nav(weekLabel(anchor), (d, n) => addDays(d, 7 * n))}
-          <ol className="week-grid">
-            {weekDays(anchor).map((d) => {
-              const items = days.get(d) ?? [];
-              return (
-                <li key={d} className={'week-day' + (d === today ? ' today' : '')} data-testid={`day-${d}`}>
-                  <span className="day-head">{new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
-                  {items.length > 0 && <span className="day-label">Published for</span>}
-                  {items.map(card)}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
-
-      {view === 'month' && (
-        <div className="cal-month" data-testid="cal-month">
-          {nav(monthLabel(anchor), addMonths)}
-          <div className="month-grid" role="grid" aria-label={monthLabel(anchor)}>
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d} className="month-dow" role="columnheader">{d}</span>)}
-            {monthGrid(anchor).flat().map((d) => {
-              const items = days.get(d) ?? [];
-              return (
-                <div key={d} role="gridcell" className={'month-day' + (inMonth(d, anchor) ? '' : ' other') + (d === today ? ' today' : '') + (items.length ? ' has' : '')} data-testid={`mday-${d}`}
-                  onClick={(e) => { if (items.length && !(e.target as HTMLElement).closest('a')) setOpenDay(d); }}>
-                  <button className="month-num" onClick={() => items.length && setOpenDay(d)} aria-label={`${dayLabel(d)}: ${items.length} workout${items.length === 1 ? '' : 's'}`}>{Number(d.slice(8))}</button>
-                  <span className="month-dots" aria-hidden="true">{items.slice(0, 4).map((p) => <i key={p.id} />)}</span>
-                  <span className="month-chips">
-                    {items.slice(0, 3).map((p) => <a key={p.id} className="month-chip" href={`#/studio/past/${p.id}`} data-testid="month-chip">{p.snapshot.title}</a>)}
-                    {items.length > 3 && <button className="month-more" onClick={() => setOpenDay(d)}>+{items.length - 3} more</button>}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {openDay && (
-        <Sheet open onClose={() => setOpenDay(null)} title={`Published for ${dayLabel(openDay)}`}>
-          <div className="day-list" data-testid="day-list">{(days.get(openDay) ?? []).map(card)}</div>
-        </Sheet>
-      )}
     </section>
   );
 }

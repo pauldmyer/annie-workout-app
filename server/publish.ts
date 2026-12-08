@@ -1,4 +1,5 @@
 import { snapshotOf } from '../shared/compile';
+import { addDays, localDate } from '../shared/dates';
 import type { Audience, Publication } from '../shared/types';
 import { newId } from './auth';
 import { keys } from './db/keys';
@@ -118,4 +119,39 @@ async function findExisting(repo: Repo, idemKey: string): Promise<PublishResult 
     await new Promise((r) => setTimeout(r, 50));
   }
   return { ok: false, status: 409, error: 'Already publishing. Try again in a moment.' };
+}
+
+export interface MoveInput {
+  publicationId: string;
+  date: string;
+  idempotencyKey: string;
+  /** The trainer's own "today" (their device's day); the server allows one day of slack for time zones. */
+  today: string;
+}
+export type MoveResult = { ok: true; publication: Publication } | { ok: false; status: 400 | 404 | 409; error: string };
+
+/**
+ * Schedule → Move to another day: the SAME publication (same id, same frozen snapshot) on a new
+ * day, not a new publication. Why not "publish again + unpublish"? That makes a second
+ * publication with a new id: clients' saved offline copy (kept by id) would be an unpublished
+ * leftover, Past workouts would show it twice, and the move couldn't be undone cleanly. Here:
+ *  - the stored document is never rewritten (the day lives next to it, like its status)
+ *  - a session already running holds the snapshot it loaded, which a move can't change
+ *  - clients' Today (and their offline copy, same id) shows the new day on its next load
+ *  - no email is ever sent
+ *  - idempotent: a retried request (same key) returns the result without moving again, so a
+ *    late retry can't undo an Undo; moving to the day it's already on changes nothing.
+ */
+export async function movePublication(repo: Repo, now: Date, input: MoveInput): Promise<MoveResult> {
+  const p = await repo.getPublication(input.publicationId);
+  if (!p) return { ok: false, status: 404, error: 'Not found' };
+  const idemKey = keys.idempotency(`move:${input.idempotencyKey}`);
+  const seen = await repo.redis.get(idemKey);
+  if (seen) return seen === p.id ? { ok: true, publication: p } : { ok: false, status: 409, error: 'That request was for another workout.' };
+  if (p.status !== 'live') return { ok: false, status: 409, error: 'This workout is unpublished. Publish it again instead.' };
+  const earliest = addDays(localDate(now), -1) < input.today ? input.today : addDays(localDate(now), -1);
+  if (input.date < earliest) return { ok: false, status: 400, error: 'Pick today or a later day.' };
+  if (!(await repo.redis.set(idemKey, p.id, { nx: true, ex: 30 * 24 * 3600 }))) return { ok: true, publication: (await repo.getPublication(p.id))! };
+  if (p.date === input.date) return { ok: true, publication: p };
+  return { ok: true, publication: await repo.movePublication(p, input.date, now) };
 }

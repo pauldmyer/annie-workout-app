@@ -329,6 +329,8 @@ export const PublicPublication = z.object({
   publishedAt: IsoDateTime,
   status: z.enum(['live', 'unpublished']),
   snapshot: Snapshot,
+  /** Set when Annie moved it to another day (Schedule → Move): the day it was first published for. */
+  movedFrom: IsoDate.optional(),
 });
 
 /** Immutable once created. A running session holds a reference to exactly one of these. */
@@ -393,6 +395,13 @@ export const AppSettings = z.object({
    */
   emailToClients: z.boolean(),
   artVisibility: ArtVisibility,
+  /**
+   * The days the class meets (0 = Sunday … 6 = Saturday) and an optional time ("06:15"), for display
+   * only: Schedule flags class days that have no class workout yet. Empty until a trainer sets it.
+   */
+  classSchedule: z.object({ days: z.array(z.number().int().min(0).max(6)).max(7), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable() }),
+  /** "Clients can see upcoming workouts": off (as before), or their own for the rest of this week. */
+  clientsSeeUpcoming: z.enum(['off', 'this-week']),
   /** "Contact Annie" in clients' Settings (shown only while email to clients is on). */
   contactEmail: z.email().max(254).nullable(),
   /** New blank workouts start with these (templates keep shared/template-defaults.ts). */

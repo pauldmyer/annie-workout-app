@@ -36,8 +36,10 @@ test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) =>
   await expect(page.getByRole('status')).toContainText('v1');
   expect(t.count).toBe(9);
 
-  await page.goto('/#/studio');
-  await expect(page.locator('.pub-row').filter({ hasText: 'Back, Biceps & Legs' })).toContainText('Whole class');
+  // It's on Schedule (tomorrow, the default day), for the class.
+  await page.getByTestId('see-schedule').click();
+  await page.getByTestId('view-week').click();
+  await expect(page.getByTestId('sched-card').filter({ hasText: 'Back, Biceps & Legs' }).first()).toContainText('Class');
 });
 
 // S2: picking several moves adds them in tap order; a chip removes one first.

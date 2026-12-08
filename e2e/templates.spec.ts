@@ -125,8 +125,10 @@ test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
   await page.getByTestId('publish-again-confirm').click();
   await expect(page.getByRole('heading', { name: 'Published again' })).toBeVisible();
 
+  await page.getByTestId('see-schedule').click();
+  await page.getByTestId('view-week').click();
+  await expect(page.locator('[data-testid^="day-"].focus').getByTestId('sched-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' })).toHaveCount(1); // tomorrow
   await page.goto('/#/studio');
-  await expect(page.locator('.pub-row').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' })).toContainText('Tomorrow');
   await page.getByTestId('past-search').fill('Biceps & Quads');
   await expect(card3x3).toContainText('published 2×');
 

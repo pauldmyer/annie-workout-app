@@ -741,3 +741,79 @@ html[data-text-size='largest'] { font-size: 125%; }
 .invite-link input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.6rem; font-size: 16px; background: var(--paper); color: var(--ink); }
 .invite-link .btn { min-height: 44px; }
 .settings .btn.small, .invite-note .btn.small, .client-row .btn.small[data-testid='reinvite'] { min-height: 44px; }
+
+/* ── Studio nav: five tabs fit the phone's bottom bar (iPhone SE, 320 px) at 44 px+ targets ── */
+@media (max-width: 959px) {
+  .studio-nav .nav-item { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 0.45rem 0.1rem 0.4rem; justify-content: center; font-size: 0.7rem; }
+  .studio-nav .nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ── Studio → Schedule ── */
+.schedule .page-head { align-items: center; flex-wrap: wrap; }
+.sched-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.4rem 0 0.2rem; }
+.sched-filters .chip-btn { min-height: 44px; }
+.chip-select { min-height: 44px; border: 1px solid var(--line-2); border-radius: 999px; padding: 0 0.8rem; font-size: 16px; background: var(--paper); color: var(--ink); max-width: 14rem; }
+.chip-select.on { background: var(--forest); color: #fff; border-color: var(--forest); }
+.schedule .cal-nav .btn { min-width: 44px; }
+.sched-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.sched-day { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.55rem; display: grid; gap: 0.4rem; align-content: start; scroll-margin-top: calc(var(--safe-top) + 0.5rem); }
+.sched-day.today { box-shadow: inset 0 0 0 2px var(--forest-3); }
+.sched-day.focus { background: var(--sage-soft); }
+.sched-day.past { opacity: 0.6; }
+.sched-day.drop, .month-day.drop { outline: 2px dashed var(--forest-3); outline-offset: -2px; background: var(--sage-soft); }
+.sched-day-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.class-chip { font-size: 0.7rem; font-weight: 700; color: var(--forest-3); background: var(--sage-soft); border-radius: 6px; padding: 0.1rem 0.4rem; white-space: nowrap; }
+.sched-card { display: grid; gap: 0.3rem; text-align: left; width: 100%; min-height: 48px; padding: 0.55rem 0.65rem; border-radius: 10px; border: 1px solid transparent; background: var(--sage-soft); color: var(--ink); font: inherit; }
+.sched-card.person { background: #eef2ea; border-color: var(--line-2); }
+.sched-card.off { background: transparent; border: 1px dashed var(--line-2); color: var(--muted); }
+.sched-card.off strong { text-decoration: line-through; }
+.sched-card[draggable='true'] { cursor: grab; }
+.sched-card strong { font-size: 0.92rem; }
+.sched-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.sched-meta .aud-chip { align-self: center; }
+.sched-card.compact { min-height: 0; padding: 0.15rem 0.35rem; border-radius: 6px; }
+.sched-card.compact strong { font-size: 0.72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.sched-flag { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0; padding: 0.4rem 0.55rem; border-radius: 10px; background: var(--warn-soft); color: #5e3a0c; font-size: 0.85rem; font-weight: 600; }
+.sched-flag .btn { min-height: 44px; }
+.sched-add { justify-self: start; display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; padding: 0 0.6rem; border: 1px dashed var(--line-2); border-radius: 10px; background: transparent; color: var(--forest-3); font-weight: 600; font-size: 0.85rem; }
+.sched-add:hover { background: var(--sage-soft); }
+@media (min-width: 960px) {
+  .sched-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .sched-day { min-height: 12rem; }
+}
+.sched-month .month-num { display: flex; align-items: center; justify-content: center; gap: 0.25rem; width: 100%; }
+.month-count { font-size: 0.65rem; font-weight: 700; color: #fff; background: var(--forest-3); border-radius: 999px; padding: 0 0.3rem; line-height: 1.3; }
+.month-dots i.person { background: var(--sage); }
+.month-dots i.missing { background: transparent; box-shadow: inset 0 0 0 1.5px var(--warn); }
+.month-day.past { opacity: 0.55; }
+.month-day.missing { border-color: #e9c99a; }
+@media (min-width: 720px) {
+  .sched-month .month-num { justify-content: flex-start; }
+  .sched-month .month-count { display: none; }
+}
+.sched-actions { display: grid; gap: 0.75rem; }
+.sched-what { margin: 0; line-height: 1.5; }
+.sched-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.sched-action-grid .btn { min-height: 48px; }
+.sched-move { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
+.sched-move .field { margin-bottom: 0.5rem; }
+.sched-pick .list-card { margin-bottom: 0.8rem; }
+.pick-row-btn { width: 100%; border: 0; background: transparent; text-align: left; font: inherit; cursor: pointer; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 80; display: flex; align-items: center; gap: 0.75rem; max-width: min(92vw, 520px); padding: 0.6rem 0.6rem 0.6rem 1rem; border-radius: 14px; background: var(--forest); color: #fff; box-shadow: var(--shadow); font-size: 0.9rem; }
+.toast .btn { background: var(--sage-2); color: var(--forest); border-color: var(--sage-2); min-height: 44px; }
+@media (min-width: 960px) { .toast { bottom: 1.5rem; } }
+.next-up { margin: 0.75rem 0 0.25rem; }
+.next-up > span:first-child { gap: 0.1rem; }
+.next-up strong { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
+.next-up-go { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 650; white-space: nowrap; }
+.day-chips .chip-btn { min-height: 44px; min-width: 52px; }
+.sched-day > *, .sched-card > *, .month-day > * { min-width: 0; }
+.sched-day-head { flex-wrap: wrap; }
+.sched-card strong { overflow-wrap: anywhere; }
+.month-missing { display: none; font-size: 0.68rem; font-weight: 650; color: var(--warn); padding: 0 0.3rem; }
+@media (min-width: 720px) { .month-missing { display: block; } }
+@media (min-width: 960px) {
+  .page.schedule { max-width: 1240px; }
+  .sched-flag { flex-direction: column; align-items: stretch; }
+  .sched-day .sched-add { justify-self: stretch; justify-content: center; }
+}

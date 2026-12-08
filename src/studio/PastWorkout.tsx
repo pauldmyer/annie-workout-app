@@ -13,14 +13,14 @@ import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
 import { pubDate } from './PastWorkouts';
 
 /** Past workouts → one workout, read-only, with "Publish again" and "Edit a copy". */
-export function PastWorkout({ id }: { id: string }) {
+export function PastWorkout({ id, again: againDay }: { id: string; again?: string }) {
   const p = useStore((s) => s.publications.find((x) => x.id === id));
   const all = useStore((s) => s.publications);
   // Every time this same workout was published (Publish again keeps the workout and version).
   const siblings = p ? all.filter((x) => (x.workoutId ?? x.id) === (p.workoutId ?? p.id) && x.version === p.version).sort((a, b) => b.date.localeCompare(a.date)) : [];
   const clients = useStore((s) => s.clients);
-  const [again, setAgain] = useState(false);
-  const [choice, setChoice] = usePublishChoice();
+  const [again, setAgain] = useState(againDay !== undefined);
+  const [choice, setChoice] = usePublishChoice(againDay);
   const [idemKey] = useState(() => uid('idem'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -40,6 +40,7 @@ export function PastWorkout({ id }: { id: string }) {
           <p className="muted">{done.audience.type === 'class' ? 'Whole class' : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
+            <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
             <a className="btn ghost" href="#/studio">Back to workouts</a>
           </div>
         </div>
@@ -50,7 +51,7 @@ export function PastWorkout({ id }: { id: string }) {
   return (
     <div className="publish">
       <header className="editor-bar">
-        <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to workouts"><Icon name="back" /></button>
+        <button className="icon-btn" onClick={() => (history.length > 1 ? history.back() : go('/studio'))} aria-label="Back"><Icon name="back" /></button>
         <div className="editor-title"><strong className="title-text">Past workout</strong><span className="muted small">{pubDate(p)}</span></div>
       </header>
       <div className="publish-grid">

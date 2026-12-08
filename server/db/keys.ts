@@ -39,6 +39,11 @@ export const keys = {
   // Publications. The document is written once (SET NX) and never again; status lives apart.
   publication: (id: string) => k('pub', id),
   publicationStatus: (id: string) => k('pub', id, 'status'),
+  /** Schedule → Move: the day it now runs on ({ date, from, movedAt }). The document itself is never rewritten. */
+  publicationDate: (id: string) => k('pub', id, 'date'),
+  /** Who has started it (user ids) and how many: "has anyone run it?" before unpublishing. */
+  publicationRuns: (id: string) => k('pub', id, 'runs'),
+  publicationRunCount: (id: string) => k('pub', id, 'run-count'),
   /** Index sets. Members are `YYYY-MM-DD|pubId` so Today can filter by day before loading snapshots. */
   publications: () => k('pubs'),
   classPublications: () => k('pubs', 'class'),
