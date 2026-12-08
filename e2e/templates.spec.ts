@@ -106,6 +106,8 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
 
 test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
   await signInAs(page, 'annie');
+  await page.getByTestId('see-all-past').click();
+  await expect(page.getByRole('heading', { name: 'Past workouts' })).toBeVisible();
   await expect(page.getByTestId('past-row').first()).toBeVisible();
   // Annie's five card workouts, newest first, with approximate dates marked.
   await page.getByTestId('past-search').fill('floor press'); // by exercise: only card #02 has it
@@ -133,7 +135,7 @@ test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
   await page.getByTestId('see-schedule').click();
   await page.getByTestId('view-week').click();
   await expect(page.locator('[data-testid^="day-"].focus').getByTestId('sched-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' })).toHaveCount(1); // tomorrow
-  await page.goto('/#/studio');
+  await page.goto('/#/studio/past');
   await page.getByTestId('past-search').fill('Biceps & Quads');
   await expect(card3x3).toContainText('published 2×');
 
@@ -154,4 +156,45 @@ test('the publish day defaults to tomorrow, even on a Friday (Saturday)', async 
   await expect(page.getByTestId('confirm-line')).toContainText('for Tomorrow · Sat, Dec 5');
   await page.getByTestId('day-today').click();
   await expect(page.getByTestId('confirm-line')).toContainText('for Today · Fri, Dec 4');
+});
+
+test('Workouts home: Next up, then drafts, reuse a past workout, and templates, in that order', async ({ page }) => {
+  await signInAs(page, 'annie');
+  const order = ['next-up', 'home-drafts', 'home-reuse', 'home-templates'];
+  const tops = await Promise.all(order.map(async (id) => (await page.getByTestId(id).boundingBox())!.y));
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+
+  // No drafts yet: a friendly empty state that starts from last week's class.
+  await expect(page.getByTestId('draft-row')).toHaveCount(0);
+  await expect(page.getByTestId('drafts-empty')).toContainText('No drafts yet.');
+  await expect(page.getByTestId('drafts-empty')).toContainText('Start from last week’s class?');
+
+  // Reuse: the three most recent, each with "Use again" (straight to sending it again), then all of them.
+  await expect(page.getByTestId('recent-row')).toHaveCount(3);
+  await expect(page.getByTestId('recent-row').first()).toContainText('Today');
+  // Templates: an example first where one exists; the blank one comes last as "Start from scratch".
+  await expect(page.getByTestId('example-4x2')).toHaveText('Start with an example');
+  await expect(page.getByTestId('start-4x2')).toHaveText('Start empty');
+  await expect(page.getByTestId('start-friday')).toHaveText('Start empty');
+  await expect(page.getByTestId('template-blank')).toHaveCount(0);
+  await expect(page.getByTestId('start-blank')).toHaveText('Start from scratch');
+  expect((await page.getByTestId('start-blank').boundingBox())!.y).toBeGreaterThan((await page.getByTestId('template-friday').boundingBox())!.y);
+
+  // A draft: "Pick up where you left off" at the top; deleting one asks first.
+  await page.getByTestId('drafts-empty-copy').click();
+  await expect(page.getByLabel('Workout title')).toHaveValue('Upper Back, Shoulders & Legs');
+  await page.goto('/#/studio');
+  await expect(page.getByTestId('home-drafts')).toContainText('Pick up where you left off');
+  await expect(page.getByTestId('draft-row')).toHaveCount(1);
+  await page.getByTestId('draft-delete').click();
+  await expect(page.getByRole('dialog', { name: 'Delete this draft?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep it' }).click();
+  await expect(page.getByTestId('draft-row')).toHaveCount(1);
+  await page.getByTestId('draft-delete').click();
+  await page.getByTestId('draft-delete-confirm').click();
+  await expect(page.getByTestId('draft-row')).toHaveCount(0);
+  await expect(page.getByTestId('drafts-empty')).toBeVisible();
+
+  await page.getByTestId('recent-row').first().getByTestId('use-again').click();
+  await expect(page.getByTestId('publish-again-confirm')).toBeVisible();
 });

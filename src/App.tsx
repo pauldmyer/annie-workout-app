@@ -17,7 +17,8 @@ export function useRoute(): string[] {
   const get = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const [r, setR] = useState(get);
   useEffect(() => {
-    const on = () => { setR(get()); document.querySelector('main')?.scrollTo(0, 0); };
+    // A new page starts at its top (the window kept the last page's scroll: Schedule could open halfway down).
+    const on = () => { setR(get()); document.querySelector('main')?.scrollTo(0, 0); window.scrollTo(0, 0); };
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);

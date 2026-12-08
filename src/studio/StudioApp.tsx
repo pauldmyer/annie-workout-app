@@ -1,7 +1,7 @@
 import { ART } from '../../shared/art-registry';
 import { primeArt } from '../ui/art-store';
 import { StudioFrame } from './StudioFrame';
-import { StudioHome } from './StudioHome';
+import { PastWorkoutsPage, StudioHome } from './StudioHome';
 import { Editor } from './Editor';
 import { PublishPage } from './Publish';
 import { BankPage } from './Bank';
@@ -23,6 +23,7 @@ export default function StudioApp({ route }: { route: string[] }) {
   if (b === 'w' && c) return <Editor id={c} />;
   // Past workout; "…/again/<day>" opens Publish again with that day (Schedule → Copy, "+ Schedule").
   if (b === 'past' && c) return <PastWorkout key={`${c}/${d}/${e}`} id={c} again={d === 'again' ? e ?? '' : undefined} />;
+  if (b === 'past') return <StudioFrame active="/studio"><PastWorkoutsPage /></StudioFrame>;
   if (b === 'schedule') return <StudioFrame active="/studio/schedule"><SchedulePage key={c ?? ''} day={/^\d{4}-\d{2}-\d{2}$/.test(c ?? '') ? c : undefined} /></StudioFrame>;
   if (b === 'voice-check' && import.meta.env.DEV) return <StudioFrame active="/studio/exercises"><VoiceCheck /></StudioFrame>;
   if (b === 'exercises') return <StudioFrame active="/studio/exercises"><BankPage /></StudioFrame>;

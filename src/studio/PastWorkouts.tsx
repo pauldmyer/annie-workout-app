@@ -20,6 +20,15 @@ export const templateTitle = (id?: TemplateId) => (id ? TEMPLATES[id].title : 'C
 /** "Oct 2", or "~ mid-October 2026" when the date is only known roughly. */
 export const pubDate = (p: Pub) => (p.dateNote ? `~ ${p.dateNote}` : dayLabel(p.date));
 
+/** One entry per workout (same workout and version), each with every date it was sent for, newest first. */
+export function pastGroups(pubs: Pub[]): Pub[][] {
+  const m = new Map<string, Pub[]>();
+  for (const p of pubs) { const k = `${p.workoutId ?? p.id}:${p.version}`; m.set(k, [...(m.get(k) ?? []), p]); }
+  return [...m.values()]
+    .map((list) => list.sort((a, b) => b.date.localeCompare(a.date) || b.publishedAt.localeCompare(a.publishedAt)))
+    .sort((a, b) => b[0]!.date.localeCompare(a[0]!.date));
+}
+
 export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
   const clients = useStore((s) => s.clients);
   const today = localDate();
@@ -43,20 +52,13 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
 
   // List: one row per workout (same workout and version), with every date it was published for.
   const range = rangeOf(dateFilter === 'custom' ? custom : dateFilter, today);
-  const groups = useMemo(() => {
-    const m = new Map<string, Pub[]>();
-    for (const p of visible) { const k = `${p.workoutId ?? p.id}:${p.version}`; m.set(k, [...(m.get(k) ?? []), p]); }
-    return [...m.values()]
-      .map((list) => list.sort((a, b) => b.date.localeCompare(a.date) || b.publishedAt.localeCompare(a.publishedAt)))
-      .filter((list) => list.some((p) => within(p.date, range)))
-      .sort((a, b) => b[0]!.date.localeCompare(a[0]!.date));
-  }, [visible, range?.from, range?.to]); // eslint-disable-line react-hooks/exhaustive-deps
+  const groups = useMemo(() => pastGroups(visible).filter((list) => list.some((p) => within(p.date, range))), [visible, range?.from, range?.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const filtering = !!words.length || template !== 'all' || dateFilter !== 'all';
   const shown = all || filtering ? groups : groups.slice(0, SHOW);
   return (
     <section aria-labelledby="past-h" className="block">
       <div className="past-head">
-        <h2 id="past-h" className="section-title">Past workouts</h2>
+        <h2 id="past-h" className="section-title">Every workout you’ve sent</h2>
         <a className="btn small ghost" href="#/studio/schedule"><Icon name="calendar" size={16} /> On the calendar</a>
       </div>
       <p className="hint">Everything you’ve published, to reuse. Open one to publish it again, edit a copy, or run it on the TV.</p>

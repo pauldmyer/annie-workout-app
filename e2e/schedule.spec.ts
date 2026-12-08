@@ -188,13 +188,13 @@ test('unpublish asks first and says whether anyone has started it; edit as a new
   await expect(page.getByTestId('preview-publish')).toBeVisible(); // the builder, on a new copy
 });
 
-test('Workouts home: a "Next up" card links to Schedule; Past workouts stays as the list', async ({ page }) => {
+test('Workouts home: a "Next up" card links to Schedule; the recent past workouts stay below it', async ({ page }) => {
   await page.goto('/#/studio');
   const next = page.getByTestId('next-up');
   await expect(next).toContainText(CLASS);
   await expect(next).toContainText('Today');
   await expect(page.locator('.pub-row')).toHaveCount(0); // the upcoming list moved to Schedule
-  await expect(page.getByTestId('past-row').first()).toBeVisible();
+  await expect(page.getByTestId('recent-row').first()).toBeVisible();
   await next.click();
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible();
   await expect(day(page, TODAY)).toHaveClass(/focus/);
