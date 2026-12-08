@@ -170,6 +170,8 @@ Cue rules (from `voice.js`, unchanged):
 - **During work:** the current move's animation (start ↔ end loop) shows, if the move has a picture **and** it's switched on for that move in this workout. That's "Show animation in the timer" in the move sheet, which defaults to the bank's "Show this picture in workouts", which defaults to on.
 - **During a rest:** the **next** move's animation shows under "Up next" (`TIMER_DEFAULTS.artDuringRest`, default on).
 - **During the lead-in:** the first move's animation.
+- **Block items** (Luke, Dec 8 2026): a block item shows the picture named for it (`blockItems`: Run, Farmer Carry, Plank). **Cardio** shows a beating heart (`src/ui/HeartBeat.tsx`), since Annie calls a different cardio move each class. An item named "A or B" (**Run or Farmer Carry**) shows both pictures with "or" between them, or just the one that may show.
+- **The line over the next move during a rest** (`src/player/up-next.ts`): "Up next — grab your weights" only when the move needs dumbbells or a kettlebell; "weights optional" when bodyweight also works; "no weights needed" otherwise. Block items by name: Cardio "get your heart rate up", Run or Farmer Carry "run, or grab heavy dumbbells", Run "get ready to run", Plank "get on the floor", the stretches "time to stretch". Each move's equipment is frozen in the snapshot from Dec 8 2026 (`equipment`, `equipmentEither`); a workout sent before then says just "Up next". Text only: nothing new is spoken.
 - **Layout:**
   - phone portrait: above the move name, with the clock still the largest thing
   - landscape, laptop and TV: in the info column, large on the TV

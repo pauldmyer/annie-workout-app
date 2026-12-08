@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
-import { compile, equipmentOf, equipmentText, fmt, movesText, showArtFor, total } from '../../shared/compile';
+import { compile, equipmentOf, equipmentText, fmt, movesText, showArtFor, timingFor, total } from '../../shared/compile';
 import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, BlockItem, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { getState, saveWorkout, useStore } from '../store';
@@ -152,8 +152,8 @@ export function Editor({ id }: { id: string }) {
             <div className="action-grid">
               <button className="btn primary" onClick={() => { close(); setPicker({ si: moveSheet.si, swap: moveSheet.mi }); }} data-testid="swap"><Icon name="swap" size={18} /> Swap</button>
               <button className="btn" onClick={() => { close(); setTiming({ si: moveSheet.si, mi: moveSheet.mi }); }}><Icon name="clock" size={18} /> Timing</button>
-              <button className="btn" disabled={moveSheet.mi === 0} onClick={() => { edit((d) => { const m = d.sections[moveSheet.si]!.moves; [m[moveSheet.mi - 1], m[moveSheet.mi]] = [m[moveSheet.mi]!, m[moveSheet.mi - 1]!]; }); setMoveSheet({ ...moveSheet, mi: moveSheet.mi - 1 }); }}><Icon name="up" size={18} /> Move up</button>
-              <button className="btn" disabled={moveSheet.mi === sec.moves.length - 1} onClick={() => { edit((d) => { const m = d.sections[moveSheet.si]!.moves; [m[moveSheet.mi + 1], m[moveSheet.mi]] = [m[moveSheet.mi]!, m[moveSheet.mi + 1]!]; }); setMoveSheet({ ...moveSheet, mi: moveSheet.mi + 1 }); }}><Icon name="down" size={18} /> Move down</button>
+              <button className="btn" disabled={moveSheet.mi === 0} onClick={() => { edit((d) => swapMoves(d, moveSheet.si, moveSheet.mi, moveSheet.mi - 1)); setMoveSheet({ ...moveSheet, mi: moveSheet.mi - 1 }); }}><Icon name="up" size={18} /> Move up</button>
+              <button className="btn" disabled={moveSheet.mi === sec.moves.length - 1} onClick={() => { edit((d) => swapMoves(d, moveSheet.si, moveSheet.mi, moveSheet.mi + 1)); setMoveSheet({ ...moveSheet, mi: moveSheet.mi + 1 }); }}><Icon name="down" size={18} /> Move down</button>
               <button className="btn danger" onClick={() => {
                 const secId = sec.id, at = moveSheet.mi;
                 edit((d) => { d.sections[moveSheet.si]!.moves.splice(at, 1); });
@@ -215,6 +215,21 @@ function timingLabel(w: Workout, s: Section): string {
   return `${s.work ?? w.work}s / ${s.rest ?? w.rest}s${s.work !== undefined || s.rest !== undefined ? ' · custom' : ''}`;
 }
 
+/** The usual rest between rounds when there's no block: "15s", or "15s / 10s" when the rounds differ. */
+export function normalRestText(w: Workout, s: Section): string {
+  const last = Math.max(0, s.moves.length - 1);
+  const rounds = Math.max(2, s.rounds);
+  const rests = [...new Set(Array.from({ length: rounds - 1 }, (_, r) => timingFor(w, s, last, r + 1).rest))];
+  return rests.every((r) => r === 0) ? '' : rests.map((r) => `${r}s`).join(' / ');
+}
+
+/** Swap two moves in a set (Move up / Move down, in the list or the move's sheet). */
+function swapMoves(d: Workout, si: number, a: number, b: number) {
+  const m = d.sections[si]!.moves;
+  if (a < 0 || b < 0 || a >= m.length || b >= m.length) return;
+  [m[a], m[b]] = [m[b]!, m[a]!];
+}
+
 /** The workout's name: wraps to a second line instead of cutting off. Return finishes editing. */
 function TitleField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -260,6 +275,9 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
   const overridden = s.work !== undefined || s.rest !== undefined || !!s.roundTiming?.length;
   const unit = s.stations ? 'station' : 'move';
   const count = s.moves.length ? plural(s.moves.length, unit) : `No ${unit}s yet`;
+  // Reorder (Luke, Dec 8): ↑ / ↓ on every row, so you watch the move change places. Done goes back.
+  const [reorder, setReorder] = useState(false);
+  const reordering = reorder && s.moves.length > 1;
   if (!open) {
     return (
       <section className="sec-card collapsed" aria-label={s.name} data-testid={`section-${si}`}>
@@ -296,10 +314,20 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
           <strong data-testid={`how-label-${si}`}>{howLabel(s)}</strong>
           <span className="how-sentence" data-testid={`how-sentence-${si}`}>{howSentence(s)}</span>
         </button>
+        <div className="sec-chips">
         <button className={'chip-btn' + (overridden ? ' on' : '')} onClick={onTiming} data-testid={`timing-${si}`}>{timingLabel(w, s)}</button>
+        {s.moves.length > 1 && (
+          <button className={'chip-btn reorder-btn' + (reordering ? ' on' : '')} aria-pressed={reordering} onClick={() => setReorder(!reordering)} data-testid={`reorder-${si}`}>
+            {reordering ? <><Icon name="check" size={16} /> Done</> : <><Icon name="swap" size={16} /> Reorder</>}
+          </button>
+        )}
+        </div>
       </div>
-      <ol className="move-list">
-        {s.moves.map((m, mi) => <MoveRow key={m.id} m={m} n={mi + 1} e={byId.get(m.exerciseId)} w={w} s={s} onClick={() => onMove(mi)} />)}
+      <ol className={'move-list' + (reordering ? ' reordering' : '')}>
+        {s.moves.map((m, mi) => (
+          <MoveRow key={m.id} m={m} n={mi + 1} e={byId.get(m.exerciseId)} w={w} s={s} onClick={() => onMove(mi)}
+            reorder={reordering ? { up: mi > 0 ? () => edit((d) => swapMoves(d, si, mi, mi - 1)) : undefined, down: mi < s.moves.length - 1 ? () => edit((d) => swapMoves(d, si, mi, mi + 1)) : undefined } : undefined} />
+        ))}
       </ol>
       <button className="add-btn" onClick={onAdd} data-testid={`add-${si}`}>
         <Icon name="plus" size={18} /> Add exercises
@@ -309,7 +337,7 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
         <BlockRow
           block={s.betweenRounds ?? null}
           kicker="Between rounds"
-          fallback={`Normal ${s.stations ? 'switch' : 'rest'} between rounds`}
+          fallback={normalRestText(w, s) ? `Normal ${s.stations ? 'switch' : 'rest'} · ${normalRestText(w, s)} between rounds` : 'No rest between rounds'}
           onEdit={onBetween}
           testId={`between-rounds-${si}`}
         />
@@ -319,15 +347,31 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
   );
 }
 
-function MoveRow({ m, n, e, w, s, onClick }: { m: MoveRef; n: number; e?: Exercise; w: Workout; s: Section; onClick: () => void }) {
+function MoveRow({ m, n, e, w, s, onClick, reorder }: { m: MoveRef; n: number; e?: Exercise; w: Workout; s: Section; onClick: () => void; reorder?: { up?: () => void; down?: () => void } }) {
   const custom = m.work !== undefined || m.rest !== undefined;
+  const name = e?.name ?? 'Unknown move';
+  if (reorder) {
+    return (
+      <li>
+        <div className="move-row" data-testid="move-row">
+          <span className="move-n">{n}</span>
+          <MoveThumb e={e} size={44} />
+          <span className="move-text"><strong>{name}</strong></span>
+          <span className="reorder-arrows">
+            <button className="icon-btn" disabled={!reorder.up} onClick={reorder.up} aria-label={`Move ${name} up`} data-testid="move-up"><Icon name="up" size={20} /></button>
+            <button className="icon-btn" disabled={!reorder.down} onClick={reorder.down} aria-label={`Move ${name} down`} data-testid="move-down"><Icon name="down" size={20} /></button>
+          </span>
+        </div>
+      </li>
+    );
+  }
   return (
     <li>
       <button className="move-row" onClick={onClick} data-testid="move-row">
         <span className="move-n" aria-label={s.stations ? `Station ${n}` : undefined}>{n}</span>
         <MoveThumb e={e} size={44} animate={showArtFor(m, e)} />
         <span className="move-text">
-          <strong>{e?.name ?? 'Unknown move'}</strong>
+          <strong>{name}</strong>
           <span className="muted small">{s.stations ? `Station ${n} · ` : ''}{e?.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>
         </span>
         <Icon name="more" size={20} className="muted" />
@@ -391,13 +435,15 @@ function BlockRow({ block, fallback, closing, kicker, onEdit, testId, inner }: {
   const secs = block ? block.items.reduce((t, i) => t + i.seconds, 0) : 0;
   return (
     <button className={'block-row' + (closing ? ' closing' : '') + (block ? '' : ' none') + (kicker || inner ? ' inner' : '')} onClick={onEdit} data-testid={testId ?? (closing ? 'closing-block' : 'between-block')}>
-      <span className="block-kicker">{kicker ?? (closing ? 'Then, to finish' : 'Then')}</span>
-      {block ? (
-        <span className="block-main">
-          <strong>{block.name} · {fmt(secs)}</strong>
-          <span className="muted small">{summarizeItems(block)}</span>
-        </span>
-      ) : <span className="block-main"><span className="muted">{fallback}</span></span>}
+      <span className="block-main">
+        <span className="block-kicker">{kicker ?? (closing ? 'Then, to finish' : 'Then')}</span>
+        {block ? (
+          <>
+            <strong>{block.name} · {fmt(secs)}</strong>
+            <span className="muted small">{summarizeItems(block)}</span>
+          </>
+        ) : <span className="muted">{fallback}</span>}
+      </span>
       <Icon name="chevron" size={18} />
     </button>
   );
@@ -533,7 +579,7 @@ function BlockSheet({ w, si, between, bank, onClose, edit, onItemDeleted }: { w:
           { label: 'Run & break (Friday Circuit)', sub: summarizeItems(betweenRounds()), make: betweenRounds },
           { label: 'Rest 1:00', sub: '', make: () => named(plainRest(60), 'Between rounds') },
           { label: 'Rest 2:00', sub: '', make: () => named(plainRest(120), 'Between rounds') },
-          { label: `Normal ${roundRest}`, sub: `Just the usual ${roundRest} between rounds`, make: () => null },
+          { label: `Normal ${roundRest}`, sub: sec && normalRestText(w, sec) ? `Just the usual ${normalRestText(w, sec)} ${roundRest} between rounds` : `No ${roundRest} between rounds`, make: () => null },
         ]
       : [
           { label: 'Between sets (4x2 / 3x3)', sub: summarizeItems(classTransition()), make: classTransition },

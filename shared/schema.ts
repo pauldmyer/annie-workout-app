@@ -309,6 +309,10 @@ export const Snapshot = z.object({
       showArt: z.boolean().optional(),
       /** Its muscle groups, for the monogram when it has no picture (so clients never need the bank). */
       groups: z.array(Group).optional(),
+      /** What the move needs, for the timer's "Up next — grab your weights" line (Dec 8 2026; older snapshots have none). */
+      equipment: z.array(Equipment).optional(),
+      /** Any one of `equipment` works ("Dumbbell / Bodyweight"). */
+      equipmentEither: z.boolean().optional(),
       easier: z.string().optional(),
       harder: z.string().optional(),
     })),

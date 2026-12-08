@@ -137,3 +137,41 @@ test('phone: no side timeline (Preview shows it)', async ({ page }, info) => {
   await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.getByTestId('editor-preview')).toBeHidden();
 });
+
+test('Reorder: ↑ / ↓ on every row, right in the set; "Between rounds" shows the usual rest in seconds', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
+  const set1 = page.getByTestId('section-0');
+  const rows = set1.getByTestId('move-row');
+  await expect(rows.nth(0)).toContainText('Curtsy Lunge');
+  await expect(rows.nth(1)).toContainText('Reverse-Grip Bent-Over Row');
+
+  await page.getByTestId('reorder-0').click();
+  await expect(page.getByTestId('reorder-0')).toHaveText('Done');
+  await expect(rows.nth(0).getByTestId('move-up')).toBeDisabled();
+  await expect(rows.nth(3).getByTestId('move-down')).toBeDisabled();
+  for (const b of await set1.locator('.reorder-arrows button').all()) {
+    const box = (await b.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await rows.nth(0).getByTestId('move-down').click(); // Curtsy Lunge goes down one, in front of you
+  await expect(rows.nth(0)).toContainText('Reverse-Grip Bent-Over Row');
+  await expect(rows.nth(1)).toContainText('Curtsy Lunge');
+  await rows.nth(1).getByTestId('move-up').click();
+  await expect(rows.nth(0)).toContainText('Curtsy Lunge');
+  await page.getByTestId('reorder-0').click(); // Done: rows open their sheet again
+  await expect(page.getByTestId('reorder-0')).toHaveText('Reorder');
+  await expect(set1.getByTestId('move-up')).toHaveCount(0);
+
+  // "Between rounds": the label on its own line, then the usual rest, which follows the workout's timing.
+  const between = page.getByTestId('between-rounds-0');
+  await expect(between).toContainText('Normal rest · 15s between rounds');
+  const kicker = (await between.locator('.block-kicker').boundingBox())!;
+  const text = (await between.locator('.block-main .muted').boundingBox())!;
+  expect(kicker.y + kicker.height).toBeLessThanOrEqual(text.y + 1);
+  await page.getByTestId('default-timing').click();
+  await page.getByRole('dialog').getByRole('button', { name: '20s', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await expect(between).toContainText('Normal rest · 20s between rounds');
+});
