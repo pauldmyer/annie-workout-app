@@ -46,7 +46,7 @@ Arithmetic (pinned in `shared/templates.test.ts`):
 - 3x3: a 3-move set three times = 9 × 45 + 8 × 15 = 525 s; the 3-move core twice = 6 × 45 + 5 × 15 = 345 s. 3 × 525 + 345 + 3 × 225 + 480 = **3075 s**.
 - Friday Circuit: round 1 = 13 × 60 + 12 × 15 = 960, + run & break 180 = 1140; round 2 the same; round 3 = 13 × 30 + 12 × 10 = 510. 1140 + 1140 + 510 = **2790 s**, + 14 × 30 = **3210 s**.
 
-**Examples** (Use example on the home screen): the 4x2 example is card #01 Back, Biceps & Legs with the 4x2 blocks (the card itself says 2:30 between sets; the example notes this). The 3x3 example is the "Upper Back, Biceps & Quads 3×3" card as printed: its 3-move core set now matches the template (51:15). The Friday Circuit and Blank have no example; none is invented from bank moves.
+**Examples** (Start with an example on the Workouts home): the 4x2 example is card #01 Back, Biceps & Legs with the 4x2 blocks (the card itself says 2:30 between sets; the example notes this). The 3x3 example is the "Upper Back, Biceps & Quads 3×3" card as printed: its 3-move core set now matches the template (51:15). The Friday Circuit and Blank have no example; none is invented from bank moves.
 
 **Annie's cards as printed** (2:30 rest between sets, no closing) are kept unchanged and seeded as Past workouts. Card #01 runs 38:30 as printed.
 

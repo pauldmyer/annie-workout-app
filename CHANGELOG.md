@@ -4,6 +4,19 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** A calmer, easier Studio (the "polish" pass):
+  - It talks to whoever is signed in: "Your studio", "your moves", "your clients". Clients still see "From Annie" and "— Annie".
+  - The words are plainer: **Preview & send**, **Send to class** or **Send to Maya**, **Sent**, **Send again**, and **Take it down** instead of Unpublish. A workout says "27 moves" instead of "53 work intervals", and Exercises no longer says "Biceps · Biceps".
+  - Notes meant for Paul and Claude are gone from the screens: the voice block (now one line, only if a move would say just "Start"), version numbers, ids, file names, "Unconfirmed" tags and the examples' card notes.
+  - **Workouts** shows, in order: Next up, "Pick up where you left off" (drafts), "Reuse a past workout" (the three latest with **Use again**, then all of them), and the templates with **Start with an example** or **Start empty** ("Start from scratch" last). Deleting a draft asks first.
+  - **The builder is shorter:** each set folds to one line ("Set 1 · Circuit 2× · 4 moves · 7:45" with its pictures); tap to open, or Expand all / Collapse all; the phone remembers which are open. Deleting a set, a move or a stretch shows **Undo** for 8 seconds. The workout's name gets the whole top bar, and on a phone **Preview & send** sits at the bottom, under your thumb. On a laptop the timeline sits beside the sets and follows every edit.
+  - **Sending:** no day is picked for you any more: the button waits until you pick one, then says it ("Send to class · Tue, Dec 8"). From Schedule, that day is already picked.
+  - **Clients** on a small phone: names and emails on their own lines, the status underneath, the button on the right.
+  - **Settings** is a short list (Account, Timer, Display, Offline, App, Admin); each opens its own page.
+  - **Dark mode:** the app follows the phone's light or dark setting (or pick Light or Dark in Settings → Display). The timer looks the same as ever.
+  - All the grey text is darker and a little larger, easy to read in both modes; the dark green fill is kept for each screen's main button; Annie's triangle mark is on the sign-in screen.
+  - The first time a trainer opens the Studio, a short welcome: building a workout, sending it, and getting the timer on the class TV (AirPlay or a laptop on HDMI). It sends nothing, shows once, and is in Settings → App → Welcome tour.
+
 - **Dec 7, 2026:** The timer has a **Back** button (Back · Pause · Skip · +30 Rest), on the phone, a laptop and the class TV (← on the keyboard). It works like a music player's back button. Tap it partway through an exercise and that exercise starts again from the top. Tap it in the first few seconds (or twice) and you go back to the exercise before, passing over the rest. During a rest, it takes you back to the exercise you just did. It says the exercise's name as usual, and nothing from where you were plays late. When paused, it stays paused. After "All done!", **Back to the last exercise** runs the last one again.
 
 - **Dec 8, 2026:** A **Schedule** tab, first in the Studio: a week on the phone and a month on a computer, showing every published workout on its day, for the class or one client. Tap one to move it to another day (it stays exactly as published, anyone mid-workout carries on, and no email is sent), copy it, edit it as a new workout, unpublish it (the app says whether anyone has started it), preview it or run it on the TV. On a computer, drag it to another day, with Undo. "+ Schedule" puts a draft, a past workout or a template on any day from today. With the class days set in Settings, a class day with no workout is flagged.
