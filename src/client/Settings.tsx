@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Brand } from '../App';
 import { confirmEmailChange, deleteAccount, requestEmailChange, signOut, signOutEverywhere, updateName, useStore } from '../store';
-import { setPref, usePrefs, type TextSize } from '../prefs';
+import { setPref, usePrefs, type TextSize, type Theme } from '../prefs';
 import { deviceCountdown, deviceCountdownStyle } from '../timer/useTimer';
 import type { CountdownSeconds } from '../timer/engine';
 import { clearSavedWorkouts, offlineSummary } from '../offline';
@@ -66,7 +66,7 @@ export function SettingsSections({ base, section, admin }: { base: string; secti
   const summary: Record<(typeof SECTIONS)[number]['id'], string> = {
     account: [viewer.name, account?.email].filter(Boolean).join(' · '),
     timer: `${deviceCountdown()} sec · ${deviceCountdownStyle() === 'beeps' ? 'Beeps' : 'Count'} · Sound ${prefs.sound ? 'on' : 'off'}`,
-    display: `${{ normal: 'Normal', large: 'Large', largest: 'Largest' }[prefs.textSize]} text`,
+    display: `${{ auto: 'Automatic', light: 'Light', dark: 'Dark' }[prefs.theme]} · ${{ normal: 'Normal', large: 'Large', largest: 'Largest' }[prefs.textSize]} text`,
     offline: 'Workouts kept on this device',
     app: viewer.role === 'trainer' ? 'Home Screen, updates, report a problem, welcome tour' : 'Home Screen, updates, report a problem',
   };
@@ -276,7 +276,9 @@ function TimerSection() {
 function DisplaySection() {
   const prefs = usePrefs();
   return (
-    <Section id="display" title="Display" note="Text size for the whole app on this device, the timer included.">
+    <Section id="display" title="Display" note="For the whole app on this device. The timer keeps its own colours.">
+      <Choice<Theme> label="Appearance" value={prefs.theme} onChange={(v) => setPref('theme', v)} testId="settings-theme"
+        options={[{ value: 'auto', label: <>Automatic<small>like the phone</small></> }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
       <Choice<TextSize> label="Text size" value={prefs.textSize} onChange={(v) => setPref('textSize', v)} testId="settings-text"
         options={[{ value: 'normal', label: 'Normal' }, { value: 'large', label: <span style={{ fontSize: '1.1em' }}>Large</span> }, { value: 'largest', label: <span style={{ fontSize: '1.2em' }}>Largest</span> }]} />
     </Section>
