@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Brand } from '../App';
-import { signOut } from '../store';
+import { signOut, useStore } from '../store';
 import { Icon, type IconName } from '../ui/icons';
-import { ReportProblem } from './ReportProblem';
+import { ReportProblem } from '../ui/ReportProblem';
 
 // The Studio's frame (side nav on wide screens, tabs on phones) and footer. Part of the Studio
 // bundle, which only Annie downloads (src/App.tsx loads src/studio/StudioApp.tsx on demand).
@@ -11,6 +11,7 @@ const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: '/studio', label: 'Workouts', icon: 'list' },
   { path: '/studio/exercises', label: 'Exercises', icon: 'dumbbell' },
   { path: '/studio/clients', label: 'Clients', icon: 'users' },
+  { path: '/studio/settings', label: 'Settings', icon: 'settings' },
 ];
 
 export function StudioFrame({ active, children }: { active: string; children: React.ReactNode }) {
@@ -25,10 +26,22 @@ export function StudioFrame({ active, children }: { active: string; children: Re
         ))}
       </nav>
       <main className="studio-main">
+        <EmailOffBanner />
         {children}
         <StudioFooter />
       </main>
     </div>
+  );
+}
+
+/** Before launch "Send email to clients" is off (Settings → Admin): a reminder on every Studio page. */
+function EmailOffBanner() {
+  const off = useStore((s) => s.admin?.settings.emailToClients === false);
+  if (!off) return null;
+  return (
+    <p className="email-off" role="status" data-testid="email-off-banner">
+      <strong>Email to clients is off.</strong> Only trainers get sign-in codes; invites are copied as links, not emailed. <a href="#/studio/settings">Settings</a>
+    </p>
   );
 }
 

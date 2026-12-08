@@ -40,8 +40,23 @@ Status key:
 | R3 | A client opening any Studio URL gets "not available". In production, every `/api/workouts`, `/api/exercises`, `/api/clients`, `/api/invites`, publish and unpublish route returns 403/404 to a client cookie. | U (every route, and nothing changes) · P |
 | R4 | The client bundle receives no drafts, roster or other people's assignments (check the network payloads). | U (payload scan) |
 | R5 | An invite is one-use, tied to its email, and expires after 7 days. Reusing it, using it from another email, or using it after expiry fails. Recovery is by email code. | U · P (invite → code → Today) |
-| R5b | **One code per iPhone client.** On iPhone/iPad Safari the invite page shows "Add to Home Screen" steps before asking for the email ("Continue in Safari instead" keeps the old flow). In the Home Screen app, normal sign-in with the invited address sends a code and joins, claiming the invite once. Expired, used or replaced invites and unknown addresses get the same answer and no code. Laptops and Android keep the link flow. | U (`server/isolation.test.ts` → R5) · P (iPhone WebKit: Safari steps → Home Screen app → one code → Today) · D (a real iPhone: one code from invite to Today) |
+| R5b | **One code per iPhone client.** On iPhone/iPad (Safari, Chrome or another browser, each with its own steps) the invite page shows "Add to Home Screen" steps before asking for the email ("Continue in this browser instead" keeps the old flow). In the Home Screen app, normal sign-in with the invited address sends a code and joins, claiming the invite once. Expired, used or replaced invites and unknown addresses get the same answer and no code. Laptops and Android keep the link flow. | U (`server/isolation.test.ts` → R5) · P (iPhone WebKit: Safari steps, and Chrome iOS steps → Home Screen app → one code → Today) · D (a real iPhone: one code from invite to Today) |
 | R6 | Unpublishing removes the workout from Today on the next load. A client already mid-workout finishes it. | U (API) · D (mid-workout) |
+
+## Settings
+
+| ID | Test | Status |
+| --- | --- | --- |
+| ST1 | Clients reach Settings from the tab bar (Today · Settings); trainers from the Studio nav, with Admin below everyone's sections. Clients never see Admin, and every Admin route answers 403 to a client cookie and changes nothing. | P (iPhone WebKit, desktop) · U (`server/isolation.test.ts` R3) |
+| ST2 | Account: change the display name; change email with a code to the **new** address (the old one works until then; an address in use gets no code; owners refused); Sign out; Sign out of all devices ends every session of that person only; Delete my account (confirmed) removes the person and their own data, never an owner or the last trainer. | U (`server/settings.test.ts`) · P |
+| ST3 | Timer and display, saved on this device: countdown, style, sound, halfway, moving pictures, keep awake, text size (Normal/Large/Largest, app-wide). The timer uses them; the countdown stays changeable during a workout; at Largest the timer's controls stay on screen. | P |
+| ST4 | Offline: the saved workouts and the space they use; Clear saved workouts (confirmed) keeps the person signed in. | P |
+| ST5 | App: Add to Home Screen steps for the browser; version and Check for update (never during a timer); Report a problem (clients too, 20 a day); Contact Annie only while email to clients is on. | P · U |
+| ST6 | Trainers: owners (`TRAINER_EMAILS`) listed and never removable; add by email sends no email and they sign in with a code; removal ends their sessions (a former client goes back to being a client); nobody removes themselves or the last trainer. | U · P |
+| ST7 | **Email to clients off** (production default): only trainers get sign-in codes (clients get the usual answer and no code), invites are created and copied as links and never emailed, the invite page says no code was sent, client email changes are paused, a banner shows in the Studio, each held email is logged without the address. Turning it on asks first. | U · P |
+| ST8 | Pictures: the stored setting (All except "Needs a change" / Approved only) reaches every app; only trainers change it; with Approved only, pending pictures disappear for clients. | U · P (`e2e/moves.spec.ts`) |
+| ST9 | Workout defaults apply to new blank workouts only (templates unchanged); the countdown default applies to devices that haven't chosen. | P · U (templates still pinned in `shared/templates.test.ts`) |
+| ST10 | Data: settings are one stored document with defaults, so a database or backup from before Settings loads; the backup carries the settings and trainer list. Send a test email goes only to the trainer who asks, only where Resend is set up. | U |
 
 ## Timer and voice (unit)
 
@@ -61,7 +76,7 @@ Status key:
 
 | ID | Test | Status |
 | --- | --- | --- |
-| O1 | Installable: manifest (name, short name, standalone, theme `#1f2b1d`), icons 192/512/maskable and the Apple touch icon; Install button where the browser offers one, the "Add to Home Screen" tip on iPhone/iPad Safari. | P (production build) · D (install on iPhone, iPad, Mac/PC Chrome) |
+| O1 | Installable as **Annie Exercises** (manifest name and short name, `apple-mobile-web-app-title`, standalone, theme `#1f2b1d`), icons 192/512/maskable and the Apple touch icon; the Install button where the browser offers one, otherwise "Add to Home Screen" steps for the browser in use (iPhone Safari, iPhone Chrome, other iPhone browsers, Android Chrome, desktop Chrome/Edge, Mac Safari), hidden once installed. | U (`src/pwa/install-guide.test.ts`) · P (production build; `e2e/install.spec.ts` with Safari and Chrome iOS user agents) · D (install on iPhone Safari and Chrome, iPad, Mac/PC Chrome) |
 | O2 | A workout opened once online runs start to finish with no connection: the app reopens, every cue plays (lead-in, each "Start <name>.", halfway, done), its pictures show. Only its clips and pictures are cached, not all 124. | P (`e2e/pwa.spec.ts`, airplane mode in the browser) · D |
 | O3 | The voice files come from the cache byte for byte (SHA-256 of `voice.js`, `phone-audio.js`, `voice-track-time.js`, the halfway clip and the workout's clips equals the files). | P |
 | O4 | Signing out wipes the person's saved Today, workouts, clips and pictures; someone else signing in (even without a sign-out) never sees them, online or offline. `/api` answers are `no-store` and never cached by the service worker. | P · U |

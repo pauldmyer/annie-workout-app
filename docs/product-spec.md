@@ -65,15 +65,32 @@ Success at launch:
 - **Pictures:** each move's picture is a data file (`shared/art/<exercise-id>.json`: 2–4 keyframes, or 1 for a hold) that the app draws and moves smoothly, in one house style (`docs/art-style.md`). The Pictures page shows each one moving with its keyframes, lists moves with no picture yet (they show a muscle-group monogram), and lets Annie mark every picture **That's my version** / **Needs a change** with a "What should change?" note, saved on the server. A redrawn picture comes back as pending. Clients see every picture except the ones marked "Needs a change" (`docs/open-decisions.md` A6).
 - **Importing her notes:** `npm run import-bank -- <folder>` reads the exercises Annie wrote up (.md/.json/.txt), merges them with the card moves by name and aliases, and reports duplicates, conflicts and missing fields. Dry run unless `--apply`. A shipped import adds new moves and fills empty fields; it never overwrites her edits.
 
-**Clients:** the roster with Joined / Invited (with expiry) / Invite expired, plus **Invite someone**. Everyone joins the main class by default.
+**Clients:** the roster with Joined / Invited (with expiry) / Invite expired, plus **Invite someone**. Everyone joins the main class by default. After inviting, the invite's link shows with **Copy link** (and **New link** / **Re-invite** on anyone not yet joined): while email to clients is off, copying it is the only way to send it.
+
+**Settings** (Studio nav; the same sections as clients, then **Admin**, trainers only; every change is checked on the server):
+- **Trainers:** everyone with Studio access. Owners come from `TRAINER_EMAILS` in Vercel: they always have access, are recreated by `ensureTrainers`, and can't be removed in the app. Other trainers are added and removed by email and stored in the database. Adding one sends no email (they sign in with a code); a client given access goes back to being a client when it's removed, anyone else is removed. Nobody removes themselves or the last trainer, and removal ends their sessions.
+- **Email to clients** (the pre-launch safety switch): **Send email to clients**, **off by default in production** (on in development and trial versions, which never send real email). While off: only trainers get sign-in codes (a client asking gets the usual answer and no code), invites are created and copied as links but not emailed, the invite page says no code was sent, clients can't change their email, "Contact Annie" is hidden, and the Studio shows a banner on every page. Each held email is logged (`[email-switch]`, without the address). Turning it on asks for confirmation. The "Contact Annie" address is set here.
+- **Pictures:** what clients see: **All except "Needs a change"** (now) or **Approved only**. A stored setting (it replaced the `ART_CLIENT_VISIBILITY` constant); `docs/open-decisions.md` A6.
+- **Workout defaults:** work and rest for new **blank** workouts, and the countdown (length and style) for devices that haven't chosen their own. Templates keep `shared/template-defaults.ts`.
+- **Video storage:** "X of 1 GB used".
+- **Data and status:** Download a backup; version, database (memory/Upstash), email set up or not, the app's address; **Send a test email to me** (only to the trainer who asks, only where Resend is set up).
 
 ### Client app
+
+A tab bar at the bottom: **Today** and **Settings**.
+
+**Settings** (everyone, clients and trainers):
+- **Account:** display name; email, changed by a code sent to the **new** address (the old one keeps working until it's typed in; owners' addresses are set in Vercel; an address already in use gets no code); **Sign out**; **Sign out of all devices** (ends every session of this person: a per-person session epoch); **Delete my account** (confirmed; removes the person, their sign-in and the workouts addressed only to them; owners can't, nor the last trainer).
+- **Timer, saved on this device** (`src/prefs.ts`; the countdown and sound stay changeable during a workout): countdown length and style, sound, "That's halfway", moving pictures (the phone's Reduce Motion also stops them), keep the screen awake.
+- **Display:** text size, Normal / Large / Largest, app-wide (every size is in rem; the timer follows and its controls stay on screen).
+- **Offline:** the workouts saved on this device, the space they use, and **Clear saved workouts** (confirmed; the person stays signed in).
+- **App:** Add to Home Screen (this browser's steps), the version and **Check for update** (the usual update banner; never during a timer), Report a problem, and **Contact Annie** (a mailto link, hidden while email to clients is off).
 
 - **Today:** the brand header and "Hi, Maya". Then:
   - **Today's class** (or **Next class · Mon Dec 7** if Annie published ahead), with title, duration, equipment, muscle-group chips, Annie's note, a large **Start**, and **See the moves**
   - **Just for you**: private assignments
   - **Recent class workouts** for travel days
-  - an Add to Home Screen tip
+  - an Add to Home Screen tip with the steps for the browser in use (`src/pwa/install-guide.ts`: iPhone/iPad Safari, iPhone Chrome, other iPhone browsers, Android Chrome, desktop Chrome/Edge, Mac Safari), or the Install button where the browser offers one; hidden once installed. The Home Screen name is **Annie Exercises**
 - **Workout detail ("See the moves"):** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows:
   - its picture as a looping animation (the most telling keyframe, still, with reduced motion; a monogram where there's no picture yet, or where Annie asked for a change)
   - its cue and easier/harder
@@ -102,7 +119,7 @@ Success at launch:
 4. **The preview is the program.** The timeline is the compile() output itself, not a description of it.
 5. **The audience and the day are stated in plain words** right above the Publish button, and the button repeats the audience.
 6. **The design is phone-first and native-feeling.** Bottom sheets on phones (a dialog from 720 px), 44 px or larger targets, a 16 px input font (no iOS zoom), a sticky primary action, and a bottom tab bar that becomes a side nav from 960 px.
-7. **Brand:** forest headers and a sage finisher band, as on Annie's cards. Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. A text wordmark until the logo file arrives.
+7. **Brand:** forest headers and a sage finisher band, as on Annie's cards. Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. The Home Screen icon and favicon are Annie's logo mark (the sage triangle "A" of her website logo, `public/brand/annie-mark.svg`, its sage `#9fba9d`) on forest, named **Annie Exercises**. A text wordmark inside the app.
 8. **Thumbnails show the actual move** where a picture exists (cropped to the move, animating only while on screen, at most 8 at once). Otherwise they show a calm muscle-group monogram. No anatomy heat maps.
 9. **Illustrations** follow one house style, `docs/art-style.md`: original pose data on one 120 × 112 grid, side view (front view for sideways moves), a friendly jointed figure with near limbs in forest and far limbs in sage, one shared set of equipment, and smooth keyframe motion. Annie reviews each one in Studio → Exercises → Pictures.
 
@@ -115,7 +132,8 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 - `Block` and `BlockItem`
 - `Section` may carry `roundTiming` (one work/rest per round), a `betweenRounds` block (circuits), `stations` (say Station/Round), `slots` (the template's move count) and an `unconfirmed` flag
 - `Publication`: an immutable `snapshot` that includes the compiled `steps`, plus (trainer only, never sent to clients) the `source` workout for "Edit a copy", `repeatOf` for "Publish again", and an optional `dateNote` for approximate dates
-- `Client`, `Invite` and `Session`
+- `Client`, `Invite` and `Session` (with the person's session `epoch`)
+- `AppSettings` (Settings → Admin; stored as one document where every field is optional, so a database or backup from before Settings loads with the defaults: `server/settings.ts`). Backups (`GET /api/export`, still `format: 1`) now also carry `settings` and the trainer list; older backups without them stay readable.
 
 ## API (production sketch; Hono on one Vercel function, as in Setwise)
 
@@ -136,7 +154,14 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 | `DELETE /api/exercises/:id/video` | trainer | Take the video off the exercise (the file is kept) |
 | `POST /api/publications/:id/republish` | trainer | "Publish again": the same frozen snapshot, a new audience and day. Idempotent on `idempotencyKey`. |
 | `GET /api/export` | trainer | Full JSON backup |
-| `POST /api/problems` | trainer | "Report a problem" note (time, screen, workout ID) |
+| `POST /api/problems` | signed in | "Report a problem" note (time, screen, workout ID); 20 a day per person |
+| `GET /api/me`, `PUT /api/me` | signed in | Who I am (with `email`, `owner`, and the settings every app reads: picture visibility, Contact Annie, the countdown default); change my name |
+| `POST /api/me/email`, `POST /api/me/email/verify` | signed in | Change my email: a code to the new address, then the code. Owners refused; paused for clients while email to clients is off |
+| `POST /api/auth/logout-everywhere` | signed in | End every session of mine |
+| `POST /api/me/delete` | signed in | Body `{ confirm: true }`. Not owners, not the last trainer |
+| `GET/PUT /api/settings` | trainer | Settings → Admin: the stored settings (plus the trainer list and app status on GET); PUT takes any subset, each change logged |
+| `POST /api/trainers`, `DELETE /api/trainers/:id` | trainer | Give or take Studio access by email. No email sent. Owners, yourself and the last trainer can't be removed |
+| `POST /api/settings/test-email` | trainer | A test email to the trainer who asks, where Resend is set up |
 | `GET /api/health` | anyone | Proves the API runs and the store answers; no data |
 
 ## Auth (proposal)
@@ -145,12 +170,12 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 
 The flow:
 1. Annie adds a name and email. The server creates a one-use invite token (expires after 7 days) and emails the link.
-2. **One code per client.** On an iPhone or iPad (Safari, not yet installed) the invite page shows "Add to Home Screen" steps first, with a small "Continue in Safari instead". Inside the Home Screen app, normal sign-in works for an invited address: a person with a live invite (invited, not yet joined, not expired) gets a code, and verifying it joins them, claiming the invite exactly once, as the link does. The emailed code proves the address, and Annie's invite is tied to that address. On a laptop or Android the link flow stays: confirm the email with a code on the invite page, and that's it (an installed Android app shares Chrome's sign-in). Someone who joins in iPhone Safari anyway signs in once more inside the Home Screen app, which keeps its own storage.
+2. **One code per client.** On an iPhone or iPad (any browser, not yet installed) the invite page shows that browser's "Add to Home Screen" steps first (Safari: Share; Chrome: the Share icon in the address bar, iOS 16.4+; others: their Share menu), with a small "Continue in this browser instead". Inside the Home Screen app, normal sign-in works for an invited address: a person with a live invite (invited, not yet joined, not expired) gets a code, and verifying it joins them, claiming the invite exactly once, as the link does. The emailed code proves the address, and Annie's invite is tied to that address. On a laptop or Android the link flow stays: confirm the email with a code on the invite page, and that's it (an installed Android app shares Chrome's sign-in). Someone who joins in iPhone Safari anyway signs in once more inside the Home Screen app, which keeps its own storage.
    - Unknown addresses, and invites that are used, replaced or expired, get the same answer as anyone and no code.
 3. The session is a rolling ~180-day HttpOnly cookie, stored in Redis.
 4. Recovery is the same code flow.
 
-Roles are stored on the user record. Every Studio route checks `role === 'trainer'`. Client routes filter by the caller's ID.
+Roles are stored on the user record. Every Studio route checks `role === 'trainer'`. Client routes filter by the caller's ID. `TRAINER_EMAILS` are the **owners** (always trainers); other trainers are stored on their user record (Settings → Admin → Trainers). A session carries its person's session epoch; "Sign out of all devices" (and removing trainer access) moves the epoch on, which ends every older session, including ones from before the epoch existed.
 
 Implementation options:
 - **(a, recommended)** A small auth layer modelled on Setwise's session and code patterns: HMAC-hashed codes with a 10-minute TTL, attempt limits and rate limits, using **Resend** for email.
@@ -160,7 +185,7 @@ Either works with Upstash. Option (a) keeps us off a framework's account model.
 
 ## Stack
 
-- **App:** React 19 + TypeScript + Vite. An installable PWA (`public/manifest.webmanifest`, icons from `npm run icons`) with a small hand-written service worker (`sw/sw.ts`, built by `scripts/vite/pwa.ts`; no Workbox, so nothing can transform the voice files). It installs the app shell and the approved voice; each workout's name clips and pictures are cached when it opens. Studio is a separate bundle that only the trainer downloads.
+- **App:** React 19 + TypeScript + Vite. An installable PWA (`public/manifest.webmanifest`, icons from `npm run icons`, all drawn from `public/brand/annie-mark.svg`) with a small hand-written service worker (`sw/sw.ts`, built by `scripts/vite/pwa.ts`; no Workbox, so nothing can transform the voice files). It installs the app shell and the approved voice; each workout's name clips and pictures are cached when it opens. Studio is a separate bundle that only the trainer downloads.
 - **API:** Hono in one Vercel function.
 - **Data:** Upstash Redis. Keys come only from a `keys.ts` (prefix `aw:v1:`). Documents are validated with zod when read.
 - **Hosting:** Vercel. Use a **separate Vercel project and a separate Upstash database from Setwise**, with no shared environment files. Production-only environment variables, so previews can't touch real data.

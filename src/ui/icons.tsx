@@ -32,6 +32,9 @@ const P: Record<string, string> = {
   mail: 'M3.5 6h17v12h-17zM4 6.5l8 6 8-6',
   restart: 'M5 12a7 7 0 1 0 2-5M5 4v4h4',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
+  /** Settings: three sliders. */
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4M4 12h13M21 12h-1',
+  today: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 13h3v3H8z',
 };
 
 export type IconName = keyof typeof P;

@@ -9,6 +9,7 @@ import { ClientsPage } from './Clients';
 import { PicturesPage } from './Pictures';
 import { PastWorkout } from './PastWorkout';
 import { VoiceCheck } from './VoiceCheck';
+import { StudioSettings } from './Settings';
 
 // Annie's Studio: its own bundle, loaded only for the trainer (src/App.tsx). Clients never
 // download any of it. Every picture is in this bundle, so Studio screens never fetch one.
@@ -22,6 +23,7 @@ export default function StudioApp({ route }: { route: string[] }) {
   if (b === 'past' && c) return <PastWorkout id={c} />;
   if (b === 'voice-check' && import.meta.env.DEV) return <StudioFrame active="/studio/exercises"><VoiceCheck /></StudioFrame>;
   if (b === 'exercises') return <StudioFrame active="/studio/exercises"><BankPage /></StudioFrame>;
+  if (b === 'settings') return <StudioFrame active="/studio/settings"><StudioSettings /></StudioFrame>;
   if (b === 'clients') return <StudioFrame active="/studio/clients"><ClientsPage /></StudioFrame>;
   if (b === 'art') return <StudioFrame active="/studio/exercises"><PicturesPage /></StudioFrame>;
   return <StudioFrame active="/studio"><StudioHome /></StudioFrame>;

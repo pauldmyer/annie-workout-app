@@ -1,0 +1,174 @@
+import { useEffect, useState } from 'react';
+import { Choice, Section, SettingsSections, Toggle } from '../client/Settings';
+import { addTrainer, refreshAdmin, removeTrainer, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
+import type { AppSettingsPatch, ArtVisibility } from '../../shared/types';
+import { Sheet } from '../ui/Sheet';
+import { Icon } from '../ui/icons';
+
+// Studio → Settings: everyone's sections, then Admin (trainers only; the server checks every change:
+// server/app.ts → /api/settings, /api/trainers).
+
+export function StudioSettings() {
+  return (
+    <div className="page settings">
+      <header className="page-head"><div><p className="kicker">Annie’s Studio</p><h1>Settings</h1></div></header>
+      <SettingsSections admin={<Admin />} />
+    </div>
+  );
+}
+
+const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+
+function Admin() {
+  const admin = useStore((s) => s.admin);
+  const [error, setError] = useState('');
+  useEffect(() => { refreshAdmin().catch((e) => setError(message(e, 'Couldn’t load the settings.'))); }, []);
+  const save = (patch: AppSettingsPatch) => { setError(''); saveSettings(patch).catch((e) => setError(message(e, 'Couldn’t save.'))); };
+  if (!admin) return <Section id="admin" title="Admin">{error ? <p className="warn-text">{error}</p> : <p className="muted">Loading…</p>}</Section>;
+  const s = admin.settings;
+  return (
+    <div className="settings-admin" id="admin">
+      <h2 className="section-title settings-admin-title">Admin <span className="muted small">· trainers only</span></h2>
+      {error && <p className="warn-text" role="alert">{error}</p>}
+      <Trainers />
+      <EmailSwitch />
+      <Section id="admin-pictures" title="Pictures" note="Which exercise pictures clients see, on their phones and on the class TV. The Studio always shows every picture.">
+        <Choice<ArtVisibility> label="Clients see" value={s.artVisibility} onChange={(v) => save({ artVisibility: v })} testId="art-visibility"
+          options={[{ value: 'all-except-changes-requested', label: <>All except<small>“Needs a change”</small></> }, { value: 'approved-only', label: <>Approved only<small>“That’s my version”</small></> }]} />
+        <p className="hint">Before launch this switches to <strong>Approved only</strong>, once the pictures have been reviewed in Exercises → Pictures.</p>
+      </Section>
+      <Section id="admin-defaults" title="Workout defaults" note="New blank workouts start with this work and rest. The 4x2, 3x3 and Friday Circuit templates keep their own times.">
+        <Choice<number> label="Work" value={s.workoutDefaults.work} onChange={(v) => save({ workoutDefaults: { ...s.workoutDefaults, work: v } })} testId="default-work"
+          options={[30, 40, 45, 60].map((v) => ({ value: v, label: `${v} s` }))} />
+        <Choice<number> label="Rest" value={s.workoutDefaults.rest} onChange={(v) => save({ workoutDefaults: { ...s.workoutDefaults, rest: v } })} testId="default-rest"
+          options={[0, 10, 15, 20, 30].map((v) => ({ value: v, label: `${v} s` }))} />
+        <p className="hint">The countdown on phones that haven’t chosen their own (each person can change theirs in Settings → Timer):</p>
+        <Choice<3 | 5 | 10> label="Countdown" value={s.timerDefaults.countdownSeconds} onChange={(v) => save({ timerDefaults: { ...s.timerDefaults, countdownSeconds: v } })} testId="default-countdown"
+          options={[{ value: 3, label: '3 sec' }, { value: 5, label: '5 sec' }, { value: 10, label: '10 sec' }]} />
+        <Choice<'beeps' | 'voice'> label="Countdown sound" value={s.timerDefaults.countdownStyle} onChange={(v) => save({ timerDefaults: { ...s.timerDefaults, countdownStyle: v } })} testId="default-style"
+          options={[{ value: 'beeps', label: 'Beeps' }, { value: 'voice', label: 'Count' }]} />
+      </Section>
+      <VideoStorage />
+      <DataAndStatus />
+    </div>
+  );
+}
+
+function Trainers() {
+  const trainers = useStore((s) => s.admin?.trainers ?? []);
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const [removing, setRemoving] = useState<{ id: string; email: string } | null>(null);
+  const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  return (
+    <Section id="admin-trainers" title="Trainers" note="Everyone here can open the Studio. Owners come from Vercel (TRAINER_EMAILS): they always have access and can’t be removed here.">
+      <ul className="list-card settings-trainers">
+        {trainers.map((t) => (
+          <li key={t.id} className="client-row" data-testid="trainer-row">
+            <span className="move-text"><strong>{t.name}</strong><span className="muted small">{t.email}</span></span>
+            {t.owner && <span className="status joined">Owner</span>}
+            {t.you && <span className="status">You</span>}
+            {!t.owner && !t.you && <button className="btn small danger" onClick={() => setRemoving(t)} data-testid="trainer-remove">Remove</button>}
+          </li>
+        ))}
+      </ul>
+      <form className="settings-add-trainer" onSubmit={async (e) => {
+        e.preventDefault(); if (!ok || busy) return;
+        setBusy(true); setError(''); setNote('');
+        try { await addTrainer(email.trim(), name.trim()); setNote(`${email.trim()} can now open the Studio. No email was sent: they sign in with their address and a code.`); setEmail(''); setName(''); } catch (err) { setError(message(err, 'Couldn’t add them.')); } finally { setBusy(false); }
+      }}>
+        <div className="field-pair">
+          <label className="field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" data-testid="trainer-email" /></label>
+          <label className="field"><span>Name (optional)</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} data-testid="trainer-name" /></label>
+        </div>
+        <button className="btn" disabled={!ok || busy} data-testid="trainer-add"><Icon name="plus" size={18} /> Add a trainer</button>
+      </form>
+      {note && <p className="hint" role="status">{note}</p>}
+      {error && <p className="warn-text" role="alert">{error}</p>}
+      {removing && (
+        <Sheet open onClose={() => setRemoving(null)} title="Remove trainer access?">
+          <p><strong>{removing.email}</strong> will no longer open the Studio, and is signed out everywhere. Annie’s workouts stay as they are.</p>
+          <div className="stack">
+            <button className="btn danger" onClick={() => { const id = removing.id; setRemoving(null); removeTrainer(id).catch((e) => setError(message(e, 'Couldn’t remove them.'))); }} data-testid="trainer-remove-confirm">Remove</button>
+            <button className="btn" onClick={() => setRemoving(null)}>Cancel</button>
+          </div>
+        </Sheet>
+      )}
+    </Section>
+  );
+}
+
+function EmailSwitch() {
+  const s = useStore((x) => x.admin!.settings);
+  const [confirm, setConfirm] = useState(false);
+  const [contact, setContact] = useState(s.contactEmail ?? '');
+  const [error, setError] = useState('');
+  useEffect(() => { setContact(s.contactEmail ?? ''); }, [s.contactEmail]);
+  const save = (patch: AppSettingsPatch) => { setError(''); saveSettings(patch).catch((e) => setError(message(e, 'Couldn’t save.'))); };
+  const contactOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.trim());
+  return (
+    <Section id="admin-email" title="Email to clients">
+      <Toggle label="Send email to clients" checked={s.emailToClients} testId="email-to-clients"
+        note={s.emailToClients ? 'On: clients get sign-in codes and invite emails.' : 'Off: only trainers get sign-in codes. Invites are made and copied as links, never emailed.'}
+        onChange={(on) => (on ? setConfirm(true) : save({ emailToClients: false }))} />
+      <p className="hint">Keep this off until launch. While it’s off, “Contact Annie” is hidden from clients, and the Studio shows a reminder.</p>
+      <form className="settings-inline" onSubmit={(e) => { e.preventDefault(); if (contactOk) save({ contactEmail: contact.trim() }); }}>
+        <label className="field"><span>“Contact Annie” goes to</span><input type="email" value={contact} onChange={(e) => setContact(e.target.value)} data-testid="contact-email" /></label>
+        <button className="btn" disabled={!contactOk || contact.trim() === s.contactEmail}>Save</button>
+      </form>
+      {error && <p className="warn-text" role="alert">{error}</p>}
+      {confirm && (
+        <Sheet open onClose={() => setConfirm(false)} title="Start emailing clients?">
+          <p>From now on, clients can get sign-in codes, and new invites are emailed. Only turn this on when Luke says the app is ready.</p>
+          <div className="stack">
+            <button className="btn primary" onClick={() => { setConfirm(false); save({ emailToClients: true }); }} data-testid="email-on-confirm">Turn on</button>
+            <button className="btn" onClick={() => setConfirm(false)}>Keep it off</button>
+          </div>
+        </Sheet>
+      )}
+    </Section>
+  );
+}
+
+function VideoStorage() {
+  const [u, setU] = useState<VideoUsage | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { videoUsage().then(setU).catch((e) => setError(message(e, 'Couldn’t check.'))); }, []);
+  const gb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`);
+  const frac = u ? Math.min(1, u.usedBytes / u.quotaBytes) : 0;
+  return (
+    <Section id="admin-video" title="Video storage" note="Annie’s own form videos. YouTube links take no space.">
+      {error ? <p className="warn-text">{error}</p> : !u ? <p className="muted">Checking…</p> : (
+        <>
+          <p data-testid="video-usage"><strong>{gb(u.usedBytes)}</strong> of {gb(u.quotaBytes)} used{u.storage ? '' : ' · storage isn’t connected here'}</p>
+          <div className={'meter' + (frac >= u.warnAtFraction ? ' warn' : '')} aria-hidden="true"><span style={{ width: `${frac * 100}%` }} /></div>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function DataAndStatus() {
+  const status = useStore((s) => s.admin!.status);
+  const [sent, setSent] = useState('');
+  const [error, setError] = useState('');
+  return (
+    <Section id="admin-data" title="Data and status">
+      <a className="btn" href="/api/export" download data-testid="settings-backup"><Icon name="down" size={18} /> Download a backup</a>
+      <dl className="facts settings-status" data-testid="app-status">
+        <dt>Version</dt><dd>{status.version}</dd>
+        <dt>Database</dt><dd>{status.store === 'upstash' ? 'Upstash (saved)' : status.store === 'memory' ? 'Memory (resets: test version)' : status.store}</dd>
+        <dt>Email</dt><dd>{status.emailConfigured ? 'Set up (Resend)' : 'Not set up here (codes are printed in the log)'}</dd>
+        <dt>Address</dt><dd>{status.appUrl}</dd>
+      </dl>
+      <button className="btn" disabled={!status.emailConfigured} onClick={() => { setError(''); setSent(''); sendTestEmail().then((r) => setSent(`Sent to ${r.to}. Check your inbox (and spam).`)).catch((e) => setError(message(e, 'Couldn’t send.'))); }} data-testid="test-email">
+        <Icon name="mail" size={18} /> Send a test email to me
+      </button>
+      {sent && <p className="hint" role="status">{sent}</p>}
+      {error && <p className="warn-text" role="alert">{error}</p>}
+    </Section>
+  );
+}

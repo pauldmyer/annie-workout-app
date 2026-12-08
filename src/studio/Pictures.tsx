@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ART_CLIENT_VISIBILITY, artStatus, reviewIsStale, type ArtStatus } from '../../shared/art-review';
+import { artStatus, reviewIsStale, type ArtStatus } from '../../shared/art-review';
 import { ART, isBlockArt, versionOf } from '../../shared/art-registry';
 import type { ArtReview, Exercise } from '../../shared/types';
 import { saveArtReview, saveExercise, useStore } from '../store';
@@ -30,11 +30,12 @@ export function PicturesPage() {
   const blockReviews = useStore((s) => s.blockReviews);
   const statuses = [...drawn.map(statusOf), ...BLOCK_ART.map((a) => artStatus(blockReviews[a.exerciseId], versionOf(a.exerciseId)))];
   const count = (s: ArtStatus) => statuses.filter((x) => x === s).length;
+  const visibility = useStore((s) => s.app.artVisibility);
   return (
     <div className="page">
       <header className="page-head"><div><a className="back-link" href="#/studio/exercises"><Icon name="back" size={16} /> Exercises</a><h1>Pictures</h1></div></header>
       <p className="hint">Each picture shows the main version of the move in one style: dark limbs are the side doing the work, light limbs the other side (from the side, the far side is light). When both sides do the same thing face-on, like jumping jacks, both are dark. Check the position, the grip, the stance and the depth you teach. If something’s off, tap <strong>Needs a change</strong> and say what.</p>
-      <p className="hint" data-testid="art-visibility">{VISIBILITY_TEXT[ART_CLIENT_VISIBILITY]} <span className="flag">Unconfirmed</span></p>
+      <p className="hint" data-testid="art-visibility">{VISIBILITY_TEXT[visibility]} <a href="#/studio/settings">Change in Settings</a></p>
 
       <section className="block" aria-labelledby="review-h">
         <h2 id="review-h" className="section-title">Review each picture <span className="muted small" data-testid="review-counts">· {count('approved')} approved · {count('pending')} waiting · {count('changes-requested')} to change</span></h2>

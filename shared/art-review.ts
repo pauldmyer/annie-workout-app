@@ -1,4 +1,4 @@
-import type { Exercise } from './types';
+import type { ArtVisibility, Exercise } from './types';
 
 // Annie's review of each picture, and who gets to see a picture.
 // Stored on the exercise as `artReview` ({ status: 'pending' | 'mine' | 'change', note, at, v }).
@@ -10,9 +10,13 @@ export type StoredArtReview = NonNullable<Exercise['artReview']>;
 /** What clients receive per exercise: just enough to decide whether to show the picture. */
 export type ArtReviewView = { status: StoredArtReview['status']; v?: string };
 
-/** Which pictures clients (and the class TV) see. docs/open-decisions.md → A6. */
-export type ArtVisibility = 'all-except-changes-requested' | 'approved-only';
-export const ART_CLIENT_VISIBILITY: ArtVisibility = 'all-except-changes-requested';
+/**
+ * Which pictures clients (and the class TV) see: a stored setting since Dec 2026 (Studio → Settings →
+ * Admin → Pictures; server/settings.ts), sent to every signed-in app. This is its default.
+ * docs/open-decisions.md → A6.
+ */
+export type { ArtVisibility };
+export const DEFAULT_ART_VISIBILITY: ArtVisibility = 'all-except-changes-requested';
 
 /** The status of the picture as drawn NOW. A review of an older drawing counts as pending. */
 export function artStatus(review: ArtReviewView | undefined, currentVersion: string | undefined): ArtStatus {
@@ -26,7 +30,7 @@ export function artStatus(review: ArtReviewView | undefined, currentVersion: str
 export const reviewIsStale = (review: ArtReviewView | undefined, currentVersion: string | undefined) =>
   !!review && review.status !== 'pending' && review.v !== currentVersion;
 
-export function clientSeesArt(status: ArtStatus, setting: ArtVisibility = ART_CLIENT_VISIBILITY): boolean {
+export function clientSeesArt(status: ArtStatus, setting: ArtVisibility): boolean {
   return setting === 'approved-only' ? status === 'approved' : status !== 'changes-requested';
 }
 

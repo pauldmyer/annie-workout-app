@@ -102,7 +102,14 @@ describe('R3: a client cookie gets nothing from the Studio', () => {
     ['POST', '/api/clients', { name: 'Eve', email: 'eve@test.example' }],
     ['POST', '/api/invites', { clientId: x.jordan.id }],
     ['GET', '/api/export'],
-    ['POST', '/api/problems', { note: 'x', screen: '#/today' }],
+    // Settings → Admin (a client may report a problem since Dec 2026: Settings → App)
+    ['GET', '/api/settings'],
+    ['PUT', '/api/settings', { emailToClients: true }],
+    ['PUT', '/api/settings', { artVisibility: 'all-except-changes-requested' }],
+    ['POST', '/api/trainers', { email: 'eve@test.example' }],
+    ['POST', '/api/trainers', { email: 'jordan@test.example' }],
+    ['DELETE', `/api/trainers/${x.maya.id}`, {}],
+    ['POST', '/api/settings/test-email', {}],
     // Dev tools don't exist on this server at all.
     ['POST', '/api/dev/seed', {}],
     ['POST', '/api/dev/login', { userId: 'anything' }],

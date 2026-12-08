@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { boot, clearNotice, dayLabel, devUsers, resetDemo, resolveConflict, setViewer, useStore } from './store';
 import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
+import { ClientSettings } from './client/Settings';
 import { Player } from './player/Player';
 import { Icon } from './ui/icons';
 import { Sheet } from './ui/Sheet';
@@ -152,6 +153,11 @@ export function App() {
     else if (viewer.role === 'trainer') page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={a ? route : ['studio']} /></Suspense>;
     else page = a ? <NotForClients /> : <Today />;
   } else if (a === 'today') page = <Today />;
+  else if (a === 'settings') {
+    // Trainers have Settings in the Studio (with Admin); offline, the client version works for anyone.
+    if (viewer.role === 'trainer' && !offline) page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={['studio', 'settings']} /></Suspense>;
+    else page = <ClientSettings />;
+  }
   else if (a === 'workout' && b) page = <WorkoutDetail id={b} />;
   else if (a === 'play' && b) page = <Player key={b} pubId={b} mode="solo" />;
   else if (a === 'tv' && b) page = <Player key={b} pubId={b} mode="tv" />;

@@ -147,7 +147,7 @@ describe('Annie’s review and who sees a picture', () => {
     expect(artVersion({ ...a, tempo: 3 })).not.toBe(v);
   });
   test('default: clients see everything except "Needs a change"; approved-only is the stricter option', () => {
-    expect(['pending', 'approved', 'changes-requested'].map((s) => clientSeesArt(s as never))).toEqual([true, true, false]);
+    expect(['pending', 'approved', 'changes-requested'].map((s) => clientSeesArt(s as never, 'all-except-changes-requested'))).toEqual([true, true, false]);
     expect(['pending', 'approved', 'changes-requested'].map((s) => clientSeesArt(s as never, 'approved-only'))).toEqual([false, true, false]);
   });
   test('only the reviews of the moves asked about are sent', () => {

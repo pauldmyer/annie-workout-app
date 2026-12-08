@@ -17,7 +17,7 @@ test('iPhone: add to the Home Screen first, then join inside the app with one co
   const link = /#\/invite\/[A-Za-z0-9_-]+/.exec((await lastEmail(page, 'rae@example.org')).text)![0];
   await page.request.post('/api/auth/logout', { data: {} });
 
-  // Safari: the steps, and no email field until "Continue in Safari instead".
+  // Safari: the steps, and no email field until "Continue in this browser instead".
   await page.goto('/' + link);
   await expect(page.getByRole('heading', { name: 'Hi Rae' })).toBeVisible();
   await expect(page.getByTestId('home-screen-first')).toContainText('Add to Home Screen');

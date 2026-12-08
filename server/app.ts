@@ -3,7 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z, ZodError } from 'zod';
 import { reviewViewsFor, type ArtReviewView } from '../shared/art-review';
 import { addDays, localDate } from '../shared/dates';
-import { ArtReview, Audience, Exercise, Id, IsoDate, Workout } from '../shared/schema';
+import { AppSettingsPatch, ArtReview, Audience, Exercise, Id, IsoDate, Workout } from '../shared/schema';
 import type { Client, Invite as InviteDoc, Publication, PublicPublication } from '../shared/types';
 import { hashToken, hmacCode, newCode, newId, newToken, normalizeEmail, sameHash, SESSION_COOKIE } from './auth';
 import type { Config } from './config';
@@ -13,7 +13,8 @@ import type { RedisLike } from './db/redis';
 import { parseStored, Repo } from './db/repo';
 import { MemoryOutbox, type EmailSender } from './email';
 import { publishWorkout, republish } from './publish';
-import { CodeRecord, UploadTicket, User, VideoRecord } from './records';
+import { CodeRecord, EmailChange, UploadTicket, User, VideoRecord } from './records';
+import { clientSettings, readSettings, writeSettings } from './settings';
 import { LocalVideoStore, type VideoStore } from './videos';
 import { STORAGE_FULL_MESSAGE, VIDEO_LIMITS } from '../shared/video-limits';
 import { Session, Invite } from '../shared/schema';
@@ -33,6 +34,8 @@ export interface Deps {
   version?: string;
   /** Where Annie's form videos go: local files in dev/tests, Vercel Blob in production. */
   videos?: VideoStore;
+  /** Real email is set up (Resend, production): Settings shows it, and "Send a test email" works. */
+  emailLive?: boolean;
 }
 
 type Env = { Variables: { user: User | null } };
@@ -136,7 +139,7 @@ export function createApp(deps: Deps) {
   async function startSession(c: C, user: User) {
     const token = newToken();
     const at = now().toISOString();
-    await redis.set(keys.session(hashToken(token)), JSON.stringify(Session.parse({ userId: user.id, createdAt: at, refreshedAt: at })), { ex: sessionTtl });
+    await redis.set(keys.session(hashToken(token)), JSON.stringify(Session.parse({ userId: user.id, createdAt: at, refreshedAt: at, epoch: user.sessionEpoch ?? 0 })), { ex: sessionTtl });
     writeCookie(c, token);
   }
 
@@ -148,7 +151,9 @@ export function createApp(deps: Deps) {
       const raw = await redis.get(key);
       const session = raw ? parseStored(Session, raw, key) : null;
       const user = session ? await repo.getUser(session.userId) : null;
-      if (session && user) {
+      // A session from before "Sign out of all devices" (or before trainer access was removed) is over.
+      if (session && user && (session.epoch ?? 0) !== (user.sessionEpoch ?? 0)) await redis.del([key]);
+      else if (session && user) {
         c.set('user', user);
         // Rolling session: refresh at most once a day so a weekly client never gets signed out.
         if (now().getTime() - Date.parse(session.refreshedAt) > config.sessionRefreshHours * 3600 * 1000) {
@@ -168,6 +173,7 @@ export function createApp(deps: Deps) {
     return next();
   };
   const me = (c: C) => c.get('user')!;
+  const emailToClients = async () => (await readSettings(redis, config)).emailToClients;
 
   // ── Auth: email a 6-digit code, verify it, set the cookie ──
   /** Emails a new code. Returns it (for testCodeFor only), or null when the person asked too often. */
@@ -209,6 +215,8 @@ export function createApp(deps: Deps) {
       if (invite.state === 'ok' && invite.doc.email === addr) inviteHash = user.inviteHash;
     }
     if (user?.joinedAt || inviteHash) {
+      // "Send email to clients" off (before launch): only trainers get codes. Same answer, no code.
+      if (user!.role !== 'trainer' && !(await emailToClients())) { held('a sign-in code', user!.role); return c.json({ ok: true }); }
       const code = await sendCode(addr, inviteHash);
       if (!code) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
       return c.json({ ok: true, ...testCodeFor(addr, code) });
@@ -247,7 +255,7 @@ export function createApp(deps: Deps) {
       return bad();
     }
     await startSession(c, user);
-    return c.json(meView(user));
+    return c.json(await meFull(user));
   });
 
   app.post('/auth/logout', async (c) => {
@@ -258,7 +266,105 @@ export function createApp(deps: Deps) {
   });
 
   const meView = (u: User) => (u.role === 'trainer' ? { role: 'trainer' as const, id: u.id, name: u.name } : { role: 'client' as const, id: u.id, clientId: u.id, name: u.name });
-  app.get('/me', signedIn, (c) => c.json(meView(me(c))));
+  app.get('/me', signedIn, async (c) => c.json(await meFull(me(c))));
+
+  // ── Settings: the person's own account (everyone signed in) ──
+
+  const isOwner = (u: User) => config.trainerEmails.includes(u.email);
+  /** Everything the app needs about the person signed in, plus the settings every app reads. */
+  async function meFull(u: User) {
+    return { ...meView(u), email: u.email, owner: isOwner(u), app: clientSettings(await readSettings(redis, config)) };
+  }
+  /** Email to clients off (the pre-launch switch, Settings → Admin): note what was held back in the log. */
+  const held = (what: string, role: string) => console.warn(`[email-switch] off: ${what} for a ${role} not emailed`);
+
+  const NameBody = z.object({ name: z.string().trim().min(1).max(120) });
+  app.put('/me', signedIn, async (c) => {
+    const { name } = NameBody.parse(await c.req.json());
+    const next = { ...me(c), name };
+    await repo.putUser(next);
+    return c.json(await meFull(next));
+  });
+
+  /**
+   * Change my email: a code goes to the NEW address; the old one keeps working until the code is
+   * typed in. Owners' addresses are set in Vercel (TRAINER_EMAILS), not here. An address someone
+   * else already uses gets the same answer and no code (no finding out who's on the roster).
+   */
+  app.post('/me/email', signedIn, async (c) => {
+    const u = me(c);
+    const addr = normalizeEmail(EmailBody.parse(await c.req.json()).email);
+    if (isOwner(u)) return err(c, 403, 'Your address is an owner address. Paul changes it in Vercel (TRAINER_EMAILS).');
+    if (addr === u.email) return err(c, 400, 'That’s already your email.');
+    if (u.role !== 'trainer' && !(await readSettings(redis, config)).emailToClients) {
+      held('an email-change code', u.role);
+      return err(c, 409, 'Email changes are paused until Annie’s app opens to everyone. Try again later.');
+    }
+    if (await repo.getUserByEmail(addr)) return c.json({ ok: true });
+    const rateKey = keys.codeRate(addr);
+    const n = await redis.incr(rateKey);
+    if (n === 1) await redis.expire(rateKey, config.codeRequestWindowSeconds);
+    if (n > config.codeRequestsPerWindow) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
+    const code = newCode();
+    const rec: EmailChange = { email: addr, hash: hmacCode(config.authSecret, addr, code), createdAt: now().toISOString() };
+    await redis.set(keys.emailChange(u.id), JSON.stringify(rec), { ex: config.codeTtlSeconds });
+    await redis.del([keys.emailChangeAttempts(u.id)]);
+    await email.send({
+      to: addr,
+      subject: `${code} confirms your new email for Annie’s workouts`,
+      text: `Your code is ${code}\n\nType it into the app to use this address from now on. It works for ${Math.round(config.codeTtlSeconds / 60)} minutes.\nIf you didn’t ask for it, you can ignore this email.`,
+    });
+    return c.json({ ok: true, ...testCodeFor(addr, code) });
+  });
+
+  const CodeBody = z.object({ code: z.string().trim().regex(/^\d{6}$/) });
+  app.post('/me/email/verify', signedIn, async (c) => {
+    const u = me(c);
+    const { code } = CodeBody.parse(await c.req.json());
+    const key = keys.emailChange(u.id);
+    const raw = await redis.get(key);
+    const rec = raw ? parseStored(EmailChange, raw, key) : null;
+    const bad = () => err(c, 401, 'That code didn’t work. Check it, or ask for a new one.');
+    if (!rec) return bad();
+    const attempts = await redis.incr(keys.emailChangeAttempts(u.id));
+    if (attempts === 1) await redis.expire(keys.emailChangeAttempts(u.id), config.codeTtlSeconds);
+    if (attempts > config.codeMaxAttempts || !sameHash(rec.hash, hmacCode(config.authSecret, rec.email, code))) {
+      if (attempts >= config.codeMaxAttempts) await redis.del([key]);
+      return bad();
+    }
+    await redis.del([key, keys.emailChangeAttempts(u.id)]);
+    if (await repo.getUserByEmail(rec.email)) return err(c, 409, 'That address can’t be used. Ask Annie.');
+    const next = { ...u, email: rec.email };
+    await repo.putUser(next);
+    await redis.del([keys.userByEmail(u.email)]);
+    console.info(`[account] ${u.id} changed their email`);
+    return c.json(await meFull(next));
+  });
+
+  /** Sign out of every device: all of this person's sessions end, this one too. */
+  app.post('/auth/logout-everywhere', signedIn, async (c) => {
+    const u = me(c);
+    await repo.putUser({ ...u, sessionEpoch: (u.sessionEpoch ?? 0) + 1 });
+    const token = getCookie(c, SESSION_COOKIE);
+    if (token) await redis.del([keys.session(hashToken(token))]);
+    deleteCookie(c, SESSION_COOKIE, { path: '/', secure: config.cookieSecure });
+    return c.json({ ok: true });
+  });
+
+  /** How many people can open the Studio. */
+  const trainers = async () => (await repo.listUsers()).filter((u) => u.role === 'trainer');
+
+  /** Delete my account and my own data. Owners can't (they're in TRAINER_EMAILS), nor the last trainer. */
+  app.post('/me/delete', signedIn, async (c) => {
+    z.object({ confirm: z.literal(true) }).parse(await c.req.json());
+    const u = me(c);
+    if (isOwner(u)) return err(c, 403, 'Owners can’t delete their account here. Paul removes an owner in Vercel (TRAINER_EMAILS).');
+    if (u.role === 'trainer' && (await trainers()).length <= 1) return err(c, 409, 'You’re the last trainer. Add another trainer first.');
+    await deleteUser(u);
+    deleteCookie(c, SESSION_COOKIE, { path: '/', secure: config.cookieSecure });
+    console.info(`[account] ${u.id} (${u.role}) deleted their account`);
+    return c.json({ ok: true });
+  });
 
   // ── Invites (anyone with the link) ──
   type InviteState = { state: 'ok'; doc: InviteDoc } | { state: 'missing' } | { state: 'gone' };
@@ -284,6 +390,7 @@ export function createApp(deps: Deps) {
     if (s.state !== 'ok') return inviteError(c, s);
     const addr = normalizeEmail(EmailBody.parse(await c.req.json()).email);
     if (addr !== s.doc.email) return err(c, 403, 'This invite is for a different email address.');
+    if (!(await emailToClients())) { held('an invite code', 'client'); return err(c, 409, 'Annie’s app isn’t sending emails yet, so no code was sent. Ask Annie when it opens.'); }
     const code = await sendCode(addr, hash);
     if (!code) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
     return c.json({ ok: true, ...testCodeFor(addr, code) });
@@ -399,8 +506,8 @@ export function createApp(deps: Deps) {
   });
   const roster = async () => (await repo.listUsers()).filter((u) => u.role === 'client').sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name));
 
-  /** Issue a fresh one-use invite for `u`, replacing any earlier link, and email it. */
-  async function issueInvite(c: C, u: User): Promise<User> {
+  /** Issue a fresh one-use invite for `u`, replacing any earlier link, and email it (if email to clients is on). */
+  async function issueInvite(c: C, u: User): Promise<{ user: User; inviteUrl: string; emailed: boolean }> {
     if (u.inviteHash) await redis.del([keys.invite(u.inviteHash)]);
     const token = newToken();
     const hash = hashToken(token);
@@ -411,12 +518,17 @@ export function createApp(deps: Deps) {
     const next = { ...u, inviteHash: hash, inviteExpiresAt: invite.expiresAt };
     await repo.putUser(next);
     const base = config.appUrl ?? new URL(c.req.url).origin;
-    await email.send({
-      to: u.email,
-      subject: 'Annie invited you to her workouts',
-      text: `Hi ${u.name.split(' ')[0]},\n\nAnnie added you to her workout app. Open this link on your phone to join:\n\n${base}/#/invite/${token}\n\nThe link is just for ${u.email} and works once, for ${config.inviteDays} days.`,
-    });
-    return next;
+    const inviteUrl = `${base}/#/invite/${token}`;
+    // "Send email to clients" off (before launch): the invite exists and Annie can copy its link, but nothing is emailed.
+    const emailed = await emailToClients();
+    if (emailed) {
+      await email.send({
+        to: u.email,
+        subject: 'Annie invited you to her workouts',
+        text: `Hi ${u.name.split(' ')[0]},\n\nAnnie added you to her workout app. Open this link on your phone to join:\n\n${inviteUrl}\n\nThe link is just for ${u.email} and works once, for ${config.inviteDays} days.`,
+      });
+    } else held('an invite', 'client');
+    return { user: next, inviteUrl, emailed };
   }
 
   app.get('/clients', trainerOnly, async (c) => c.json((await roster()).map(clientView)));
@@ -427,14 +539,16 @@ export function createApp(deps: Deps) {
     if (await repo.getUserByEmail(addr)) return err(c, 409, 'That email is already on the roster.');
     const u: User = { id: newId('u'), email: addr, name: body.name, role: 'client', inMainClass: true, createdAt: now().toISOString() };
     await repo.putUser(u);
-    return c.json(clientView(await issueInvite(c, u)), 201);
+    const r = await issueInvite(c, u);
+    return c.json({ ...clientView(r.user), inviteUrl: r.inviteUrl, emailed: r.emailed }, 201);
   });
   app.post('/invites', trainerOnly, async (c) => {
     const { clientId } = ReinviteBody.parse(await c.req.json());
     const u = await repo.getUser(clientId);
     if (!u || u.role !== 'client') return c.json(NOT_FOUND, 404);
     if (u.joinedAt) return err(c, 409, 'Already joined.');
-    return c.json(clientView(await issueInvite(c, u)), 201);
+    const r = await issueInvite(c, u);
+    return c.json({ ...clientView(r.user), inviteUrl: r.inviteUrl, emailed: r.emailed }, 201);
   });
 
   // ── Annie's form videos (trainer only). The phone uploads straight to storage. ──
@@ -517,13 +631,91 @@ export function createApp(deps: Deps) {
     return c.json({ exercise: next, usage: await usage() });
   });
 
+  // ── Settings → Admin (trainer only) ──
+
+  /** Removes a person and what is theirs alone: their sign-in, pending codes, invite and assignment list. */
+  async function deleteUser(u: User) {
+    await redis.del([keys.user(u.id), keys.userByEmail(u.email), keys.emailChange(u.id), keys.emailChangeAttempts(u.id), keys.personPublications(u.id), keys.code(u.email), ...(u.inviteHash ? [keys.invite(u.inviteHash)] : [])]);
+    await redis.srem(keys.users(), [u.id]);
+  }
+
+  const trainerView = (u: User, viewer: User) => ({ id: u.id, name: u.name, email: u.email, owner: isOwner(u), you: u.id === viewer.id });
+
+  app.get('/settings', trainerOnly, async (c) => {
+    const s = await readSettings(redis, config);
+    return c.json({
+      settings: s,
+      trainers: (await trainers()).sort((a, b) => Number(isOwner(b)) - Number(isOwner(a)) || a.email.localeCompare(b.email)).map((u) => trainerView(u, me(c))),
+      status: { version: deps.version ?? 'dev', store: deps.storeName ?? 'unknown', emailConfigured: !!deps.emailLive, appUrl: config.appUrl ?? new URL(c.req.url).origin },
+    });
+  });
+
+  app.put('/settings', trainerOnly, async (c) => {
+    const patch = AppSettingsPatch.parse(await c.req.json());
+    const before = await readSettings(redis, config);
+    const next = { ...before, ...patch };
+    await writeSettings(redis, next, me(c).name, now().toISOString());
+    for (const k of Object.keys(patch) as (keyof typeof patch)[]) {
+      if (JSON.stringify(before[k]) !== JSON.stringify(next[k])) console.info(`[settings] ${me(c).name} changed ${k}: ${JSON.stringify(before[k])} → ${JSON.stringify(next[k])}`);
+    }
+    return c.json(next);
+  });
+
+  const TrainerBody = z.object({ email: EmailField, name: z.string().trim().max(120).optional() });
+  /** Give someone Studio access. No email is sent: they sign in with a code. */
+  app.post('/trainers', trainerOnly, async (c) => {
+    const body = TrainerBody.parse(await c.req.json());
+    const addr = normalizeEmail(body.email);
+    const existing = await repo.getUserByEmail(addr);
+    if (existing?.role === 'trainer') return err(c, 409, 'They already have trainer access.');
+    const at = now().toISOString();
+    const u: User = existing
+      ? { ...existing, role: 'trainer', wasClient: true, joinedAt: existing.joinedAt ?? at, inviteHash: undefined, inviteExpiresAt: undefined }
+      : { id: newId('u'), email: addr, name: body.name || addr.split('@')[0]!, role: 'trainer', inMainClass: false, createdAt: at, joinedAt: at };
+    if (existing?.inviteHash) await redis.del([keys.invite(existing.inviteHash)]);
+    await repo.putUser(u);
+    console.info(`[trainers] ${me(c).name} gave trainer access to ${u.id}`);
+    return c.json(trainerView(u, me(c)), 201);
+  });
+
+  /**
+   * Take away Studio access. Owners (TRAINER_EMAILS) can't be removed here, nobody removes themselves,
+   * and the last trainer stays. Someone who was a client before goes back to being one; anyone else
+   * is removed. Either way their sessions end.
+   */
+  app.delete('/trainers/:id', trainerOnly, async (c) => {
+    const u = await repo.getUser(Id.parse(c.req.param('id')));
+    if (!u || u.role !== 'trainer') return c.json(NOT_FOUND, 404);
+    if (isOwner(u)) return err(c, 403, 'Owners are set in Vercel (TRAINER_EMAILS) and can’t be removed here.');
+    if (u.id === me(c).id) return err(c, 409, 'You can’t remove yourself.');
+    if ((await trainers()).length <= 1) return err(c, 409, 'There must always be one trainer.');
+    if (u.wasClient) await repo.putUser({ ...u, role: 'client', wasClient: undefined, sessionEpoch: (u.sessionEpoch ?? 0) + 1 });
+    else await deleteUser(u);
+    console.info(`[trainers] ${me(c).name} removed trainer access from ${u.id}`);
+    return c.json({ ok: true });
+  });
+
+  /** "Send a test email to me": only to the trainer who asks, and only where real email is set up. */
+  app.post('/settings/test-email', trainerOnly, async (c) => {
+    if (!deps.emailLive) return err(c, 409, 'Email isn’t set up here (only the live app sends email).');
+    const u = me(c);
+    await email.send({ to: u.email, subject: 'Test email from Annie’s workout app', text: `Hi ${u.name.split(' ')[0]},\n\nThis is the test email you asked for in Settings. Sign-in codes and invites come from this same address.\n\nSent ${now().toISOString()}.` });
+    console.info(`[settings] test email sent to ${u.id}`);
+    return c.json({ ok: true, to: u.email });
+  });
+
   /**
    * "Report a problem" (Studio only). Records when, where and which workout, and prints it to the
    * server log so it shows up in Vercel's logs next to any error from the same moment.
    */
-  app.post('/problems', trainerOnly, async (c) => {
+  app.post('/problems', signedIn, async (c) => {
     const body = ProblemBody.parse(await c.req.json());
-    const report = { id: newId('prob'), at: now().toISOString(), by: me(c).name, ...body };
+    // Clients can report too (Settings → App); twenty a day each is plenty.
+    const rate = keys.codeRate(`problem:${me(c).id}`);
+    const n = await redis.incr(rate);
+    if (n === 1) await redis.expire(rate, 24 * 3600);
+    if (n > 20) return err(c, 429, 'Too many reports today. Try again tomorrow.');
+    const report = { id: newId('prob'), at: now().toISOString(), by: me(c).name, role: me(c).role, ...body };
     await redis.set(keys.problem(report.id), JSON.stringify(report), { ex: 90 * 24 * 3600 });
     await redis.sadd(keys.problems(), [report.id]);
     console.warn('[problem-report]', JSON.stringify(report));
@@ -542,6 +734,9 @@ export function createApp(deps: Deps) {
       workouts: await repo.listWorkouts(),
       publications: await repo.listPublications(keys.publications()),
       clients: (await roster()).map(clientView),
+      // Since Settings (Dec 2026). Older backups don't have these; reading one keeps the defaults.
+      settings: await readSettings(redis, config),
+      trainers: (await trainers()).map((u) => ({ email: u.email, name: u.name, owner: isOwner(u) })),
     });
   });
 
@@ -576,7 +771,7 @@ export function createApp(deps: Deps) {
       const u = await repo.getUser(DevLoginBody.parse(await c.req.json()).userId);
       if (!u?.joinedAt) return c.json(NOT_FOUND, 404);
       await startSession(c, u);
-      return c.json(meView(u));
+      return c.json(await meFull(u));
     });
     dev.get('/outbox', (c) => c.json(email instanceof MemoryOutbox ? email.sent : []));
     app.route('/dev', dev);

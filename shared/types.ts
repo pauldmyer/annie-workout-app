@@ -31,3 +31,7 @@ export type Invite = z.infer<typeof S.Invite>;
 export type Session = z.infer<typeof S.Session>;
 export type Role = z.infer<typeof S.Role>;
 export type Viewer = z.infer<typeof S.Viewer>;
+export type ArtVisibility = z.infer<typeof S.ArtVisibility>;
+export type AppSettings = z.infer<typeof S.AppSettings>;
+export type AppSettingsPatch = z.infer<typeof S.AppSettingsPatch>;
+export type ClientAppSettings = z.infer<typeof S.ClientAppSettings>;

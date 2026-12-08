@@ -4,6 +4,8 @@ import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
 import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
 import { countsDown, type RunStep } from './run-steps';
+import { getPrefs, setPref, usePrefs, type CountdownStyle } from '../prefs';
+import { getState } from '../store';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")
@@ -17,10 +19,12 @@ import { countsDown, type RunStep } from './run-steps';
 //   queued behind any other cue, also shown on screen
 // - leaving the page pauses (decision: pause-and-offer-Resume; see docs/open-decisions.md)
 // - screen wake lock while running
-// Countdown length (10/5/3) and style (spoken count or beeps) are per device and can be
-// changed at any time, including mid-interval.
+// Countdown length (10/5/3) and style (spoken count or beeps) are per device (src/prefs.ts, also in
+// Settings → Timer) and can be changed at any time, including mid-interval. A device that hasn't
+// chosen uses the Studio's default (Settings → Admin), else TIMER_DEFAULTS. "That's halfway" and
+// keeping the screen awake are per-device switches too (Settings → Timer), read live.
 
-export type CountdownStyle = 'voice' | 'beeps';
+export type { CountdownStyle };
 
 const H = TIMER_DEFAULTS.halfway;
 /** Work intervals only; block items (cardio, run/carry, plank, stretches) only if configured. */
@@ -29,27 +33,15 @@ const HALFWAY: HalfwayRule<RunStep> | undefined = H.enabled
   : undefined;
 /** Seconds before the count starts that its beeps are put on the audio clock. */
 const BEEP_LOOKAHEAD = 0.5;
-const validCountdown = (v: unknown): CountdownSeconds => (v === 10 || v === 5 || v === 3 ? v : TIMER_DEFAULTS.countdownSeconds);
-
-function load<T>(key: string, fallback: T): T {
-  try {
-    const v = localStorage.getItem(key);
-    return v === null ? fallback : (JSON.parse(v) as T);
-  } catch {
-    return fallback;
-  }
-}
-function store(key: string, v: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ }
-}
+/** This device's countdown, or the Studio's default for devices that haven't chosen, or TIMER_DEFAULTS. */
+export const deviceCountdown = (): CountdownSeconds => getPrefs().countdown ?? getState().app.timerDefaults.countdownSeconds ?? TIMER_DEFAULTS.countdownSeconds;
+export const deviceCountdownStyle = (): CountdownStyle => getPrefs().countdownStyle ?? getState().app.timerDefaults.countdownStyle ?? TIMER_DEFAULTS.countdownStyle;
 
 export function useTimer(steps: readonly RunStep[]) {
-  const [sound, setSoundState] = useState<boolean>(() => load('timer-sound', true));
-  const [countdown, setCountdownState] = useState<CountdownSeconds>(() => validCountdown(load<unknown>('timer-countdown', TIMER_DEFAULTS.countdownSeconds)));
-  const [style, setStyleState] = useState<CountdownStyle>(() => {
-    const s = load<string>('timer-countdown-style', TIMER_DEFAULTS.countdownStyle);
-    return s === 'beeps' || s === 'voice' ? s : TIMER_DEFAULTS.countdownStyle;
-  });
+  const prefs = usePrefs();
+  const [sound, setSoundState] = useState<boolean>(() => getPrefs().sound);
+  const [countdown, setCountdownState] = useState<CountdownSeconds>(deviceCountdown);
+  const [style, setStyleState] = useState<CountdownStyle>(deviceCountdownStyle);
   const firstCount = (c: CountdownSeconds) => c; // the lead-in ends with the same countdown as every interval
   const machine = useRef<Timer<RunStep>>(createTimer(steps, () => performance.now(), firstCount(countdown), HALFWAY));
   const [halfway, setHalfway] = useState(false);
@@ -82,6 +74,7 @@ export function useTimer(steps: readonly RunStep[]) {
 
   const releaseWake = () => { const w = wake.current; wake.current = null; if (w && !w.released) void w.release().catch(() => {}); };
   const acquireWake = async () => {
+    if (!getPrefs().keepAwake) { setWakeStatus(''); return; }
     if (wake.current || document.hidden || machine.current.view().phase !== 'running') return;
     if (!('wakeLock' in navigator)) { setWakeStatus('Keep the screen on — this browser can’t hold it awake.'); return; }
     try {
@@ -128,7 +121,7 @@ export function useTimer(steps: readonly RunStep[]) {
     // Beeps are scheduled half a second BEFORE the count starts, on the audio clock, so the
     // first low beep is never missed because a tick ran late (3 low beeps, then the high one).
     else if (soundRef.current && !opening.current && styleRef.current === 'beeps' && v.phase === 'running' && countsDown(v.current) && v.left <= (effCountdown() + BEEP_LOOKAHEAD) * 1000) beeper.schedule(v.left, effCountdown());
-    if (event === 'halfway') {
+    if (event === 'halfway' && getPrefs().halfway) {
       // On screen always (TV, sound off); spoken only with sound on, queued behind any cue.
       setHalfway(true);
       clearTimeout(halfwayTimer.current);
@@ -190,20 +183,20 @@ export function useTimer(steps: readonly RunStep[]) {
     draw();
   };
   const setSound = (on: boolean) => {
-    setSoundState(on); store('timer-sound', on); soundRef.current = on;
+    setSoundState(on); setPref('sound', on); soundRef.current = on;
     if (on) { setMessage(''); void driver.ensure().then((ok) => { if (ok) joinCountdown(); }); }
     else { stopVoice(); routeAudio(false); setMessage('Sound is off.'); }
   };
   /** 10, 5 or 3 seconds. Works before and during a workout. */
   const setCountdown = (c: CountdownSeconds) => {
-    setCountdownState(c); store('timer-countdown', c); countdownRef.current = c;
+    setCountdownState(c); setPref('countdown', c); countdownRef.current = c;
     machine.current.setCountdown(c);
     clearCountdown();
     joinCountdown();
   };
   /** Spoken count or beeps. Works before and during a workout. */
   const setStyle = (s: CountdownStyle) => {
-    setStyleState(s); store('timer-countdown-style', s); styleRef.current = s;
+    setStyleState(s); setPref('countdownStyle', s); styleRef.current = s;
     clearCountdown();
     joinCountdown();
   };
@@ -222,6 +215,12 @@ export function useTimer(steps: readonly RunStep[]) {
     });
     setMessage(`Playing a ${n}-second ${styleRef.current === 'beeps' ? 'beep' : 'spoken'} countdown with sample cues.`);
   };
+
+  // Settings → Timer changed on this device while the timer is open: keep the screen awake or let it sleep.
+  useEffect(() => {
+    if (prefs.keepAwake) void acquireWake(); else { releaseWake(); setWakeStatus(''); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefs.keepAwake]);
 
   useEffect(() => {
     const leave = () => {

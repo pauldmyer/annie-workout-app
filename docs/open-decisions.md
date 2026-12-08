@@ -2,6 +2,8 @@
 
 Each item below is unconfirmed. Until it is settled, the app makes the choice configurable and labels it in the UI ("Unconfirmed"). Owner: **A** = Annie, **P** = Paul, **L** = Luke.
 
+> **The surprise (Dec 2026):** the app is a Christmas surprise for Annie. Until Luke says it has been revealed, nobody asks her anything about it and nothing reaches her address. Every **A** (Annie's call) below is **Paul's and Luke's for now**, or waits until after the reveal. Where they decide for her, note it ("Paul and Luke, for Annie, Dec …") so she can change it later.
+
 ## Pending Paul: "Annie's Workout App: Workout Templates to Confirm"
 
 Paul's Google Doc (owned by Luke, shared with Paul). Paul started answering on **Dec 6 2026**. **Every value is in `shared/template-defaults.ts`**: when Paul answers, change that file only, run `npm test`, and update the pinned totals in `shared/templates.test.ts` if they move. **Confirmed** rows hold his answer; the rest are still waiting.
@@ -37,7 +39,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | A3 | How the voice says names with " / " or a number: "donkey kicks", "toe touches", "incline curl", "diamond push-up", "V-sit biceps hold", "twenty-one curls", "five push-ups to ten mountain climbers", "J M press". "+" is said as "and". | As listed (`SPOKEN_OVERRIDES` in `scripts/import-sheet.ts`); a different wording means re-rendering that clip |
 | A4 | Stretch names (P3) | Named in Paul's doc (Dec 6 2026) and rendered in the same voice ("Start child's pose.", "Start figure four."…): waiting for Luke's or Annie's listen on the Voice check page |
 | A5 | "Start run." was recorded too (the Friday Circuit's Run), beyond the list Luke gave | Used for the Run item between rounds |
-| A6 | **Which exercise pictures do clients see?** Every picture except the ones Annie marked "Needs a change", or **only the ones she approved** ("That's my version")? | **All except "Needs a change"** while we build (Luke, Dec 2026), so new pictures show while Annie reviews them. **At launch it switches to approved-only** (HANDOFF.md → Launch checklist), so no picture reaches clients without Annie's approval: change `ART_CLIENT_VISIBILITY` in `shared/art-review.ts` to `'approved-only'`. Applies to "See the moves" and the timer (phones and the class TV); Studio always shows every picture. |
+| A6 | **Which exercise pictures do clients see?** Every picture except the ones Annie marked "Needs a change", or **only the ones she approved** ("That's my version")? | **All except "Needs a change"** while we build (Luke, Dec 2026), so new pictures show while they're reviewed. **At launch it switches to approved-only** (HANDOFF.md → Launch checklist): Studio → **Settings → Admin → Pictures → Approved only** (a stored setting since Dec 2026; no code change). Applies to "See the moves" and the timer (phones and the class TV); Studio always shows every picture. Until the reveal, Paul and Luke review for Annie, or it waits for her. |
 | A7 | **Overhead press grip: palms forward or palms in?** | Drawn palms forward (the dumbbells show end-on). Palms in would show the whole dumbbell from the side. |
 | A8 | **Windshield Wipers has no picture. A short video from you, or leave it?** | No picture (Luke, Dec 2026): it only reads from above, and we won't add a top-down view for one move. Until then the move sheet, "See the moves" and the timer show its name and your cue, like any move without a picture. A video: Studio → Exercises → Windshield Wipers → Edit → upload or paste a link. |
 
@@ -58,7 +60,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | 5 | Side switches: a spoken "Switch sides" halfway? (build plan Q7) | The cards say "switch at 22s" and "switch each round". Paul: "She usually calls out switch sides." | On-screen note only, no sound | A |
 | 6 | What do "about 40 / 44 minutes" include? (build plan Q4) | Superseded by the templates (Paul's doc, Dec 6 2026): 4x2 = 50:15, 3x3 = 51:15, Friday Circuit = 46:30 + 7:00 of stretches. A card as printed = 38:30. | Totals always come from compile() and are pinned in `shared/templates.test.ts` | P |
 | 7 | Countdown style | Seconds Pro beeps for the last 3 s. The approved voice counts 10 (or 5). | Each client picks 10 / 5 / 3 s and Count or Beeps, also mid-workout. **Default: 3 s Count** (see P10). "Time." is no longer spoken. | **P (pending)** |
-| 8 | Annie's **logo file** | The newsletter uses a horizontal logo (triangle mark + "Annie · eats and exercises") | Text wordmark | L to supply the file |
+| 8 | Annie's **logo file** | The newsletter uses a horizontal logo (triangle mark + "Annie · eats and exercises") | **Icon done (Luke, Dec 7 2026):** the triangle mark, redrawn from her website's logo PNG, sage on forest. In-app wordmark still text (an SVG of the full logo would replace it) | L |
 | 9 | Numbering for circuits without a number in their file name | Only #01 and #02 are numbered | Shown by title and date | A |
 | 10 | Equipment per move | Inferred from each card's equipment line | Marked "(check)" in the bank | A |
 | 11 | Cues for Narrow Squat, Hammer Curl, Overhead Tricep Extensions, Squat - Curl | These four appear only in Paul's example set | Empty, with a "Cue needed" tag | A |
