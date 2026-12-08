@@ -1,0 +1,44 @@
+{
+  "exerciseId": "block-leg-crossover",
+  "label": "Leg Crossover",
+  "note": "Lying on the back, one bent knee drops across the body toward the mat, shoulders stay down, arm out.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 0,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "ft2",
+    "ha"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "caption": "knee across",
+  "blockItems": [
+    "Leg Crossover"
+  ],
+  "keys": [
+    {
+      "label": "Twist",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.8, 104.84],
+      "ha": [60.8, 104.6],
+      "kn": [75.85, 88.36],
+      "ft": [91.41, 103.92],
+      "kn2": [80.95, 104],
+      "ft2": [102.94, 104.5],
+      "hd": [24.05, 101.51],
+      "to": [97.99, 101.52],
+      "to2": [104.16, 97.6]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. Luke, Dec 8: lying twist, one bent knee across the body to the floor, arms out wide. A twist is hard to show from the side: the crossing knee is drawn dropped toward the mat in front of the body, with a small caption."
+}

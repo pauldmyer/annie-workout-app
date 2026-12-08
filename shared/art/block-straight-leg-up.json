@@ -1,0 +1,46 @@
+{
+  "exerciseId": "block-straight-leg-up",
+  "label": "Straight Leg Up",
+  "note": "Lying on the back, one straight leg raised toward the ceiling, hands behind the thigh drawing it in; the other leg long on the mat.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 0,
+  "contacts": [
+    "sh",
+    "hd",
+    "hip",
+    "kn2",
+    "ft2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "blockItems": [
+    "Straight Leg Up"
+  ],
+  "keys": [
+    {
+      "label": "Leg up",
+      "sh": [34, 102.5],
+      "hip": [59, 102.5],
+      "el": [47.81, 100.19],
+      "ha": [57, 91],
+      "kn": [55.18, 80.83],
+      "ft": [51.36, 59.17],
+      "kn2": [80.95, 104],
+      "ft2": [102.94, 104.5],
+      "hd": [24.05, 101.51],
+      "to": [44.47, 60.38],
+      "to2": [104.16, 97.6]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. Luke, Dec 8: lying on the back, one leg straight up, hands behind the thigh (or a strap, not drawn); the other leg flat. A hold: the app adds a slow breath.",
+  "references": [
+    "ACE Exercise Library: Supine Hamstring Stretch"
+  ]
+}

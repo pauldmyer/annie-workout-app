@@ -1,0 +1,45 @@
+{
+  "exerciseId": "block-childs-pose",
+  "label": "Child’s Pose",
+  "note": "Kneeling, hips sit back toward the heels, chest down over the thighs, forehead to the mat, arms reaching long in front.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "still": 0,
+  "contacts": [
+    "kn",
+    "ft",
+    "to",
+    "hd",
+    "ha"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "blockItems": [
+    "Child’s Pose",
+    "Child's Pose"
+  ],
+  "keys": [
+    {
+      "label": "Rest back",
+      "sh": [59.49, 100.55],
+      "hip": [36, 92],
+      "el": [73.03, 104.12],
+      "ha": [86, 105],
+      "kn": [54.45, 103.98],
+      "ft": [32.46, 104.48],
+      "hd": [69.44, 101.6],
+      "to": [25.46, 104.48]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. How Annie teaches it isn’t written down: drawn as the common version (Luke, Dec 8: arms reaching forward), knees under the hips. A hold: the app adds a slow breath.",
+  "references": [
+    "ACE Exercise Library: Child’s Pose",
+    "Yoga Journal pose library: Child’s Pose (Balasana)"
+  ]
+}
