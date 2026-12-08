@@ -137,7 +137,8 @@ Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in ever
 
 - A picture can belong to a timer **block item** (between sets, closing) rather than an exercise. Its file is `shared/art/block-<name>.json` (`exerciseId: "block-run"`) and it lists the items it shows for: `"blockItems": ["Run"]`. The timer matches the item's name, case-insensitively.
 - An exercise picture can serve a block item too. Forearm Plank Hold has `"blockItems": ["Plank"]`, so the closing Plank shows it.
-- No picture for the generic **Cardio** item (the move changes each time), and none yet for the **stretches**: they have names (Dec 2026) but no cues, so ask Annie how she teaches each one first. "Run or Farmer Carry" (a choice) has none; rename the item to "Run" or "Farmer Carry" in the builder to show one.
+- No figure for the generic **Cardio** item (the move changes each time): the timer shows a beating heart instead (`src/ui/HeartBeat.tsx`, Dec 8 2026). An item named "A or B" (**Run or Farmer Carry**) shows both pictures side by side with "or" between them.
+- **The cool-down stretches** (Dec 8 2026): `block-childs-pose`, `block-cat-cow`, `block-straight-leg-up`, `block-leg-crossover`, `block-figure-4`, `block-runner-lunge`, `block-pull-back`, `block-standing-quad-stretch`. Annie's cues aren't written down, so they follow what Luke confirmed (lying hamstring stretch with the leg up; lying twist, knee across; lying figure 4 pulling the thigh in; runner lunge with the back knee down, then Pull Back shifting the hips back over the back knee with the front leg straight) and the common versions of the rest. Each is a hold (Cat Cow moves). Leg Crossover is the hardest to show from the side: a caption carries the twist.
 - Annie reviews block-item pictures on the same Pictures page ("Timer items"). Those reviews are stored on their own (`/api/art-reviews`) and included in the backup.
 
 ## 8. Contacts

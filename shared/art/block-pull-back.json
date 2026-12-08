@@ -1,0 +1,46 @@
+{
+  "exerciseId": "block-pull-back",
+  "label": "Pull Back",
+  "note": "From the runner lunge, the hips shift back over the back knee and the front leg straightens, toes up, folding forward over it.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "still": 0,
+  "contacts": [
+    "ft",
+    "kn2",
+    "ft2",
+    "to2",
+    "ha"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "blockItems": [
+    "Pull Back"
+  ],
+  "keys": [
+    {
+      "label": "Shift back",
+      "sh": [74.82, 84.26],
+      "hip": [49.91, 82.08],
+      "el": [79.38, 97.5],
+      "ha": [90, 105],
+      "kn": [68.77, 93.42],
+      "ft": [87.63, 104.75],
+      "kn2": [47.99, 104],
+      "ft2": [26, 104.5],
+      "hd": [84.82, 84.26],
+      "to": [91.64, 99.01],
+      "to2": [19, 104.5]
+    }
+  ],
+  "reviewNotes": "A timer item, not one of Annie’s exercises: it shows for the cool-down stretch of this name. Luke, Dec 8: from the runner lunge, hips back over the back knee, front leg straight, toes up (a half-split hamstring stretch). A hold.",
+  "references": [
+    "ACE Exercise Library: Kneeling Hamstring Stretch"
+  ]
+}

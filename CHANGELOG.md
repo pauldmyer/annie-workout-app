@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** The cool-down stretches have moving pictures in the timer: Child's Pose, Cat Cow, Straight Leg Up, Leg Crossover, Figure 4, Runner Lunge, Pull Back and Standing Quad Stretch. Each waits for review in Studio → Exercises → Pictures → Timer items.
+
 - **Dec 8, 2026:** From Luke's notes on the builder and the timer:
   - **Reorder** in every set: tap it and each move gets ↑ and ↓ buttons, so you see it move; **Done** when finished. (Move up / Move down in a move's sheet still work.)
   - The **Between rounds** row no longer runs its label into the text, and it says the usual rest in seconds: "Normal rest · 15s between rounds", following the workout's (or the set's) timing.
