@@ -64,9 +64,48 @@ Shown on screen only; no spoken cue (open decision 5).
 - Deadline-based. One tick can cross several intervals, so it recovers after the phone throttles timers.
 - Pause keeps the remaining milliseconds. Skip starts the next step from now.
 - **+30 s** applies only while the current step is a rest.
+- **Back** restarts the current exercise or goes to the previous one, from now (rules below).
 - The countdown is **3 s (default), 5 s or 10 s**, style **Beeps** (default) or **Count** (spoken).
 - It plays at the **end of exercises only** (Paul, Dec 6 2026): every work interval, block item (cardio, run/carry, plank, stretches) and the lead-in. Rests, switches and breaks run out quietly, then "Start [name]." marks the change. `TIMER_DEFAULTS.countdownInRests` turns it back on for rests; the rule is `countsDown()` in `src/timer/run-steps.ts`. Chosen per device and changeable on the Ready screen or **during a workout** from the timer's header ("3s · Count"). A change applies from the next whole second; the timer keeps running.
 - **Halfway** is an opt-in engine event (rules below). Without it, the engine's events are exactly the reference's.
+
+## Back (Dec 2026)
+
+The timer's **Back** works like a music player's back button. The rule is `backTarget()` in `src/timer/engine.ts`, and the engine's `back()` applies it. Tests: `src/timer/back.test.ts` and `e2e/timer-back.spec.ts`.
+
+"A work step" here means an exercise, a circuit station, a block item (Cardio, Run or Farmer Carry, Run, Plank, a stretch) or the lead-in. Rests, switches and breaks are never a destination.
+
+| Where you are | Back goes to |
+| --- | --- |
+| A work step, **more than 3 s in** | Its own start: it restarts at full length |
+| A work step, **in its first 3 s** (3.0 s included), or **within 3 s of the previous Back** | The start of the **previous** work step, passing over any rests, switches and breaks in between |
+| A rest, switch or break (any point, with or without +30) | The start of the work step **just finished** |
+| The lead-in ("Starting in") | The lead-in again, from the start |
+| The first exercise's first 3 s | The lead-in |
+| After "All done!" ("Back to the last exercise", or ← on a keyboard) | The start of the last work step, running again |
+| Before Start | Nothing (Back isn't shown) |
+
+Examples:
+- in a 4x2, Back in Cardio's first 3 s goes to the set's last move (passing over the block's Rest)
+- Back in the first 3 s of set 2 goes to Run or Farmer Carry (passing over the Break)
+- in the Friday Circuit, Back in the first 3 s of round 2's first station goes to the between-rounds Run
+- Back in the Plank's first 3 s goes to the last core move
+
+Engine semantics (the reference behaviours all hold):
+- **From now**, like Skip: the step gets its full length, and its deadline is now plus that length. Late ticks still catch up afterwards.
+- **Paused stays paused:** Back moves the position and keeps the full length for Resume. It never resumes by itself. The 3 s window uses the timer's own position, so while paused a second Back always goes one further back.
+- **+30 is dropped:** an extended rest goes back to its own length once Back moves past it. The extension was only ever held by the step that was running.
+- The countdown and "That's halfway" belong to each run of a step. A restarted step counts down again and gets its own halfway, once. The left run's midpoint never fires late.
+- A tick that was due is applied first, so Back is measured against the step the clock is really in.
+
+Voice and cues (`src/timer/useTimer.ts`):
+- Back stops everything from the step it leaves at once, with a short fade: queued cues, the spoken count or beeps, a pending "Rest." or name, and the "Halfway" label. Nothing of it can play late.
+- Arriving at a work step plays its normal opening: "Start [name]." (or the recorded "Start."). Arriving at the lead-in plays "Starting in ten seconds.".
+- **While paused**, that opening waits and plays on Resume.
+- After the end, Back wakes the audio inside the tap, if it slept.
+- The voice files are untouched, and no browser speech is used.
+
+What it never changes: the publication snapshot (the session runs on the copy it loaded), the progress shown for the workout (it follows the new position straight away), the "started" signal (sent once per session), and the update banner (Back after the end makes the timer busy again, so the banner waits).
 
 ## Lead-in ("Get ready")
 
@@ -99,7 +138,7 @@ Cue rules (from `voice.js`, unchanged):
 - **Natural end of an interval:** the next opening cue (`rest`, `start:<name>` or `start`). Cues queue through `voice.js`, 35 ms apart, never overlapping.
 - **Countdown (Count):** joins at a whole word, never mid-number, after any cue has finished.
 - **Countdown (Beeps, the default)** (`src/timer/beeps.ts`): a soft sine pip each second (880 Hz, 0.14 s), so three low beeps with the 3 s default, then a longer higher tone (1319 Hz, 0.42 s) exactly when the interval ends. They're put on the audio clock half a second *before* the count starts, so a late timer tick can never drop the first beep. A beep noticed up to 0.3 s late plays at once rather than being skipped. Same audio routing as the voice. The next spoken cue waits for the end tone.
-- **Skip / pause:** stop the voice and beeps with a short fade. Skip then plays the next opening cue.
+- **Skip / pause / Back:** stop the voice and beeps with a short fade. Skip and Back then play the opening cue of where they land (Back while paused: on Resume).
 - **+30 s:** fades the active countdown, so a fresh one plays later.
 
 ### "That's halfway" (values in `TIMER_DEFAULTS.halfway`, pending Paul)

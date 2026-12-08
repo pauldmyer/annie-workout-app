@@ -7,7 +7,7 @@ const LONG_CUE = 'Hold one dumbbell upright at your chest with both hands, elbow
 
 async function controlsOnScreen(page: Page) {
   const vh = page.viewportSize()!.height;
-  for (const id of ['skip', 'toggle', 'add-rest']) {
+  for (const id of ['back', 'toggle', 'skip', 'add-rest']) {
     const box = (await page.getByTestId(id).boundingBox())!;
     expect(box.y + box.height, `${id} bottom`).toBeLessThanOrEqual(vh);
     expect(box.y, `${id} top`).toBeGreaterThanOrEqual(0);

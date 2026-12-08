@@ -224,6 +224,10 @@ test('a new version never reloads a running timer: it waits, then offers a quiet
     await expect(page.getByTestId('phase')).toHaveText('Paused');
     await page.waitForTimeout(500);
     await expect(page.getByTestId('update-ready')).toHaveCount(0);
+    await page.getByTestId('back').click(); // Back moves the position and stays paused: still mid-workout
+    await expect(page.getByTestId('phase')).toHaveText('Paused');
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('update-ready')).toHaveCount(0);
 
     // Leaving the workout is a safe moment: a quiet offer, still no reload by itself.
     page.once('dialog', (d) => void d.accept());

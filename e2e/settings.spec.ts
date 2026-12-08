@@ -62,7 +62,7 @@ test.describe('a client', () => {
     await page.goto('/#/today');
     await page.getByTestId('start').first().click();
     await page.getByTestId('pl-start').click();
-    for (const id of ['skip', 'toggle', 'add-rest']) await expect(page.getByTestId(id)).toBeInViewport();
+    for (const id of ['back', 'toggle', 'skip', 'add-rest']) await expect(page.getByTestId(id)).toBeInViewport();
     await expect(page.getByTestId('clock')).toBeInViewport();
   });
 

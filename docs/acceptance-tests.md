@@ -83,6 +83,7 @@ Status key:
 | T6 | "That's halfway" plays once per work interval at exactly half its length; never in rests or block items (configurable); skipped under 10 s or within 1.5 s of the countdown; never replayed after pause/resume or skip; queued behind other cues; shown on screen even with sound off. | U · P (fake clock) · D (listen on iPhone) |
 | T7 | The Friday Circuit runs 13 stations × 3 rounds in the same order, with Run and Break between rounds and the lightning round at 0:30/0:10; the timer says "Round 2 of 3 · Station 5 of 13". | U · P |
 | T8 | Every work interval opens with its exercise's own recorded name: the first, after a rest, after a between-set block, every station in every round, after Skip. A missing clip falls back to the recorded "Start." (never silence, never a browser voice). Renamed exercises keep their clip. | U (every template, example and card) · P · D (listen) |
+| T10 | **Back** (`docs/timing-rules.md` → Back): more than 3 s in restarts the exercise from its full length, from now. In its first 3 s, or within 3 s of the previous Back, it goes to the previous exercise, passing over rests, switches and breaks. During a rest it goes to the exercise just finished, and a +30 is dropped. The lead-in, and the first exercise's first 3 s, go to the lead-in. After the end it runs the last exercise again. Paused stays paused. Cues: the arrival's "Start [name]." (paused: on Resume); its countdown and halfway once for that run; nothing of the step left plays late. The progress bar and the "Set · Round" line follow at once. Offline it works, the snapshot is unchanged and "started" is sent once. TV ← = Back. Four controls fit a 320 px iPhone SE at the largest text. | U (`src/timer/back.test.ts`: every case, blocks, circuits, stations, closing) · P (`e2e/timer-back.spec.ts`, iPhone WebKit and desktop; `e2e/pwa.spec.ts`: no update banner) · D (listen on iPhone; the TV's ← key) |
 | T9 | Start / Start again: "Starting in ten seconds.", a 10 s timer ending with the device's countdown (3 s Beeps: three low, one high), then the first exercise's name; Skip starts it now; not in workout times; not on Resume. | U · P · D |
 
 ## Installable app and offline
@@ -106,6 +107,7 @@ Run one full 4x2, one full 3x3 and one full Friday Circuit on each row of the ma
 - "That's halfway." at each work midpoint, never clipped by the countdown
 - the 3 s countdown (default), and beeps when chosen
 - "You are all done." at the end
+- after **Back**: the exercise's own "Start …" straight away, with nothing left over from where you were (no late "Rest.", count or halfway)
 - the next move is readable during the 15 s rest from about 2 m (phone) or across the room (TV)
 
 | Device / setup | Specific checks |
@@ -119,7 +121,7 @@ Run one full 4x2, one full 3x3 and one full Friday Circuit on each row of the ma
 | iPhone **app update** | With the app open on the Home Screen, ship a change. Start a workout: no reload, no banner while it runs. Finish: "A new version of the app is ready · Reload". Tap it: the new version. |
 | iPhone **after 2+ weeks unused** | Open the Home Screen app offline: iOS may have cleared its storage (see the iOS limits in the PWA notes). Expected: "Can't reach the app" or Today with no saved workouts, never another person's data. |
 | iPad, portrait and landscape | Layout switch and controls. |
-| Laptop (Chrome and Safari) → **Annie's actual TV over HDMI** | Readable from the back of the room. Keyboard controls. Screen saver doesn't kick in. |
+| Laptop (Chrome and Safari) → **Annie's actual TV over HDMI** | Readable from the back of the room. Keyboard controls (← back, → skip, Space, +, M). Screen saver doesn't kick in. |
 | iPhone/iPad → **AirPlay mirroring to Annie's TV** | Letterboxing is acceptable. Audio comes out of the TV or the phone, as Annie prefers. Lag between phone and TV. |
 | Incoming call / Siri mid-interval | It pauses, and Resume continues correctly. |
 | Low Power Mode | Timer accuracy over 45 minutes (drift under 1 s, because the timer is deadline-based). |

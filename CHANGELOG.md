@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** The timer has a **Back** button (Back · Pause · Skip · +30 Rest), on the phone, a laptop and the class TV (← on the keyboard). It works like a music player's back button. Tap it partway through an exercise and that exercise starts again from the top. Tap it in the first few seconds (or twice) and you go back to the exercise before, passing over the rest. During a rest, it takes you back to the exercise you just did. It says the exercise's name as usual, and nothing from where you were plays late. When paused, it stays paused. After "All done!", **Back to the last exercise** runs the last one again.
+
 - **Dec 8, 2026:** A **Schedule** tab, first in the Studio: a week on the phone and a month on a computer, showing every published workout on its day, for the class or one client. Tap one to move it to another day (it stays exactly as published, anyone mid-workout carries on, and no email is sent), copy it, edit it as a new workout, unpublish it (the app says whether anyone has started it), preview it or run it on the TV. On a computer, drag it to another day, with Undo. "+ Schedule" puts a draft, a past workout or a template on any day from today. With the class days set in Settings, a class day with no workout is flagged.
 - **Dec 8, 2026:** Workouts is now the builder: a "Next up" card links to Schedule, and Past workouts is the list to reuse from.
 - **Dec 8, 2026:** A new setting lets clients see their own workouts for the rest of the week on Today (off by default: clients see exactly what they did before).
