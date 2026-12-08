@@ -42,6 +42,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
             <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
+            {hasStations(done.snapshot) && <a className="btn" href={`#/studio/signs/${done.id}`} data-testid="sent-print-signs"><Icon name="list" size={18} /> Print station signs</a>}
             <a className="btn ghost" href="#/studio">Back to Build</a>
           </div>
         </div>

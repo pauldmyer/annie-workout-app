@@ -4,7 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
-- **Dec 8, 2026:** On a phone held sideways (what the TV shows when Annie mirrors), each station's name gets two full lines on the board; the number sits beside the picture.
+- **Dec 8, 2026:** On a phone held sideways (what the TV shows when Annie mirrors), each station's name gets two full lines on the board; the number sits beside the picture. **Print station signs** is also on the "Sent" screen after sending a Friday Circuit (and after Send again).
 
 - **Dec 8, 2026:** The Friday Circuit runs the way the class does it, everyone at a different station:
   - **The class TV** shows every station at once (number, name and moving picture) with the clock and "Round 2 of 3", a big **Next station →** at each switch, and "Go to your starting station" before the start. The voice says "Start", not one station's move.
