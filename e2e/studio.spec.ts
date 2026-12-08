@@ -2,11 +2,13 @@ import { expect, test } from '@playwright/test';
 import { pickRow, signInAs, tapCounter } from './helpers';
 
 // S1: start from an example (card #01 in the 4x2), swap two moves, preview, pick the day, send to the whole class.
-// 10 taps (9 before Dec 2026, when tomorrow was preselected; now no day is, so nothing goes out on a day nobody chose).
-test('4x2 example (#01) → swap two → pick a day → publish in 10 taps', async ({ page }) => {
+// 11 taps (9 before Dec 2026, when tomorrow was preselected; 10 once no day was; 11 since Dec 8, when the 4x2 tile asks
+// "example or empty" in a sheet instead of showing both buttons on every card).
+test('4x2 example (#01) → swap two → pick a day → publish in 11 taps', async ({ page }) => {
   await signInAs(page, 'annie');
   const t = tapCounter();
 
+  await t.tap(page.getByTestId('template-4x2'));
   await t.tap(page.getByTestId('example-4x2'));
   await expect(page.getByLabel('Workout title')).toHaveValue('Back, Biceps & Legs');
   const set1 = page.getByTestId('section-0');
@@ -39,7 +41,7 @@ test('4x2 example (#01) → swap two → pick a day → publish in 10 taps', asy
   await expect(page.getByRole('status')).toContainText('Back, Biceps & Legs');
   await expect(page.getByRole('status')).toContainText('Whole class');
   await expect(page.getByRole('status')).not.toContainText('v1'); // no version numbers for Annie
-  expect(t.count).toBe(10);
+  expect(t.count).toBe(11);
 
   // It's on Schedule (tomorrow, the day picked), for the class.
   await page.getByTestId('see-schedule').click();
@@ -50,7 +52,7 @@ test('4x2 example (#01) → swap two → pick a day → publish in 10 taps', asy
 // S2: picking several moves adds them in tap order; a chip removes one first.
 test('multi-pick adds moves in tap order', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('start-blank').click();
+  await page.getByTestId('template-blank').click();
   await page.getByTestId('add-0').click();
   const dialog = page.getByRole('dialog', { name: 'Add to Set 1' });
   await expect(dialog).toBeVisible();
@@ -87,7 +89,7 @@ test('multi-pick adds moves in tap order', async ({ page }) => {
 // S4: one workout mixes section types; the total and the timeline follow compile().
 test('mixed section types update the total live', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('start-blank').click();
+  await page.getByTestId('template-blank').click();
 
   const addTwo = async (si: number, names: string[]) => {
     await page.getByTestId(`add-${si}`).click();
@@ -128,7 +130,7 @@ test('mixed section types update the total live', async ({ page }) => {
 
 test('words: Preview & send, "Send to class" or "Send to <first name>", "27 moves", and no doubled muscle', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.getByTestId('preview-publish')).toHaveText('Preview & send');
   await expect(page.getByTestId('move-count')).toHaveText('27 moves');
   await page.getByTestId('preview-publish').click();

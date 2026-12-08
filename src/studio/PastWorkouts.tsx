@@ -6,7 +6,7 @@ import { TEMPLATES, type TemplateId } from '../../shared/template-defaults';
 import { dayLabel, localDate, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 
-// Studio → Workouts → Past workouts: everything ever published, as a list to reuse from (open one
+// Studio → Build → Past workouts: everything ever published, as a list to reuse from (open one
 // to publish it again or edit a copy). The calendar of what runs when is Studio → Schedule.
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -19,6 +19,14 @@ const SHOW = 6;
 export const templateTitle = (id?: TemplateId) => (id ? TEMPLATES[id].title : 'Custom');
 /** "Oct 2", or "~ mid-October 2026" when the date is only known roughly. */
 export const pubDate = (p: Pub) => (p.dateNote ? `~ ${p.dateNote}` : dayLabel(p.date));
+
+/** Does a sent workout match the search words? Title, muscle groups, any move, or the template's name. */
+export function pubMatches(p: Pub, q: string): boolean {
+  const words = norm(q).split(' ').filter(Boolean);
+  if (!words.length) return true;
+  const hay = norm([p.snapshot.title, ...p.snapshot.focus, ...p.snapshot.sections.flatMap((s) => s.moves.map((m) => m.name)), templateTitle(p.snapshot.template)].join(' '));
+  return words.every((w) => hay.includes(w) || (w.endsWith('s') && hay.includes(w.slice(0, -1))));
+}
 
 /** One entry per workout (same workout and version), each with every date it was sent for, newest first. */
 export function pastGroups(pubs: Pub[]): Pub[][] {
@@ -44,9 +52,7 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
   const matches = (p: Pub) => {
     const t = p.snapshot.template;
     if (template === 'custom' ? !!t : template !== 'all' && t !== template) return false;
-    if (!words.length) return true;
-    const hay = norm([p.snapshot.title, ...p.snapshot.focus, ...p.snapshot.sections.flatMap((s) => s.moves.map((m) => m.name)), templateTitle(t)].join(' '));
-    return words.every((w) => hay.includes(w) || (w.endsWith('s') && hay.includes(w.slice(0, -1))));
+    return pubMatches(p, q);
   };
   const visible = useMemo(() => pubs.filter(matches), [pubs, q, template]); // eslint-disable-line react-hooks/exhaustive-deps
 

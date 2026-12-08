@@ -1,19 +1,24 @@
 import { expect, test } from '@playwright/test';
 import { signInAs } from './helpers';
 
-// Workouts home: the four templates, their examples, and the Friday Circuit's labels end to end.
+// Build: the four template tiles, their examples, and the Friday Circuit's labels end to end.
 
 test('start each template', async ({ page }) => {
   await signInAs(page, 'annie');
   await expect(page.getByTestId('template-4x2')).toContainText('50 min'); // 50:15
   await expect(page.getByTestId('template-3x3')).toContainText('51 min'); // 51:15
   await expect(page.getByTestId('template-friday')).toContainText('54 min'); // 53:30 with stretches
-  await expect(page.getByTestId('example-friday')).toHaveCount(0); // no invented example
-  await expect(page.getByTestId('example-blank')).toHaveCount(0);
+  await expect(page.getByTestId('template-4x2')).toContainText('3 sets · 4 moves · 2× + core');
+  await expect(page.getByTestId('template-3x3')).toContainText('3 sets · 3 moves · 3× + core');
+  await expect(page.getByTestId('template-friday')).toContainText('13 stations · 3 rounds');
+  await expect(page.getByTestId('template-blank')).toHaveText('CustomYour own sets and timing');
 
+  // A tile with an example asks "example or empty"; the Friday Circuit and Custom have none and start straight away.
   const open = async (button: string) => {
     await page.goto('/#/studio');
-    await page.getByTestId(button).click();
+    const [kind, id] = [button.split('-')[0], button.slice(button.indexOf('-') + 1)];
+    await page.getByTestId(`template-${id}`).click();
+    if (kind !== 'template') await page.getByRole('dialog').getByTestId(button).click();
     await expect(page.getByLabel('Workout title')).toBeVisible();
   };
 
@@ -37,7 +42,7 @@ test('start each template', async ({ page }) => {
   await expect(page.getByTestId('add-3')).toContainText('0 of 3 moves');
   await expect(page.getByTestId('how-label-3')).toHaveText('Circuit · 2× through');
 
-  await open('start-friday');
+  await open('template-friday');
   await expect(page.getByLabel('Workout title')).toHaveValue('Friday Circuit');
   await expect(page.locator('.sec-card')).toHaveCount(1);
   await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 3 rounds');
@@ -55,7 +60,7 @@ test('start each template', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   await expect(page.getByTestId('timing-0')).toHaveText('1:00/0:15 · 1:00/0:15 · 0:35/0:10 switch');
 
-  await open('start-blank');
+  await open('template-blank');
   await expect(page.locator('.sec-card')).toHaveCount(1);
   await expect(page.getByTestId('default-timing')).toHaveText('Work 45s · Rest 15s');
 
@@ -71,7 +76,7 @@ test('start each template', async ({ page }) => {
 
 test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview and timer', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('start-friday').click();
+  await page.getByTestId('template-friday').click();
   await page.getByTestId('add-0').click();
   const rows = page.getByRole('dialog').getByTestId('pick-row');
   for (let i = 0; i < 13; i++) await rows.nth(i).click();
@@ -152,7 +157,7 @@ test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
 test('no day is preselected: the button waits for one, then repeats it (weekends included)', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-04T09:00:00')); // a Friday morning
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await page.getByTestId('preview-publish').click();
   for (const id of ['day-today', 'day-tomorrow']) await expect(page.getByTestId(id)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('day-pick')).toHaveValue('');
@@ -173,43 +178,63 @@ test('no day is preselected: the button waits for one, then repeats it (weekends
   expect(size).toBeGreaterThanOrEqual(17);
 });
 
-test('Workouts home: Next up, then drafts, reuse a past workout, and templates, in that order', async ({ page }) => {
+test('Build: template tiles first, then Copy last class, In progress (drafts) and Reuse a past workout', async ({ page }) => {
   await signInAs(page, 'annie');
-  const order = ['next-up', 'home-drafts', 'home-reuse', 'home-templates'];
+  await expect(page.getByTestId('next-up')).toHaveCount(0); // what's next lives in Schedule
+  await expect(page.getByTestId('home-drafts')).toHaveCount(0); // no drafts: no empty section
+  const order = ['home-templates', 'copy-last-class', 'home-reuse'];
   const tops = await Promise.all(order.map(async (id) => (await page.getByTestId(id).boundingBox())!.y));
   expect([...tops].sort((a, b) => a - b)).toEqual(tops);
 
-  // No drafts yet: a friendly empty state that starts from last week's class.
-  await expect(page.getByTestId('draft-row')).toHaveCount(0);
-  await expect(page.getByTestId('drafts-empty')).toContainText('No drafts yet.');
-  await expect(page.getByTestId('drafts-empty')).toContainText('Start from last week’s class?');
+  // A tile with an example asks which way to start.
+  await page.getByTestId('template-4x2').click();
+  const sheet = page.getByRole('dialog', { name: '4x2' });
+  await expect(sheet.getByTestId('example-4x2')).toContainText('Start with an example');
+  await expect(sheet.getByTestId('example-4x2')).toContainText('Back, Biceps & Legs');
+  await expect(sheet.getByTestId('start-4x2')).toContainText('Start empty');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
 
-  // Reuse: the three most recent, each with "Use again" (straight to sending it again), then all of them.
-  await expect(page.getByTestId('recent-row')).toHaveCount(3);
-  await expect(page.getByTestId('recent-row').first()).toContainText('Today');
-  // Templates: an example first where one exists; the blank one comes last as "Start from scratch".
-  await expect(page.getByTestId('example-4x2')).toHaveText('Start with an example');
-  await expect(page.getByTestId('start-4x2')).toHaveText('Start empty');
-  await expect(page.getByTestId('start-friday')).toHaveText('Start empty');
-  await expect(page.getByTestId('template-blank')).toHaveCount(0);
-  await expect(page.getByTestId('start-blank')).toHaveText('Start from scratch');
-  expect((await page.getByTestId('start-blank').boundingBox())!.y).toBeGreaterThan((await page.getByTestId('template-friday').boundingBox())!.y);
-
-  // A draft: "Pick up where you left off" at the top; deleting one asks first.
-  await page.getByTestId('drafts-empty-copy').click();
+  // Copy last class: an editable copy of the latest class workout, in the builder.
+  await expect(page.getByTestId('copy-last-class')).toContainText('Upper Back, Shoulders & Legs');
+  await page.getByTestId('copy-last-class').click();
   await expect(page.getByLabel('Workout title')).toHaveValue('Upper Back, Shoulders & Legs');
   await page.goto('/#/studio');
-  await expect(page.getByTestId('home-drafts')).toContainText('Pick up where you left off');
+
+  // In progress: between the tiles and Reuse, with how filled-in it is and when it was edited.
+  const drafts = page.getByTestId('home-drafts');
+  await expect(drafts).toContainText('In progress');
+  const y = async (id: string) => (await page.getByTestId(id).boundingBox())!.y;
+  expect(await y('home-drafts')).toBeGreaterThan(await y('home-templates'));
+  expect(await y('home-drafts')).toBeLessThan(await y('home-reuse'));
   await expect(page.getByTestId('draft-row')).toHaveCount(1);
+  await expect(page.getByTestId('draft-progress')).toHaveText(/(\d+ of \d+ sets filled|Every set filled) · Edited just now/);
+
+  // ⋯ renames, and deleting asks first.
+  await page.getByTestId('draft-menu').click();
+  await page.getByTestId('draft-rename').fill('Legs again');
+  await page.getByTestId('draft-rename-save').click();
+  await expect(page.getByTestId('draft-row')).toContainText('Legs again');
+  await page.getByTestId('draft-menu').click();
   await page.getByTestId('draft-delete').click();
   await expect(page.getByRole('dialog', { name: 'Delete this draft?' })).toBeVisible();
   await page.getByRole('button', { name: 'Keep it' }).click();
   await expect(page.getByTestId('draft-row')).toHaveCount(1);
+  await page.getByTestId('draft-menu').click();
   await page.getByTestId('draft-delete').click();
   await page.getByTestId('draft-delete-confirm').click();
-  await expect(page.getByTestId('draft-row')).toHaveCount(0);
-  await expect(page.getByTestId('drafts-empty')).toBeVisible();
+  await expect(page.getByTestId('home-drafts')).toHaveCount(0);
 
-  await page.getByTestId('recent-row').first().getByTestId('use-again').click();
-  await expect(page.getByTestId('publish-again-confirm')).toBeVisible();
+  // Reuse: the three latest, searchable; "Use again" opens an editable copy in the builder.
+  await expect(page.getByTestId('recent-row')).toHaveCount(3);
+  await expect(page.getByTestId('recent-row').first()).toContainText('Today');
+  await page.getByTestId('reuse-search').fill('floor press');
+  await expect(page.getByTestId('recent-row')).toHaveCount(1);
+  await expect(page.getByTestId('recent-row')).toContainText('Chest, Shoulders & Legs');
+  await page.getByTestId('reuse-search').fill('zzz');
+  await expect(page.getByTestId('home-reuse')).toContainText('No past workouts match.');
+  await page.getByTestId('reuse-search').fill('floor press');
+  await page.getByTestId('use-again').click();
+  await expect(page.getByLabel('Workout title')).toHaveValue('Chest, Shoulders & Legs');
+  await expect(page.locator('.origin')).toContainText('Copied from');
 });

@@ -46,7 +46,7 @@ export function PublishPage({ id }: { id: string }) {
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
             <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
             {import.meta.env.DEV && <button className="btn" onClick={() => { const cid = done.audience.type === 'person' ? done.audience.clientId : 'c_jordan'; void setViewer({ role: 'client', clientId: cid }).then(() => go('/today')); }}><Icon name="eye" size={18} /> See it as a client (dev)</button>}
-            <a className="btn ghost" href="#/studio">Back to workouts</a>
+            <a className="btn ghost" href="#/studio">Back to Build</a>
           </div>
         </div>
       </main>

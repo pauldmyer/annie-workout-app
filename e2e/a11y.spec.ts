@@ -27,7 +27,9 @@ for (const scheme of ['light', 'dark'] as const) {
 
     test('Studio screens', async ({ page }) => {
       await signInAs(page, 'annie');
-      await contrast(page, 'Workouts');
+      await contrast(page, 'Build');
+      await page.getByTestId('template-4x2').click();
+      await contrast(page, 'Build: example or empty');
       await page.getByTestId('example-4x2').click();
       await expect(page.getByLabel('Workout title')).toBeVisible();
       await page.getByTestId('expand-all').click();

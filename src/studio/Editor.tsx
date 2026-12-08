@@ -32,7 +32,7 @@ export function Editor({ id }: { id: string }) {
   /** Edits the workout as it is now (for Undo, which runs after other edits may have happened). */
   const editNow = (fn: Patch) => { const cur = getState().workouts.find((x) => x.id === id); if (!cur) return; const next = structuredClone(cur); fn(next); saveWorkout(next); };
 
-  if (!stored) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to workouts</a></div></main>;
+  if (!stored) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to Build</a></div></main>;
   const w = stored;
   const edit = (fn: Patch) => { const next = structuredClone(w); fn(next); saveWorkout(next); };
   const steps = compile(w, byId);
@@ -54,7 +54,7 @@ export function Editor({ id }: { id: string }) {
           laptop, and in a bar of its own at the bottom of a phone, within thumb reach. */}
       <div className="editor-top">
         <header className="editor-bar">
-          <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to workouts"><Icon name="back" /></button>
+          <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to Build"><Icon name="back" /></button>
           <div className="editor-title">
             <TitleField value={w.title} onChange={(v) => edit((d) => { d.title = v; })} />
             <span className="muted small">{w.publishedVersion ? (w.dirty ? 'Changed since you sent it' : 'Sent') : 'Draft'} · <span data-testid="save-status">{saving === 'saving' ? 'saving…' : saving === 'retrying' ? 'not saved yet, retrying' : 'saved'}</span></span>

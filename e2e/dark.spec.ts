@@ -22,7 +22,7 @@ test('the phone in dark mode: every main screen is dark; the timer keeps its loo
     expect(await page.locator('h1').first().evaluate((el) => getComputedStyle(el).color)).toBe('rgb(232, 239, 228)'); // light text
   }
   await page.goto('/#/studio');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   expect(await bg(page, '.sec-card')).toBe('rgb(26, 36, 24)');
   expect(await bg(page, '.thumb.art')).toBe('rgb(34, 48, 31)'); // pictures sit on a dark tile, drawn light
   // The main button: a light sage fill with dark text.

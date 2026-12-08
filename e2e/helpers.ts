@@ -26,7 +26,7 @@ export async function signInAs(page: Page, who: Who, opts: { today?: string } = 
   await devLogin(page, who);
   if (who === 'annie') {
     await page.goto('/#/studio');
-    await expect(page.getByRole('heading', { name: 'Workouts', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
     return;
   }
   await page.goto('/#/today');

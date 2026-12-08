@@ -34,9 +34,9 @@ In development only, a yellow bar at the top has **View as**. It signs you in as
 
 | Try this | Where |
 | --- | --- |
-| Start from a template, swap two moves, send | Studio → Workouts → **4x2 · Start with an example** → tap a move → **Swap** → **Preview & send** → pick a day → **Send to class** |
-| The Friday Circuit | Workouts → **Friday Circuit · Start empty** → Add exercises (13 stations) |
-| Reuse a past workout | Workouts → **Reuse a past workout** → **Use again**, or **See all past workouts** → open one → **Send again** or **Edit a copy** |
+| Start from a template, swap two moves, send | Studio → Build → **4x2** → **Start with an example** → tap a move → **Swap** → **Preview & send** → pick a day → **Send to class** |
+| The Friday Circuit | Build → **Friday Circuit** → Add exercises (13 stations) |
+| Reuse a past workout | Build → **Reuse a past workout** → **Use again** (an editable copy), or **See all past workouts** → open one → **Send again** or **Edit a copy** |
 | How a set runs | In the builder, open a set (tap its one-line summary), then **How it runs**: Circuit · N× through / Straight sets · N× each / One pass |
 | Between-set and closing blocks | The **Then** row inside each open set, and **Then, to finish** at the end |
 | Send to one person | Preview & send → **One person** |
@@ -50,7 +50,7 @@ In development only, a yellow bar at the top has **View as**. It signs you in as
 | The welcome, dark mode | Settings → App → **Welcome tour**; Settings → Display → **Appearance** (or the phone's dark mode) |
 | Screenshots for a design review | `npx playwright test -c scripts/screens` (light and dark; `SCREENS_OUT=private/screens/<name>`) |
 | Listen to every recorded name | `npm run dev` → `/#/studio/voice-check` (dev only) |
-| Past workouts calendar | Workouts → Past workouts → **Week** / **Month** |
+| Past workouts calendar | Schedule → **Week** / **Month** |
 | Annie's form video | Exercises → a move → Edit → **Add your form video** (dev stores files in `.local-uploads/`) |
 
 ## Layout

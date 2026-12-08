@@ -41,7 +41,7 @@ test('client screens start below the iPhone status bar: Today, the workout, the 
 test('Studio screens and sheets start below the iPhone status bar', async ({ page }) => {
   await signInAs(page, 'annie');
   await startsBelowStatusBar(page, '.page');
-  await page.getByTestId('example-4x2').click(); // the builder (the old "Published → Edit" link moved to Schedule)
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click(); // the builder (the old "Published → Edit" link moved to Schedule)
   await startsBelowStatusBar(page, '.editor-bar');
   await page.getByTestId('move-row').first().click();
   await expect(page.locator('.sheet')).toBeVisible();

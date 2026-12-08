@@ -25,9 +25,9 @@ const day = (page: Page, d: string) => page.getByTestId(`day-${d}`);
 test('Schedule is the first tab, and all five fit an iPhone SE at 44 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/#/studio');
-  await expect(page.getByRole('heading', { name: 'Workouts', exact: true })).toBeVisible(); // still the start page
+  await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible(); // still the start page
   const tabs = page.getByRole('navigation', { name: 'Studio' }).locator('.nav-item');
-  await expect(tabs).toHaveText(['Schedule', 'Workouts', 'Exercises', 'Clients', 'Settings']);
+  await expect(tabs).toHaveText(['Schedule', 'Build', 'Exercises', 'Clients', 'Settings']);
   for (const tab of await tabs.all()) {
     const box = (await tab.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
@@ -134,7 +134,7 @@ test('+ Schedule on an empty day: pick a past workout, the day is filled in, it 
 });
 
 test('+ Schedule a draft: the publish page has the day filled in', async ({ page }) => {
-  await page.getByTestId('example-4x2').click(); // a draft with moves
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click(); // a draft with moves
   await expect(page.getByTestId('preview-publish')).toBeVisible();
   await page.goto('/#/studio/schedule'); // the builder has no tab bar
   await page.getByTestId('view-week').click();
@@ -188,18 +188,6 @@ test('unpublish asks first and says whether anyone has started it; edit as a new
   await day(page, TODAY).getByTestId('sched-card').filter({ hasText: 'Hotel gym' }).click();
   await page.getByTestId('act-edit').click();
   await expect(page.getByTestId('preview-publish')).toBeVisible(); // the builder, on a new copy
-});
-
-test('Workouts home: a "Next up" card links to Schedule; the recent past workouts stay below it', async ({ page }) => {
-  await page.goto('/#/studio');
-  const next = page.getByTestId('next-up');
-  await expect(next).toContainText(CLASS);
-  await expect(next).toContainText('Today');
-  await expect(page.locator('.pub-row')).toHaveCount(0); // the upcoming list moved to Schedule
-  await expect(page.getByTestId('recent-row').first()).toBeVisible();
-  await next.click();
-  await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible();
-  await expect(day(page, TODAY)).toHaveClass(/focus/);
 });
 
 test('clients see "This week" only when Settings says so, and only their own', async ({ page }) => {

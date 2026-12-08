@@ -39,7 +39,7 @@ test('one solid main button per Studio screen; information cards and set headers
   await expect(page.getByTestId('pictures-card')).toBeVisible();
   expect(await solid()).toBe(1); // New move
   await page.goto('/#/studio');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.locator('.sec-head')).toHaveCount(1);
   expect(await solid()).toBe(1); // Preview & send (the set header is sage-soft)
   await page.getByTestId('timing-0').click();

@@ -27,7 +27,7 @@ test('upload a form video; clients see "Annie’s form video" first', async ({ p
 
   // It stays on the exercise for every future workout: publish one and look as a client.
   await page.goto('/#/studio');
-  await page.getByTestId('example-3x3').click();
+  await page.getByTestId('template-3x3').click(); await page.getByTestId('example-3x3').click();
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();
@@ -52,7 +52,7 @@ test('upload a form video; clients see "Annie’s form video" first', async ({ p
 
 test('cancel an upload, and the move sheet offers "Edit exercise"', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('example-3x3').click();
+  await page.getByTestId('template-3x3').click(); await page.getByTestId('example-3x3').click();
   await page.getByTestId('section-0').getByTestId('move-row').first().click();
   await page.getByTestId('edit-exercise').click();
   const panel = page.getByTestId('video-upload');

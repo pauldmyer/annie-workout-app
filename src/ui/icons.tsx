@@ -27,6 +27,8 @@ const P: Record<string, string> = {
   copy: 'M8 8h11v12H8zM5 16V4h11',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   dumbbell: 'M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11',
+  /** Studio → Build. */
+  pencil: 'M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   bank: 'M4 5h16v4H4zM4 11h16v4H4zM4 17h10v3H4z',
   eye: 'M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',

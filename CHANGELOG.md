@@ -4,6 +4,13 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** The **Workouts** tab is now **Build**, and it's all about making workouts (Schedule already shows what's next, so "Next up" is gone from here):
+  - At the top, four big tiles: **4x2**, **3x3**, **Friday Circuit** and **Custom**, each with its length and a one-line outline ("3 sets · 4 moves · 2× + core"). Tap the 4x2 or 3x3 to pick **Start with an example** or **Start empty**; the Friday Circuit and Custom start straight away.
+  - **Copy last class**, right under the tiles: one tap makes an editable copy of the latest class workout.
+  - **In progress** (drafts, only when there are any): how filled-in each is ("3 of 4 sets filled") and when it was last edited. The **⋯** button renames or deletes (deleting still asks first).
+  - **Reuse a past workout** has a search box (title, muscle group or exercise). **Use again** now opens an editable copy in the builder; to send one again as-is, use Schedule or the past workout's page.
+- **Dec 8, 2026:** The tab you're on is easy to see (a filled pill and a bold label on a phone, a filled row on a laptop), and the tab bar stays fixed at the bottom of the phone screen while you scroll.
+
 - **Dec 7, 2026:** A calmer, easier Studio (the "polish" pass):
   - It talks to whoever is signed in: "Your studio", "your moves", "your clients". Clients still see "From Annie" and "— Annie".
   - The words are plainer: **Preview & send**, **Send to class** or **Send to Maya**, **Sent**, **Send again**, and **Take it down** instead of Unpublish. A workout says "27 moves" instead of "53 work intervals", and Exercises no longer says "Biceps · Biceps".
@@ -20,7 +27,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 - **Dec 7, 2026:** The timer has a **Back** button (Back · Pause · Skip · +30 Rest), on the phone, a laptop and the class TV (← on the keyboard). It works like a music player's back button. Tap it partway through an exercise and that exercise starts again from the top. Tap it in the first few seconds (or twice) and you go back to the exercise before, passing over the rest. During a rest, it takes you back to the exercise you just did. It says the exercise's name as usual, and nothing from where you were plays late. When paused, it stays paused. After "All done!", **Back to the last exercise** runs the last one again.
 
 - **Dec 8, 2026:** A **Schedule** tab, first in the Studio: a week on the phone and a month on a computer, showing every published workout on its day, for the class or one client. Tap one to move it to another day (it stays exactly as published, anyone mid-workout carries on, and no email is sent), copy it, edit it as a new workout, unpublish it (the app says whether anyone has started it), preview it or run it on the TV. On a computer, drag it to another day, with Undo. "+ Schedule" puts a draft, a past workout or a template on any day from today. With the class days set in Settings, a class day with no workout is flagged.
-- **Dec 8, 2026:** Workouts is now the builder: a "Next up" card links to Schedule, and Past workouts is the list to reuse from.
+- **Dec 8, 2026:** Workouts is now the builder: a "Next up" card links to Schedule, and Past workouts is the list to reuse from. (Superseded the same day by **Build**, above.)
 - **Dec 8, 2026:** A new setting lets clients see their own workouts for the rest of the week on Today (off by default: clients see exactly what they did before).
 
 - **Dec 7, 2026:** The app's icon is Annie's own logo mark, the sage triangle "A" from her website, on the app's forest green: on the Home Screen, in the app switcher and in the browser tab.

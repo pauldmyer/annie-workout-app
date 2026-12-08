@@ -826,10 +826,6 @@ html[data-text-size='largest'] { font-size: 125%; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 80; display: flex; align-items: center; gap: 0.75rem; max-width: min(92vw, 520px); padding: 0.6rem 0.6rem 0.6rem 1rem; border-radius: 14px; background: var(--forest); color: var(--on-primary); box-shadow: var(--shadow); font-size: 0.9rem; }
 .toast .btn { background: var(--on-primary); color: var(--forest); border-color: var(--on-primary); min-height: 44px; }
 @media (min-width: 960px) { .toast { bottom: 1.5rem; } }
-.next-up { margin: 0.75rem 0 0.25rem; }
-.next-up > span:first-child { gap: 0.1rem; }
-.next-up strong { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
-.next-up-go { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 650; white-space: nowrap; }
 .day-chips .chip-btn { min-height: 44px; min-width: 52px; }
 .sched-day > *, .sched-card > *, .month-day > * { min-width: 0; }
 .sched-day-head { flex-wrap: wrap; }
@@ -850,13 +846,28 @@ html[data-text-size='largest'] { font-size: 125%; }
 .info-card > span:first-child { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .info-kicker { font-size: 0.9rem; font-weight: 650; color: var(--forest-3); }
 .info-card .muted { font-size: 0.95rem; }
-.next-up-go { color: var(--forest-3); }
 .draft-row, .reuse-row { display: flex; align-items: center; gap: 0.25rem; padding-right: 0.6rem; }
 .draft-row .row-link, .reuse-row .row-link { flex: 1; min-width: 0; }
 .reuse-row .btn { flex: none; min-height: 44px; }
 .row-title { font-size: 1.02rem; }
 .see-all { margin-top: 0.4rem; min-height: 44px; }
-.scratch { margin-top: 0.75rem; }
+/* Build (Dec 8): four big template tiles, 2×2 on a phone and one row on a laptop. Tapping one with an example
+   opens a sheet (example or empty); the others start straight away. */
+.tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+@media (min-width: 720px) { .tile-grid { grid-template-columns: repeat(4, 1fr); } }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; min-height: 7.25rem; padding: 0.85rem 0.9rem; text-align: left; font: inherit; color: var(--ink); cursor: pointer; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); transition: border-color 0.15s, background-color 0.15s; }
+.tile:hover { border-color: var(--forest-3); }
+.tile:active { background: var(--sage-soft); }
+.tile-title { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; color: var(--forest); }
+.tile-time { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.86rem; font-weight: 650; color: var(--forest-2); }
+.tile-outline { margin-top: auto; font-size: 0.86rem; color: var(--muted); }
+.copy-last { width: 100%; justify-content: flex-start; gap: 0.7rem; margin-top: 0.75rem; min-height: 56px; text-align: left; }
+.copy-last > span, .btn.tall > span { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-width: 0; }
+.copy-last .muted, .btn.tall .muted { font-size: 0.85rem; font-weight: 400; }
+.btn.tall { min-height: 60px; justify-content: flex-start; text-align: left; }
+.btn.full { width: 100%; }
+.draft-row .icon-btn { width: 44px; height: 44px; }
+.draft-row .row-link > div { display: flex; flex-direction: column; gap: 0.1rem; }
 .empty-state { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border: 1px dashed var(--line-2); border-radius: var(--radius); background: var(--paper); }
 .empty-figure { flex: none; display: inline-flex; width: 64px; height: 64px; border-radius: 14px; background: var(--art-bg); overflow: hidden; align-items: center; justify-content: center; }
 .empty-text { display: grid; gap: 0.35rem; justify-items: start; }

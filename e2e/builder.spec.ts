@@ -5,7 +5,7 @@ import { signInAs } from './helpers';
 
 test('sets are one-line summaries; one opens at a time by default, and the device remembers', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.getByLabel('Workout title')).toHaveValue('Back, Biceps & Legs');
 
   // Set 1 open (the one being worked on); the others closed, each a one-line summary with thumbnails.
@@ -45,7 +45,7 @@ test('sets are one-line summaries; one opens at a time by default, and the devic
 test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 seconds', async ({ page }) => {
   await page.clock.install();
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.getByTestId('total-time')).toHaveText('50:15');
   const toast = page.getByTestId('toast');
 
@@ -90,7 +90,7 @@ test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 secon
 
 test('the title gets the full width; "Preview" is a bar at the bottom of a phone, in the header on a laptop', async ({ page }, info) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   const title = page.getByLabel('Workout title');
   await title.fill('Upper Back, Shoulders, Biceps, Quads & a Very Long Core Finisher');
   const box = (await title.boundingBox())!;
@@ -114,7 +114,7 @@ test('the title gets the full width; "Preview" is a bar at the bottom of a phone
 test('laptop: two columns, the sets and the live timeline, which follows every edit', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'a laptop layout');
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   const preview = page.getByTestId('editor-preview');
   await expect(preview).toBeVisible();
   const sets = (await page.getByTestId('section-0').boundingBox())!;
@@ -134,6 +134,6 @@ test('laptop: two columns, the sets and the live timeline, which follows every e
 test('phone: no side timeline (Preview shows it)', async ({ page }, info) => {
   test.skip(info.project.name !== 'iphone', 'a phone layout');
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.getByTestId('editor-preview')).toBeHidden();
 });

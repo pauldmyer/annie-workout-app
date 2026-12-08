@@ -20,7 +20,7 @@ test('a new trainer sees the welcome once: three cards, then how to get it on th
 
   const welcome = page.getByTestId('welcome');
   await expect(welcome).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Workouts', exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('home-templates')).toHaveCount(0); // the welcome, not the Build page behind it
   await expect(welcome.locator('img.annie-mark')).toBeVisible();
   const titles = ['Build a workout', 'Send it to the class or one person', 'Run it on the TV'];
   for (const [i, title] of titles.entries()) {
@@ -35,17 +35,17 @@ test('a new trainer sees the welcome once: three cards, then how to get it on th
   await expect(page.getByTestId('welcome-tv')).toContainText('HDMI');
   await expect(page.getByTestId('welcome-tv')).toContainText('Run on TV');
   await page.getByTestId('welcome-done').click();
-  await expect(page.getByRole('heading', { name: 'Workouts', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
 
   // Once per account: not on reload, and not on another device either.
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Workouts', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
   await expect(page.getByTestId('welcome')).toHaveCount(0);
   const laptop = await browser.newContext({ baseURL: test.info().project.use.baseURL });
   const other = await laptop.newPage();
   expect((await other.request.post('/api/dev/login', { data: { userId: id } })).ok()).toBe(true);
   await other.goto('/#/studio');
-  await expect(other.getByRole('heading', { name: 'Workouts', exact: true })).toBeVisible();
+  await expect(other.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
   await expect(other.getByTestId('welcome')).toHaveCount(0);
   await laptop.close();
 
@@ -54,7 +54,7 @@ test('a new trainer sees the welcome once: three cards, then how to get it on th
   await page.getByTestId('welcome-tour').click();
   await expect(page.getByTestId('welcome')).toBeVisible();
   await page.getByTestId('welcome-skip').click();
-  await expect(page.getByRole('heading', { name: 'Workouts', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
 
   expect(await outbox()).toBe(sent); // the welcome never sends anything to anyone
 });

@@ -96,7 +96,7 @@ test('Skip during the lead-in starts the first exercise now', async ({ page }) =
 
 test('preview: "Get ready" is listed first and not counted', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await page.getByTestId('preview-publish').click();
   await expect(page.getByTestId('tl-lead')).toContainText('Get ready');
   await expect(page.getByTestId('tl-lead')).toContainText('“Starting in 10 seconds” (not counted)');
@@ -120,7 +120,7 @@ test('dev voice check lists every clip, and no exercise is missing one', async (
 
 test('preview: a move with no recorded name gets one plain line, nothing else about the voice', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('start-blank').click();
+  await page.getByTestId('template-blank').click();
   await page.getByTestId('add-0').click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Search exercises').fill('Zebra Hop');
