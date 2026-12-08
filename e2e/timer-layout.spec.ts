@@ -25,7 +25,7 @@ test('a long cue never pushes the timer controls off a small phone screen', asyn
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
   await page.keyboard.press('Escape');
   await page.goto('/#/studio');
-  await page.getByTestId('example-3x3').click();
+  await page.getByTestId('template-3x3').click(); await page.getByTestId('example-3x3').click();
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();

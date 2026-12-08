@@ -25,7 +25,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState<Publication | null>(null);
-  if (!p) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to workouts</a></div></main>;
+  if (!p) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to Build</a></div></main>;
   const s = p.snapshot;
   const audience = audienceOf(choice);
   const personName = clients.find((c) => c.id === choice.person)?.name;
@@ -41,7 +41,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
             <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
-            <a className="btn ghost" href="#/studio">Back to workouts</a>
+            <a className="btn ghost" href="#/studio">Back to Build</a>
           </div>
         </div>
       </main>

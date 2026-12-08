@@ -123,7 +123,7 @@ test('a trial version shows the sign-in code on screen, and it works', async ({ 
 // S11 (one device): drafts live on the server, not in this browser.
 test('draft edits autosave to the server and survive a reload', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('example-3x3').click();
+  await page.getByTestId('template-3x3').click(); await page.getByTestId('example-3x3').click();
   const title = page.getByLabel('Workout title');
   await title.fill('Chest day for Monday');
   await expect(page.getByTestId('save-status')).toHaveText('saved');
@@ -135,7 +135,7 @@ test('draft edits autosave to the server and survive a reload', async ({ page })
 
 test('Report a problem records the time, screen and workout', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('example-4x2').click();
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.getByLabel('Workout title')).toHaveValue('Back, Biceps & Legs');
   const workoutId = /#\/studio\/w\/([^/]+)/.exec(page.url())![1]!;
   await page.getByTestId('report-problem').click();

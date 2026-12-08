@@ -127,7 +127,7 @@ export function SchedulePage({ day }: { day?: string }) {
 
       {view === 'week' && week.every((d) => d.items.length === 0) && (
         <EmptyState figure="forearm-plank-hold" title="Nothing scheduled this week." testId="sched-empty">
-          <p>Tap <strong>+ Schedule</strong> on a day to plan it, or send a workout from Workouts.</p>
+          <p>Tap <strong>+ Schedule</strong> on a day to plan it, or make one in Build.</p>
         </EmptyState>
       )}
       {view === 'week' ? (

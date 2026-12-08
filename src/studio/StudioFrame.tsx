@@ -7,10 +7,10 @@ import { ReportProblem } from '../ui/ReportProblem';
 // The Studio's frame (side nav on wide screens, tabs on phones) and footer. Part of the Studio
 // bundle, which only Annie downloads (src/App.tsx loads src/studio/StudioApp.tsx on demand).
 
-// Schedule first (what runs when), then Workouts (the builder; still the Studio's start page).
+// Schedule first (what runs when), then Build (making workouts; still the Studio's start page).
 const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: '/studio/schedule', label: 'Schedule', icon: 'calendar' },
-  { path: '/studio', label: 'Workouts', icon: 'list' },
+  { path: '/studio', label: 'Build', icon: 'pencil' },
   { path: '/studio/exercises', label: 'Exercises', icon: 'dumbbell' },
   { path: '/studio/clients', label: 'Clients', icon: 'users' },
   { path: '/studio/settings', label: 'Settings', icon: 'settings' },

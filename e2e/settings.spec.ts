@@ -228,8 +228,8 @@ test.describe('a trainer', () => {
     await page.getByTestId('default-work-40').click();
     await page.getByTestId('default-rest-20').click();
     await expect(page.getByTestId('default-rest-20')).toHaveAttribute('aria-checked', 'true');
-    await page.getByRole('link', { name: 'Workouts' }).click();
-    await page.getByTestId('start-blank').click();
+    await page.getByRole('link', { name: 'Build' }).click();
+    await page.getByTestId('template-blank').click();
     await expect(page.getByTestId('default-timing')).toHaveText('Work 40s · Rest 20s');
   });
 

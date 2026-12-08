@@ -10,9 +10,9 @@ Status key:
 
 | ID | Test | Status |
 | --- | --- | --- |
-| S1 | From Workouts, **4x2 → Start with an example** (card #01), swap two moves, preview, pick the day, send to the whole class. **10 taps** (9 before Dec 2026, when tomorrow was preselected). **Under 3 minutes for Annie, unaided** (time her once). | P (taps) · D (Annie) |
+| S1 | From Build, **4x2 → Start with an example** (card #01), swap two moves, preview, pick the day, send to the whole class. **11 taps** (9 before Dec 2026 with tomorrow preselected; 10 with no day preselected; 11 since the Dec 8 tiles ask "example or empty" in a sheet). **Under 3 minutes for Annie, unaided** (time her once). | P (taps) · D (Annie) |
 | S12 | Each template starts blank (and from its example where one exists) with the right sets, blocks and closing. | P |
-| S13 | Past workouts (Workouts → See all past workouts): search by title, muscle group or exercise; filter by template; Send again asks only for audience and day; Edit a copy opens a new draft. | P · U (API) |
+| S13 | Past workouts (Build → See all past workouts): search by title, muscle group or exercise; filter by template; Send again asks only for audience and day; Edit a copy opens a new draft. | P · U (API) |
 | S14 | **No day is preselected** when sending: the button is disabled with "Pick a day" until one is picked, then repeats it ("Send to class · Sat, Dec 5"); the sentence above it is larger and bolder. From Schedule, its day stays filled in. | P |
 | S15 | Annie adds a demo link in the app; clients see "Watch how" on the workout and the timer. Pictures: moves without one are listed; each picture can be reviewed. | P |
 | S16 | `npm run import-bank` merges Annie's notes by name and alias, reports duplicates, conflicts and missing fields, and writes nothing without `--apply`. | U (fake folder) |
@@ -36,7 +36,7 @@ Status key:
 | ID | Test | Status |
 | --- | --- | --- |
 | UX1 | The Studio talks to the signed-in trainer ("Your studio", "your moves"); clients still see "From Annie" / "— Annie". No behind-the-scenes text shows: no voice block (only "N moves will say just “Start”." when one has no recorded name), no version numbers, ids, file or docs paths, service names, example card notes or "Unconfirmed" tags (dev bar only). | P (`e2e/lead-in.spec.ts`, `e2e/templates.spec.ts`, `e2e/studio.spec.ts`) |
-| UX2 | Workouts home order: Next up · Pick up where you left off (drafts, or "No drafts yet. Start from last week's class?") · Reuse a past workout (3, Use again, See all) · Start from a template (Start with an example / Start empty; Start from scratch last). Deleting a draft asks first. | P (`e2e/templates.spec.ts`) |
+| UX2 | Build order: template tiles (4x2, 3x3, Friday Circuit, Custom; example or empty in a sheet where there's an example) · Copy last class · In progress (drafts only when there are any, with fill and last edited; ⋯ renames or deletes, deleting asks first) · Reuse a past workout (search, 3 latest, Use again opens a copy in the builder, See all). No "Next up". | P (`e2e/templates.spec.ts`) |
 | UX3 | Builder: sets are one-line summaries with pictures, one open by default, tap to open, Expand all / Collapse all, remembered on the device, a new set opens; How it runs, timing, Between rounds and Then live inside the open set. | P (`e2e/builder.spec.ts`) |
 | UX4 | Deleting a set, a move or a block item shows "Deleted … · Undo" for 8 seconds; Undo puts it back where it was. | P (fake clock) |
 | UX5 | The builder's title wraps to two lines; "Preview & send" is a sticky bar at the bottom of a phone (above the safe area) and in the header on a laptop. From 960 px: two columns, the sets and the live timeline (its own scroll), which follows every edit. | P |
@@ -44,7 +44,7 @@ Status key:
 | UX7 | Settings is a short list (Account, Timer, Display, Offline, App, Admin for trainers), each its own page with a back arrow; Admin is a list of its own pages. Every setting and test id kept. | P (`e2e/settings.spec.ts`) |
 | UX8 | Words: Preview & send, Send to class / Send to <first name>, Sent, Send again, Take it down, Taken down, "27 moves"; Exercises rows don't repeat a muscle ("Biceps · Dumbbells"). API routes and data fields unchanged. | P |
 | UX9 | The welcome: once per account (server, any device), three cards with figures then the TV page, Skip anywhere, re-opened from Settings → App → Welcome tour, sends nothing. | U (`server/settings.test.ts`) · P (`e2e/welcome.spec.ts`) |
-| UX10 | One solid (forest) button per Studio screen; Next up and Pictures are light cards; set headers sage-soft; tappable pills vs quiet labels, status colours ok / info / warn; Annie's mark on sign-in; empty states with a figure. | P (`e2e/brand.spec.ts`) |
+| UX10 | One solid (forest) button per Studio screen; Pictures is a light card; set headers sage-soft; tappable pills vs quiet labels, status colours ok / info / warn; Annie's mark on sign-in; empty states with a figure. | P (`e2e/brand.spec.ts`) |
 | UX11 | **Contrast:** axe's colour-contrast check passes on sign-in, Workouts, the builder and its move sheet, Preview & send, Schedule (week, month, actions), Past workouts, Exercises, Pictures, Clients, Settings and Admin, the welcome, a client's Today and See the moves, and the timer (ready, work, rest), in light and dark. | P (`e2e/a11y.spec.ts`) · D (Annie reads it in daylight) |
 | UX12 | **Dark mode:** follows the phone (emulated), live when it switches; Settings → Display → Appearance Automatic / Light / Dark, kept on the device; status-bar strip and theme-color follow; pictures drawn light on a dark tile; the timer keeps its colours. | P (`e2e/dark.spec.ts`) · D (a real iPhone at night, Home Screen app) |
 
@@ -86,7 +86,7 @@ Status key:
 | SC5 | "+ Schedule" from today on: a draft, a past workout or a template, with the day filled in in the send flow; no day in the past. | P |
 | SC6 | Class schedule (Settings → Admin): nothing assumed until set; a class day without a live class workout is flagged with a "+ Schedule" shortcut. | U · P |
 | SC7 | Clients can see upcoming workouts: Off (default) sends nothing new and only the next class day ahead; This week adds only the caller's own workouts for the rest of the week. | U · P |
-| SC8 | Workouts home shows "Next up" (linking to Schedule); past workouts are a list (the recent three on the home, all of them one tap further); the "Sent" screen links to the day in Schedule. | P |
+| SC8 | Build has no "Next up" (that's Schedule's); past workouts are a list (the recent three on the home, all of them one tap further); the "Sent" screen links to the day in Schedule. | P |
 
 ## Timer and voice (unit)
 
