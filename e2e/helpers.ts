@@ -109,7 +109,16 @@ export const LEAD_IN_MS = 11_800;
  * tapping Start when a test checks exact times; pastLeadIn calls it too.
  */
 export async function holdClock(page: Page) {
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50));
+  // "Just after now" in the page's clock. On a slow runner the page's "now" can already have
+  // moved past it before pauseAt runs ("Cannot fast-forward to the past"), so retry a little later.
+  for (const ahead of [50, 500, 2_000]) {
+    try {
+      await page.clock.pauseAt(await page.evaluate((ms) => Date.now() + ms, ahead));
+      return;
+    } catch (e) {
+      if (!String(e).includes('fast-forward to the past') || ahead === 2_000) throw e;
+    }
+  }
 }
 
 /** After tapping Start: check the lead-in, then let it run out (fake clock installed). */
