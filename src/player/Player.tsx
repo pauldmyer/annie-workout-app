@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { fmt, fmtLong, movesText, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
 import { markStarted, useClientArt, usePublication, useStore, type Pub } from '../store';
@@ -6,7 +6,8 @@ import { useTimer } from '../timer/useTimer';
 import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { blockArtId } from '../ui/art-store';
-import { PoseLoop } from '../ui/Art';
+import { MoveThumb, PoseLoop } from '../ui/Art';
+import { BOARD_STEP, boardSteps, fromStation, stationSections } from './stations';
 import { HeartBeat } from '../ui/HeartBeat';
 import { gearOf, upNextLine, visualFor, visualKey, type Visual } from './up-next';
 import type { CountdownSeconds } from '../timer/engine';
@@ -28,13 +29,54 @@ export function Player({ pubId, mode }: { pubId: string; mode: 'solo' | 'tv' }) 
   if (r.state === 'loading') return <main className="center-page" aria-busy="true"><p className="muted">Loading…</p></main>;
   const pub = r.state === 'ok' ? r.pub : null;
   if (!pub) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href={viewer.role === 'trainer' ? '#/studio' : '#/today'}>Go back</a></div></main>;
-  return <Run pub={pub} mode={mode} exitTo={viewer.role === 'trainer' ? '#/studio' : '#/today'} />;
+  const exitTo = viewer.role === 'trainer' ? '#/studio' : '#/today';
+  // Friday Circuit (stations): the class TV shows every station at once; a phone asks where you start.
+  if (stationSections(pub.snapshot).size) return mode === 'tv' ? <Run pub={pub} mode="tv" exitTo={exitTo} board /> : <StationRun pub={pub} exitTo={exitTo} />;
+  return <Run pub={pub} mode={mode} exitTo={exitTo} />;
 }
 
-function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: string }) {
+/** A phone on a station circuit: pick your starting station, then the timer follows you round. */
+function StationRun({ pub, exitTo }: { pub: Pub; exitTo: string }) {
+  const [start, setStart] = useState<number | null>(null);
+  if (start === null) return <StationPicker pub={pub} exitTo={exitTo} onPick={setStart} />;
+  return <Run key={start} pub={pub} mode="solo" exitTo={exitTo} start={start} onChangeStart={() => setStart(null)} />;
+}
+
+function StationPicker({ pub, exitTo, onPick }: { pub: Pub; exitTo: string; onPick: (n: number) => void }) {
+  const clientArt = useClientArt(pub);
+  const moves = [...stationSections(pub.snapshot).values()][0]!;
+  return (
+    <div className="player solo is-ready station-pick" data-testid="station-picker">
+      <header className="pl-top">
+        <a className="pl-icon" href={exitTo} aria-label="Close timer"><Icon name="x" size={22} /></a>
+        <div className="pl-where"><span className="pl-title">{pub.snapshot.title}</span></div>
+      </header>
+      <section className="pl-ready">
+        <p className="kicker">Station circuit</p>
+        <h1>Which station are you starting at?</h1>
+        <p className="pl-meta">Everyone moves to the next number at each switch (after {moves.length}, back to 1). Your phone follows you round.</p>
+        <ol className="station-list">
+          {moves.map((m, i) => (
+            <li key={i}>
+              <button className="station-pick-btn" onClick={() => onPick(i + 1)} data-testid={`start-station-${i + 1}`}>
+                <span className="station-n">{i + 1}</span>
+                <MoveThumb e={{ id: m.exerciseId, groups: m.groups ?? [], name: m.name }} size={44} show={m.showArt !== false && clientArt(m.exerciseId)} />
+                <span className="station-name">{m.name}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: string; board?: boolean; start?: number; onChangeStart?: () => void }) {
   const workoutSteps = pub.snapshot.steps as Step[];
-  // Captured once with the snapshot: the "Get ready" lead-in, then the workout itself.
-  const [steps] = useState<RunStep[]>(() => withLeadIn(workoutSteps));
+  // Captured once with the snapshot: the "Get ready" lead-in, then the workout itself. On a station
+  // circuit, the TV's steps carry no move names (the board shows them) and a phone's follow its station.
+  const [steps] = useState<RunStep[]>(() => withLeadIn(board ? boardSteps(workoutSteps) : start ? fromStation(workoutSteps, start) : workoutSteps));
+  const stationMoves = useMemo(() => stationSections(pub.snapshot), [pub.snapshot]);
   const t = useTimer(steps);
   const clientArt = useClientArt(pub);
   const v = t.view;
@@ -50,7 +92,9 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   const demoFor = (exerciseId?: string) => (exerciseId ? pub.snapshot.sections.flatMap((x) => x.moves).find((m) => m.exerciseId === exerciseId)?.demoUrl : undefined);
   const sections = pub.snapshot.sections.length;
   // "Round 2 of 3 · Station 5 of 13" for circuits; during a switch, the station coming up.
-  const where = !cur ? '' : lead ? 'Get ready' : cur.kind === 'rest' && !cur.block && nextWork?.station && nextWork.section === cur.section
+  const onBoard = (s?: RunStep | null) => !!s && board && !s.block && stationMoves.has(s.section);
+  const boardNow = onBoard(cur) || (lead && nextWork?.name === BOARD_STEP);
+  const where = !cur ? '' : lead ? 'Get ready' : onBoard(cur) ? roundText(cur) : cur.kind === 'rest' && !cur.block && nextWork?.station && nextWork.section === cur.section
     ? `${roundText(nextWork)} · Station ${nextWork.station} of ${nextWork.stations} next`
     : whereText(cur, sections);
   // The lead-in shows the count itself ("10 … 1"); everything else shows m:ss.
@@ -109,6 +153,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
           <Icon name={t.sound ? 'soundOn' : 'soundOff'} size={22} />
         </button>
       </header>
+      {mode === 'tv' && <p className="pl-rotate-hint" data-testid="rotate-hint"><Icon name="restart" size={18} /> Turn your phone sideways so the TV fills the screen</p>}
       <div className="pl-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, (100 * elapsed) / totalSecs)}%` }} /></div>
 
       {ready && (
@@ -116,7 +161,9 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
           <p className="kicker">{mode === 'tv' ? 'Class TV' : 'Ready when you are'}</p>
           <h1>{pub.snapshot.title}</h1>
           <p className="pl-meta">{fmtLong(totalSecs)} · {movesText(workoutSteps)} · {pub.snapshot.equipment.join(', ')}</p>
-          <p className="pl-first">First up: <strong>{workoutSteps[0]?.name}</strong></p>
+          {board ? <p className="pl-first">Station circuit: <strong>everyone starts at their own station</strong></p>
+            : start ? <p className="pl-first">You start at <strong>station {start}: {steps.find((s) => !s.lead && s.kind === 'work')?.name}</strong> <button className="link" onClick={onChangeStart} data-testid="change-station">Change</button></p>
+            : <p className="pl-first">First up: <strong>{workoutSteps[0]?.name}</strong></p>}
           <div className="pl-options">
             <CountdownSettings t={t} />
             <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the sound</button>
@@ -135,6 +182,13 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
             <span className={'pl-clock tnum' + (lead ? ' lead' : '')} data-testid="clock" role="timer" aria-label={lead ? `Starting in ${clock}` : `${clock} remaining`}>{clock}</span>
             <span className="pl-bar" aria-hidden="true"><span style={{ width: `${100 * (1 - v.left / v.length)}%` }} /></span>
           </div>
+          {boardNow ? (
+            <div className="pl-info pl-board-wrap">
+              {cur.kind === 'rest' && !lead
+                ? <div className="pl-switch" data-testid="switch-screen"><span>Next station</span><Icon name="chevron" size={96} /></div>
+                : <>{lead && <p className="pl-label">Go to your starting station</p>}<StationBoard moves={[...stationMoves.values()][0]!} ok={clientArt} /></>}
+            </div>
+          ) : (
           <div className="pl-info">
             {anyArt && <div className={'pl-art' + (art?.kind === 'pair' ? ' pair' : '')} data-testid="pl-art" aria-hidden="true"><ArtView key={visualKey(art)} art={art} /></div>}
             {lead ? (
@@ -147,8 +201,8 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
               </>
             ) : resting ? (
               <>
-                <p className="pl-label" data-testid="up-next-line">{upNextLine(nextWork, gear)}</p>
-                <h1 className="pl-move" data-testid="move">{nextWork?.name ?? 'Finish'}</h1>
+                <p className="pl-label" data-testid="up-next-line">{nextWork?.name === BOARD_STEP ? 'Up next — back to the stations' : upNextLine(nextWork, gear)}</p>
+                <h1 className="pl-move" data-testid="move">{nextWork?.name === BOARD_STEP ? roundText(nextWork) : nextWork?.name ?? 'Finish'}</h1>
                 {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
                 {nextWork?.cue && <Cue key={nextWork.cue} text={nextWork.cue} />}
                 {demoFor(nextWork?.exerciseId) && <p className="pl-watch"><WatchHow url={demoFor(nextWork?.exerciseId)!} name={nextWork!.name} compact /></p>}
@@ -163,6 +217,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
               </>
             )}
           </div>
+          )}
         </section>
       )}
 
@@ -240,4 +295,20 @@ function ArtView({ art }: { art?: Visual }) {
   if (art.kind === 'heart') return <HeartBeat />;
   if (art.kind === 'pair') return <><PoseLoop id={art.ids[0]} size={180} /><span className="pl-or">or</span><PoseLoop id={art.ids[1]} size={180} /></>;
   return <PoseLoop id={art.id} size={180} />;
+}
+
+/** The class TV during a station circuit: every station's number, name and picture, so anyone can check their move. */
+function StationBoard({ moves, ok }: { moves: Pub['snapshot']['sections'][number]['moves']; ok: (id?: string) => boolean }) {
+  return (
+    // Sideways (the TV): every station fits on one screen, 3 rows (13 stations → 5 across). Upright: 3 across.
+    <ol className="pl-board" data-testid="station-board" style={{ '--cols': Math.max(1, Math.ceil(moves.length / 3)), '--rows': Math.min(3, moves.length) } as CSSProperties}>
+      {moves.map((m, i) => (
+        <li key={i} className="pl-station">
+          <span className="pl-station-n">{i + 1}</span>
+          <span className="pl-station-art" aria-hidden="true">{m.showArt !== false && ok(m.exerciseId) ? <PoseLoop id={m.exerciseId} size={56} /> : null}</span>
+          <span className="pl-station-name">{m.name}</span>
+        </li>
+      ))}
+    </ol>
+  );
 }

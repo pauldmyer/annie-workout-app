@@ -165,6 +165,10 @@ Cue rules (from `voice.js`, unchanged):
 - **Listening:** `npm run dev` → `/#/studio/voice-check` (dev only) plays every clip, marks it "Sounds right" or "Re-render", and lists exercises with no clip.
 - **A move Annie adds later** opens with "Start." until it's rendered (`docs/roadmap.md` item 6). No live TTS service, ever.
 
+## Station circuits on the class TV (Dec 8 2026)
+
+The class TV runs a station circuit with no move names on its station steps (`boardSteps` in `src/player/stations.ts`): the board shows every station, and the voice falls back to plain "Start." (no clip matches), which is right for everyone. A client's phone runs `fromStation(steps, start)`: the same steps, order and timing (the shared clock), with each station step's move swapped for the one at their station. Nothing in the snapshot or the compiled steps changes.
+
 ## Move animations in the timer
 
 - **During work:** the current move's animation (start ↔ end loop) shows, if the move has a picture **and** it's switched on for that move in this workout. That's "Show animation in the timer" in the move sheet, which defaults to the bank's "Show this picture in workouts", which defaults to on.

@@ -11,6 +11,7 @@ import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { EmptyState } from '../ui/EmptyState';
 import { templateTitle } from './PastWorkouts';
+import { hasStations } from '../player/stations';
 
 // Studio → Schedule: what runs on which day. A week agenda (Sunday → Saturday; the default on
 // phones) or a month grid (the default from 960 px), filtered to everything, the class, or one
@@ -204,6 +205,7 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
             <div className="sched-action-grid">
               <a className="btn" href={`#/studio/past/${p.id}`} data-testid="act-preview"><Icon name="eye" size={18} /> Preview</a>
               <a className="btn" href={`#/tv/${p.id}`} data-testid="act-tv"><Icon name="tv" size={18} /> Run on TV</a>
+              {hasStations(p.snapshot) && <a className="btn" href={`#/studio/signs/${p.id}`} data-testid="act-signs"><Icon name="list" size={18} /> Print station signs</a>}
             </div>
             <div className="sched-move">
               <label className="field"><span>Another day</span>

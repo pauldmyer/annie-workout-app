@@ -12,6 +12,7 @@ import { VoiceCheck } from './VoiceCheck';
 import { StudioSettings } from './Settings';
 import { SchedulePage } from './Schedule';
 import { Welcome } from './Welcome';
+import { StationSigns } from './StationSigns';
 import { useStore } from '../store';
 
 // Annie's Studio: its own bundle, loaded only for the trainer (src/App.tsx). Clients never
@@ -25,6 +26,7 @@ export default function StudioApp({ route }: { route: string[] }) {
   const welcomed = useStore((s) => s.account?.welcomed);
   if (b === 'welcome') return <Welcome />;
   if (welcomed === false) return <Welcome onDone={() => {}} />;
+  if (b === 'signs' && c) return <StationSigns id={c} />;
   if (b === 'w' && c && d === 'publish') return <PublishPage id={c} />;
   if (b === 'w' && c) return <Editor id={c} />;
   // Past workout; "…/again/<day>" opens Publish again with that day (Schedule → Copy, "+ Schedule").

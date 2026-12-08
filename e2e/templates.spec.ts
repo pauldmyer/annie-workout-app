@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInAs } from './helpers';
+import { signInAs, switchTo } from './helpers';
 
 // Build: the four template tiles, their examples, and the Friday Circuit's labels end to end.
 
@@ -83,6 +83,8 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await page.getByTestId('add-picked').click();
   await expect(page.getByTestId('add-0')).toContainText('13 of 13 stations');
   await expect(page.getByTestId('section-0').getByTestId('move-row').nth(4)).toContainText('Station 5');
+  const nameAt = async (i: number) => (await page.getByTestId('section-0').getByTestId('move-row').nth(i).locator('strong').textContent())!;
+  const [fifth, sixth] = [await nameAt(4), await nameAt(5)];
   await expect(page.getByTestId('total-time')).toHaveText('53:30');
 
   await page.getByTestId('preview-publish').click();
@@ -100,15 +102,48 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await page.clock.install();
   await page.goto('/' + tv);
   await page.reload();
+  // The class TV: everyone is at a different station, so it shows them all, and no single move.
+  await expect(page.locator('.pl-first')).toContainText('everyone starts at their own station');
   await page.getByTestId('pl-start').click();
   await expect(page.getByTestId('where')).toHaveText('Get ready');
+  await expect(page.getByTestId('station-board').locator('li')).toHaveCount(13);
+  await expect(page.locator('.pl-label')).toHaveText('Go to your starting station');
   await page.getByTestId('skip').click(); // Skip during the lead-in starts the first station now
-  await expect(page.getByTestId('where')).toHaveText('Round 1 of 3 · Station 1 of 13');
+  await expect(page.getByTestId('where')).toHaveText('Round 1 of 3');
+  await expect(page.getByTestId('phase')).toHaveText('Work');
+  await expect(page.getByTestId('station-board').locator('li').nth(4).locator('.pl-station-n')).toHaveText('5');
+  await expect(page.getByTestId('station-board').locator('li').nth(4).locator('.pl-station-name')).toHaveText(fifth);
+  await expect(page.getByTestId('move')).toHaveCount(0);
   await page.clock.runFor(60_000);
   await expect(page.getByTestId('phase')).toHaveText('Switch');
-  await expect(page.getByTestId('where')).toHaveText('Round 1 of 3 · Station 2 of 13 next');
+  await expect(page.getByTestId('switch-screen')).toContainText('Next station');
   for (let i = 0; i < 2 * 13 + 4 - 1; i++) await page.getByTestId('skip').click(); // skip ahead to a round-2 station
   await expect(page.getByTestId('where')).toContainText('Round 2 of 3');
+  await expect(page.getByTestId('switch-screen')).toBeVisible(); // a switch in round 2
+  await page.getByTestId('skip').click();
+  await expect(page.getByTestId('station-board')).toBeVisible();
+
+  // Printable signs: one per station, in order.
+  const id = tv.split('/').pop()!;
+  await page.goto(`/#/studio/signs/${id}`);
+  await expect(page.getByTestId('sign')).toHaveCount(13);
+  await expect(page.getByTestId('sign').nth(4)).toContainText(fifth);
+  await expect(page.getByTestId('sign').nth(12)).toContainText('Next: station 1');
+
+  // A client's phone: pick where you start; the timer follows you round (5, 6, … 13, 1 …).
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Friday Circuit' }).getByTestId('start').click();
+  await expect(page.getByTestId('station-picker')).toBeVisible();
+  await page.getByTestId('start-station-5').click();
+  await expect(page.locator('.pl-first')).toContainText(`station 5: ${fifth}`);
+  await page.getByTestId('pl-start').click();
+  await page.getByTestId('skip').click();
+  await expect(page.getByTestId('where')).toHaveText('Round 1 of 3 · Station 5 of 13');
+  await expect(page.getByTestId('move')).toHaveText(fifth);
+  await page.getByTestId('skip').click(); // the switch: up next is station 6
+  await expect(page.getByTestId('move')).toHaveText(sixth);
+  await page.getByTestId('skip').click();
+  await expect(page.getByTestId('where')).toHaveText('Round 1 of 3 · Station 6 of 13');
 });
 
 test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
