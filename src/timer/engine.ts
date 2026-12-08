@@ -7,7 +7,8 @@
 // `npm run test:reference`.
 //
 // Extensions (Dec 2026): a 3-second countdown option alongside 10 and 5, setCountdown()
-// so a client can change it mid-workout, and an opt-in 'halfway' event. None of them
+// so a client can change it mid-workout, an opt-in 'halfway' event, and back() (a music
+// player's back button; rules in backTarget() and docs/timing-rules.md → Back). None of them
 // changes the behaviours above; without the halfway option the events are exactly as before.
 
 export interface TimerStep {
@@ -42,10 +43,58 @@ export interface HalfwayRule<S> {
 /** A tick that notices the midpoint later than this (a throttled tab) stays quiet. */
 const HALFWAY_LATE_MS = 1000;
 
+/**
+ * Back within this long of a work interval's start, or of the previous Back, goes to the previous
+ * work interval; later than this, it restarts the current one (docs/timing-rules.md → Back).
+ */
+export const BACK_WINDOW_MS = 3000;
+
+/** Where Back goes: a step index, and whether that is the step already showing (a restart). */
+export interface BackTarget {
+  index: number;
+  restart: boolean;
+}
+
+/**
+ * Where Back goes, as a pure function of the position. Like a music player's back button:
+ * - a work step (an exercise, a block item, the lead-in) more than BACK_WINDOW_MS in: restart it;
+ * - within its first BACK_WINDOW_MS, or within BACK_WINDOW_MS of the previous Back: the start of
+ *   the previous work step, passing over any rests, switches and breaks in between;
+ * - a rest, switch or break: the start of the work step just finished;
+ * - nothing earlier (the lead-in itself, or the first step): restart the first step;
+ * - after the end: the start of the last work step. Before Start: nowhere (null).
+ * `elapsedMs` is how far into the current step the clock is; `sinceBackMs` is the time since the
+ * last Back (Infinity if none).
+ */
+export function backTarget(steps: readonly TimerStep[], at: { phase: Phase; index: number; elapsedMs: number; sinceBackMs: number }): BackTarget | null {
+  const { phase, index } = at;
+  const previousWork = (before: number) => {
+    for (let i = before - 1; i >= 0; i--) if (steps[i]!.kind === 'work') return i;
+    return -1;
+  };
+  if (phase === 'ready' || !steps.length) return null;
+  if (phase === 'done') {
+    const last = previousWork(steps.length);
+    return last < 0 ? null : { index: last, restart: false };
+  }
+  const current = steps[index]!;
+  if (current.kind === 'work' && at.elapsedMs > BACK_WINDOW_MS && at.sinceBackMs > BACK_WINDOW_MS) return { index, restart: true };
+  const previous = previousWork(index);
+  const target = previous < 0 ? 0 : previous;
+  return { index: target, restart: target === index };
+}
+
 export interface Timer<S> {
   start(): void;
   pause(): void;
   skip(): void;
+  /**
+   * Back: restart this work step, or go to the start of the previous one (backTarget). Starts it
+   * from now, like skip; while paused it moves and stays paused; after the end it runs again.
+   */
+  back(): void;
+  /** Where Back would go right now (for its label), without moving. */
+  peekBack(): BackTarget | null;
   addRest(): void;
   /** Change the countdown length, also while running. Takes effect from the next whole second. */
   setCountdown(seconds: number): void;
@@ -63,6 +112,8 @@ export function createTimer<S extends TimerStep>(steps: readonly S[], now: () =>
   let count = -1;
   /** The midpoint of the current interval has passed (cue played or deliberately skipped). */
   let halfDone = false;
+  /** When Back was last pressed (now() time). */
+  let lastBack = -Infinity;
 
   function advance(anchor: number) {
     index++;
@@ -75,6 +126,11 @@ export function createTimer<S extends TimerStep>(steps: readonly S[], now: () =>
     end = anchor + left;
     count = -1;
     halfDone = false;
+  }
+
+  /** Back's destination from the current state (call update() first for an up-to-the-tick answer). */
+  function whereBack(t: number) {
+    return backTarget(steps, { phase, index, elapsedMs: phase === 'done' ? 0 : length - left, sinceBackMs: t - lastBack });
   }
 
   function update(): TickEvent {
@@ -114,6 +170,25 @@ export function createTimer<S extends TimerStep>(steps: readonly S[], now: () =>
     skip() {
       if (phase !== 'running' && phase !== 'paused') return;
       advance(now());
+    },
+    back() {
+      if (phase === 'ready') return;
+      // Bring the clock up to date first (like pause), so a tick that is due lands before deciding.
+      if (phase === 'running') update();
+      const t = now();
+      const target = whereBack(t);
+      if (!target) return;
+      index = target.index;
+      // Full length again: a "+30" added to a rest is dropped once Back moves past it.
+      length = left = steps[index]!.seconds * 1000;
+      count = -1;
+      halfDone = false;
+      lastBack = t;
+      if (phase === 'done') phase = 'running';
+      if (phase === 'running') end = t + left; // from now, like skip; paused keeps `left` for start()
+    },
+    peekBack() {
+      return whereBack(now());
     },
     addRest() {
       if ((phase === 'running' || phase === 'paused') && steps[index]!.kind === 'rest') {

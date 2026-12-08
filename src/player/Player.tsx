@@ -81,12 +81,17 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
       if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.closest?.('[role="dialog"]')) return;
       if (e.code === 'Space') { e.preventDefault(); t.toggle(); }
       else if (e.key === 'ArrowRight') t.skip();
+      else if (e.key === 'ArrowLeft') t.back();
       else if (e.key === '+' || e.key === '=') t.addRest();
       else if (e.key.toLowerCase() === 'm') t.setSound(!t.sound);
     };
     addEventListener('keydown', key);
     return () => { removeEventListener('online', on); removeEventListener('offline', on); removeEventListener('keydown', key); };
   });
+
+  // What Back does right now, for screen readers (the button itself just says "Back").
+  const backTo = t.peekBack();
+  const backLabel = !backTo ? 'Back' : steps[backTo.index]?.lead ? 'Back: start the get-ready countdown again' : backTo.restart ? 'Back: restart this exercise' : 'Back: previous exercise';
 
   const exit = () => { if ((running || paused) && !confirm('Leave this workout? Your place won’t be saved.')) return; t.restart(); location.hash = exitTo.slice(1); };
 
@@ -119,7 +124,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
           </div>
           <button className="pl-start" onClick={t.toggle} data-testid="pl-start"><Icon name="play" size={28} /> Start</button>
           {offline === 'ready' && <p className="pl-fine pl-offline" data-testid="offline-ready"><Icon name="check" size={14} /> Saved on this device: runs without Wi-Fi</p>}
-          <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · → = skip · + = add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
+          <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · ← back · → skip · + add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
         </section>
       )}
 
@@ -168,6 +173,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
           <p className="pl-meta">{pub.snapshot.title} · {fmtLong(totalSecs)}</p>
           <div className="pl-options">
             <a className="btn" href={exitTo}>{exitTo.includes('studio') ? 'Back to Studio' : 'Back to Today'}</a>
+            <button className="btn ghost" onClick={t.back} data-testid="back-done"><Icon name="skipBack" size={16} /> Back to the last exercise</button>
             <button className="btn ghost" onClick={t.restart}><Icon name="restart" size={16} /> Start again</button>
           </div>
         </section>
@@ -175,8 +181,9 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
 
       {!ready && !done && (
         <footer className="pl-controls">
-          <button className="pl-ctl" onClick={t.skip} aria-label="Skip to next interval" data-testid="skip"><Icon name="skip" size={24} /><span>Skip</span></button>
+          <button className="pl-ctl" onClick={t.back} aria-label={backLabel} data-testid="back"><Icon name="skipBack" size={24} /><span>Back</span></button>
           <button className="pl-ctl main" onClick={t.toggle} aria-label={running ? 'Pause' : 'Resume'} data-testid="toggle"><Icon name={running ? 'pause' : 'play'} size={34} /><span>{running ? 'Pause' : 'Resume'}</span></button>
+          <button className="pl-ctl" onClick={t.skip} aria-label="Skip to next interval" data-testid="skip"><Icon name="skip" size={24} /><span>Skip</span></button>
           <button className="pl-ctl" onClick={t.addRest} disabled={!resting} aria-label="Add 30 seconds of rest" data-testid="add-rest"><span className="plus30">+30</span><span>Rest</span></button>
         </footer>
       )}

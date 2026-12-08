@@ -13,6 +13,10 @@ import { getState } from '../store';
 //   only at the end of exercises (and block items, and the lead-in), not rests (countsDown)
 // - natural ends go straight into the next opening cue (no "Time." since Dec 2026), queued, no overlap
 // - skip/pause stop the voice and beeps; +30 s fades the active countdown
+// - Back (engine back(): restart this exercise, or the previous one) stops the voice and beeps of
+//   the step it leaves (nothing of it can play late), then plays the arrival's own opening cue:
+//   "Start <name>." (or "Start."), or "Starting in ten seconds." for the lead-in. While paused,
+//   that cue waits for Resume. After the end, Back runs the last exercise again.
 // - a "Get ready" lead-in on Start / Start again: "Starting in ten seconds.", a 10-second timer
 //   ending with the device's usual countdown, then the first exercise's name; Skip starts it now
 // - "That's halfway" once per work interval at its midpoint (rules: TIMER_DEFAULTS.halfway),
@@ -56,6 +60,8 @@ export function useTimer(steps: readonly RunStep[]) {
   const epoch = useRef(0);
   const wake = useRef<WakeLockSentinel | null>(null);
   const pausedByHide = useRef(false);
+  /** Back moved to this step while paused: Resume plays its opening cue (it didn't on arrival). */
+  const openOnResume = useRef<number | null>(null);
   const soundRef = useRef(sound);
   soundRef.current = sound;
   const countdownRef = useRef(countdown);
@@ -144,7 +150,9 @@ export function useTimer(steps: readonly RunStep[]) {
     const fresh = phase === 'ready';
     const stamp = epoch.current;
     const index = machine.current.view().index;
-    opening.current = soundRef.current && fresh;
+    const reopen = openOnResume.current === index;
+    openOnResume.current = null;
+    opening.current = soundRef.current && (fresh || reopen);
     if (soundRef.current) {
       setMessage('');
       void driver.ensure().then((ok) => {
@@ -152,7 +160,7 @@ export function useTimer(steps: readonly RunStep[]) {
         opening.current = false;
         const v = machine.current.view();
         if (ok) {
-          if (fresh && v.phase === 'running' && v.index === index) openWith(v);
+          if ((fresh || reopen) && v.phase === 'running' && v.index === index) openWith(v);
           joinCountdown();
         } else setMessage(isAppleMobile() ? 'No sound? Turn off Silent Mode and raise the volume.' : 'Couldn’t start audio. Tap the sound button to retry.');
       });
@@ -176,8 +184,34 @@ export function useTimer(steps: readonly RunStep[]) {
     if (v.phase === 'done') { stopLoop(); releaseWake(); }
     tick();
   };
+  /**
+   * Back: restart this exercise, or go to the previous one (docs/timing-rules.md → Back). Like
+   * skip, the step left behind goes quiet at once (queued cues, countdown, beeps, the halfway
+   * label), and the arrival opens with its own cue. Paused stays paused; after the end it runs.
+   */
+  const back = () => {
+    const before = machine.current.view().phase;
+    if (before === 'ready') return;
+    stopVoice(); setHalfway(false); clearTimeout(halfwayTimer.current);
+    machine.current.back();
+    machine.current.setCountdown(effCountdown());
+    const v = machine.current.view();
+    openOnResume.current = v.phase === 'paused' ? v.index : null;
+    if (v.phase === 'running') {
+      // After the end the audio may have gone to sleep: wake it inside this tap or key press.
+      if (before === 'done' && soundRef.current && driver.ctx?.state === 'suspended') void driver.ctx.resume().catch(() => {});
+      openWith(v);
+      // Tick in step with the new run (its whole seconds), and again after the end.
+      stopLoop(); loop.current = setInterval(tick, 100);
+      void acquireWake();
+    }
+    tick();
+  };
+  /** Where Back would go now (for its label). */
+  const peekBack = () => machine.current.peekBack();
   const addRest = () => { clearCountdown(); machine.current.addRest(); tick(); };
   const restart = () => {
+    openOnResume.current = null;
     stopLoop(); stopVoice(); releaseWake();
     machine.current = createTimer(steps, () => performance.now(), firstCount(countdownRef.current), HALFWAY);
     draw();
@@ -243,5 +277,5 @@ export function useTimer(steps: readonly RunStep[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, addRest, restart, preview, message, wakeStatus };
+  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, back, peekBack, addRest, restart, preview, message, wakeStatus };
 }

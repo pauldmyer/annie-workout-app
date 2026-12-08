@@ -117,10 +117,11 @@ A tab bar at the bottom: **Today** and **Settings**.
 - **Phone portrait:** the title and "Set 2 of 4 · Round 1 of 2" (or "Round 2 of 3 · Station 5 of 13") at the top, an overall progress bar, then the **WORK/REST** label and the **big clock** with an interval bar.
   - During work: the move name, side note, cue, and "Next: Rest · 0:15 → Bent-Over Row".
   - During rest: a sage background, **"Up next — grab your weights"**, and the next move large.
-  - Controls are large thumb buttons: **Skip · Pause/Resume · +30 Rest** (+30 is enabled only during rest). A sound toggle sits top right.
+  - Controls are large thumb buttons: **Back · Pause/Resume · Skip · +30 Rest**. Pause is the largest; all four fit a 320 px iPhone SE at 44 px or more, at every text size. +30 is enabled only during rest. A sound toggle sits top right.
+  - **Back** works like a music player's. More than 3 s into an exercise, it restarts it. In its first 3 s, or tapped again within 3 s, it goes to the previous exercise, passing over the rest. During a rest, it goes to the exercise just finished. While paused, it stays paused. Its screen-reader label says which ("Back: restart this exercise" / "Back: previous exercise"). The rules are in `docs/timing-rules.md` → Back.
 - **Landscape phone, tablet and laptop:** the clock on the left, the move on the right.
-- **TV:** high contrast (a forest field during work, a pale sage field during rest), with the clock up to about 22 rem and move names up to 7 rem. Controls are quiet. On a laptop driving the TV over HDMI: Space pauses, → skips, + adds rest, M mutes.
-- **Ready screen:** the first move, the countdown (**3 s** default, 5 s or 10 s) and its style (**Count** spoken, or **Beeps**), **Test the sound**, and Start. The same settings open from the header during a workout without stopping the timer. **Done:** "All done!"
+- **TV:** high contrast (a forest field during work, a pale sage field during rest), with the clock up to about 22 rem and move names up to 7 rem. Controls are quiet. On a laptop driving the TV over HDMI: Space pauses, ← goes back, → skips, + adds rest, M mutes. The Ready screen's hint reads "Space = pause/resume · ← back · → skip · + add 30 s rest".
+- **Ready screen:** the first move, the countdown (**3 s** default, 5 s or 10 s) and its style (**Count** spoken, or **Beeps**), **Test the sound**, and Start. The same settings open from the header during a workout without stopping the timer. **Done:** "All done!", with **Back to the last exercise** (runs it again) and **Start again**.
 - **Halfway:** "That's halfway." in Annie's approved voice once per work interval at its midpoint, with a brief on-screen "Halfway" label (rules in `docs/timing-rules.md`).
 - **Colours:** phones, tablets and laptops use the TV's colours: a forest field during work, pale sage during rest.
 

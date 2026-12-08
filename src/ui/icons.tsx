@@ -13,6 +13,8 @@ const P: Record<string, string> = {
   play: 'M8 5.5v13l11-6.5z',
   pause: 'M8 5v14M16 5v14',
   skip: 'M6 5.5v13l9-6.5zM18 5v14',
+  /** The timer's Back: skip, mirrored. */
+  skipBack: 'M18 5.5v13l-9-6.5zM6 5v14',
   soundOn: 'M4 9.5h4l5-4v13l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
   soundOff: 'M4 9.5h4l5-4v13l-5-4H4zM17 9.5l5 5M22 9.5l-5 5',
   tv: 'M3 5.5h18v11H3zM8 20h8M12 16.5V20',
