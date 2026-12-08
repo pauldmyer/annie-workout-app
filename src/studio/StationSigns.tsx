@@ -28,6 +28,7 @@ export function StationSigns({ id }: { id: string }) {
       <div className="signs">
         {moves.map((m, i) => (
           <section key={i} className="sign" data-testid="sign">
+            <p className="sign-brand">Annie Exercises</p>
             <span className="sign-n">{i + 1}</span>
             {m.showArt !== false && hasArt(m.exerciseId) && <span className="sign-art"><PoseArt id={m.exerciseId} size={360} /></span>}
             <h2 className="sign-name">{m.name}</h2>
