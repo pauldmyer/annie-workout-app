@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** In the Home Screen app on iPhone, the tab bar sits on the bottom edge on short pages too (Settings, Clients); it had floated a status bar's height above it.
+
 - **Dec 8, 2026:** From Luke's notes on the builder and the timer:
   - **Reorder** in every set: tap it and each move gets ↑ and ↓ buttons, so you see it move; **Done** when finished. (Move up / Move down in a move's sheet still work.)
   - The **Between rounds** row no longer runs its label into the text, and it says the usual rest in seconds: "Normal rest · 15s between rounds", following the workout's (or the set's) timing.

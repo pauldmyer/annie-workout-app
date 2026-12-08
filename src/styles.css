@@ -51,6 +51,10 @@
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
+/* Home Screen app on iPhone (Luke, Dec 8): with the translucent status bar, "100%" leaves out the status bar's
+   height, so on a short page (Settings, Clients) the fixed tab bar sat that much above the bottom of the screen.
+   The page is at least the full screen tall there, so the bar sits on the bottom edge. Browsers are unchanged. */
+@media (display-mode: standalone) { html { height: max(100%, 100vh); } }
 body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--mist); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
