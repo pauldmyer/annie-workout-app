@@ -156,11 +156,11 @@ a { color: var(--forest-3); }
 .editor, .publish { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .editor-bar { position: sticky; top: var(--safe-top); z-index: 6; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .editor-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.editor-title input { border: 0; background: transparent; font-family: var(--serif); font-size: 1.2rem; padding: 0.1rem 0.2rem; border-radius: 6px; width: 100%; text-overflow: ellipsis; }
-.editor-title input:focus { background: var(--sage-soft); outline: none; }
+.editor-title input, .editor-title textarea { border: 0; color: inherit; background: transparent; font-family: var(--serif); font-size: 1.2rem; padding: 0.1rem 0.2rem; border-radius: 6px; width: 100%; text-overflow: ellipsis; }
+.editor-title input:focus, .editor-title textarea:focus { background: var(--sage-soft); outline: none; }
 .title-text { font-family: var(--serif); font-size: 1.15rem; font-weight: 400; }
 .editor-bar .btn.primary { white-space: nowrap; }
-.summary-strip { position: sticky; top: calc(61px + var(--safe-top)); z-index: 5; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.45rem 0.9rem; background: var(--sage-soft); border-bottom: 1px solid var(--line); font-size: 0.85rem; }
+.summary-strip { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.45rem 0.9rem; background: var(--sage-soft); border-bottom: 1px solid var(--line); font-size: 0.85rem; }
 .sum-total { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 1rem; color: var(--forest); }
 .editor-main { max-width: 760px; width: 100%; margin: 0 auto; padding: 0.75rem 0.8rem 6rem; }
 .origin { margin-bottom: 0.6rem; }
@@ -474,7 +474,6 @@ a { color: var(--forest-3); }
   .nav-item.on { background: var(--sage-soft); }
   .publish-grid { grid-template-columns: 380px 1fr; align-items: start; }
   .publish-side { position: sticky; top: calc(70px + var(--safe-top)); }
-  .summary-strip { top: 61px; }
 }
 
 /* ── Production additions: sign-in, notices, Studio footer, problem reports ── */
@@ -853,3 +852,22 @@ html[data-text-size='largest'] { font-size: 125%; }
 .sec-more { font-size: 0.85rem; font-weight: 650; color: var(--muted); }
 .sec-chevron { flex: none; color: var(--forest-3); }
 .block-row.inner:last-child { margin-bottom: 0.8rem; }
+
+/* ── Builder top bar (Dec 2026): the title gets the width; "Preview" is a bottom bar on phones ── */
+.editor-top { position: sticky; top: var(--safe-top); z-index: 6; }
+.editor-top .editor-bar { position: static; }
+.editor-title textarea { resize: none; overflow: hidden; display: block; line-height: 1.2; font-size: 1.25rem; padding: 0.15rem 0.25rem; }
+.editor-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem calc(1rem + env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left)); background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px -12px rgba(27, 34, 25, 0.25); }
+.editor-cta .btn { flex: 1; min-height: 50px; font-size: 1.02rem; }
+.cta-total { flex: none; font-size: 0.95rem; color: var(--muted); }
+.cta-total strong { color: var(--forest); font-size: 1.1rem; }
+.editor .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+.editor .studio-foot { padding-bottom: calc(1.5rem + 80px); }
+@media (min-width: 960px) {
+  .editor-top { display: flex; align-items: stretch; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .editor-top .editor-bar { flex: 1; min-width: 0; border-bottom: 0; }
+  .editor-cta { position: static; padding: 0.5rem 0.9rem; border-top: 0; box-shadow: none; background: transparent; }
+  .editor-cta .btn { flex: none; }
+  .editor .toast { bottom: 1.5rem; }
+  .editor .studio-foot { padding-bottom: 1.5rem; }
+}

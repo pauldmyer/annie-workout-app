@@ -87,3 +87,26 @@ test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 secon
   await expect(toast).toBeHidden();
   await expect(page.getByTestId('section-0').getByTestId('move-row')).toHaveCount(3);
 });
+
+test('the title gets the full width; "Preview" is a bar at the bottom of a phone, in the header on a laptop', async ({ page }, info) => {
+  await signInAs(page, 'annie');
+  await page.getByTestId('example-4x2').click();
+  const title = page.getByLabel('Workout title');
+  await title.fill('Upper Back, Shoulders, Biceps, Quads & a Very Long Core Finisher');
+  const box = (await title.boundingBox())!;
+  const cta = (await page.getByTestId('preview-publish').boundingBox())!;
+  const vp = page.viewportSize()!;
+  if (info.project.name === 'iphone') {
+    expect(box.height).toBeGreaterThan(40); // wrapped onto a second line, not cut off
+    expect(box.width).toBeGreaterThan(vp.width - 100); // everything but the back button
+    expect(cta.y + cta.height).toBeGreaterThan(vp.height - 80); // at the bottom, within thumb reach
+    expect(cta.y + cta.height).toBeLessThanOrEqual(vp.height);
+    await page.evaluate(() => window.scrollBy(0, 2000));
+    await page.waitForTimeout(200);
+    expect((await page.getByTestId('preview-publish').boundingBox())!.y).toBeCloseTo(cta.y, 0); // sticky
+  } else {
+    expect(cta.y).toBeLessThan(80); // in the header
+  }
+  await title.press('Enter'); // Return finishes editing: no line breaks in a title
+  await expect(title).toHaveValue('Upper Back, Shoulders, Biceps, Quads & a Very Long Core Finisher');
+});

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
 import { compile, equipmentOf, equipmentText, fmt, showArtFor, total } from '../../shared/compile';
@@ -49,14 +49,21 @@ export function Editor({ id }: { id: string }) {
 
   return (
     <div className="editor">
-      <header className="editor-bar">
-        <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to workouts"><Icon name="back" /></button>
-        <div className="editor-title">
-          <input aria-label="Workout title" value={w.title} onChange={(e) => edit((d) => { d.title = e.target.value; })} />
-          <span className="muted small">{w.publishedVersion ? (w.dirty ? 'Changed since you sent it' : 'Sent') : 'Draft'} · <span data-testid="save-status">{saving === 'saving' ? 'saving…' : saving === 'retrying' ? 'not saved yet, retrying' : 'saved'}</span></span>
+      {/* The title gets the whole bar (two lines if it needs them). The main button sits in the bar on a
+          laptop, and in a bar of its own at the bottom of a phone, within thumb reach. */}
+      <div className="editor-top">
+        <header className="editor-bar">
+          <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to workouts"><Icon name="back" /></button>
+          <div className="editor-title">
+            <TitleField value={w.title} onChange={(v) => edit((d) => { d.title = v; })} />
+            <span className="muted small">{w.publishedVersion ? (w.dirty ? 'Changed since you sent it' : 'Sent') : 'Draft'} · <span data-testid="save-status">{saving === 'saving' ? 'saving…' : saving === 'retrying' ? 'not saved yet, retrying' : 'saved'}</span></span>
+          </div>
+        </header>
+        <div className="editor-cta" data-testid="editor-cta">
+          <span className="cta-total tnum"><strong>{fmt(secs)}</strong> total</span>
+          <button className="btn primary" disabled={empty} onClick={() => go(`/studio/w/${w.id}/publish`)} data-testid="preview-publish">Preview &amp; publish</button>
         </div>
-        <button className="btn primary" disabled={empty} onClick={() => go(`/studio/w/${w.id}/publish`)} data-testid="preview-publish">Preview &amp; publish</button>
-      </header>
+      </div>
 
       <div className="summary-strip" aria-live="polite">
         <span className="sum-total"><Icon name="clock" size={16} /> <strong data-testid="total-time">{fmt(secs)}</strong> total</span>
@@ -198,6 +205,22 @@ function timingLabel(w: Workout, s: Section): string {
   const rest = s.stations ? 'switch' : 'rest';
   if (s.roundTiming?.length) return s.roundTiming.slice(0, s.rounds).map((r) => `${fmt(r.work)}/${fmt(r.rest)}`).join(' · ') + ` ${rest}`;
   return `${s.work ?? w.work}s / ${s.rest ?? w.rest}s${s.work !== undefined || s.rest !== undefined ? ' · custom' : ''}`;
+}
+
+/** The workout's name: wraps to a second line instead of cutting off. Return finishes editing. */
+function TitleField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea ref={ref} rows={1} aria-label="Workout title" value={value} maxLength={120} enterKeyHint="done"
+      onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
+  );
 }
 
 /**
