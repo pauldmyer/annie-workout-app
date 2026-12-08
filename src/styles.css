@@ -437,6 +437,8 @@ a { color: var(--forest-3); }
 .player.solo .seg button { color: var(--sage-2); }
 .player.solo .seg button.on { background: var(--sage-2); color: var(--forest); }
 .player.solo .btn.ghost { color: var(--sage-2); }
+/* Hover on the dark timer: a faint light wash, not the light sage-soft (light text on it was unreadable, 1.5:1). */
+.player.solo .btn.ghost:hover, .player.tv .btn.ghost:hover { background: rgba(255, 255, 255, 0.1); }
 
 /* TV: high contrast, readable across the room, controls quiet */
 .player.tv { background: var(--forest); color: #f4f7f1; }
