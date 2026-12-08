@@ -92,7 +92,7 @@ test('mixed section types update the total live', async ({ page }) => {
     await expect(page.getByTestId(`section-${si}`).getByTestId('move-row')).toHaveCount(names.length);
   };
   await addTwo(0, ['Deadlift', 'Curl']);
-  await page.getByRole('button', { name: 'Add a section' }).click();
+  await page.getByTestId('add-section').click(); // a new set opens
   await addTwo(1, ['Push-Up', 'Bird Dog']);
 
   // Two circuits, 2× through: (4×45 + 3×15) + 15 + (4×45 + 3×15) = 7:45

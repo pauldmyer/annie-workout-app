@@ -839,3 +839,17 @@ html[data-text-size='largest'] { font-size: 125%; }
 .empty-text { display: grid; gap: 0.35rem; justify-items: start; }
 .empty-text p { margin: 0; }
 .empty-title { font-weight: 650; color: var(--forest); }
+
+/* ── Builder: sets fold to one line (Dec 2026). Open sets are remembered on the device. ── */
+.sets-tools { display: flex; justify-content: flex-end; align-items: center; gap: 0.25rem; margin: 0 0 0.25rem; color: var(--muted); }
+.sec-card + .sec-card { margin-top: 0.6rem; }
+.sec-summary { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 64px; padding: 0.7rem 0.8rem 0.7rem 0.95rem; border: 0; background: transparent; text-align: left; color: inherit; }
+.sec-summary:hover { background: var(--mist); }
+.sec-summary-text { flex: 1; min-width: 0; display: grid; gap: 0.2rem; }
+.sec-summary-name { font-family: var(--serif); font-size: 1.2rem; color: var(--forest); }
+.sec-summary-line { font-size: 0.95rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sec-thumbs { display: flex; gap: 0.3rem; align-items: center; margin-top: 0.15rem; }
+.sec-thumbs .thumb { border-radius: 8px; }
+.sec-more { font-size: 0.85rem; font-weight: 650; color: var(--muted); }
+.sec-chevron { flex: none; color: var(--forest-3); }
+.block-row.inner:last-child { margin-bottom: 0.8rem; }

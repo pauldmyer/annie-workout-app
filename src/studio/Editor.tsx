@@ -25,6 +25,7 @@ export function Editor({ id }: { id: string }) {
   const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean } | null>(null);
   const [howSheet, setHowSheet] = useState<number | null>(null);
   const [editExercise, setEditExercise] = useState<string | null>(null);
+  const [openSets, setOpenSets] = useOpenSets(id, stored);
 
   if (!stored) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to workouts</a></div></main>;
   const w = stored;
@@ -62,23 +63,31 @@ export function Editor({ id }: { id: string }) {
 
       <main className="editor-main">
         {originText(w) && <p className="hint origin">{originText(w)}</p>}
+        {w.sections.length > 1 && (
+          <p className="sets-tools">
+            <button className="link tap" onClick={() => setOpenSets(w.sections.map((s) => s.id))} data-testid="expand-all">Expand all</button>
+            <span aria-hidden="true">·</span>
+            <button className="link tap" onClick={() => setOpenSets([])} data-testid="collapse-all">Collapse all</button>
+          </p>
+        )}
         {w.sections.map((s, si) => (
-          <div key={s.id}>
-            <SectionCard
-              s={s} si={si} w={w} byId={byId} seconds={sectionTime(si)}
-              edit={edit}
-              onAdd={() => setPicker({ si })}
-              onMove={(mi) => setMoveSheet({ si, mi })}
-              onTiming={() => setTiming({ si })}
-              onHow={() => setHowSheet(si)}
-              onBetween={() => setBlockSheet({ si, between: true })}
-            />
-            {si < w.sections.length - 1 && (
-              <BlockRow block={s.after} fallback={`Rest ${s.rest ?? w.rest}s, then ${w.sections[si + 1]!.name}`} onEdit={() => setBlockSheet({ si })} />
-            )}
-          </div>
+          <SectionCard
+            key={s.id}
+            s={s} si={si} w={w} byId={byId} seconds={sectionTime(si)}
+            open={openSets.includes(s.id)}
+            onToggle={() => setOpenSets(openSets.includes(s.id) ? openSets.filter((x) => x !== s.id) : [...openSets, s.id])}
+            edit={edit}
+            onAdd={() => setPicker({ si })}
+            onMove={(mi) => setMoveSheet({ si, mi })}
+            onTiming={() => setTiming({ si })}
+            onHow={() => setHowSheet(si)}
+            onBetween={() => setBlockSheet({ si, between: true })}
+            then={si < w.sections.length - 1
+              ? <BlockRow block={s.after} fallback={`Rest ${s.rest ?? w.rest}s, then ${w.sections[si + 1]!.name}`} onEdit={() => setBlockSheet({ si })} inner />
+              : null}
+          />
         ))}
-        <button className="btn ghost wide-btn" onClick={() => edit((d) => { d.sections.push(newSection(d.sections.length)); })}><Icon name="plus" size={18} /> Add a section</button>
+        <button className="btn ghost wide-btn" onClick={() => { const sec = newSection(w.sections.length); edit((d) => { d.sections.push(sec); }); setOpenSets([...openSets, sec.id]); }} data-testid="add-section"><Icon name="plus" size={18} /> Add a set</button>
         <BlockRow block={w.closing} fallback="No closing block" closing onEdit={() => setBlockSheet({})} />
         <StudioFooter />
       </main>
@@ -173,10 +182,54 @@ function timingLabel(w: Workout, s: Section): string {
   return `${s.work ?? w.work}s / ${s.rest ?? w.rest}s${s.work !== undefined || s.rest !== undefined ? ' · custom' : ''}`;
 }
 
-function SectionCard({ s, si, w, byId, seconds, edit, onAdd, onMove, onTiming, onHow, onBetween }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void; onHow: () => void; onBetween: () => void }) {
+/**
+ * Which sets are open in the builder, remembered on this device per workout. The first time: only the
+ * set being worked on (the first with room for more moves, else the first). A new set opens.
+ */
+function useOpenSets(id: string, w?: Workout): [string[], (ids: string[]) => void] {
+  const key = `builder-open:${id}`;
+  const [open, setOpen] = useState<string[]>(() => {
+    try { const v: unknown = JSON.parse(localStorage.getItem(key) ?? 'null'); if (Array.isArray(v)) return v.filter((x): x is string => typeof x === 'string'); } catch { /* private mode */ }
+    const first = w?.sections.find((s) => !s.moves.length || (s.slots ?? 0) > s.moves.length) ?? w?.sections[0];
+    return first ? [first.id] : [];
+  });
+  const set = (ids: string[]) => { setOpen(ids); try { localStorage.setItem(key, JSON.stringify(ids)); } catch { /* private mode */ } };
+  return [open, set];
+}
+
+/** "Circuit 2×", "Straight sets 3×", "One pass", "3 rounds": the short form for a closed set. */
+function howShort(s: Section): string {
+  if (s.stations) return `${s.rounds} rounds`;
+  if (s.kind === 'once') return 'One pass';
+  return `${s.kind === 'circuit' ? 'Circuit' : 'Straight sets'} ${s.rounds}×`;
+}
+
+const THUMBS = 6;
+
+function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onMove, onTiming, onHow, onBetween, then }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; open: boolean; onToggle: () => void; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void; onHow: () => void; onBetween: () => void; then: React.ReactNode }) {
   const set = (fn: (sec: Section) => void) => edit((d) => fn(d.sections[si]!));
   const overridden = s.work !== undefined || s.rest !== undefined || !!s.roundTiming?.length;
   const unit = s.stations ? 'station' : 'move';
+  const count = s.moves.length ? plural(s.moves.length, unit) : `No ${unit}s yet`;
+  if (!open) {
+    return (
+      <section className="sec-card collapsed" aria-label={s.name} data-testid={`section-${si}`}>
+        <button className="sec-summary" onClick={onToggle} aria-expanded={false} data-testid={`set-toggle-${si}`}>
+          <span className="sec-summary-text">
+            <span className="sec-summary-name">{s.name}</span>
+            <span className="sec-summary-line" data-testid={`set-summary-${si}`}>{[howShort(s), count, s.moves.length ? fmt(seconds) : null].filter(Boolean).join(' · ')}</span>
+            {s.moves.length > 0 && (
+              <span className="sec-thumbs" aria-hidden="true">
+                {s.moves.slice(0, THUMBS).map((m) => <MoveThumb key={m.id} e={byId.get(m.exerciseId)} size={30} />)}
+                {s.moves.length > THUMBS && <span className="sec-more">+{s.moves.length - THUMBS}</span>}
+              </span>
+            )}
+          </span>
+          <Icon name="down" size={20} className="sec-chevron" />
+        </button>
+      </section>
+    );
+  }
   return (
     <section className="sec-card" aria-label={s.name} data-testid={`section-${si}`}>
       <div className="sec-head">
@@ -185,6 +238,7 @@ function SectionCard({ s, si, w, byId, seconds, edit, onAdd, onMove, onTiming, o
           {s.label && <span className="sec-label">{s.label}</span>}
         </div>
         <span className="sec-time">{s.moves.length ? fmt(seconds) : '—'}</span>
+        <button className="icon-btn subtle" onClick={onToggle} aria-expanded={true} aria-label={`Collapse ${s.name}`} data-testid={`set-toggle-${si}`}><Icon name="up" size={18} /></button>
         {w.sections.length > 1 && <button className="icon-btn subtle" aria-label={`Remove ${s.name}`} onClick={() => { if (confirm(`Remove ${s.name}?`)) edit((d) => { d.sections.splice(si, 1); }); }}><Icon name="trash" size={18} /></button>}
       </div>
       <div className="sec-controls">
@@ -211,6 +265,7 @@ function SectionCard({ s, si, w, byId, seconds, edit, onAdd, onMove, onTiming, o
           testId={`between-rounds-${si}`}
         />
       )}
+      {then}
     </section>
   );
 }
@@ -283,10 +338,10 @@ export function MoveInfo({ e }: { e?: Exercise }) {
   );
 }
 
-function BlockRow({ block, fallback, closing, kicker, onEdit, testId }: { block: Block | null; fallback: string; closing?: boolean; kicker?: string; onEdit: () => void; testId?: string }) {
+function BlockRow({ block, fallback, closing, kicker, onEdit, testId, inner }: { block: Block | null; fallback: string; closing?: boolean; kicker?: string; onEdit: () => void; testId?: string; inner?: boolean }) {
   const secs = block ? block.items.reduce((t, i) => t + i.seconds, 0) : 0;
   return (
-    <button className={'block-row' + (closing ? ' closing' : '') + (block ? '' : ' none') + (kicker ? ' inner' : '')} onClick={onEdit} data-testid={testId ?? (closing ? 'closing-block' : 'between-block')}>
+    <button className={'block-row' + (closing ? ' closing' : '') + (block ? '' : ' none') + (kicker || inner ? ' inner' : '')} onClick={onEdit} data-testid={testId ?? (closing ? 'closing-block' : 'between-block')}>
       <span className="block-kicker">{kicker ?? (closing ? 'Then, to finish' : 'Then')}</span>
       {block ? (
         <span className="block-main">

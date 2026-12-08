@@ -33,6 +33,7 @@ test('start each template', async ({ page }) => {
   await open('start-3x3');
   await expect(page.getByTestId('add-0')).toContainText('0 of 3 moves');
   await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 3× through');
+  await page.getByTestId('set-toggle-3').click(); // sets other than the one being worked on start closed
   await expect(page.getByTestId('add-3')).toContainText('0 of 3 moves');
   await expect(page.getByTestId('how-label-3')).toHaveText('Circuit · 2× through');
 
