@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** In the Home Screen app on iPhone, the tab bar sits on the bottom edge on short pages too (Settings, Clients); it had floated a status bar's height above it.
+
 - **Dec 8, 2026:** The cool-down stretches have moving pictures in the timer: Child's Pose, Cat Cow, Straight Leg Up, Leg Crossover, Figure 4, Runner Lunge, Pull Back and Standing Quad Stretch. Each waits for review in Studio → Exercises → Pictures → Timer items.
 
 - **Dec 8, 2026:** From Luke's notes on the builder and the timer:
