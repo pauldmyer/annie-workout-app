@@ -49,11 +49,12 @@ The tabs, in order: **Schedule, Workouts, Exercises, Clients, Settings** (a bott
   - one **How it runs** control: "Circuit · N× through" (A B A B), "Straight sets · N× each" (A A B B) or "One pass", with N inline and a sentence such as "Goes through these 4 moves 2 times"
   - a timing chip (work/rest for the set, or **different each round**, e.g. the Friday Circuit's 1:00/0:15 · 1:00/0:15 · 0:30/0:10)
   - a numbered move list with a thumbnail and Annie's focus label, and **Add exercises** with the template's move count ("2 of 4 moves")
-  - for circuits with more than one round, **Between rounds** (e.g. Run 1:30 · Break 1:30)
+  - for circuits with more than one round, **Between rounds** (e.g. Run 1:30 · Break 1:30, or "Normal rest · 15s between rounds", the usual rest in seconds, following the set's or the workout's timing)
   - **Then:** the named between-sets block that follows it (the 4x2/3x3 block, Rest 2:30, custom…)
 - The workout ends with a **Then, to finish** row for the closing block ("Plank 1:00 · 14 stretches × 0:30").
 - **Undo:** deleting a set, a move or a block item shows "Deleted … · Undo" for 8 seconds (no "are you sure?"), like Schedule's moves.
 - **Laptop (960 px and up):** two columns: the sets on the left, and on the right **Exactly what the timer runs**, the live timeline, updating with every edit, with its own scroll.
+- **Reorder** (a pill beside the timing chip, sets with two or more moves): every row gets ↑ / ↓ (44 px), so the move changes places in front of you; **Done** goes back.
 - Tapping a move opens a sheet with its animation (large), its cue and **Swap** (primary), Timing, Move up/down, Remove and **Edit exercise**, plus a **Show animation in the timer** switch for that move in this workout. Move rows show the animated thumbnail.
 - Station sets (the Friday Circuit) say **Station** and **Round** in the builder, preview and timer ("Round 2 of 3 · Station 5 of 13"), and call the rest a **Switch**.
 - Every timing is visible and editable: workout, set, round and move work/rest, the between-set and between-round blocks, and the closing. 45 s / 15 s is the default everywhere.
@@ -123,7 +124,7 @@ A tab bar at the bottom: **Today** and **Settings**.
 
 - **Phone portrait:** the title and "Set 2 of 4 · Round 1 of 2" (or "Round 2 of 3 · Station 5 of 13") at the top, an overall progress bar, then the **WORK/REST** label and the **big clock** with an interval bar.
   - During work: the move name, side note, cue, and "Next: Rest · 0:15 → Bent-Over Row".
-  - During rest: a sage background, **"Up next — grab your weights"**, and the next move large.
+  - During rest: a sage background, the next move large, and a line that fits it: **"Up next — grab your weights"** only when it needs weights ("weights optional", "no weights needed", "get your heart rate up" for Cardio, "time to stretch"…; `docs/timing-rules.md` → Move animations).
   - Controls are large thumb buttons: **Back · Pause/Resume · Skip · +30 Rest**. Pause is the largest; all four fit a 320 px iPhone SE at 44 px or more, at every text size. +30 is enabled only during rest. A sound toggle sits top right.
   - **Back** works like a music player's. More than 3 s into an exercise, it restarts it. In its first 3 s, or tapped again within 3 s, it goes to the previous exercise, passing over the rest. During a rest, it goes to the exercise just finished. While paused, it stays paused. Its screen-reader label says which ("Back: restart this exercise" / "Back: previous exercise"). The rules are in `docs/timing-rules.md` → Back.
 - **Landscape phone, tablet and laptop:** the clock on the left, the move on the right.

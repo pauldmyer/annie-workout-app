@@ -71,3 +71,37 @@ test('timer: work → rest → +30 → pause → skip → done', async ({ page }
 
   expect(await page.evaluate(() => (window as unknown as { __spoken: number }).__spoken)).toBe(0);
 });
+
+test('between sets: the line fits what is next, Cardio is a beating heart, "Run or Farmer Carry" shows both', async ({ page }) => {
+  await page.clock.install();
+  await signInAs(page, 'annie');
+  // The 4x2 example has the 4x2 between-sets block (Rest · Cardio · Rest · Run or Farmer Carry · Break).
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
+  await page.getByTestId('preview-publish').click();
+  await page.getByTestId('day-today').click();
+  await page.getByTestId('publish').click();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Run on TV' }).click();
+  await page.getByTestId('pl-start').click();
+  await pastLeadIn(page);
+  const phase = page.getByTestId('phase');
+  const move = page.getByTestId('move');
+  const line = page.getByTestId('up-next-line');
+  // Skip to the rest before Cardio (end of set 1).
+  for (let i = 0; i < 40; i++) {
+    if ((await phase.textContent()) === 'Rest' && (await move.textContent()) === 'Cardio') break;
+    await page.getByTestId('skip').click();
+  }
+  await expect(move).toHaveText('Cardio');
+  await expect(line).toHaveText('Up next — get your heart rate up');
+  await expect(page.getByTestId('pl-art').getByTestId('heart-art')).toBeVisible();
+  await page.getByTestId('skip').click();
+  await expect(phase).toHaveText('Between sets');
+  await expect(page.getByTestId('pl-art').getByTestId('heart-art')).toBeVisible();
+  await page.getByTestId('skip').click();
+  await expect(move).toHaveText('Run or Farmer Carry');
+  await expect(line).toHaveText('Up next — run, or grab heavy dumbbells');
+  await expect(page.getByTestId('pl-art')).toHaveClass(/pair/);
+  await expect(page.getByTestId('pl-art').locator('.pose-loop')).toHaveCount(2);
+  await expect(page.getByTestId('pl-art')).toContainText('or');
+});

@@ -7,6 +7,8 @@ import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { blockArtId } from '../ui/art-store';
 import { PoseLoop } from '../ui/Art';
+import { HeartBeat } from '../ui/HeartBeat';
+import { gearOf, upNextLine, visualFor, visualKey, type Visual } from './up-next';
 import type { CountdownSeconds } from '../timer/engine';
 import { Sheet } from '../ui/Sheet';
 import { WatchHow } from '../client/Today';
@@ -56,13 +58,10 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
   // A move's animation shows only if it has a picture, it's switched on for that move (frozen in the
   // snapshot), and Annie hasn't asked for a change to it (useClientArt: the TV is seen by clients too).
   // Block items (Run, Farmer Carry, Plank) show the picture named for them (shared/art-registry.ts → blockArtId).
-  const artOf = (s?: RunStep) => {
-    if (!s || s.kind !== 'work' || s.lead || s.showArt === false) return undefined;
-    const id = s.exerciseId ?? blockArtId(s.name);
-    return clientArt(id) ? id : undefined;
-  };
+  const artOf = (s?: RunStep) => visualFor(s, clientArt, blockArtId);
   const anyArt = useMemo(() => steps.some((s) => artOf(s)), [steps]); // reserve the space for the whole workout: no layout shift
-  const artId = lead ? artOf(nextWork) : resting ? (TIMER_DEFAULTS.artDuringRest ? artOf(nextWork) : undefined) : artOf(cur ?? undefined);
+  const art = lead ? artOf(nextWork) : resting ? (TIMER_DEFAULTS.artDuringRest ? artOf(nextWork) : undefined) : artOf(cur ?? undefined);
+  const gear = useMemo(() => gearOf(pub.snapshot), [pub.snapshot]);
   const [online, setOnline] = useState(navigator.onLine);
   const [settings, setSettings] = useState(false);
   // Opening the timer keeps this workout on the device: it then runs start to finish offline.
@@ -137,7 +136,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
             <span className="pl-bar" aria-hidden="true"><span style={{ width: `${100 * (1 - v.left / v.length)}%` }} /></span>
           </div>
           <div className="pl-info">
-            {anyArt && <div className="pl-art" data-testid="pl-art" aria-hidden="true">{artId && <PoseLoop key={artId} id={artId} size={180} />}</div>}
+            {anyArt && <div className={'pl-art' + (art?.kind === 'pair' ? ' pair' : '')} data-testid="pl-art" aria-hidden="true"><ArtView key={visualKey(art)} art={art} /></div>}
             {lead ? (
               <>
                 <p className="pl-label">First up · get set up</p>
@@ -148,7 +147,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
               </>
             ) : resting ? (
               <>
-                <p className="pl-label">Up next — grab your weights</p>
+                <p className="pl-label" data-testid="up-next-line">{upNextLine(nextWork, gear)}</p>
                 <h1 className="pl-move" data-testid="move">{nextWork?.name ?? 'Finish'}</h1>
                 {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
                 {nextWork?.cue && <Cue key={nextWork.cue} text={nextWork.cue} />}
@@ -233,4 +232,12 @@ function CountdownSettings({ t }: { t: ReturnType<typeof useTimer> }) {
       </div>
     </div>
   );
+}
+
+/** The timer's picture: the move's own, a beating heart (Cardio), or two pictures with "or" between them. */
+function ArtView({ art }: { art?: Visual }) {
+  if (!art) return null;
+  if (art.kind === 'heart') return <HeartBeat />;
+  if (art.kind === 'pair') return <><PoseLoop id={art.ids[0]} size={180} /><span className="pl-or">or</span><PoseLoop id={art.ids[1]} size={180} /></>;
+  return <PoseLoop id={art.id} size={180} />;
 }

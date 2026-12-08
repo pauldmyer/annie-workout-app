@@ -4,6 +4,12 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** From Luke's notes on the builder and the timer:
+  - **Reorder** in every set: tap it and each move gets ↑ and ↓ buttons, so you see it move; **Done** when finished. (Move up / Move down in a move's sheet still work.)
+  - The **Between rounds** row no longer runs its label into the text, and it says the usual rest in seconds: "Normal rest · 15s between rounds", following the workout's (or the set's) timing.
+  - During a rest, the line over the next move fits it: **"Up next — grab your weights"** only when it needs weights; otherwise "weights optional", "no weights needed", "get your heart rate up" (Cardio), "run, or grab heavy dumbbells", "get on the floor" (Plank) or "time to stretch". Workouts sent before today say just "Up next".
+  - **Cardio** shows a beating heart in the timer; **Run or Farmer Carry** shows both pictures side by side with "or".
+
 - **Dec 8, 2026:** The **Workouts** tab is now **Build**, and it's all about making workouts (Schedule already shows what's next, so "Next up" is gone from here):
   - At the top, four big tiles: **4x2**, **3x3**, **Friday Circuit** and **Custom**, each with its length and a one-line outline ("3 sets · 4 moves · 2× + core"). Tap the 4x2 or 3x3 to pick **Start with an example** or **Start empty**; the Friday Circuit and Custom start straight away.
   - **Copy last class**, right under the tiles: one tap makes an editable copy of the latest class workout.

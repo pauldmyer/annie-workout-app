@@ -175,6 +175,8 @@ export function snapshotOf(w: Workout, byId: Map<string, Exercise>): Publication
             ...(e?.video ? { video: { url: e.video.url, contentType: e.video.contentType } } : {}),
             showArt: showArtFor(m, e),
             ...(e?.groups.length ? { groups: e.groups } : {}),
+            ...(e?.equipment.length ? { equipment: e.equipment } : {}),
+            ...(e?.equipmentEither ? { equipmentEither: true } : {}),
           };
         }),
       })),
