@@ -27,7 +27,7 @@ export function StudioHome() {
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="kicker">Annie’s Studio</p>
+          <p className="kicker">Your studio</p>
           <h1>Workouts</h1>
         </div>
       </header>
@@ -60,7 +60,7 @@ export function StudioHome() {
 
       <section aria-labelledby="drafts-h" className="block">
         <h2 id="drafts-h" className="section-title">Drafts</h2>
-        {drafts.length === 0 && <p className="hint">No drafts. Drafts sync to Annie’s other devices.</p>}
+        {drafts.length === 0 && <p className="hint">No drafts. Drafts sync to your other devices.</p>}
         <ul className="list-card">
           {drafts.map((w) => (
             <li key={w.id}>

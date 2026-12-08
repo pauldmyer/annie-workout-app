@@ -20,14 +20,14 @@ export function BankPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <div><p className="kicker">Annie’s Studio</p><h1>Exercises</h1></div>
+        <div><p className="kicker">Your studio</p><h1>Exercises</h1></div>
         <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={18} /> New move</button>
       </header>
       <a className="banner" href="#/studio/art">
         <span><strong>Pictures</strong><span className="muted small">{bank.filter((e) => hasArt(e.id)).length} moves have a picture · {bank.filter((e) => !hasArt(e.id)).length} still need one · review each one</span></span>
         <Icon name="chevron" />
       </a>
-      <p className="hint">{bank.length} moves from Annie’s cards and Paul’s questionnaire{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}.</p>
+      <p className="hint">{bank.length} of your moves{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}.</p>
       <div className="search">
         <Icon name="search" size={18} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, alias, muscle, equipment" aria-label="Search exercises" />
@@ -77,7 +77,6 @@ export function BankPage() {
                 <dt>Harder</dt><dd>{open.harder ?? <span className="muted">—</span>}</dd>
                 <dt>Demo video</dt><dd>{open.demoUrl ? <a href={open.demoUrl} target="_blank" rel="noreferrer">{open.demoUrl}</a> : <span className="muted">—</span>}</dd>
                 {open.switchNote && <><dt>Sides</dt><dd>{open.switchNote}</dd></>}
-                <dt>Source</dt><dd className="small">{open.source}</dd>
               </dl>
               <button className="btn" onClick={() => setEditing(true)}>Edit</button>
             </div>

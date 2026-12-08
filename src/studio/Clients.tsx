@@ -14,8 +14,8 @@ export function ClientsPage() {
   const label = { joined: 'Joined', invited: 'Invited', expired: 'Invite expired' } as const;
   return (
     <div className="page">
-      <header className="page-head"><div><p className="kicker">Annie’s Studio</p><h1>Clients</h1></div></header>
-      <p className="hint">Everyone joins the main class by default. Class workouts reach everyone here; “One person” workouts reach only that person.</p>
+      <header className="page-head"><div><p className="kicker">Your studio</p><h1>Clients</h1></div></header>
+      <p className="hint">Your clients join the main class. Class workouts reach all of them; a “One person” workout reaches only that person.</p>
       <form className="card invite" onSubmit={async (e) => {
         e.preventDefault(); if (!ok || busy) return;
         setBusy(true); setError(''); setSent(null); setCopied(false);

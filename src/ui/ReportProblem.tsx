@@ -64,7 +64,7 @@ export function ReportProblem({ onClose }: { onClose: () => void }) {
       ) : (
         <div className="stack">
           {error && <p className="warn-text">{error} Copy this anyway:</p>}
-          <p className="hint">{trainer ? 'Copy this and paste it to Claude (or send it to Paul).' : 'Saved. If Annie asks, copy this and send it to her.'}</p>
+          <p className="hint">{trainer ? 'Saved. Copy this and send it to Paul, who looks after the app.' : 'Saved. If Annie asks, copy this and send it to her.'}</p>
           <pre className="report-text" data-testid="problem-text">{saved}</pre>
           <button className="btn primary" onClick={() => { void navigator.clipboard?.writeText(saved).then(() => setCopied(true)).catch(() => {}); }}>{copied ? 'Copied' : 'Copy'}</button>
           <button className="btn ghost" onClick={onClose}>Done</button>

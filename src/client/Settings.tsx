@@ -195,7 +195,7 @@ function DeleteAccount({ trainer, onClose }: { trainer: boolean; onClose: () => 
   return (
     <Sheet open onClose={onClose} title="Delete your account?">
       <p>{trainer
-        ? 'You lose access to the Studio. Annie’s workouts, exercises and clients stay as they are.'
+        ? 'You lose access to the Studio. The workouts, exercises and clients stay as they are.'
         : 'Your account and the workouts Annie sent just to you are removed. To use the app again, Annie would invite you again.'}</p>
       <p className="warn-text">This can’t be undone.</p>
       <Toggle label="Yes, delete my account" checked={sure} onChange={setSure} testId="delete-sure" />

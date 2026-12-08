@@ -423,7 +423,7 @@ function BlockSheet({ w, si, between, bank, onClose, edit }: { w: Workout; si?: 
         ]
       : [
           { label: 'Between sets (4x2 / 3x3)', sub: summarizeItems(classTransition()), make: classTransition },
-          { label: 'Rest 2:30', sub: 'As on Annie’s cards', make: () => plainRest(150) },
+          { label: 'Rest 2:30', sub: 'As on your cards', make: () => plainRest(150) },
           { label: 'Rest 2:00', sub: '', make: () => plainRest(120) },
           { label: 'Rest 3:00', sub: '', make: () => plainRest(180) },
           { label: 'Normal rest', sub: `Just the ${sec?.rest ?? w.rest}s rest`, make: () => null },
@@ -466,7 +466,7 @@ function BlockSheet({ w, si, between, bank, onClose, edit }: { w: Workout; si?: 
                     if (pick) { item.exerciseId = pick.id; item.name = pick.name; item.cue = pick.cue; }
                     else { delete item.exerciseId; item.name = 'Cardio'; item.cue = 'Annie calls the cardio move.'; }
                   })}>
-                    <option value="">Annie calls it (plain “Cardio”)</option>
+                    <option value="">You call it (plain “Cardio”)</option>
                     {cardio.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </label>

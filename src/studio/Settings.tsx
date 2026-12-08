@@ -11,7 +11,7 @@ import { Icon } from '../ui/icons';
 export function StudioSettings() {
   return (
     <div className="page settings">
-      <header className="page-head"><div><p className="kicker">Annie’s Studio</p><h1>Settings</h1></div></header>
+      <header className="page-head"><div><p className="kicker">Your studio</p><h1>Settings</h1></div></header>
       <SettingsSections admin={<Admin />} />
     </div>
   );
@@ -95,7 +95,7 @@ function Trainers() {
       {error && <p className="warn-text" role="alert">{error}</p>}
       {removing && (
         <Sheet open onClose={() => setRemoving(null)} title="Remove trainer access?">
-          <p><strong>{removing.email}</strong> will no longer open the Studio, and is signed out everywhere. Annie’s workouts stay as they are.</p>
+          <p><strong>{removing.email}</strong> will no longer open the Studio, and is signed out everywhere. Your workouts stay as they are.</p>
           <div className="stack">
             <button className="btn danger" onClick={() => { const id = removing.id; setRemoving(null); removeTrainer(id).catch((e) => setError(message(e, 'Couldn’t remove them.'))); }} data-testid="trainer-remove-confirm">Remove</button>
             <button className="btn" onClick={() => setRemoving(null)}>Cancel</button>
@@ -145,7 +145,7 @@ function VideoStorage() {
   const gb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`);
   const frac = u ? Math.min(1, u.usedBytes / u.quotaBytes) : 0;
   return (
-    <Section id="admin-video" title="Video storage" note="Annie’s own form videos. YouTube links take no space.">
+    <Section id="admin-video" title="Video storage" note="Your own form videos. YouTube links take no space.">
       {error ? <p className="warn-text">{error}</p> : !u ? <p className="muted">Checking…</p> : (
         <>
           <p data-testid="video-usage"><strong>{gb(u.usedBytes)}</strong> of {gb(u.quotaBytes)} used{u.storage ? '' : ' · storage isn’t connected here'}</p>
