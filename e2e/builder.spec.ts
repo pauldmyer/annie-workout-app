@@ -41,3 +41,49 @@ test('sets are one-line summaries; one opens at a time by default, and the devic
   await page.getByTestId('add-section').click();
   await expect(page.getByTestId('add-4')).toBeVisible();
 });
+
+test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 seconds', async ({ page }) => {
+  await page.clock.install();
+  await signInAs(page, 'annie');
+  await page.getByTestId('example-4x2').click();
+  await expect(page.getByTestId('total-time')).toHaveText('50:15');
+  const toast = page.getByTestId('toast');
+
+  // A move: Remove in its sheet, then Undo puts it back in the same place.
+  await page.getByTestId('section-0').getByTestId('move-row').nth(1).click();
+  await page.getByTestId('move-remove').click();
+  await expect(toast).toContainText('Deleted Reverse-Grip Bent-Over Row');
+  await expect(page.getByTestId('section-0').getByTestId('move-row')).toHaveCount(3);
+  await page.getByTestId('undo').click();
+  await expect(toast).toBeHidden();
+  await expect(page.getByTestId('section-0').getByTestId('move-row').nth(1)).toContainText('Reverse-Grip Bent-Over Row');
+  await expect(page.getByTestId('total-time')).toHaveText('50:15');
+
+  // A set: no "are you sure?", just Undo.
+  await page.getByTestId('set-delete-0').click();
+  await expect(toast).toContainText('Deleted Set 1');
+  await expect(page.locator('.sec-card')).toHaveCount(3);
+  await page.getByTestId('undo').click();
+  await expect(page.locator('.sec-card')).toHaveCount(4);
+  await expect(page.getByTestId('total-time')).toHaveText('50:15');
+
+  // A block item (the closing's first stretch), from inside its sheet.
+  await page.getByTestId('closing-block').click();
+  const items = page.getByRole('dialog').locator('.item-list li');
+  const before = await items.count();
+  await items.nth(1).getByTestId('item-delete').click();
+  await expect(toast).toContainText('Deleted Child’s Pose');
+  await expect(items).toHaveCount(before - 1);
+  await page.getByTestId('undo').click();
+  await expect(items).toHaveCount(before);
+  await expect(items.nth(1).getByLabel('Item name')).toHaveValue('Child’s Pose');
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+
+  // Gone after 8 seconds; the delete stays.
+  await page.getByTestId('section-0').getByTestId('move-row').first().click();
+  await page.getByTestId('move-remove').click();
+  await expect(toast).toBeVisible();
+  await page.clock.runFor(8_100);
+  await expect(toast).toBeHidden();
+  await expect(page.getByTestId('section-0').getByTestId('move-row')).toHaveCount(3);
+});

@@ -3,8 +3,9 @@ import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
 import { compile, equipmentOf, equipmentText, fmt, showArtFor, total } from '../../shared/compile';
 import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
-import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
-import { saveWorkout, useStore } from '../store';
+import type { Block, BlockItem, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
+import { getState, saveWorkout, useStore } from '../store';
+import { Toast, useToast } from '../ui/Toast';
 import { TEMPLATES } from '../../shared/template-defaults';
 import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
@@ -26,6 +27,9 @@ export function Editor({ id }: { id: string }) {
   const [howSheet, setHowSheet] = useState<number | null>(null);
   const [editExercise, setEditExercise] = useState<string | null>(null);
   const [openSets, setOpenSets] = useOpenSets(id, stored);
+  const [toast, setToast] = useToast();
+  /** Edits the workout as it is now (for Undo, which runs after other edits may have happened). */
+  const editNow = (fn: Patch) => { const cur = getState().workouts.find((x) => x.id === id); if (!cur) return; const next = structuredClone(cur); fn(next); saveWorkout(next); };
 
   if (!stored) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to workouts</a></div></main>;
   const w = stored;
@@ -82,6 +86,10 @@ export function Editor({ id }: { id: string }) {
             onTiming={() => setTiming({ si })}
             onHow={() => setHowSheet(si)}
             onBetween={() => setBlockSheet({ si, between: true })}
+            onRemove={w.sections.length > 1 ? () => {
+              edit((d) => { d.sections.splice(si, 1); });
+              setToast({ text: `Deleted ${s.name}`, undo: () => editNow((d) => { d.sections.splice(Math.min(si, d.sections.length), 0, s); }) });
+            } : undefined}
             then={si < w.sections.length - 1
               ? <BlockRow block={s.after} fallback={`Rest ${s.rest ?? w.rest}s, then ${w.sections[si + 1]!.name}`} onEdit={() => setBlockSheet({ si })} inner />
               : null}
@@ -131,7 +139,12 @@ export function Editor({ id }: { id: string }) {
               <button className="btn" onClick={() => { close(); setTiming({ si: moveSheet.si, mi: moveSheet.mi }); }}><Icon name="clock" size={18} /> Timing</button>
               <button className="btn" disabled={moveSheet.mi === 0} onClick={() => { edit((d) => { const m = d.sections[moveSheet.si]!.moves; [m[moveSheet.mi - 1], m[moveSheet.mi]] = [m[moveSheet.mi]!, m[moveSheet.mi - 1]!]; }); setMoveSheet({ ...moveSheet, mi: moveSheet.mi - 1 }); }}><Icon name="up" size={18} /> Move up</button>
               <button className="btn" disabled={moveSheet.mi === sec.moves.length - 1} onClick={() => { edit((d) => { const m = d.sections[moveSheet.si]!.moves; [m[moveSheet.mi + 1], m[moveSheet.mi]] = [m[moveSheet.mi]!, m[moveSheet.mi + 1]!]; }); setMoveSheet({ ...moveSheet, mi: moveSheet.mi + 1 }); }}><Icon name="down" size={18} /> Move down</button>
-              <button className="btn danger" onClick={() => { edit((d) => { d.sections[moveSheet.si]!.moves.splice(moveSheet.mi, 1); }); close(); }}><Icon name="trash" size={18} /> Remove</button>
+              <button className="btn danger" onClick={() => {
+                const secId = sec.id, at = moveSheet.mi;
+                edit((d) => { d.sections[moveSheet.si]!.moves.splice(at, 1); });
+                close();
+                setToast({ text: `Deleted ${e?.name ?? 'the move'}`, undo: () => editNow((d) => { d.sections.find((x) => x.id === secId)?.moves.splice(at, 0, mv); }) });
+              }} data-testid="move-remove"><Icon name="trash" size={18} /> Remove</button>
               {e && <button className="btn" onClick={() => { close(); setEditExercise(e.id); }} data-testid="edit-exercise"><Icon name="more" size={18} /> Edit exercise</button>}
             </div>
           </Sheet>
@@ -145,7 +158,12 @@ export function Editor({ id }: { id: string }) {
         </Sheet>
       )}
       {timing && <TimingSheet w={w} at={timing} onClose={() => setTiming(null)} edit={edit} />}
-      {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} bank={bank} onClose={() => setBlockSheet(null)} edit={edit} />}
+      {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} bank={bank} onClose={() => setBlockSheet(null)} edit={edit}
+        onItemDeleted={(blockId, at, item) => setToast({ text: `Deleted ${item.name}`, undo: () => editNow((d) => {
+          const b = [d.closing, ...d.sections.flatMap((x) => [x.after, x.betweenRounds])].find((x) => x?.id === blockId);
+          b?.items.splice(at, 0, item);
+        }) })} />}
+      <Toast toast={toast} onDone={() => setToast(null)} />
       {howSheet !== null && w.sections[howSheet] && <HowSheet s={w.sections[howSheet]!} onClose={() => setHowSheet(null)} set={(fn) => edit((d) => fn(d.sections[howSheet]!))} />}
     </div>
   );
@@ -206,7 +224,7 @@ function howShort(s: Section): string {
 
 const THUMBS = 6;
 
-function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onMove, onTiming, onHow, onBetween, then }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; open: boolean; onToggle: () => void; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void; onHow: () => void; onBetween: () => void; then: React.ReactNode }) {
+function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onMove, onTiming, onHow, onBetween, onRemove, then }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; open: boolean; onToggle: () => void; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void; onHow: () => void; onBetween: () => void; onRemove?: () => void; then: React.ReactNode }) {
   const set = (fn: (sec: Section) => void) => edit((d) => fn(d.sections[si]!));
   const overridden = s.work !== undefined || s.rest !== undefined || !!s.roundTiming?.length;
   const unit = s.stations ? 'station' : 'move';
@@ -239,7 +257,7 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
         </div>
         <span className="sec-time">{s.moves.length ? fmt(seconds) : '—'}</span>
         <button className="icon-btn subtle" onClick={onToggle} aria-expanded={true} aria-label={`Collapse ${s.name}`} data-testid={`set-toggle-${si}`}><Icon name="up" size={18} /></button>
-        {w.sections.length > 1 && <button className="icon-btn subtle" aria-label={`Remove ${s.name}`} onClick={() => { if (confirm(`Remove ${s.name}?`)) edit((d) => { d.sections.splice(si, 1); }); }}><Icon name="trash" size={18} /></button>}
+        {onRemove && <button className="icon-btn subtle" aria-label={`Delete ${s.name}`} onClick={onRemove} data-testid={`set-delete-${si}`}><Icon name="trash" size={18} /></button>}
       </div>
       <div className="sec-controls">
         <button className="how-runs" onClick={onHow} data-testid={`how-${si}`}>
@@ -455,7 +473,7 @@ function TimingSheet({ w, at, onClose, edit }: { w: Workout; at: { si?: number; 
 }
 
 /** Between sets (`si`), between rounds (`si` + `between`), or the closing (no `si`). */
-function BlockSheet({ w, si, between, bank, onClose, edit }: { w: Workout; si?: number; between?: boolean; bank: Exercise[]; onClose: () => void; edit: (fn: Patch) => void }) {
+function BlockSheet({ w, si, between, bank, onClose, edit, onItemDeleted }: { w: Workout; si?: number; between?: boolean; bank: Exercise[]; onClose: () => void; edit: (fn: Patch) => void; onItemDeleted: (blockId: string, at: number, item: BlockItem) => void }) {
   const cardio = bank.filter((e) => e.category === 'Cardio');
   const closing = si === undefined;
   const sec = si !== undefined ? w.sections[si] : undefined;
@@ -518,7 +536,7 @@ function BlockSheet({ w, si, between, bank, onClose, edit }: { w: Workout; si?: 
                 <span className="tnum">{fmt(it.seconds)}</span>
                 <button aria-label="plus 5 seconds" onClick={() => setItems((b) => { b.items[k]!.seconds = it.seconds + 5; })}><Icon name="plus" size={14} /></button>
               </div>
-              <button className="icon-btn subtle" aria-label={`Remove ${it.name}`} onClick={() => setItems((b) => { b.items.splice(k, 1); })}><Icon name="x" size={16} /></button>
+              <button className="icon-btn subtle" aria-label={`Delete ${it.name}`} onClick={() => { const blockId = block.id; setItems((b) => { b.items.splice(k, 1); }); onItemDeleted(blockId, k, it); }} data-testid="item-delete"><Icon name="x" size={16} /></button>
               {it.kind === 'work' && (it.name === 'Cardio' || cardio.some((c) => c.id === it.exerciseId)) && cardio.length > 0 && (
                 <label className="cardio-pick">
                   <span className="muted small">Cardio move</span>
