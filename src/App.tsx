@@ -8,6 +8,7 @@ import { Icon } from './ui/icons';
 import { Sheet } from './ui/Sheet';
 import { applyUpdate, usePwa } from './pwa/register';
 import { fmtLong } from '../shared/compile';
+import { unconfirmedOf } from '../shared/unconfirmed';
 
 // Annie's Studio is its own bundle, loaded only when she opens it: clients never download it.
 const StudioApp = lazy(() => import('./studio/StudioApp'));
@@ -45,9 +46,19 @@ function DevBar() {
           {users.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.role})</option>)}
         </select>
       </label>
+      <DevUnconfirmed />
       <button className="proto-reset" onClick={() => { if (confirm('Reset the demo data? This clears everything in development, including Annie’s picture reviews and notes.')) void resetDemo().then(() => go('/')); }}>Reset</button>
     </div>
   );
+}
+
+/** Dev bar only: the builder's pending template values ("Unconfirmed"), which the app itself never shows. */
+function DevUnconfirmed() {
+  const [a, b, id] = useRoute();
+  const w = useStore((s) => (a === 'studio' && b === 'w' ? s.workouts.find((x) => x.id === id) : undefined));
+  const notes = w ? unconfirmedOf(w) : [];
+  if (!notes.length) return null;
+  return <span className="proto-note" data-testid="dev-unconfirmed"><strong>Unconfirmed:</strong> {notes.join(' · ')}</span>;
 }
 
 export function Brand({ small }: { small?: boolean }) {

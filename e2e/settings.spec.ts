@@ -220,7 +220,7 @@ test.describe('a trainer', () => {
     await signInAs(page, 'annie');
     await page.goto('/#/studio/settings');
     await expect(page.getByTestId('settings-backup')).toHaveAttribute('href', '/api/export');
-    await expect(page.getByTestId('app-status')).toContainText('Memory');
+    await expect(page.getByTestId('app-status')).toContainText('Test data');
     await expect(page.getByTestId('app-status')).toContainText('Not set up here');
     await expect(page.getByTestId('test-email')).toBeDisabled();
     await expect(page.getByTestId('video-usage')).toContainText('of 1.0 GB used');

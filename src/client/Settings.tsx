@@ -114,7 +114,7 @@ function AccountSection() {
         <button className="btn" onClick={() => void signOut()} data-testid="settings-sign-out">Sign out</button>
         <button className="btn" onClick={() => setSheet('everywhere')} disabled={offline} data-testid="settings-sign-out-everywhere">Sign out of all devices</button>
         {account?.owner
-          ? <p className="hint">Your address is an owner of the app (set in Vercel), so this account can’t be deleted here.</p>
+          ? <p className="hint">Your address is one of the app’s owners, so this account can’t be deleted here.</p>
           : <button className="btn danger" onClick={() => setSheet('delete')} disabled={offline} data-testid="settings-delete">Delete my account</button>}
       </div>
       {sheet === 'everywhere' && <SignOutEverywhere onClose={() => setSheet(null)} />}
@@ -135,7 +135,7 @@ function EmailRow({ email, owner, disabled }: { email: string; owner: boolean; d
   if (step === 'show') {
     return (
       <div className="settings-row">
-        <span><span className="cd-label">Email</span><strong data-testid="settings-email">{email}</strong>{owner && <small className="muted block-small">An owner address: Paul changes it in Vercel.</small>}</span>
+        <span><span className="cd-label">Email</span><strong data-testid="settings-email">{email}</strong>{owner && <small className="muted block-small">An owner address: ask Paul to change it.</small>}</span>
         {!owner && <button className="btn small" onClick={() => { setStep('new'); setDone(''); setError(''); }} disabled={disabled} data-testid="settings-email-change">Change</button>}
         {done && <p className="hint" role="status">{done}</p>}
       </div>

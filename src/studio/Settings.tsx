@@ -69,7 +69,7 @@ function Trainers() {
   const [removing, setRemoving] = useState<{ id: string; email: string } | null>(null);
   const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   return (
-    <Section id="admin-trainers" title="Trainers" note="Everyone here can open the Studio. Owners come from Vercel (TRAINER_EMAILS): they always have access and can’t be removed here.">
+    <Section id="admin-trainers" title="Trainers" note="Everyone here can open the Studio. Owners always have access and can’t be removed here; Paul looks after that list.">
       <ul className="list-card settings-trainers">
         {trainers.map((t) => (
           <li key={t.id} className="client-row" data-testid="trainer-row">
@@ -165,8 +165,8 @@ function DataAndStatus() {
       <a className="btn" href="/api/export" download data-testid="settings-backup"><Icon name="down" size={18} /> Download a backup</a>
       <dl className="facts settings-status" data-testid="app-status">
         <dt>Version</dt><dd>{status.version}</dd>
-        <dt>Database</dt><dd>{status.store === 'upstash' ? 'Upstash (saved)' : status.store === 'memory' ? 'Memory (resets: test version)' : status.store}</dd>
-        <dt>Email</dt><dd>{status.emailConfigured ? 'Set up (Resend)' : 'Not set up here (codes are printed in the log)'}</dd>
+        <dt>Data</dt><dd>{status.store === 'upstash' ? 'Saved online' : status.store === 'memory' ? 'Test data (starts over when restarted)' : status.store}</dd>
+        <dt>Email</dt><dd>{status.emailConfigured ? 'Set up' : 'Not set up here'}</dd>
         <dt>Address</dt><dd>{status.appUrl}</dd>
       </dl>
       <button className="btn" disabled={!status.emailConfigured} onClick={() => { setError(''); setSent(''); sendTestEmail().then((r) => setSent(`Sent to ${r.to}. Check your inbox (and spam).`)).catch((e) => setError(message(e, 'Couldn’t send.'))); }} data-testid="test-email">

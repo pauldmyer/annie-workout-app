@@ -56,7 +56,7 @@ export function PicturesPage() {
 
       <section className="block" aria-labelledby="missing-h">
         <h2 id="missing-h" className="section-title">No picture yet <span className="muted small">· {missing.length}</span></h2>
-        <p className="hint">These show a muscle-group letter for now. To add pictures, Paul asks Claude: “Annie added new exercises without pictures, add pictures.”</p>
+        <p className="hint">These show a muscle-group letter until their picture is drawn. Paul can arrange the drawings.</p>
         <ul className="pic-grid" data-testid="needs-picture">
           {missing.map((e) => (
             <li key={e.id} className="pic-missing"><MoveThumb e={e} size={36} /><span>{e.name}</span></li>

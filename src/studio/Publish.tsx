@@ -31,7 +31,6 @@ export function PublishPage({ id }: { id: string }) {
   const personName = clients.find((c) => c.id === person)?.name;
   const manifest = useClipManifest();
   const work = [...new Map(steps.filter((s) => s.kind === 'work').map((s) => [s.exerciseId ?? s.name, s])).values()];
-  const named = work.filter((s) => clipIdFor(s, manifest));
   const unnamed = work.filter((s) => !clipIdFor(s, manifest)).map((s) => s.name);
 
   if (done) {
@@ -40,7 +39,7 @@ export function PublishPage({ id }: { id: string }) {
         <div className="done-card" role="status">
           <span className="done-icon"><Icon name="check" size={28} /></span>
           <h1>Published</h1>
-          <p><strong>{done.snapshot.title}</strong> · v{done.version}</p>
+          <p><strong>{done.snapshot.title}</strong></p>
           <p className="muted">{done.audience.type === 'class' ? 'Whole class' : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
           <p className="hint">It now appears in the app under {done.audience.type === 'class' ? 'Today' : '“Just for you”'}. No email or push notification is sent.</p>
           <div className="stack">
@@ -78,15 +77,12 @@ export function PublishPage({ id }: { id: string }) {
             }} data-testid="publish">
               {busy ? 'Publishing…' : <>Publish to {audType === 'class' ? 'whole class' : personName ?? '…'}</>}
             </button>
-            <p className="hint">Publishing saves a frozen copy. Later edits become a new version; anyone mid-workout keeps the copy they started.</p>
+            <p className="hint">Changes after you send it won’t affect anyone mid-workout.</p>
           </div>
 
-          <div className="card subtle">
-            <h2 className="card-title">Voice</h2>
-            <p className="small" data-testid="voice-summary">{named.length} of {work.length} moves say their own name (“Start goblet squat.”).{unnamed.length ? ` These open with the recorded “Start.”: ${unnamed.join(', ')}.` : ''} Never a browser voice.</p>
-            {!manifest.clips[LEAD_IN_ID] && <p className="hint" data-testid="lead-in-missing">“Starting in ten seconds.” isn’t recorded yet: the lead-in counts down without it.</p>}
-            <p className="hint">New names are recorded in the same voice with tools/render-names.py (docs/timing-rules.md §Voice).</p>
-          </div>
+          {/* Only when a move has no recorded name (the voice check page lists them for whoever records them). */}
+          {unnamed.length > 0 && <p className="hint voice-missing" data-testid="voice-summary" title={unnamed.join(', ')}>{unnamed.length} {unnamed.length === 1 ? 'move' : 'moves'} will say just “Start”.</p>}
+          {import.meta.env.DEV && !manifest.clips[LEAD_IN_ID] && <p className="hint" data-testid="lead-in-missing">Dev: “Starting in ten seconds.” isn’t recorded yet.</p>}
         </section>
 
         <section className="timeline" aria-label="Exactly what the timer will run">

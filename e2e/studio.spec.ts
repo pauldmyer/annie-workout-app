@@ -33,7 +33,8 @@ test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) =>
 
   await t.tap(page.getByTestId('publish'));
   await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('v1');
+  await expect(page.getByRole('status')).toContainText('Back, Biceps & Legs');
+  await expect(page.getByRole('status')).not.toContainText('v1'); // no version numbers for Annie
   expect(t.count).toBe(9);
 
   // It's on Schedule (tomorrow, the default day), for the class.

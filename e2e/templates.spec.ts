@@ -23,7 +23,11 @@ test('start each template', async ({ page }) => {
   await expect(page.getByTestId('add-0')).toContainText('0 of 4 moves');
   await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 2× through');
   await expect(page.getByTestId('between-block').first()).toContainText('Between sets · 3:45');
-  await expect(page.getByTestId('between-block').first()).not.toContainText('Unconfirmed'); // Paul confirmed it
+  await expect(page.getByTestId('between-block').first()).not.toContainText('Unconfirmed'); // never shown in the app
+  // Pending values show only on the dev bar: the closing's plank is still pending Paul, the between-sets block isn't.
+  await expect(page.getByTestId('dev-unconfirmed')).toContainText('the plank’s length');
+  await expect(page.getByTestId('dev-unconfirmed')).not.toContainText('Between sets');
+  await expect(page.locator('main')).not.toContainText(/unconfirmed|pending paul/i);
   await expect(page.getByTestId('closing-block')).toContainText('Plank & stretch · 8:00');
 
   await open('start-3x3');
@@ -57,7 +61,8 @@ test('start each template', async ({ page }) => {
   // Examples: the cards in the templates, noted.
   await open('example-4x2');
   await expect(page.getByTestId('total-time')).toHaveText('50:15');
-  await expect(page.locator('.origin')).toContainText('2:30 rest between sets');
+  await expect(page.locator('.origin')).toHaveText('Started from the 4x2 example');
+  await expect(page.locator('main')).not.toContainText('card #01'); // the example's note is for the docs
   await open('example-3x3');
   await expect(page.getByTestId('total-time')).toHaveText('51:15');
   await expect(page.getByTestId('section-3')).not.toContainText('Unconfirmed'); // 3 core moves, like the template

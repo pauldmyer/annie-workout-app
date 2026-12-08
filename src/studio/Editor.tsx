@@ -5,6 +5,7 @@ import { compile, equipmentOf, equipmentText, fmt, showArtFor, total } from '../
 import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { saveWorkout, useStore } from '../store';
+import { TEMPLATES } from '../../shared/template-defaults';
 import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
@@ -47,7 +48,7 @@ export function Editor({ id }: { id: string }) {
         <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to workouts"><Icon name="back" /></button>
         <div className="editor-title">
           <input aria-label="Workout title" value={w.title} onChange={(e) => edit((d) => { d.title = e.target.value; })} />
-          <span className="muted small">{w.publishedVersion ? `Published v${w.publishedVersion}${w.dirty ? ' · draft changes' : ''}` : 'Draft'} · <span data-testid="save-status">{saving === 'saving' ? 'saving…' : saving === 'retrying' ? 'not saved yet, retrying' : 'saved'}</span></span>
+          <span className="muted small">{w.publishedVersion ? (w.dirty ? 'Changed since you sent it' : 'Sent') : 'Draft'} · <span data-testid="save-status">{saving === 'saving' ? 'saving…' : saving === 'retrying' ? 'not saved yet, retrying' : 'saved'}</span></span>
         </div>
         <button className="btn primary" disabled={empty} onClick={() => go(`/studio/w/${w.id}/publish`)} data-testid="preview-publish">Preview &amp; publish</button>
       </header>
@@ -60,7 +61,7 @@ export function Editor({ id }: { id: string }) {
       </div>
 
       <main className="editor-main">
-        <p className="hint origin">{w.origin}</p>
+        {originText(w) && <p className="hint origin">{originText(w)}</p>}
         {w.sections.map((s, si) => (
           <div key={s.id}>
             <SectionCard
@@ -141,6 +142,15 @@ export function Editor({ id }: { id: string }) {
   );
 }
 
+/**
+ * Where a draft came from, in plain words. The examples' notes (card numbers, "the card says 2:30…")
+ * are for Paul and the docs, not for the trainer: they read "Started from the 4x2 example".
+ */
+export function originText(w: Workout): string {
+  if (/^Example:/.test(w.origin)) return w.template ? `Started from the ${TEMPLATES[w.template].title} example` : '';
+  return w.origin;
+}
+
 /** "Circuit · 2× through" */
 export function howLabel(s: Section): string {
   if (s.stations) return `Circuit · ${s.rounds} rounds`;
@@ -177,7 +187,6 @@ function SectionCard({ s, si, w, byId, seconds, edit, onAdd, onMove, onTiming, o
         <span className="sec-time">{s.moves.length ? fmt(seconds) : '—'}</span>
         {w.sections.length > 1 && <button className="icon-btn subtle" aria-label={`Remove ${s.name}`} onClick={() => { if (confirm(`Remove ${s.name}?`)) edit((d) => { d.sections.splice(si, 1); }); }}><Icon name="trash" size={18} /></button>}
       </div>
-      {s.unconfirmed && <p className="flag-note sec-flag"><span className="flag">Unconfirmed</span> {s.unconfirmed}</p>}
       <div className="sec-controls">
         <button className="how-runs" onClick={onHow} data-testid={`how-${si}`}>
           <span className="how-kicker">How it runs</span>
@@ -283,7 +292,6 @@ function BlockRow({ block, fallback, closing, kicker, onEdit, testId }: { block:
         <span className="block-main">
           <strong>{block.name} · {fmt(secs)}</strong>
           <span className="muted small">{summarizeItems(block)}</span>
-          {block.unconfirmed && <span className="flag">Unconfirmed</span>}
         </span>
       ) : <span className="block-main"><span className="muted">{fallback}</span></span>}
       <Icon name="chevron" size={18} />
@@ -444,7 +452,6 @@ function BlockSheet({ w, si, between, bank, onClose, edit }: { w: Workout; si?: 
       </div>
       {!closing && !between && <label className="check"><input type="checkbox" checked={applyAll} onChange={(e) => setApplyAll(e.target.checked)} /> Apply a preset between every set</label>}
       {between && <p className="hint">Runs after every round except the last, in place of that round’s last {roundRest}.</p>}
-      {block?.unconfirmed && <p className="flag-note"><strong>Unconfirmed:</strong> {block.unconfirmed}</p>}
       {block && (
         <ol className="item-list">
           {block.items.map((it, k) => (

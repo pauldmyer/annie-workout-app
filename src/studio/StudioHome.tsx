@@ -7,6 +7,7 @@ import type { Workout } from '../../shared/types';
 import { createWorkout, dayLabel, getState, localDate, useStore } from '../store';
 import { nextClass } from '../../shared/schedule';
 import { Icon } from '../ui/icons';
+import { originText } from './Editor';
 
 function start(w: Workout) {
   // A new blank workout takes the Studio's defaults (Settings → Admin); templates keep their own.
@@ -67,7 +68,7 @@ export function StudioHome() {
               <a className="row-link" href={`#/studio/w/${w.id}`}>
                 <div>
                   <strong>{w.title}</strong>
-                  <span className="muted">{w.publishedVersion ? `Published v${w.publishedVersion} · edited since` : 'Not published'} · {w.origin}</span>
+                  <span className="muted">{w.publishedVersion ? 'Changed since you sent it' : 'Not sent yet'}{originText(w) ? ` · ${originText(w)}` : ''}</span>
                 </div>
                 <Icon name="chevron" />
               </a>

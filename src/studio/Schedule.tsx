@@ -244,7 +244,7 @@ function ScheduleDay({ day, onClose }: { day: string; onClose: () => void }) {
         <ul className="list-card">
           {drafts.filter((w) => hit(w.title)).slice(0, 8).map((w) => (
             <li key={w.id}><button className="row-link pick-row-btn" onClick={() => { setPublishDay(day); go(`/studio/w/${w.id}/publish`); }} data-testid="pick-draft">
-              <div><strong>{w.title}</strong><span className="muted">{w.publishedVersion ? `Published v${w.publishedVersion}${w.dirty ? ' · edited since' : ''}` : 'Not published yet'}</span></div><Icon name="chevron" />
+              <div><strong>{w.title}</strong><span className="muted">{w.publishedVersion ? (w.dirty ? 'Changed since you sent it' : 'Sent before') : 'Not sent yet'}</span></div><Icon name="chevron" />
             </button></li>
           ))}
         </ul>

@@ -101,11 +101,11 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
   await expect(page.getByTestId('tl-lead')).toContainText('Get ready');
   await expect(page.getByTestId('tl-lead')).toContainText('“Starting in 10 seconds” (not counted)');
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('50:15');
-  // 16 exercises, Cardio, Run or Farmer Carry, Plank and the 8 different stretches (14, with sides) all say their names.
-  await expect(page.getByTestId('voice-summary')).toContainText('27 of 27 moves say their own name');
-  await expect(page.getByTestId('voice-summary')).not.toContainText('open with the recorded');
-  await expect(page.getByTestId('voice-summary')).not.toContainText('Cardio');
+  // 16 exercises, Cardio, Run or Farmer Carry, Plank and the 8 different stretches (14, with sides) all say their
+  // names, so no voice line shows at all (it appears only when a move would say just "Start").
+  await expect(page.getByTestId('voice-summary')).toHaveCount(0);
   await expect(page.getByTestId('lead-in-missing')).toHaveCount(0);
+  await expect(page.locator('main, .publish')).not.toContainText(/render-names|docs\/|frozen/);
 });
 
 test('dev voice check lists every clip, and no exercise is missing one', async ({ page }) => {
@@ -115,4 +115,20 @@ test('dev voice check lists every clip, and no exercise is missing one', async (
   await expect(page.getByText('Every exercise in the bank says its name.')).toBeVisible();
   await page.getByTestId('voice-clips').locator('li').filter({ hasText: 'Start goblet squat.' }).getByRole('button', { name: 'Re-render' }).click();
   await expect(page.getByTestId('redo-command')).toContainText('render-names.py --only goblet-squat');
+});
+
+test('preview: a move with no recorded name gets one plain line, nothing else about the voice', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByTestId('start-blank').click();
+  await page.getByTestId('add-0').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Search exercises').fill('Zebra Hop');
+  await dialog.getByRole('button', { name: 'Create “Zebra Hop”' }).click();
+  await dialog.getByRole('radio', { name: 'Cardio' }).click();
+  await dialog.getByRole('button', { name: 'Legs', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Add move' }).click();
+  await page.getByTestId('add-picked').click();
+  await expect(page.getByTestId('section-0').getByTestId('move-row')).toContainText('Zebra Hop');
+  await page.getByTestId('preview-publish').click();
+  await expect(page.getByTestId('voice-summary')).toHaveText('1 move will say just “Start”.');
 });
