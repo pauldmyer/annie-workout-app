@@ -9,6 +9,7 @@ import { blankFrom, TEMPLATE_IDS } from '../../shared/templates';
 import { createWorkout, dayLabel, editCopyOf, getState, localDate, movePublication, setPublishDay, unpublish, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
+import { EmptyState } from '../ui/EmptyState';
 import { templateTitle } from './PastWorkouts';
 
 // Studio → Schedule: what runs on which day. A week agenda (Sunday → Saturday; the default on
@@ -81,9 +82,8 @@ export function SchedulePage({ day }: { day?: string }) {
         <strong>{p.snapshot.title}</strong>
         {!compact && (
           <span className="sched-meta">
-            <span className={'aud-chip ' + p.audience.type}>{p.audience.type === 'class' ? <Icon name="users" size={12} /> : <Icon name="user" size={12} />}{who(p)}</span>
-            <span className="muted small">{fmtLong(p.snapshot.totalSeconds)}</span>
-            <span className={'status ' + (p.status === 'live' ? 'joined' : 'expired')}>{p.status === 'live' ? 'Live' : 'Taken down'}</span>
+            <span className="sched-who">{p.audience.type === 'class' ? <Icon name="users" size={14} /> : <Icon name="user" size={14} />}{who(p)} · {fmtLong(p.snapshot.totalSeconds)}</span>
+            {p.status !== 'live' && <span className="status expired">Taken down</span>}
           </span>
         )}
       </button>
@@ -125,6 +125,11 @@ export function SchedulePage({ day }: { day?: string }) {
       </div>
       {!classSchedule?.days.length && <p className="hint">Tip: set the class days in <a href="#/studio/settings/admin/class">Settings → Class schedule</a>, and days without a class workout are flagged here.</p>}
 
+      {view === 'week' && week.every((d) => d.items.length === 0) && (
+        <EmptyState figure="forearm-plank-hold" title="Nothing scheduled this week." testId="sched-empty">
+          <p>Tap <strong>+ Schedule</strong> on a day to plan it, or send a workout from Workouts.</p>
+        </EmptyState>
+      )}
       {view === 'week' ? (
         <ol className="sched-week" data-testid="sched-week">
           {week.map((d) => (

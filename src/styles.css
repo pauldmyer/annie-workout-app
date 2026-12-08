@@ -19,6 +19,11 @@
   --warn: #9a5b12;
   --warn-soft: #fbf0dd;
   --danger: #a3372d;
+  /* Status labels: joined/live (ok), invited (info), expired/taken down (warn, above). */
+  --ok: #2f5a29;
+  --ok-soft: #dcebd6;
+  --info: #2d4f73;
+  --info-soft: #e3ecf6;
   --ring: rgba(68, 96, 59, 0.35);
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -943,5 +948,45 @@ html[data-text-size='largest'] { font-size: 125%; }
 .welcome-tv .steps { margin: 0; }
 kbd { font: inherit; font-size: 0.85em; font-weight: 650; padding: 0.05rem 0.35rem; border-radius: 5px; border: 1px solid var(--line-2); background: var(--mist); }
 .annie-mark { display: block; }
+
+/* ── Visual pass (Dec 2026) ──
+   11. A solid forest fill means "the main button": one per screen. Information is a light card with a
+       forest accent bar; set headers are a forest title on sage-soft.
+   15. Two pill styles only: "tappable" (.chip-btn: outlined, a sage fill and forest ring when on) and
+       "label" (.chip, .tag, .status, .class-chip, .flag: quiet, rounded, sentence case), with status
+       colours that mean something (joined/live = ok, invited = info, expired/taken down = warn).
+   18. Workout cards: the title and the day bigger; time, equipment and tags on one quieter line. */
+.sec-head { background: var(--sage-soft); color: var(--forest); border-bottom: 1px solid var(--line); }
+.sec-name input { color: var(--forest); }
+.sec-name input:focus { background: var(--paper); }
+.sec-label { color: var(--forest-3); font-weight: 650; }
+.sec-time { color: var(--forest-3); font-weight: 650; }
+.sec-head .icon-btn.subtle { color: var(--forest-3); }
+.sec-head .icon-btn.subtle:hover { background: var(--sage-3); }
+.detail-sec h2 { background: var(--sage-soft); color: var(--forest); border: 1px solid var(--line); border-bottom: 0; }
+.detail-sec h2 small { color: var(--forest-3); font-weight: 650; }
+
+.chip-btn { color: var(--ink); }
+.chip-btn:hover { border-color: var(--forest-3); }
+.chip-btn.on, .chip-select.on { background: var(--sage-3); color: var(--forest); border-color: var(--forest-3); box-shadow: inset 0 0 0 1px var(--forest-3); font-weight: 650; }
+.chip-btn.on.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+.chip-btn.accent { border-color: var(--forest-3); }
+
+.chip, .tag, .status, .aud-chip, .class-chip, .flag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.6rem; border-radius: 999px; border: 0; font-size: 0.82rem; font-weight: 650; letter-spacing: 0; text-transform: none; line-height: 1.35; background: var(--sage-soft); color: var(--forest-2); }
+.status.joined { background: var(--ok-soft); color: var(--ok); }
+.status.invited { background: var(--info-soft); color: var(--info); }
+.status.expired, .tag.warn, .flag { background: var(--warn-soft); color: var(--warn); }
+
+.wo-when { margin: 0 0 0.2rem; font-size: 1rem; font-weight: 650; color: var(--forest-3); }
+.wo-card h2 { font-size: 1.75rem; line-height: 1.12; margin: 0 0 0.3rem; }
+.wo-card.big h2 { font-size: 2.3rem; }
+.wo-meta { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.98rem; line-height: 1.45; }
+.wo-actions .btn.primary { min-height: 58px; font-size: 1.12rem; }
+.sched-card strong { font-size: 1.02rem; }
+.sched-card.compact strong { font-size: 0.78rem; }
+.sched-who { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--muted); font-size: 0.9rem; }
+.day-head { font-size: 1rem; }
+.signin .annie-mark { margin-bottom: 0.6rem; }
+
 .chip-btn.date { position: relative; min-height: 44px; }
 .chip-btn.date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

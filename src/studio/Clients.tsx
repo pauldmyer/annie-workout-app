@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { dayLabel, inviteClient, localDate, reinvite, useStore, type Invited } from '../store';
 import { Icon } from '../ui/icons';
+import { EmptyState } from '../ui/EmptyState';
 
 export function ClientsPage() {
   const clients = useStore((s) => s.clients);
@@ -30,6 +31,11 @@ export function ClientsPage() {
         {error && <p className="warn-text" role="alert">{error}</p>}
         {sent && <InviteNote invited={sent} copied={copied} onCopy={() => setCopied(true)} />}
       </form>
+      {clients.length === 0 && (
+        <EmptyState figure="jumping-jacks" title="No clients yet." testId="clients-empty">
+          <p>Invite someone above: they get a link to join, and see your class workouts on Today.</p>
+        </EmptyState>
+      )}
       <ul className="list-card">
         {clients.map((c) => (
           <li key={c.id} className="client-row person-row" data-testid="client-row">

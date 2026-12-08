@@ -90,10 +90,9 @@ function WorkoutCard({ p, kicker, big }: { p: Pub; kicker: string; big?: boolean
   const s = p.snapshot;
   return (
     <article className={'wo-card' + (big ? ' big' : '')} data-testid="workout-card">
-      <p className="kicker">{kicker}</p>
+      <p className="wo-when">{kicker}</p>
       <h2 className="serif">{s.title}</h2>
-      <p className="meta-line"><Icon name="clock" size={16} /> {fmtLong(s.totalSeconds)} <span className="dot" /> {s.equipment.join(', ')}</p>
-      <div className="chips">{s.focus.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+      <p className="wo-meta">{[fmtLong(s.totalSeconds), s.equipment.join(', '), s.focus.join(', ')].filter(Boolean).join(' · ')}</p>
       {p.note && <p className="note">“{p.note}” <span className="muted">— Annie</span></p>}
       <div className="wo-actions">
         <a className="btn primary big" href={`#/play/${p.id}`} data-testid="start"><Icon name="play" size={18} /> Start</a>

@@ -13,6 +13,7 @@ import { Sheet } from '../ui/Sheet';
 import { Icon, type IconName } from '../ui/icons';
 import { dayLabel } from '../store';
 import { ClientNav } from './ClientNav';
+import { EmptyState } from '../ui/EmptyState';
 
 // Settings, for everyone (clients in their app, trainers in the Studio with an extra Admin section).
 //  - Account: on the server, and every rule is the server's (server/app.ts → /api/me…).
@@ -301,7 +302,7 @@ function OfflineSection() {
           <ul className="settings-list">{summary.workouts.map((w) => <li key={w.id}>{w.title} <span className="muted small">· {dayLabel(w.date)}</span></li>)}</ul>
           <button className="btn" onClick={() => setConfirm(true)} data-testid="offline-clear">Clear saved workouts</button>
         </>
-      ) : <p className="muted" data-testid="offline-count">No workouts saved on this device yet.</p>}
+      ) : <EmptyState figure="forearm-plank-hold" title="No workouts saved on this device yet." testId="offline-count" />}
       {note && <p className="hint" role="status">{note}</p>}
       {confirm && (
         <Sheet open onClose={() => setConfirm(false)} title="Clear saved workouts?">

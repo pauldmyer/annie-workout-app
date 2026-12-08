@@ -49,9 +49,8 @@ test('views: week on a phone, month on a laptop; Today, back and forth; remember
   await expect(day(page, '2026-12-07')).toHaveClass(/past/); // dimmed, still shown
   await expect(day(page, '2026-12-07').getByTestId('sched-card')).toContainText('Lower Back, Triceps & Glutes');
   const card = day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS });
-  await expect(card).toContainText('Class');
-  await expect(card).toContainText('39 min');
-  await expect(card).toContainText('Live');
+  await expect(card.locator('.sched-meta')).toHaveText('Class · 39 min'); // one quiet line; "Taken down" only when it is
+  await expect(card).not.toContainText('Taken down');
   await page.getByRole('button', { name: 'Next week' }).click();
   await expect(page.getByTestId('cal-title')).toHaveText(weekLabel(addDays(TODAY, 7)));
   await page.getByTestId('sched-today').click();
