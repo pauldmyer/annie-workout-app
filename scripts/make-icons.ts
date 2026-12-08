@@ -1,39 +1,55 @@
-// npm run icons: renders the Home Screen icons in public/icons/ from one design (below).
-// A placeholder until Annie's logo arrives (HANDOFF.md → Mocked): the favicon's serif "A",
-// sage on forest. When the logo arrives, change `glyph` (or draw the logo here) and run it again.
+// npm run icons: renders every app icon from ONE source, Annie's logo mark (public/brand/annie-mark.svg:
+// the sage triangle "A" of her website logo, redrawn as a clean shape), sage on the app's forest.
 //
-//  - icon-192.png, icon-512.png: rounded corners, for browsers that show the icon as is
-//  - icon-maskable-512.png: full-bleed, the letter inside the central 80% (Android crops it)
-//  - apple-touch-icon.png (180): full-bleed square; iOS rounds the corners itself
+//  - public/icons/icon-192.png, icon-512.png: rounded corners, for browsers that show the icon as is
+//  - public/icons/icon-maskable-512.png: full-bleed, the mark inside the central safe circle (Android crops it)
+//  - public/icons/apple-touch-icon.png (180): full-bleed square; iOS rounds the corners itself
+//  - public/favicon.svg: the browser tab (vector, rounded)
+//
+// Change the mark or the background here, run `npm run icons`, and look at every size before committing.
 
 import { chromium } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const FOREST = '#1f2b1d';
-const SAGE = '#b3ccae';
-const out = resolve(import.meta.dirname, '../public/icons');
+const root = resolve(import.meta.dirname, '..');
+const out = resolve(root, 'public/icons');
 mkdirSync(out, { recursive: true });
 
-const svg = (size: number, { rounded, scale }: { rounded: boolean; scale: number }) => `
-<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="${rounded ? 14 : 0}" fill="${FOREST}"/>
-  <text x="32" y="${32 + 12 * scale}" text-anchor="middle" font-family="Georgia, serif" font-size="${34 * scale}" fill="${SAGE}">A</text>
-</svg>`;
+const mark = readFileSync(resolve(root, 'public/brand/annie-mark.svg'), 'utf8');
+const d = /\sd="([^"]+)"/.exec(mark)![1]!;
+const fill = /fill="(#[0-9a-f]{6})"/i.exec(mark)![1]!;
+const [, , VW, VH] = /viewBox="([^"]+)"/.exec(mark)![1]!.split(/\s+/).map(Number) as [number, number, number, number];
+
+/**
+ * The mark centred on a 100×100 square, `w` = its width as a share of the icon. It sits a little
+ * above the middle: a triangle's weight is at its base, so centring its box makes it look low.
+ */
+export function iconSvg(size: number | null, { w = 0.62, rx = 0 }: { w?: number; rx?: number } = {}) {
+  const s = (w * 100) / VW;
+  const x = (100 - w * 100) / 2;
+  const y = (100 - VH * s) / 2 - 2.5;
+  const dims = size ? ` width="${size}" height="${size}"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg"${dims} viewBox="0 0 100 100"><rect width="100" height="100" rx="${rx}" fill="${FOREST}"/><path transform="translate(${+x.toFixed(3)} ${+y.toFixed(3)}) scale(${+s.toFixed(5)})" fill="${fill}" fill-rule="evenodd" d="${d}"/></svg>`;
+}
 
 const icons = [
-  { file: 'icon-192.png', size: 192, rounded: true, scale: 1 },
-  { file: 'icon-512.png', size: 512, rounded: true, scale: 1 },
-  { file: 'icon-maskable-512.png', size: 512, rounded: false, scale: 0.8 },
-  { file: 'apple-touch-icon.png', size: 180, rounded: false, scale: 0.92 },
+  { file: 'icon-192.png', size: 192, rx: 22, w: 0.62 },
+  { file: 'icon-512.png', size: 512, rx: 22, w: 0.62 },
+  // Android's mask can be a circle of 80% of the icon: the mark's corners stay inside it.
+  { file: 'icon-maskable-512.png', size: 512, rx: 0, w: 0.56 },
+  { file: 'apple-touch-icon.png', size: 180, rx: 0, w: 0.62 },
 ];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
 for (const i of icons) {
   await page.setViewportSize({ width: i.size, height: i.size });
-  await page.setContent(`<html><body style="margin:0;background:transparent">${svg(i.size, i)}</body></html>`);
+  await page.setContent(`<html><body style="margin:0;background:transparent">${iconSvg(i.size, i)}</body></html>`);
   await page.locator('svg').screenshot({ path: resolve(out, i.file), omitBackground: true });
   console.log('wrote public/icons/' + i.file);
 }
 await browser.close();
+writeFileSync(resolve(root, 'public/favicon.svg'), iconSvg(null, { rx: 22, w: 0.66 }) + '\n');
+console.log('wrote public/favicon.svg');

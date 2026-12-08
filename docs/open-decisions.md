@@ -60,7 +60,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | 5 | Side switches: a spoken "Switch sides" halfway? (build plan Q7) | The cards say "switch at 22s" and "switch each round". Paul: "She usually calls out switch sides." | On-screen note only, no sound | A |
 | 6 | What do "about 40 / 44 minutes" include? (build plan Q4) | Superseded by the templates (Paul's doc, Dec 6 2026): 4x2 = 50:15, 3x3 = 51:15, Friday Circuit = 46:30 + 7:00 of stretches. A card as printed = 38:30. | Totals always come from compile() and are pinned in `shared/templates.test.ts` | P |
 | 7 | Countdown style | Seconds Pro beeps for the last 3 s. The approved voice counts 10 (or 5). | Each client picks 10 / 5 / 3 s and Count or Beeps, also mid-workout. **Default: 3 s Count** (see P10). "Time." is no longer spoken. | **P (pending)** |
-| 8 | Annie's **logo file** | The newsletter uses a horizontal logo (triangle mark + "Annie · eats and exercises") | Text wordmark | L to supply the file |
+| 8 | Annie's **logo file** | The newsletter uses a horizontal logo (triangle mark + "Annie · eats and exercises") | **Icon done (Luke, Dec 7 2026):** the triangle mark, redrawn from her website's logo PNG, sage on forest. In-app wordmark still text (an SVG of the full logo would replace it) | L |
 | 9 | Numbering for circuits without a number in their file name | Only #01 and #02 are numbered | Shown by title and date | A |
 | 10 | Equipment per move | Inferred from each card's equipment line | Marked "(check)" in the bank | A |
 | 11 | Cues for Narrow Squat, Hammer Curl, Overhead Tricep Extensions, Squat - Curl | These four appear only in Paul's example set | Empty, with a "Cue needed" tag | A |

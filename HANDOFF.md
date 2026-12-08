@@ -48,7 +48,7 @@
 | Invite "sent" | **Built, not live:** Resend in production only, chosen by configuration (`server/production.ts`); codes print to the terminal or Vercel logs elsewhere. Needs Paul's OK before the first real send. |
 | Drafts saved locally | **Built:** server drafts with revision compare-and-set (cross-device sync) |
 | No service worker | **Built (step 5):** installable, with a service worker for the shell and voice; each opened workout kept in IndexedDB with its clips and pictures cached. |
-| Text wordmark | Annie's logo file (Luke to supply) |
+| Text wordmark | **Icon done (Dec 7 2026):** Annie's logo mark, the sage triangle "A" of her website logo, redrawn as one SVG (`public/brand/annie-mark.svg`, fitted to her logo's PNG) is every icon and the favicon (`npm run icons`), sage on forest. The in-app wordmark is still text. |
 | Class transition order | Confirmed from a real Seconds Pro timer (`docs/open-decisions.md` #1–4). The 14 stretch names came from Paul's doc (Dec 6 2026) |
 | 3 named voice clips | Rendered clips for every name in the same voice (`docs/timing-rules.md` §Voice) |
 
@@ -75,7 +75,7 @@
 5. **PWA and offline.** **Done (Dec 5 2026):** `docs/product-spec.md` → Offline; tests in `e2e/pwa.spec.ts` (production build, iPhone WebKit and desktop).
    - Service worker (`sw/sw.ts`): app shell + the approved voice, served byte for byte; never `/api`.
    - Opening a workout (page or timer) saves its snapshot in IndexedDB and caches its name clips and pictures; signing out wipes it.
-   - Manifest, icons (`npm run icons`, a placeholder "A" until Annie's logo) and the install hint / Install button.
+   - Manifest, icons (`npm run icons`, from Annie's logo mark `public/brand/annie-mark.svg` since Dec 7 2026) and the install hint / Install button.
    - New versions wait for a safe moment: "A new version of the app is ready · Reload", never during a timer.
    - Studio is its own bundle (clients never download it); main bundle 678 kB → 319 kB.
    - Still to confirm on a real iPhone: `docs/acceptance-tests.md` → O7.

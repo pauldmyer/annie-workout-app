@@ -119,7 +119,7 @@ A tab bar at the bottom: **Today** and **Settings**.
 4. **The preview is the program.** The timeline is the compile() output itself, not a description of it.
 5. **The audience and the day are stated in plain words** right above the Publish button, and the button repeats the audience.
 6. **The design is phone-first and native-feeling.** Bottom sheets on phones (a dialog from 720 px), 44 px or larger targets, a 16 px input font (no iOS zoom), a sticky primary action, and a bottom tab bar that becomes a side nav from 960 px.
-7. **Brand:** forest headers and a sage finisher band, as on Annie's cards. Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. A text wordmark until the logo file arrives.
+7. **Brand:** forest headers and a sage finisher band, as on Annie's cards. Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. The Home Screen icon and favicon are Annie's logo mark (the sage triangle "A" of her website logo, `public/brand/annie-mark.svg`, its sage `#9fba9d`) on forest, named **Annie Exercises**. A text wordmark inside the app.
 8. **Thumbnails show the actual move** where a picture exists (cropped to the move, animating only while on screen, at most 8 at once). Otherwise they show a calm muscle-group monogram. No anatomy heat maps.
 9. **Illustrations** follow one house style, `docs/art-style.md`: original pose data on one 120 × 112 grid, side view (front view for sideways moves), a friendly jointed figure with near limbs in forest and far limbs in sage, one shared set of equipment, and smooth keyframe motion. Annie reviews each one in Studio → Exercises → Pictures.
 
@@ -185,7 +185,7 @@ Either works with Upstash. Option (a) keeps us off a framework's account model.
 
 ## Stack
 
-- **App:** React 19 + TypeScript + Vite. An installable PWA (`public/manifest.webmanifest`, icons from `npm run icons`) with a small hand-written service worker (`sw/sw.ts`, built by `scripts/vite/pwa.ts`; no Workbox, so nothing can transform the voice files). It installs the app shell and the approved voice; each workout's name clips and pictures are cached when it opens. Studio is a separate bundle that only the trainer downloads.
+- **App:** React 19 + TypeScript + Vite. An installable PWA (`public/manifest.webmanifest`, icons from `npm run icons`, all drawn from `public/brand/annie-mark.svg`) with a small hand-written service worker (`sw/sw.ts`, built by `scripts/vite/pwa.ts`; no Workbox, so nothing can transform the voice files). It installs the app shell and the approved voice; each workout's name clips and pictures are cached when it opens. Studio is a separate bundle that only the trainer downloads.
 - **API:** Hono in one Vercel function.
 - **Data:** Upstash Redis. Keys come only from a `keys.ts` (prefix `aw:v1:`). Documents are validated with zod when read.
 - **Hosting:** Vercel. Use a **separate Vercel project and a separate Upstash database from Setwise**, with no shared environment files. Production-only environment variables, so previews can't touch real data.

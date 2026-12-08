@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** The app's icon is Annie's own logo mark, the sage triangle "A" from her website, on the app's forest green: on the Home Screen, in the app switcher and in the browser tab.
+
 - **Dec 7, 2026:** A **Settings** tab. Everyone can change their name and email (confirmed with a code sent to the new address), sign out of all their devices, or delete their account. On each phone they choose the countdown, sound, "That's halfway", moving pictures, keeping the screen awake and the text size, see the workouts saved for offline (and clear them), add the app to the Home Screen, check for an update and report a problem. Clients get a tab bar with Today and Settings.
 - **Dec 7, 2026:** Studio → Settings → **Admin**: add or remove trainers by email (no email is sent), the **Send email to clients** switch (off until launch: only trainers get sign-in codes and invites are copied as links), which pictures clients see, the work and rest for new blank workouts, video storage, the app's status, a backup and a test email.
 
