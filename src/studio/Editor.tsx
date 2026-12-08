@@ -6,7 +6,7 @@ import { betweenRounds, classTransition, newSection, plainRest, plankAndStretche
 import type { Block, BlockItem, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { getState, saveWorkout, useStore } from '../store';
 import { Toast, useToast } from '../ui/Toast';
-import { TEMPLATES } from '../../shared/template-defaults';
+import { STRETCHES, TEMPLATES } from '../../shared/template-defaults';
 import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
@@ -403,9 +403,11 @@ function BlockRow({ block, fallback, closing, kicker, onEdit, testId, inner }: {
   );
 }
 
+/** A block in one short line: "Plank 1:00 · 14 stretches × 0:30" (each stretch is still listed in its sheet). */
 function summarizeItems(b: Block): string {
-  const stretches = b.items.filter((i) => /^Stretch \d+$/.test(i.name));
-  const others = b.items.filter((i) => !/^Stretch \d+$/.test(i.name)).map((i) => `${i.name} ${fmt(i.seconds)}`);
+  const isStretch = (i: Block['items'][number]) => /^Stretch \d+$/.test(i.name) || STRETCHES.names.includes(i.name);
+  const stretches = b.items.filter(isStretch);
+  const others = b.items.filter((i) => !isStretch(i)).map((i) => `${i.name} ${fmt(i.seconds)}`);
   if (stretches.length) others.push(`${stretches.length} stretches × ${fmt(stretches[0]!.seconds)}`);
   return others.join(' · ');
 }

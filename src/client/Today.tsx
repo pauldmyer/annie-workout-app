@@ -19,7 +19,7 @@ export function Today() {
   const thisWeekIds = useStore((s) => s.thisWeek);
   const today = localDate();
   if (viewer.role === 'trainer') {
-    return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>{import.meta.env.DEV ? 'Switch “View as” to a client to see it.' : 'This is what your clients see. To run a class, use Run on TV from Workouts.'}</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
+    return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>{import.meta.env.DEV ? 'Switch “View as” to a client to see it.' : 'This is what your clients see. To run a class, open it in Schedule and tap Run on TV.'}</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
   }
   const live = all.filter((p) => p.status === 'live');
   const cls = live.filter((p) => p.audience.type === 'class');
