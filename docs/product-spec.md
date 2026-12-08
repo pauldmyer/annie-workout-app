@@ -73,7 +73,7 @@ Success at launch:
   - **Today's class** (or **Next class · Mon Dec 7** if Annie published ahead), with title, duration, equipment, muscle-group chips, Annie's note, a large **Start**, and **See the moves**
   - **Just for you**: private assignments
   - **Recent class workouts** for travel days
-  - an Add to Home Screen tip
+  - an Add to Home Screen tip with the steps for the browser in use (`src/pwa/install-guide.ts`: iPhone/iPad Safari, iPhone Chrome, other iPhone browsers, Android Chrome, desktop Chrome/Edge, Mac Safari), or the Install button where the browser offers one; hidden once installed. The Home Screen name is **Annie Exercises**
 - **Workout detail ("See the moves"):** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows:
   - its picture as a looping animation (the most telling keyframe, still, with reduced motion; a monogram where there's no picture yet, or where Annie asked for a change)
   - its cue and easier/harder
@@ -145,7 +145,7 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 
 The flow:
 1. Annie adds a name and email. The server creates a one-use invite token (expires after 7 days) and emails the link.
-2. **One code per client.** On an iPhone or iPad (Safari, not yet installed) the invite page shows "Add to Home Screen" steps first, with a small "Continue in Safari instead". Inside the Home Screen app, normal sign-in works for an invited address: a person with a live invite (invited, not yet joined, not expired) gets a code, and verifying it joins them, claiming the invite exactly once, as the link does. The emailed code proves the address, and Annie's invite is tied to that address. On a laptop or Android the link flow stays: confirm the email with a code on the invite page, and that's it (an installed Android app shares Chrome's sign-in). Someone who joins in iPhone Safari anyway signs in once more inside the Home Screen app, which keeps its own storage.
+2. **One code per client.** On an iPhone or iPad (any browser, not yet installed) the invite page shows that browser's "Add to Home Screen" steps first (Safari: Share; Chrome: the Share icon in the address bar, iOS 16.4+; others: their Share menu), with a small "Continue in this browser instead". Inside the Home Screen app, normal sign-in works for an invited address: a person with a live invite (invited, not yet joined, not expired) gets a code, and verifying it joins them, claiming the invite exactly once, as the link does. The emailed code proves the address, and Annie's invite is tied to that address. On a laptop or Android the link flow stays: confirm the email with a code on the invite page, and that's it (an installed Android app shares Chrome's sign-in). Someone who joins in iPhone Safari anyway signs in once more inside the Home Screen app, which keeps its own storage.
    - Unknown addresses, and invites that are used, replaced or expired, get the same answer as anyone and no code.
 3. The session is a rolling ~180-day HttpOnly cookie, stored in Redis.
 4. Recovery is the same code flow.

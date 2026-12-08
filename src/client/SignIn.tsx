@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Brand, go } from '../App';
-import { InstallHint, appleMobile, standalone } from '../pwa/InstallHint';
+import { InstallHint, InstallSteps, appleMobile, standalone } from '../pwa/InstallHint';
+import { APP_NAME } from '../pwa/install-guide';
 import { acceptInvite, ApiError, getInvite, requestCode, verifyCode } from '../store';
 
 // Sign-in by 6-digit email code (not a magic link): on iOS a Home Screen app keeps its own
 // cookies, so the code must be typed where the app will be used (docs/product-spec.md §Auth).
-// One code per iPhone client: the invite page in iPhone/iPad Safari asks them to add the app to the
-// Home Screen first; inside it, normal sign-in with the invited address joins them.
+// One code per iPhone client: the invite page on an iPhone/iPad (Safari, Chrome or another browser,
+// with that browser's steps) asks them to add the app to the Home Screen first; inside it, normal
+// sign-in with the invited address joins them.
 
 function CodeStep({ email, testCode: firstTestCode, onBack, onDone, resend }: { email: string; testCode?: string; onBack: () => void; onDone: () => void; resend: () => Promise<{ testCode?: string }> }) {
   const [code, setCode] = useState('');
@@ -77,7 +79,7 @@ export function InvitePage({ token }: { token: string }) {
   const [email, setEmail] = useState('');
   const [step, setStep] = useState<'email' | 'code' | 'joined'>('email');
   const [testCode, setTestCode] = useState<string>();
-  // iPhone/iPad Safari: add to the Home Screen first and join there (one code). "Continue in Safari" skips it.
+  // iPhone/iPad: add to the Home Screen first and join there (one code). "Continue here instead" skips it.
   const [inSafari, setInSafari] = useState(false);
   const iosBrowser = appleMobile() && !standalone();
   const [busy, setBusy] = useState(false);
@@ -111,11 +113,7 @@ export function InvitePage({ token }: { token: string }) {
               <>
                 {/* Only here does a second sign-in still apply: they chose to join in Safari, and the Home Screen app keeps its own. */}
                 <p>Keep Annie’s workouts one tap away:</p>
-                <ol className="steps">
-                  <li>Tap <strong>Share</strong>.</li>
-                  <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-                  <li>Open the new icon and sign in with your email. The Home Screen app keeps its own sign-in.</li>
-                </ol>
+                <InstallSteps last={<>Open the new <strong>{APP_NAME}</strong> icon and sign in with your email. The Home Screen app keeps its own sign-in.</>} />
               </>
             ) : (
               <>
@@ -131,12 +129,8 @@ export function InvitePage({ token }: { token: string }) {
             {iosBrowser && !inSafari && step === 'email' ? (
               <div data-testid="home-screen-first">
                 <p>Annie invited you to her workouts. Add the app to your Home Screen first, so you only sign in once:</p>
-                <ol className="steps">
-                  <li>Tap <strong>Share</strong> in Safari.</li>
-                  <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-                  <li>Open the new <strong>Annie</strong> icon and sign in with the email Annie used. Your invite is waiting there.</li>
-                </ol>
-                <p className="hint center"><button type="button" className="link tap" onClick={() => setInSafari(true)} data-testid="continue-in-safari">Continue in Safari instead</button></p>
+                <InstallSteps last={<>Open the new <strong>{APP_NAME}</strong> icon and sign in with the email Annie used. Your invite is waiting there.</>} />
+                <p className="hint center"><button type="button" className="link tap" onClick={() => setInSafari(true)} data-testid="continue-in-safari">Continue in this browser instead</button></p>
               </div>
             ) : step === 'email' ? (
               <>

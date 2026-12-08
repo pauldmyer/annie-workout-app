@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Annie · eats and exercises",
-  "short_name": "Annie",
+  "name": "Annie Exercises",
+  "short_name": "Annie Exercises",
   "description": "Annie's workouts, with her timer and her voice. Workouts you've opened run offline.",
   "lang": "en",
   "start_url": "/",

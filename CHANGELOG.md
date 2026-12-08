@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** The app's name on the Home Screen is now "Annie Exercises". The "Add to Home Screen" tip and the invite steps match the browser: Safari, Chrome on the iPhone (the Share icon in the address bar), other iPhone browsers, Chrome on Android, and Chrome or Edge on a computer. iPhone clients who open Annie's invite in Chrome now get Chrome's steps, and still type just one code, inside the Home Screen app.
+
 - **Dec 7, 2026:** iPhone clients type one code, not two. Opening Annie's invite in Safari now asks them to add the app to their Home Screen first; inside the app they sign in with the address Annie invited, and that joins them. Laptops and Android work as before.
 
 - **Dec 7, 2026:** On an iPhone's Home Screen the app has a dark status bar, and every screen (sign-in, Today, the workout, the timer, the Studio and its sheets) starts below it, clear of the notch.
