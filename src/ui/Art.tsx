@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { usePrefs } from '../prefs';
 import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
 import { hasArt, useArt } from './art-store';
 import { motionBox, shapesFor, type Shape } from '../../shared/art-shapes';
@@ -63,7 +64,11 @@ const cropOf = (art: Art) => motionBox(art, Array.from({ length: 24 }, (_, i) =>
 // ── Reduced motion ──
 const rmQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const subscribeRm = (cb: () => void) => { rmQuery?.addEventListener('change', cb); return () => rmQuery?.removeEventListener('change', cb); };
-export const useReducedMotion = () => useSyncExternalStore(subscribeRm, () => !!rmQuery?.matches, () => false);
+/** The phone's Reduce Motion, or "Moving pictures" switched off in Settings (this device): still frames. */
+export const useReducedMotion = () => {
+  const os = useSyncExternalStore(subscribeRm, () => !!rmQuery?.matches, () => false);
+  return os || !usePrefs().motion;
+};
 
 // ── One shared clock for every moving picture ──
 const tickers = new Set<(now: number) => void>();

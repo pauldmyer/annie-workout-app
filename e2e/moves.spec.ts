@@ -73,6 +73,24 @@ test('a picture Annie marked “Needs a change” is hidden from clients until i
   await expect(page.locator('.detail-moves li').filter({ hasText: 'Bent-Over Row' }).first().getByTestId('move-art')).toHaveCount(1); // pending: still shown
 });
 
+test('Settings → Admin → Pictures “Approved only”: only approved pictures reach clients', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/art');
+  await page.getByTestId('review-goblet-squat').getByTestId('mine').click();
+  await expect(page.getByTestId('review-goblet-squat')).toHaveAttribute('data-status', 'approved');
+  await page.goto('/#/studio/settings');
+  await page.getByTestId('art-visibility-approved-only').click();
+  await expect(page.getByTestId('art-visibility-approved-only')).toHaveAttribute('aria-checked', 'true');
+  await page.goto('/#/studio/art');
+  await expect(page.getByTestId('art-visibility')).toContainText('only the pictures you marked');
+  await publishTodayFrom3x3(page);
+
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByRole('link', { name: 'See the moves' }).click();
+  await expect(page.locator('.detail-moves li').filter({ hasText: 'Goblet Squat' }).first().getByTestId('move-art')).toHaveCount(1); // approved
+  await expect(page.locator('.detail-moves li').filter({ hasText: 'Bent-Over Row' }).first().getByTestId('move-art')).toHaveCount(0); // pending: hidden now
+});
+
 test('reduced motion: pictures hold their still frame', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await signInAs(page, 'annie');

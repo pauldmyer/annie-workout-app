@@ -59,8 +59,16 @@ Say it in your own words. Here's what Claude will do, and what you check.
 
 ## Keep it safe
 - **Never paste a password, key or code into Claude** or anywhere else. Claude never needs one.
-- Before any change to saved data, Claude asks you for a backup. In the Studio, scroll to the bottom of any page and tap **Download a backup**. Keep the file.
+- Before any change to saved data, Claude asks you for a backup. In the Studio, scroll to the bottom of any page (or open Settings) and tap **Download a backup**. Keep the file.
 - Claude always asks before anything that costs money or sends email.
+
+## Settings (in the Studio)
+Most everyday changes need no code: open the Studio → **Settings**.
+- **Add or remove a trainer** (someone who can open the Studio): Settings → Admin → **Trainers**. Type their email and tap **Add a trainer**. No email is sent: they open the app, type their address and get a code. **Remove** takes their access away and signs them out. The owners (Annie, you, and anyone else listed in Vercel as `TRAINER_EMAILS`) can't be removed here, and that's on purpose: to change the owners, ask Luke.
+- **Send email to clients:** the safety switch. **Keep it off until Luke says the app is ready.** While it's off, only trainers get sign-in codes and invites aren't emailed (Clients shows a link to copy instead), and every Studio page says so.
+- **Pictures clients see:** "All except Needs a change" or "Approved only" (before launch: Approved only).
+- **Workout defaults:** work and rest for new blank workouts, and the countdown for phones that haven't picked their own.
+- **Data and status:** Download a backup, what's running, and **Send a test email to me**.
 
 ## When to call Luke
 - The app is down during class and rolling back didn't help.

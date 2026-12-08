@@ -1,5 +1,5 @@
 import type { ArtReviewView } from '../shared/art-review';
-import type { PublicPublication, Step } from '../shared/types';
+import type { ClientAppSettings, PublicPublication, Step } from '../shared/types';
 import { CACHES } from '../sw/routes';
 import { clipIdsFor, clipUrl } from './timer/voice-clips';
 import { loadManifest } from './timer/voice';
@@ -15,7 +15,7 @@ import { artUrl, blockArtId, hasArt, preloadArt } from './ui/art-store';
 // different person signing in on this device wipes all of it first (forgetEverything). The
 // service worker never caches /api responses, and the server sends them as no-store.
 
-export interface SavedMe { id: string; role: 'trainer' | 'client'; name: string; clientId?: string }
+export interface SavedMe { id: string; role: 'trainer' | 'client'; name: string; clientId?: string; email?: string; owner?: boolean; app?: ClientAppSettings }
 export type SavedPub = PublicPublication & { artReviews?: Record<string, ArtReviewView> };
 export interface SavedToday { class: SavedPub[]; mine: SavedPub[]; artReviews?: Record<string, ArtReviewView> }
 
@@ -126,4 +126,35 @@ export async function keepWorkoutOffline(pub: SavedPub): Promise<boolean> {
   // Signed out while this was downloading: don't leave the files behind.
   if (!(await inOrder(() => run<SavedMe>('readonly', (s) => s.get('me'))))) { await forgetEverything(); return false; }
   return !!cached;
+}
+
+/** Settings → Offline: the workouts saved on this device, and roughly how much space they use. */
+export async function offlineSummary(): Promise<{ workouts: { id: string; title: string; date: string }[]; bytes: number }> {
+  const saved = await savedSession();
+  const pubs = saved?.pubs ?? [];
+  let bytes = pubs.reduce((n, p) => n + JSON.stringify(p).length, 0) + (saved?.today ? JSON.stringify(saved.today).length : 0);
+  if (typeof caches !== 'undefined') {
+    await safely(async () => {
+      const cache = await caches.open(WORKOUT_CACHE);
+      for (const req of await cache.keys()) {
+        const res = await cache.match(req);
+        const len = Number(res?.headers.get('content-length') ?? 0);
+        bytes += len || (res ? (await res.clone().arrayBuffer()).byteLength : 0);
+      }
+    });
+  }
+  const workouts = pubs.map((p) => ({ id: p.id, title: p.snapshot.title, date: p.date })).sort((a, b) => b.date.localeCompare(a.date));
+  return { workouts, bytes };
+}
+
+/**
+ * Settings → Offline → "Clear saved workouts": the saved workouts, Today's saved copy, and their
+ * clips and pictures. The person stays signed in; anything they open again is saved again.
+ */
+export async function clearSavedWorkouts(): Promise<void> {
+  await inOrder(async () => {
+    const keys = ((await run<IDBValidKey[]>('readonly', (s) => s.getAllKeys())) ?? []).filter((k) => typeof k === 'string' && (k.startsWith('pub:') || k === 'today'));
+    await run('readwrite', (s) => { for (const k of keys) s.delete(k); });
+    if (typeof caches !== 'undefined') await safely(() => caches.delete(WORKOUT_CACHE));
+  });
 }

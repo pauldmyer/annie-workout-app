@@ -1,0 +1,319 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { configFromEnv } from './config';
+import { keys } from './db/keys';
+import { Repo } from './db/repo';
+import { readSettings } from './settings';
+import { codeIn, inviteAndJoin, inviteTokenIn, makeServer, signIn, TRAINER_EMAIL, type Agent, type Server } from './test-kit';
+
+// Settings (Studio → Settings, everyone's Settings tab): every rule is the server's.
+
+let s: Server;
+let annie: Agent;
+let logs: string[];
+
+beforeEach(async () => {
+  s = makeServer();
+  annie = await signIn(s, TRAINER_EMAIL);
+  logs = [];
+  for (const level of ['info', 'warn'] as const) vi.spyOn(console, level).mockImplementation((...a: unknown[]) => { logs.push(a.join(' ')); });
+});
+afterEach(() => { vi.restoreAllMocks(); });
+
+const emailsTo = (to: string) => s.outbox.sent.filter((e) => e.to === to);
+const switchEmail = (on: boolean) => annie.put('/api/settings', { emailToClients: on });
+
+describe('settings: stored, trainer-only, old data loads', () => {
+  test('defaults, then a trainer changes them; clients can neither read nor change them', async () => {
+    const r = await annie.get('/api/settings');
+    expect(r.status).toBe(200);
+    expect(r.body.settings).toEqual({
+      emailToClients: true, // dev/test default; production starts OFF (below)
+      artVisibility: 'all-except-changes-requested',
+      contactEmail: TRAINER_EMAIL,
+      workoutDefaults: { work: 45, rest: 15 },
+      timerDefaults: { countdownSeconds: 3, countdownStyle: 'beeps' },
+    });
+    expect(r.body.status).toMatchObject({ store: 'unknown', emailConfigured: false, version: 'dev' });
+
+    const maya = (await inviteAndJoin(s, annie, 'Maya', 'maya@test.example')).agent;
+    expect((await maya.get('/api/settings')).status).toBe(403);
+    expect((await maya.put('/api/settings', { artVisibility: 'approved-only' })).status).toBe(403);
+
+    const put = await annie.put('/api/settings', { artVisibility: 'approved-only', workoutDefaults: { work: 40, rest: 20 } });
+    expect(put.body).toMatchObject({ artVisibility: 'approved-only', workoutDefaults: { work: 40, rest: 20 }, emailToClients: true });
+    expect((await annie.get('/api/settings')).body.settings.artVisibility).toBe('approved-only');
+    expect(logs.some((l) => l.includes('[settings]') && l.includes('artVisibility'))).toBe(true);
+  });
+
+  test('bad values are refused', async () => {
+    expect((await annie.put('/api/settings', { artVisibility: 'everything' })).status).toBe(400);
+    expect((await annie.put('/api/settings', { timerDefaults: { countdownSeconds: 7, countdownStyle: 'beeps' } })).status).toBe(400);
+    expect((await annie.put('/api/settings', { somethingElse: true })).status).toBe(400);
+    expect((await annie.put('/api/settings', { contactEmail: 'not an email' })).status).toBe(400);
+  });
+
+  test('a database from before Settings (no document, or only some fields) loads with the defaults', async () => {
+    expect((await readSettings(s.redis, s.config)).artVisibility).toBe('all-except-changes-requested');
+    await s.redis.set(keys.settings(), JSON.stringify({ artVisibility: 'approved-only' }));
+    expect(await readSettings(s.redis, s.config)).toMatchObject({ artVisibility: 'approved-only', emailToClients: true, workoutDefaults: { work: 45, rest: 15 } });
+  });
+
+  test('production starts with email to clients OFF; trial versions and development ON', () => {
+    const base = { AUTH_SECRET: 'x'.repeat(40), APP_URL: 'https://app.example', TRAINER_EMAILS: 'a@example.com' };
+    expect(configFromEnv({ ...base, VERCEL_ENV: 'production' }).emailToClientsDefault).toBe(false);
+    expect(configFromEnv({ ...base, VERCEL_ENV: 'preview', DEMO_MODE: '1' }).emailToClientsDefault).toBe(true);
+    expect(configFromEnv({}).emailToClientsDefault).toBe(true);
+  });
+
+  test('the backup carries the settings and the trainer list', async () => {
+    await annie.put('/api/settings', { artVisibility: 'approved-only' });
+    const b = (await annie.get('/api/export')).body;
+    expect(b.settings.artVisibility).toBe('approved-only');
+    expect(b.trainers).toEqual([{ email: TRAINER_EMAIL, name: 'Annie', owner: true }]);
+  });
+});
+
+describe('the email switch ("Send email to clients")', () => {
+  test('off by default in production: a server built that way sends nothing to clients from the start', async () => {
+    const prod = makeServer({ emailToClientsDefault: false });
+    const a = await signIn(prod, TRAINER_EMAIL); // trainers still get their code
+    const created = await a.post('/api/clients', { name: 'Rae', email: 'rae@test.example' });
+    expect(created.status).toBe(201);
+    expect(created.body.emailed).toBe(false);
+    expect(prod.outbox.sent.filter((e) => e.to === 'rae@test.example')).toEqual([]);
+  });
+
+  test('off: only trainers get sign-in codes; invites are made and copied, never emailed; it is logged', async () => {
+    const { agent: maya } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    await maya.post('/api/auth/logout');
+    expect((await switchEmail(false)).body.emailToClients).toBe(false);
+
+    // A joined client asks for a code: the same answer as anyone, and no email.
+    const before = s.outbox.sent.length;
+    const ask = await s.agent().post('/api/auth/code', { email: 'maya@test.example' });
+    expect(ask.status).toBe(200);
+    expect(ask.body).toEqual({ ok: true });
+    expect(s.outbox.sent.length).toBe(before);
+
+    // A trainer still gets theirs.
+    await s.agent().post('/api/auth/code', { email: TRAINER_EMAIL });
+    expect(s.outbox.last(TRAINER_EMAIL)!.subject).toMatch(/sign-in code/);
+
+    // Inviting: the client exists, the link comes back to copy, nothing is emailed.
+    const created = await annie.post('/api/clients', { name: 'Rae', email: 'rae@test.example' });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ status: 'invited', emailed: false });
+    expect(created.body.inviteUrl).toMatch(/#\/invite\/[A-Za-z0-9_-]+$/);
+    expect(emailsTo('rae@test.example')).toEqual([]);
+    const again = await annie.post('/api/invites', { clientId: created.body.id });
+    expect(again.body.emailed).toBe(false);
+    expect(emailsTo('rae@test.example')).toEqual([]);
+
+    // The invite page can't send a code either, and says so; the one-code iPhone path gets no code.
+    const token = inviteTokenIn(again.body.inviteUrl)!;
+    const accept = await s.agent().post(`/api/invites/${token}/accept`, { email: 'rae@test.example' });
+    expect(accept.status).toBe(409);
+    expect(accept.body.error).toMatch(/isn’t sending emails yet/);
+    await s.agent().post('/api/auth/code', { email: 'rae@test.example' });
+    expect(emailsTo('rae@test.example')).toEqual([]);
+
+    expect(logs.filter((l) => l.includes('[email-switch] off')).length).toBeGreaterThanOrEqual(4);
+    expect(logs.join('\n')).not.toContain('rae@test.example'); // the log says what was held, not to whom
+  });
+
+  test('on: the same invite is emailed and the client joins', async () => {
+    await switchEmail(false);
+    await switchEmail(true);
+    const { agent } = await inviteAndJoin(s, annie, 'Rae', 'rae@test.example');
+    expect((await agent.get('/api/me')).body.name).toBe('Rae');
+  });
+
+  test('"Contact Annie" reaches clients only while email to clients is on', async () => {
+    const { agent: maya } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    expect((await maya.get('/api/me')).body.app.contactEmail).toBe(TRAINER_EMAIL);
+    await switchEmail(false);
+    expect((await maya.get('/api/me')).body.app.contactEmail).toBeNull();
+  });
+});
+
+describe('picture visibility (Settings → Admin → Pictures)', () => {
+  test('every signed-in app gets the stored setting; only trainers change it', async () => {
+    const { agent: maya } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    expect((await maya.get('/api/me')).body.app.artVisibility).toBe('all-except-changes-requested');
+    await annie.put('/api/settings', { artVisibility: 'approved-only' });
+    expect((await maya.get('/api/me')).body.app).toEqual({ artVisibility: 'approved-only', contactEmail: TRAINER_EMAIL, timerDefaults: { countdownSeconds: 3, countdownStyle: 'beeps' } });
+    expect((await maya.put('/api/settings', { artVisibility: 'all-except-changes-requested' })).status).toBe(403);
+    expect((await maya.get('/api/me')).body.app.artVisibility).toBe('approved-only');
+  });
+});
+
+describe('trainers', () => {
+  test('owners are listed and kept; adding a trainer sends no email; they sign in with a code', async () => {
+    const list = (await annie.get('/api/settings')).body.trainers;
+    expect(list).toEqual([expect.objectContaining({ email: TRAINER_EMAIL, owner: true, you: true })]);
+
+    const before = s.outbox.sent.length;
+    const added = await annie.post('/api/trainers', { email: ' Paul@Test.Example ', name: 'Paul' });
+    expect(added.status).toBe(201);
+    expect(added.body).toMatchObject({ email: 'paul@test.example', owner: false });
+    expect(s.outbox.sent.length).toBe(before); // nothing emailed
+    expect((await annie.post('/api/trainers', { email: 'paul@test.example' })).status).toBe(409);
+
+    await switchEmail(false); // trainers still get codes with the switch off
+    const paul = await signIn(s, 'paul@test.example');
+    expect((await paul.get('/api/me')).body).toMatchObject({ role: 'trainer', owner: false });
+    expect((await paul.get('/api/workouts')).status).toBe(200);
+  });
+
+  test('nobody removes an owner or themselves; removing a trainer ends their sessions', async () => {
+    const paulId = (await annie.post('/api/trainers', { email: 'paul@test.example', name: 'Paul' })).body.id;
+    const annieId = (await annie.get('/api/me')).body.id;
+    const paul = await signIn(s, 'paul@test.example');
+    expect((await paul.del(`/api/trainers/${annieId}`)).status).toBe(403); // owner
+    expect((await paul.del(`/api/trainers/${paulId}`)).status).toBe(409); // himself
+    expect((await annie.del(`/api/trainers/${annieId}`)).status).toBe(403);
+
+    expect((await annie.del(`/api/trainers/${paulId}`)).status).toBe(200);
+    expect((await paul.get('/api/workouts')).status).toBe(401);
+    expect((await annie.get('/api/settings')).body.trainers).toHaveLength(1);
+    // Gone, not turned into a client: no code for that address any more.
+    const before = s.outbox.sent.length;
+    await s.agent().post('/api/auth/code', { email: 'paul@test.example' });
+    expect(s.outbox.sent.length).toBe(before);
+  });
+
+  test('a client given trainer access goes back to being a client when it is removed', async () => {
+    const { agent: maya, id } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    expect((await annie.post('/api/trainers', { email: 'maya@test.example' })).status).toBe(201);
+    expect((await maya.get('/api/workouts')).status).toBe(200); // same session, now a trainer
+    expect((await annie.get('/api/clients')).body.map((c: { id: string }) => c.id)).not.toContain(id);
+
+    await annie.del(`/api/trainers/${id}`);
+    expect((await maya.get('/api/me')).status).toBe(401); // signed out everywhere
+    const back = await signIn(s, 'maya@test.example');
+    expect((await back.get('/api/me')).body.role).toBe('client');
+    expect((await back.get('/api/workouts')).status).toBe(403);
+    expect((await annie.get('/api/clients')).body.map((c: { id: string }) => c.id)).toContain(id);
+  });
+
+  test('the last trainer can never be removed or delete their account', async () => {
+    const solo = makeServer({ trainerEmails: [] });
+    const repo = new Repo(solo.redis);
+    const at = new Date(solo.now()).toISOString();
+    for (const [id, email] of [['u_t1', 't1@test.example'], ['u_t2', 't2@test.example']]) {
+      await repo.putUser({ id: id!, email: email!, name: id!, role: 'trainer', inMainClass: false, createdAt: at, joinedAt: at });
+    }
+    const t1 = await signIn(solo, 't1@test.example');
+    expect((await t1.del('/api/trainers/u_t2')).status).toBe(200);
+    expect((await t1.del('/api/trainers/u_t1')).status).toBe(409);
+    const del = await t1.post('/api/me/delete', { confirm: true });
+    expect(del.status).toBe(409);
+    expect(del.body.error).toMatch(/last trainer/);
+  });
+});
+
+describe('my account', () => {
+  test('display name', async () => {
+    const { agent } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    expect((await agent.put('/api/me', { name: '  Maya R.  ' })).body.name).toBe('Maya R.');
+    expect((await agent.get('/api/me')).body.name).toBe('Maya R.');
+    expect((await agent.put('/api/me', { name: '' })).status).toBe(400);
+    expect((await s.agent().put('/api/me', { name: 'Nobody' })).status).toBe(401);
+  });
+
+  test('email change: a code to the NEW address; the old one works until it is typed in', async () => {
+    const { agent } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    expect((await agent.post('/api/me/email', { email: 'maya.new@test.example' })).status).toBe(200);
+    const mail = s.outbox.last('maya.new@test.example')!;
+    expect(mail.subject).toMatch(/confirms your new email/);
+
+    // Not yet: the old address still signs in, the new one doesn't.
+    await signIn(s, 'maya@test.example');
+    let before = s.outbox.sent.length;
+    await s.agent().post('/api/auth/code', { email: 'maya.new@test.example' });
+    expect(s.outbox.sent.length).toBe(before);
+
+    expect((await agent.post('/api/me/email/verify', { code: '000000' })).status).toBe(401);
+    const ok = await agent.post('/api/me/email/verify', { code: codeIn(mail.text) });
+    expect(ok.status).toBe(200);
+    expect(ok.body.email).toBe('maya.new@test.example');
+
+    // Now the new one signs in and the old one gets nothing.
+    await signIn(s, 'maya.new@test.example');
+    before = s.outbox.sent.length;
+    await s.agent().post('/api/auth/code', { email: 'maya@test.example' });
+    expect(s.outbox.sent.length).toBe(before);
+    expect((await annie.get('/api/clients')).body[0].email).toBe('maya.new@test.example');
+  });
+
+  test('email change: an address in use gets no code; owners and the switch say no', async () => {
+    const { agent: maya } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    await inviteAndJoin(s, annie, 'Jordan', 'jordan@test.example');
+    const before = s.outbox.sent.length;
+    expect((await maya.post('/api/me/email', { email: 'jordan@test.example' })).body).toEqual({ ok: true });
+    expect(s.outbox.sent.length).toBe(before);
+    expect((await maya.post('/api/me/email/verify', { code: '123456' })).status).toBe(401);
+
+    expect((await annie.post('/api/me/email', { email: 'annie.new@test.example' })).status).toBe(403); // owner
+
+    await switchEmail(false);
+    const held = await maya.post('/api/me/email', { email: 'maya.new@test.example' });
+    expect(held.status).toBe(409);
+    expect(emailsTo('maya.new@test.example')).toEqual([]);
+  });
+
+  test('sign out of all devices ends every session of that person only', async () => {
+    const { agent: phone } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    const laptop = await signIn(s, 'maya@test.example');
+    expect((await laptop.get('/api/me')).status).toBe(200);
+    expect((await phone.post('/api/auth/logout-everywhere')).status).toBe(200);
+    expect((await phone.get('/api/me')).status).toBe(401);
+    expect((await laptop.get('/api/me')).status).toBe(401);
+    expect((await annie.get('/api/me')).status).toBe(200); // other people stay signed in
+    const again = await signIn(s, 'maya@test.example');
+    expect((await again.get('/api/me')).status).toBe(200);
+  });
+
+  test('delete my account: confirmed, then gone with their own data; owners can’t', async () => {
+    const { agent: maya, id } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    const pub = await annie.put('/api/workouts/w_jfy', { ...(await import('../shared/templates')).CIRCUITS[0]!.build(), id: 'w_jfy' });
+    await annie.post('/api/workouts/w_jfy/publish', { audience: { type: 'person', clientId: id }, date: '2026-12-07', idempotencyKey: 'jfy-1' });
+    expect(pub.status).toBe(200);
+    expect(await s.redis.smembers(keys.personPublications(id))).toHaveLength(1);
+
+    expect((await maya.post('/api/me/delete', {})).status).toBe(400); // must confirm
+    expect((await maya.post('/api/me/delete', { confirm: true })).status).toBe(200);
+    expect((await maya.get('/api/me')).status).toBe(401);
+    expect((await annie.get('/api/clients')).body).toEqual([]);
+    expect(await s.redis.smembers(keys.personPublications(id))).toEqual([]);
+    const before = s.outbox.sent.length;
+    await s.agent().post('/api/auth/code', { email: 'maya@test.example' });
+    expect(s.outbox.sent.length).toBe(before);
+
+    const owner = await annie.post('/api/me/delete', { confirm: true });
+    expect(owner.status).toBe(403);
+    expect((await annie.get('/api/me')).status).toBe(200);
+  });
+
+  test('a client can report a problem, a limited number of times a day', async () => {
+    const { agent } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    const r = await agent.post('/api/problems', { note: 'The timer froze', screen: '#/settings' });
+    expect(r.status).toBe(201);
+    expect(r.body.role).toBe('client');
+    for (let i = 0; i < 19; i++) await agent.post('/api/problems', { note: 'x', screen: '#/settings' });
+    expect((await agent.post('/api/problems', { note: 'x', screen: '#/settings' })).status).toBe(429);
+  });
+});
+
+describe('send a test email to me', () => {
+  test('refused where email isn’t set up; otherwise only to the trainer who asks', async () => {
+    expect((await annie.post('/api/settings/test-email')).status).toBe(409);
+    const live = makeServer({}, { emailLive: true });
+    const a = await signIn(live, TRAINER_EMAIL);
+    const before = live.outbox.sent.length;
+    const r = await a.post('/api/settings/test-email');
+    expect(r.body).toEqual({ ok: true, to: TRAINER_EMAIL });
+    expect(live.outbox.sent.slice(before).map((e) => e.to)).toEqual([TRAINER_EMAIL]);
+    expect((await a.get('/api/settings')).body.status.emailConfigured).toBe(true);
+  });
+});

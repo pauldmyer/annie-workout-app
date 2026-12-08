@@ -16,6 +16,10 @@ export const User = z.object({
   /** Hash of the current invite token, until it is used. */
   inviteHash: z.string().optional(),
   inviteExpiresAt: IsoDateTime.optional(),
+  /** Sessions started under an older epoch are over ("Sign out of all devices"). Missing = 0. */
+  sessionEpoch: z.number().int().min(0).optional(),
+  /** A client who was given trainer access: removing it makes them a client again. */
+  wasClient: z.boolean().optional(),
 });
 export type User = z.infer<typeof User>;
 
@@ -27,6 +31,10 @@ export const CodeRecord = z.object({
   inviteHash: z.string().optional(),
 });
 export type CodeRecord = z.infer<typeof CodeRecord>;
+
+/** A pending email change: the code went to the NEW address (HMAC of the code, never the code). */
+export const EmailChange = z.object({ email: z.email(), hash: z.string(), createdAt: IsoDateTime });
+export type EmailChange = z.infer<typeof EmailChange>;
 
 /** The stored, write-once publication. Its live/unpublished status is stored separately. */
 export const PublicationDoc = Publication.omit({ status: true });

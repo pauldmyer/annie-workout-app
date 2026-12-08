@@ -27,6 +27,34 @@ export function whenIdle(fn: () => void) {
 
 let waiting: ServiceWorker | null = null;
 let applying = false;
+let registration: ServiceWorkerRegistration | null = null;
+
+/** The version this copy of the app was built from (the commit; "dev" locally). */
+declare const __APP_VERSION__: string;
+export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
+
+/**
+ * Settings → App → "Check for update": ask for a newer version now. Never while a timer runs or
+ * is paused. A newer one installs in the background; then the usual "A new version of the app is
+ * ready · Reload" banner offers it (src/App.tsx). The reload is still the person's tap.
+ */
+export async function checkForUpdate(): Promise<'busy' | 'ready' | 'latest' | 'offline' | 'unavailable'> {
+  if (state.busy) return 'busy';
+  if (state.updateReady) return 'ready';
+  if (!navigator.onLine) return 'offline';
+  const reg = registration ?? (import.meta.env.PROD && 'serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistration()) ?? null : null);
+  if (!reg) return 'unavailable';
+  try { await reg.update(); } catch { return 'offline'; }
+  const installing = reg.installing;
+  if (installing) {
+    await new Promise<void>((resolve) => {
+      const done = () => { if (installing.state !== 'installing') { installing.removeEventListener('statechange', done); resolve(); } };
+      installing.addEventListener('statechange', done);
+      setTimeout(resolve, 15_000);
+    });
+  }
+  return state.updateReady || reg.waiting ? 'ready' : 'latest';
+}
 
 /** Reload into the new version (the person tapped Reload). Never called while a timer is busy. */
 export function applyUpdate() {
@@ -42,6 +70,7 @@ export function registerServiceWorker() {
   // The new version took over because the person tapped Reload: load it.
   sw.addEventListener('controllerchange', () => { if (applying) location.reload(); });
   void sw.register('/sw.js').then((reg) => {
+    registration = reg;
     const ready = (w: ServiceWorker | null) => { if (w && sw.controller) { waiting = w; set({ updateReady: true }); } };
     const watch = (w: ServiceWorker | null) => w?.addEventListener('statechange', () => { if (w.state === 'installed') ready(w); });
     ready(reg.waiting);

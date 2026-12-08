@@ -35,6 +35,12 @@ export interface Config {
   justForYouDaysBack: number;
   /** Load Annie's five card workouts into Past workouts once (her real content; safe in production). */
   seedPastCards: boolean;
+  /**
+   * "Send email to clients" (Settings → Admin) until a trainer changes it. OFF in production: the
+   * pre-launch safety switch. On in development and trial versions, which never send real email,
+   * so the fictional demo clients can sign in there.
+   */
+  emailToClientsDefault: boolean;
   /** Annie's form videos: total storage allowed and one file's limit (shared/video-limits.ts). */
   videoQuotaBytes: number;
   videoMaxFileBytes: number;
@@ -94,6 +100,7 @@ export function configFromEnv(env: Record<string, string | undefined>): Config {
     trainerEmails,
     devTools: false,
     showCodeOnScreen: demo && stage === 'preview',
+    emailToClientsDefault: stage !== 'production',
   };
 }
 
@@ -105,6 +112,7 @@ export function devConfig(overrides: Partial<Config> = {}): Config {
     cookieSecure: false,
     trainerEmails: ['annie@example.com'],
     devTools: true,
+    emailToClientsDefault: true,
     ...overrides,
   };
 }

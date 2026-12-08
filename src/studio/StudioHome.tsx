@@ -4,10 +4,13 @@ import { TEMPLATES } from '../../shared/template-defaults';
 import { PastWorkouts } from './PastWorkouts';
 import { blankFrom, exampleFrom, TEMPLATE_IDS, templateSeconds } from '../../shared/templates';
 import type { Workout } from '../../shared/types';
-import { createWorkout, dayLabel, localDate, unpublish, useStore, type Pub } from '../store';
+import { createWorkout, dayLabel, getState, localDate, unpublish, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 
 function start(w: Workout) {
+  // A new blank workout takes the Studio's defaults (Settings → Admin); templates keep their own.
+  const d = getState().admin?.settings.workoutDefaults;
+  if (w.template === 'blank' && d) w = { ...w, work: d.work, rest: d.rest };
   const id = createWorkout(w);
   go(`/studio/w/${id}`);
 }

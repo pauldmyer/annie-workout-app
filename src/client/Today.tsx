@@ -6,6 +6,7 @@ import { MoveMedia } from './MoveMedia';
 import { Icon } from '../ui/icons';
 import { InstallHint } from '../pwa/InstallHint';
 import { useKeepOffline } from '../pwa/useKeepOffline';
+import { ClientNav } from './ClientNav';
 
 // Clients see only: live class workouts, and workouts addressed to them. No bank, drafts,
 // roster or publishing controls exist on these screens. In production the API returns
@@ -66,6 +67,7 @@ export function Today() {
         <InstallHint />
         <p className="hint center"><button className="link" onClick={() => void signOut()}>Sign out</button></p>
       </main>
+      <ClientNav active="today" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { ArtReview, Audience, Client, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
-import { artStatus, clientSeesArt, reviewViewsFor, type ArtReviewView } from '../shared/art-review';
+import type { AppSettings, AppSettingsPatch, ArtReview, Audience, Client, ClientAppSettings, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
+import { artStatus, clientSeesArt, DEFAULT_ART_VISIBILITY, reviewViewsFor, type ArtReviewView } from '../shared/art-review';
+import { TIMER_DEFAULTS } from '../shared/template-defaults';
 import { hasArt, versionOf } from './ui/art-store';
 import { dayLabel, localDate } from '../shared/dates';
 import { api, ApiError, whenSignedOut } from './api';
@@ -24,7 +25,25 @@ export type Pub = PublicPublication & Partial<Pick<Publication, 'workoutId' | 'i
   /** Annie's picture reviews for this publication's moves (sent with it; never stored in it). */
   artReviews?: Record<string, ArtReviewView>;
 };
-type Me = { role: 'trainer'; id: string; name: string } | { role: 'client'; id: string; clientId: string; name: string };
+/** Who is signed in (GET /api/me), with the settings every app reads (server/settings.ts → clientSettings). */
+type Me = ({ role: 'trainer'; id: string; name: string } | { role: 'client'; id: string; clientId: string; name: string }) & {
+  email?: string;
+  /** In TRAINER_EMAILS: can't be removed or deleted in the app, and their address is set in Vercel. */
+  owner?: boolean;
+  app?: ClientAppSettings;
+};
+/** Studio → Settings → Admin (trainers only). */
+export interface TrainerRow { id: string; name: string; email: string; owner: boolean; you: boolean }
+export interface AdminData {
+  settings: AppSettings;
+  trainers: TrainerRow[];
+  status: { version: string; store: string; emailConfigured: boolean; appUrl: string };
+}
+export const DEFAULT_APP: ClientAppSettings = {
+  artVisibility: DEFAULT_ART_VISIBILITY,
+  contactEmail: null,
+  timerDefaults: { countdownSeconds: TIMER_DEFAULTS.countdownSeconds, countdownStyle: TIMER_DEFAULTS.countdownStyle },
+};
 
 export interface State {
   status: 'loading' | 'signed-out' | 'ready' | 'error';
@@ -45,9 +64,16 @@ export interface State {
   blockReviews: Record<string, ArtReview>;
   /** Opened without a connection: showing what was saved on this device (src/offline.ts). */
   offline: boolean;
+  /** The signed-in person's own account details (Settings → Account). */
+  account: { id: string; email: string; owner: boolean } | null;
+  /** What every app reads from the Studio's settings: picture visibility, Contact Annie, the countdown default. */
+  app: ClientAppSettings;
+  /** Trainers: Settings → Admin. */
+  admin: AdminData | null;
 }
 
-const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false };
+const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false, account: null, app: DEFAULT_APP, admin: null };
+const accountOf = (me: Me) => ({ id: me.id, email: me.email ?? '', owner: !!me.owner });
 
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
@@ -83,19 +109,20 @@ whenSignedOut(() => { void forgetEverything(); if (state.status === 'ready') com
 async function load(me: Me) {
   const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId, name: me.name };
   if (me.role === 'trainer') {
-    const [bank, workouts, publications, clients, blockReviews] = await Promise.all([
+    const [bank, workouts, publications, clients, blockReviews, admin] = await Promise.all([
       api<Exercise[]>('GET', '/api/exercises'),
       api<Workout[]>('GET', '/api/workouts'),
       api<Publication[]>('GET', '/api/publications'),
       api<Client[]>('GET', '/api/clients'),
       api<Record<string, ArtReview>>('GET', '/api/art-reviews'),
+      api<AdminData>('GET', '/api/settings'),
     ]);
     for (const w of workouts) serverRev.set(w.id, w.revision);
-    commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients, blockReviews });
+    commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients, blockReviews, account: accountOf(me), app: me.app ?? DEFAULT_APP, admin });
     void rememberUser(me);
   } else {
     const t = await api<SavedToday>('GET', `/api/today?date=${localDate()}`);
-    commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine], artReviews: t.artReviews ?? {} });
+    commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine], artReviews: t.artReviews ?? {}, account: accountOf(me), app: me.app ?? DEFAULT_APP });
     // Kept on this device for opening Today offline (wiped on sign-out; src/offline.ts).
     void rememberUser(me, t);
   }
@@ -109,7 +136,7 @@ async function loadSaved(): Promise<boolean> {
   const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId ?? '', name: me.name };
   const fromToday = today ? [...today.class, ...today.mine] : [];
   const publications = [...fromToday, ...pubs.filter((p) => !fromToday.some((x) => x.id === p.id))];
-  commit({ ...EMPTY, status: 'ready', viewer, publications, artReviews: today?.artReviews ?? {}, offline: true });
+  commit({ ...EMPTY, status: 'ready', viewer, publications, artReviews: today?.artReviews ?? {}, offline: true, account: { id: me.id, email: me.email ?? '', owner: !!me.owner }, app: me.app ?? DEFAULT_APP });
   return true;
 }
 
@@ -167,10 +194,11 @@ export function useClientArt(pub?: Pub): (exerciseId?: string) => boolean {
   const bank = useStore((s) => s.bank);
   const fromToday = useStore((s) => s.artReviews);
   const blockReviews = useStore((s) => s.blockReviews);
+  const visibility = useStore((s) => s.app.artVisibility);
   return (id) => {
     if (!hasArt(id)) return false;
     const review = pub?.artReviews?.[id] ?? fromToday[id] ?? blockReviews[id] ?? reviewViewsFor(bank, [id])[id];
-    return clientSeesArt(artStatus(review, versionOf(id)));
+    return clientSeesArt(artStatus(review, versionOf(id)), visibility);
   };
 }
 
@@ -349,24 +377,97 @@ export function saveArtReview(artId: string, review: ArtReview) {
   mutate((d) => { d.blockReviews[artId] = review; });
   api('PUT', `/api/art-reviews/${encodeURIComponent(artId)}`, review).catch((err) => { notify(err); void reload(); });
 }
-/** Adds them to the roster and sends the invite email (printed to the terminal in development). */
-export async function inviteClient(name: string, email: string): Promise<Client> {
+/** What inviting returns: the invite's link (to copy), and whether it was emailed (Settings → Admin → email to clients). */
+export type Invited = Client & { inviteUrl: string; emailed: boolean };
+const asClient = ({ inviteUrl: _u, emailed: _e, ...c }: Invited): Client => c;
+/** Adds them to the roster and makes their invite; emailed only while "Send email to clients" is on. */
+export async function inviteClient(name: string, email: string): Promise<Invited> {
   requireTrainer();
-  const c = await api<Client>('POST', '/api/clients', { name, email });
-  mutate((d) => { d.clients.push(c); });
+  const c = await api<Invited>('POST', '/api/clients', { name, email });
+  mutate((d) => { d.clients.push(asClient(c)); });
   return c;
 }
-export async function reinvite(id: string): Promise<Client> {
+export async function reinvite(id: string): Promise<Invited> {
   requireTrainer();
-  const c = await api<Client>('POST', '/api/invites', { clientId: id });
-  mutate((d) => { const i = d.clients.findIndex((x) => x.id === id); if (i >= 0) d.clients[i] = c; });
+  const c = await api<Invited>('POST', '/api/invites', { clientId: id });
+  mutate((d) => { const i = d.clients.findIndex((x) => x.id === id); if (i >= 0) d.clients[i] = asClient(c); });
   return c;
 }
 
-/** Studio "Report a problem": recorded on the server (and its log) for Paul to paste into Claude. */
+/** "Report a problem" (Studio, and everyone's Settings): recorded on the server (and its log) for Paul to paste into Claude. */
 export function reportProblem(r: { note: string; screen: string; workoutId?: string; publicationId?: string; userAgent?: string; appVersion?: string }) {
-  requireTrainer();
   return api<{ id: string; at: string }>('POST', '/api/problems', r);
+}
+
+// ── Settings → Account (everyone) ──
+
+function applyMe(me: Me) {
+  mutate((d) => {
+    d.account = accountOf(me);
+    if (me.app) d.app = me.app;
+    if (d.viewer.role === me.role) d.viewer = { ...d.viewer, name: me.name };
+  });
+  void rememberUser(me);
+}
+export async function updateName(name: string) { applyMe(await api<Me>('PUT', '/api/me', { name })); }
+/** A code goes to the NEW address; nothing changes until it's typed in (confirmEmailChange). */
+export const requestEmailChange = (email: string) => api<CodeSent>('POST', '/api/me/email', { email });
+export async function confirmEmailChange(code: string) { applyMe(await api<Me>('POST', '/api/me/email/verify', { code })); }
+/** Ends every session of this person (this device too), then wipes this device like Sign out. */
+export async function signOutEverywhere() {
+  await flushAll().catch(() => {});
+  await api('POST', '/api/auth/logout-everywhere');
+  await forgetEverything();
+  commit({ ...EMPTY, status: 'signed-out' });
+}
+export async function deleteAccount() {
+  await api('POST', '/api/me/delete', { confirm: true });
+  pending.clear();
+  await forgetEverything();
+  commit({ ...EMPTY, status: 'signed-out' });
+}
+
+// ── Settings → Admin (trainers) ──
+
+export async function refreshAdmin() {
+  requireTrainer();
+  const admin = await api<AdminData>('GET', '/api/settings');
+  mutate((d) => { d.admin = admin; });
+}
+/** Shown straight away, then saved; put back if the server refuses. */
+export async function saveSettings(patch: AppSettingsPatch) {
+  requireTrainer();
+  const apply = (settings: AppSettings) => mutate((d) => {
+    if (d.admin) d.admin.settings = settings;
+    d.app = { artVisibility: settings.artVisibility, contactEmail: settings.emailToClients ? settings.contactEmail : null, timerDefaults: settings.timerDefaults };
+  });
+  const before = state.admin?.settings;
+  if (before) apply({ ...before, ...patch });
+  try {
+    apply(await api<AppSettings>('PUT', '/api/settings', patch));
+  } catch (e) {
+    if (before) apply(before);
+    throw e;
+  }
+}
+export async function addTrainer(email: string, name?: string) {
+  requireTrainer();
+  await api('POST', '/api/trainers', { email, name: name || undefined });
+  await refreshAdmin();
+  // A client who became a trainer leaves the roster.
+  const clients = await api<Client[]>('GET', '/api/clients');
+  mutate((d) => { d.clients = clients; });
+}
+export async function removeTrainer(id: string) {
+  requireTrainer();
+  await api('DELETE', `/api/trainers/${encodeURIComponent(id)}`);
+  await refreshAdmin();
+  const clients = await api<Client[]>('GET', '/api/clients');
+  mutate((d) => { d.clients = clients; });
+}
+export async function sendTestEmail() {
+  requireTrainer();
+  return api<{ ok: true; to: string }>('POST', '/api/settings/test-email');
 }
 
 // ── Past workouts ──

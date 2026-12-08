@@ -49,7 +49,7 @@ export function depsFromEnv(env: Record<string, string | undefined>, opts: { fet
 
   const videos = env.BLOB_READ_WRITE_TOKEN ? new BlobVideoStore(env.BLOB_READ_WRITE_TOKEN) : undefined;
   return {
-    deps: { redis, email, now: () => new Date(), config, storeName: redis instanceof UpstashRedis ? 'upstash' : 'memory', version: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), videos },
+    deps: { redis, email, now: () => new Date(), config, storeName: redis instanceof UpstashRedis ? 'upstash' : 'memory', version: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), videos, emailLive: email instanceof ResendEmailSender },
     demo,
   };
 }

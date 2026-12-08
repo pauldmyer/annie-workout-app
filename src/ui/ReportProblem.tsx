@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { reportProblem } from '../store';
-import { Sheet } from '../ui/Sheet';
+import { reportProblem, useStore } from '../store';
+import { APP_VERSION } from '../pwa/register';
+import { Sheet } from './Sheet';
 
-// Studio only. Captures when, which screen and which workout, saves it on the server (it also
-// lands in the server log), and gives Annie/Paul one block of text to paste into Claude.
-
-declare const __APP_VERSION__: string;
+// The Studio footer and everyone's Settings → App. Captures when, which screen and which workout,
+// saves it on the server (it also lands in the server log), and gives one block of text to paste
+// into Claude (Annie/Paul) or send on (clients).
 
 function context() {
   const screen = location.hash || '#/';
   const parts = screen.replace(/^#\/?/, '').split('/');
   const workoutId = parts[0] === 'studio' && parts[1] === 'w' ? parts[2] : undefined;
   const publicationId = parts[0] === 'tv' || parts[0] === 'play' || parts[0] === 'workout' ? parts[1] : undefined;
-  return { screen, workoutId, publicationId, userAgent: navigator.userAgent.slice(0, 400), appVersion: __APP_VERSION__ };
+  return { screen, workoutId, publicationId, userAgent: navigator.userAgent.slice(0, 400), appVersion: APP_VERSION };
 }
 
 export function ReportProblem({ onClose }: { onClose: () => void }) {
@@ -21,9 +21,10 @@ export function ReportProblem({ onClose }: { onClose: () => void }) {
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const trainer = useStore((s) => s.viewer.role === 'trainer');
 
   const text = (at: string, id?: string) => [
-    'Problem report from Annie’s Studio',
+    trainer ? 'Problem report from Annie’s Studio' : 'Problem report from Annie Exercises',
     `Time: ${at}`,
     `Screen: ${ctx.screen}`,
     ctx.workoutId ? `Workout ID: ${ctx.workoutId}` : null,
@@ -63,7 +64,7 @@ export function ReportProblem({ onClose }: { onClose: () => void }) {
       ) : (
         <div className="stack">
           {error && <p className="warn-text">{error} Copy this anyway:</p>}
-          <p className="hint">Copy this and paste it to Claude (or send it to Paul).</p>
+          <p className="hint">{trainer ? 'Copy this and paste it to Claude (or send it to Paul).' : 'Saved. If Annie asks, copy this and send it to her.'}</p>
           <pre className="report-text" data-testid="problem-text">{saved}</pre>
           <button className="btn primary" onClick={() => { void navigator.clipboard?.writeText(saved).then(() => setCopied(true)).catch(() => {}); }}>{copied ? 'Copied' : 'Copy'}</button>
           <button className="btn ghost" onClick={onClose}>Done</button>

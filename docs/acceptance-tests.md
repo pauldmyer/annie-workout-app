@@ -43,6 +43,21 @@ Status key:
 | R5b | **One code per iPhone client.** On iPhone/iPad (Safari, Chrome or another browser, each with its own steps) the invite page shows "Add to Home Screen" steps before asking for the email ("Continue in this browser instead" keeps the old flow). In the Home Screen app, normal sign-in with the invited address sends a code and joins, claiming the invite once. Expired, used or replaced invites and unknown addresses get the same answer and no code. Laptops and Android keep the link flow. | U (`server/isolation.test.ts` → R5) · P (iPhone WebKit: Safari steps, and Chrome iOS steps → Home Screen app → one code → Today) · D (a real iPhone: one code from invite to Today) |
 | R6 | Unpublishing removes the workout from Today on the next load. A client already mid-workout finishes it. | U (API) · D (mid-workout) |
 
+## Settings
+
+| ID | Test | Status |
+| --- | --- | --- |
+| ST1 | Clients reach Settings from the tab bar (Today · Settings); trainers from the Studio nav, with Admin below everyone's sections. Clients never see Admin, and every Admin route answers 403 to a client cookie and changes nothing. | P (iPhone WebKit, desktop) · U (`server/isolation.test.ts` R3) |
+| ST2 | Account: change the display name; change email with a code to the **new** address (the old one works until then; an address in use gets no code; owners refused); Sign out; Sign out of all devices ends every session of that person only; Delete my account (confirmed) removes the person and their own data, never an owner or the last trainer. | U (`server/settings.test.ts`) · P |
+| ST3 | Timer and display, saved on this device: countdown, style, sound, halfway, moving pictures, keep awake, text size (Normal/Large/Largest, app-wide). The timer uses them; the countdown stays changeable during a workout; at Largest the timer's controls stay on screen. | P |
+| ST4 | Offline: the saved workouts and the space they use; Clear saved workouts (confirmed) keeps the person signed in. | P |
+| ST5 | App: Add to Home Screen steps for the browser; version and Check for update (never during a timer); Report a problem (clients too, 20 a day); Contact Annie only while email to clients is on. | P · U |
+| ST6 | Trainers: owners (`TRAINER_EMAILS`) listed and never removable; add by email sends no email and they sign in with a code; removal ends their sessions (a former client goes back to being a client); nobody removes themselves or the last trainer. | U · P |
+| ST7 | **Email to clients off** (production default): only trainers get sign-in codes (clients get the usual answer and no code), invites are created and copied as links and never emailed, the invite page says no code was sent, client email changes are paused, a banner shows in the Studio, each held email is logged without the address. Turning it on asks first. | U · P |
+| ST8 | Pictures: the stored setting (All except "Needs a change" / Approved only) reaches every app; only trainers change it; with Approved only, pending pictures disappear for clients. | U · P (`e2e/moves.spec.ts`) |
+| ST9 | Workout defaults apply to new blank workouts only (templates unchanged); the countdown default applies to devices that haven't chosen. | P · U (templates still pinned in `shared/templates.test.ts`) |
+| ST10 | Data: settings are one stored document with defaults, so a database or backup from before Settings loads; the backup carries the settings and trainer list. Send a test email goes only to the trainer who asks, only where Resend is set up. | U |
+
 ## Timer and voice (unit)
 
 | ID | Test | Status |

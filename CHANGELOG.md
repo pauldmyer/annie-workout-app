@@ -4,6 +4,9 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 7, 2026:** A **Settings** tab. Everyone can change their name and email (confirmed with a code sent to the new address), sign out of all their devices, or delete their account. On each phone they choose the countdown, sound, "That's halfway", moving pictures, keeping the screen awake and the text size, see the workouts saved for offline (and clear them), add the app to the Home Screen, check for an update and report a problem. Clients get a tab bar with Today and Settings.
+- **Dec 7, 2026:** Studio → Settings → **Admin**: add or remove trainers by email (no email is sent), the **Send email to clients** switch (off until launch: only trainers get sign-in codes and invites are copied as links), which pictures clients see, the work and rest for new blank workouts, video storage, the app's status, a backup and a test email.
+
 - **Dec 7, 2026:** The app's name on the Home Screen is now "Annie Exercises". The "Add to Home Screen" tip and the invite steps match the browser: Safari, Chrome on the iPhone (the Share icon in the address bar), other iPhone browsers, Chrome on Android, and Chrome or Edge on a computer. iPhone clients who open Annie's invite in Chrome now get Chrome's steps, and still type just one code, inside the Home Screen app.
 
 - **Dec 7, 2026:** iPhone clients type one code, not two. Opening Annie's invite in Safari now asks them to add the app to their Home Screen first; inside the app they sign in with the address Annie invited, and that joins them. Laptops and Android work as before.

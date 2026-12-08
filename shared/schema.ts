@@ -367,6 +367,8 @@ export const Session = z.object({
   userId: Id,
   createdAt: IsoDateTime,
   refreshedAt: IsoDateTime,
+  /** The person's session epoch when it started; "Sign out of all devices" moves theirs on. Missing = 0. */
+  epoch: z.number().int().min(0).optional(),
 });
 
 export const Role = z.enum(['trainer', 'client']);
@@ -375,3 +377,38 @@ export const Viewer = z.discriminatedUnion('role', [
   z.object({ role: z.literal('trainer'), name: z.string().optional() }),
   z.object({ role: z.literal('client'), clientId: Id, name: z.string().optional() }),
 ]);
+
+// ── Settings (Studio → Settings → Admin). One stored document; every field optional when read, so
+// an older document (or none) still loads, with the defaults filled in (server/settings.ts). ──
+
+/** Which exercise pictures clients (and the class TV) see. docs/open-decisions.md → A6. */
+export const ArtVisibility = z.enum(['all-except-changes-requested', 'approved-only']);
+export const CountdownChoice = z.union([z.literal(3), z.literal(5), z.literal(10)]);
+export const CountdownStyle = z.enum(['beeps', 'voice']);
+
+export const AppSettings = z.object({
+  /**
+   * The pre-launch safety switch. Off: only trainers get sign-in codes; invites are made and copied
+   * as links but not emailed; clients can't change their email. Off by default in production.
+   */
+  emailToClients: z.boolean(),
+  artVisibility: ArtVisibility,
+  /** "Contact Annie" in clients' Settings (shown only while email to clients is on). */
+  contactEmail: z.email().max(254).nullable(),
+  /** New blank workouts start with these (templates keep shared/template-defaults.ts). */
+  workoutDefaults: z.object({ work: Seconds, rest: Seconds }),
+  /** The countdown on a device that hasn't chosen its own (Settings → Timer on that device). */
+  timerDefaults: z.object({ countdownSeconds: CountdownChoice, countdownStyle: CountdownStyle }),
+});
+/** What is stored: any subset (a missing field means "the default"). */
+export const StoredAppSettings = AppSettings.partial().extend({ updatedAt: IsoDateTime.optional(), updatedBy: z.string().max(120).optional() });
+/** A trainer's change: any subset of the fields. */
+export const AppSettingsPatch = AppSettings.partial().strict();
+
+/** What every signed-in person's app needs from the settings (nothing else is sent to clients). */
+export const ClientAppSettings = z.object({
+  artVisibility: ArtVisibility,
+  /** null while email to clients is off (the surprise), or none is set. */
+  contactEmail: z.string().nullable(),
+  timerDefaults: AppSettings.shape.timerDefaults,
+});

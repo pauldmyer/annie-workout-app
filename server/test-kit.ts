@@ -15,14 +15,14 @@ export const TRAINER_EMAIL = 'annie@example.com';
 /** Monday Dec 7 2026, mid-morning UTC. */
 export const T0 = Date.parse('2026-12-07T15:00:00Z');
 
-export function makeServer(overrides: Partial<Config> = {}) {
+export function makeServer(overrides: Partial<Config> = {}, extra: { emailLive?: boolean } = {}) {
   let t = T0;
   const redis = new MemoryRedis(() => t);
   const outbox = new MemoryOutbox();
   // API tests start with no past card workouts unless a test asks for them.
   const config = devConfig({ devTools: false, seedPastCards: false, ...overrides });
   const videos = new LocalVideoStore(mkdtempSync(join(tmpdir(), 'annie-videos-')));
-  const app = createApp({ redis, email: outbox, now: () => new Date(t), config, videos });
+  const app = createApp({ redis, email: outbox, now: () => new Date(t), config, videos, emailLive: extra.emailLive });
   return {
     app, redis, outbox, config, videos,
     now: () => new Date(t),

@@ -15,6 +15,9 @@ export const keys = {
   codeAttempts: (email: string) => k('code-attempts', email),
   codeRate: (email: string) => k('code-rate', email),
   session: (tokenHash: string) => k('session', tokenHash),
+  /** A pending email change (Settings → Account), by user id. */
+  emailChange: (userId: string) => k('email-change', userId),
+  emailChangeAttempts: (userId: string) => k('email-change-attempts', userId),
   invite: (tokenHash: string) => k('invite', tokenHash),
   inviteUsed: (tokenHash: string) => k('invite-used', tokenHash),
 
@@ -50,6 +53,8 @@ export const keys = {
   // "Report a problem" notes from the Studio (for Paul to paste into Claude)
   problem: (id: string) => k('problem', id),
   problems: () => k('problems'),
+  /** Studio settings (Settings → Admin): one document, server/settings.ts. */
+  settings: () => k('settings'),
   /** Written and read back by /api/health. */
   health: () => k('health'),
 
