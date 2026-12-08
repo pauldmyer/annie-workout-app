@@ -8,7 +8,7 @@ const publishTodayFrom3x3 = async (page: import('@playwright/test').Page, before
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();
-  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
 };
 
 test('See the moves: looping animation, and YouTube plays inline', async ({ page }) => {

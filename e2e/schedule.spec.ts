@@ -128,7 +128,7 @@ test('+ Schedule on an empty day: pick a past workout, the day is filled in, it 
   await expect(page.getByTestId('day-pick')).toHaveAttribute('min', TODAY);
   await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Lower Back, Triceps & Glutes on Sat, Dec 12');
   await page.getByTestId('publish-again-confirm').click();
-  await expect(page.getByRole('heading', { name: 'Published again' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent again' })).toBeVisible();
   await page.getByTestId('see-schedule').click();
   await expect(day(page, sat)).toHaveClass(/focus/);
   await expect(day(page, sat).getByTestId('sched-card')).toContainText('Lower Back, Triceps & Glutes');
@@ -170,6 +170,7 @@ test('class days (Settings → Class schedule): a class day with no class workou
 test('unpublish asks first and says whether anyone has started it; edit as a new workout', async ({ page }) => {
   await openSchedule(page, 'week');
   await day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS }).click();
+  await expect(page.getByTestId('act-unpublish')).toHaveText('Take it down');
   await page.getByTestId('act-unpublish').click();
   await expect(page.getByTestId('runs-note')).toHaveText('Nobody has started it yet.');
   await page.getByRole('button', { name: 'Keep it' }).click();
@@ -183,7 +184,7 @@ test('unpublish asks first and says whether anyone has started it; edit as a new
   await page.getByTestId('act-unpublish').click();
   await expect(page.getByTestId('runs-note')).toContainText('1 person has already started it');
   await page.getByTestId('unpublish-yes').click();
-  await expect(day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS })).toContainText('Unpublished');
+  await expect(day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS })).toContainText('Taken down');
 
   await day(page, TODAY).getByTestId('sched-card').filter({ hasText: 'Hotel gym' }).click();
   await page.getByTestId('act-edit').click();

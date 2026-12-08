@@ -121,6 +121,10 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
 }
 
 export const total = (steps: Step[]) => steps.reduce((t, s) => t + s.seconds, 0);
+/** How many different moves a workout has (exercises, block items and stretches; repeats count once): "27 moves". */
+export const moveCount = (steps: Step[]) => new Set(steps.filter((s) => s.kind === 'work').map((s) => s.exerciseId ?? s.name)).size;
+/** "27 moves", "1 move". */
+export const movesText = (steps: Step[]) => { const n = moveCount(steps); return `${n} ${n === 1 ? 'move' : 'moves'}`; };
 
 /** One set's own time, including its between-rounds block, excluding what runs after it. */
 export function sectionSeconds(w: Workout, si: number, byId: Map<string, Exercise>): number {

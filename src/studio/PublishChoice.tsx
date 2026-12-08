@@ -15,6 +15,8 @@ export function usePublishChoice(date?: string | null) {
   const ahead = PUBLISH_DEFAULTS.daysAhead;
   return useState<Choice>(() => ({ audType: 'class', person: '', date: (date && date >= localDate() ? date : null) ?? takePublishDay() ?? (ahead === null ? '' : addDays(localDate(), ahead)), note: '' }));
 }
+/** "Send to class", "Send to Maya" (first name), "Send to…" before someone's picked. */
+export const sendLabel = (audType: Choice['audType'], personName?: string) => (audType === 'class' ? 'Send to class' : `Send to ${personName?.split(' ')[0] ?? '…'}`);
 /** "Tue, Dec 8": the day on the send button. */
 export const shortDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 /** Ready to send: someone to send it to, and a day. */
@@ -59,7 +61,7 @@ export function PublishChoice({ c, set, title, workoutId }: { c: Choice; set: (c
         </label>
       </div>
       {!c.date && <p className="hint pick-day" data-testid="pick-day">Pick a day</p>}
-      {c.audType === 'class' && sameDay && <p className="warn-text small">“{sameDay.snapshot.title}” is already the class workout for this day. Both will show; unpublish one from Workouts if needed.</p>}
+      {c.audType === 'class' && sameDay && <p className="warn-text small">“{sameDay.snapshot.title}” is already the class workout for this day. Both will show; take one down in Schedule if needed.</p>}
 
       <label className="field"><span>Note to {c.audType === 'class' ? 'the class' : personName ?? 'them'} (optional)</span><input value={c.note} onChange={(e) => up({ note: e.target.value })} placeholder="e.g. Grab a kettlebell today." /></label>
 

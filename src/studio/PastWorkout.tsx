@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
-import { fmt, fmtLong, KIND_LABEL } from '../../shared/compile';
+import { fmt, fmtLong, KIND_LABEL, movesText } from '../../shared/compile';
 import { TEMPLATES } from '../../shared/template-defaults';
 import { uid } from '../../shared/templates';
 import type { Publication } from '../../shared/types';
@@ -9,7 +9,7 @@ import { dayLabel, editCopyOf, republishPublication, useStore } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Timeline } from './Publish';
-import { audienceOf, PublishChoice, readyToSend, shortDay, usePublishChoice } from './PublishChoice';
+import { audienceOf, PublishChoice, readyToSend, sendLabel, shortDay, usePublishChoice } from './PublishChoice';
 import { pubDate } from './PastWorkouts';
 
 /** Past workouts → one workout, read-only, with "Publish again" and "Edit a copy". */
@@ -35,7 +35,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
       <main className="center-page">
         <div className="done-card" role="status">
           <span className="done-icon"><Icon name="check" size={28} /></span>
-          <h1>Published again</h1>
+          <h1>Sent again</h1>
           <p><strong>{done.snapshot.title}</strong></p>
           <p className="muted">{done.audience.type === 'class' ? 'Whole class' : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
           <div className="stack">
@@ -59,13 +59,13 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
           <div className="card">
             <p className="kicker">{s.template ? TEMPLATES[s.template].title : s.kicker ?? 'Workout'}</p>
             <h1 className="serif">{s.title}</h1>
-            <p className="meta-line"><span><strong>{fmt(s.totalSeconds)}</strong> total · {s.steps.filter((x) => x.kind === 'work').length} intervals · {s.equipment.join(', ')}</span></p>
-            <p className="muted small">{s.focus.join(' · ')}{p.status === 'unpublished' ? ' · unpublished' : ''}</p>
+            <p className="meta-line"><span><strong>{fmt(s.totalSeconds)}</strong> total · {movesText(s.steps)} · {s.equipment.join(', ')}</span></p>
+            <p className="muted small">{s.focus.join(' · ')}{p.status === 'unpublished' ? ' · taken down' : ''}</p>
             <ul className="pub-dates" data-testid="pub-dates">
-              {siblings.map((x) => <li key={x.id}>Published for <strong>{pubDate(x)}</strong> · {x.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (x.audience as { clientId: string }).clientId)?.name ?? 'One person'}{x.status === 'unpublished' ? ' (unpublished)' : ''}</li>)}
+              {siblings.map((x) => <li key={x.id}>Sent for <strong>{pubDate(x)}</strong> · {x.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (x.audience as { clientId: string }).clientId)?.name ?? 'One person'}{x.status === 'unpublished' ? ' (taken down)' : ''}</li>)}
             </ul>
             <div className="stack">
-              <button className="btn primary" onClick={() => setAgain(true)} data-testid="publish-again"><Icon name="calendar" size={18} /> Publish again</button>
+              <button className="btn primary" onClick={() => setAgain(true)} data-testid="publish-again"><Icon name="calendar" size={18} /> Send again</button>
               <button className="btn" onClick={() => { const nid = editCopyOf(p); if (nid) go(`/studio/w/${nid}`); else setError('This one can’t be copied.'); }} data-testid="edit-copy"><Icon name="copy" size={18} /> Edit a copy</button>
               <a className="btn" href={`#/tv/${p.id}`} data-testid="run-on-tv"><Icon name="tv" size={18} /> Run on TV</a>
             </div>
@@ -88,16 +88,16 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
       <StudioFooter />
 
       {again && (
-        <Sheet open onClose={() => setAgain(false)} title="Publish again">
+        <Sheet open onClose={() => setAgain(false)} title="Send again">
           <PublishChoice c={choice} set={setChoice} title={s.title} />
           {error && <p className="warn-text" role="alert">{error}</p>}
           <button className="btn primary block-btn big" disabled={!readyToSend(choice) || busy} data-testid="publish-again-confirm" onClick={async () => {
             setBusy(true); setError('');
             try { setDone(await republishPublication(p.id, audience!, choice.date, idemKey, choice.note.trim() || undefined)); }
-            catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t publish. Try again.'); }
+            catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t send it. Try again.'); }
             finally { setBusy(false); }
           }}>
-            {busy ? 'Publishing…' : <>Publish to {choice.audType === 'class' ? 'whole class' : personName ?? '…'}{choice.date ? ` · ${shortDay(choice.date)}` : ''}</>}
+            {busy ? 'Sending…' : <>{sendLabel(choice.audType, personName)}{choice.date ? ` · ${shortDay(choice.date)}` : ''}</>}
           </button>
           <p className="hint">The same workout exactly as it ran before. To change anything, use Edit a copy.</p>
         </Sheet>

@@ -8,6 +8,12 @@ import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { NewMoveForm } from './Picker';
 
+/** "Biceps · Dumbbells": the category, the main muscle unless it only repeats the category, and the equipment. */
+export function bankLine(e: Exercise): string {
+  const parts = [e.category, e.primaryMuscle ?? e.focus, equipmentText(e)].filter((x): x is string => !!x);
+  return parts.filter((x, i) => parts.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i).join(' · ');
+}
+
 export function BankPage() {
   const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
   const [q, setQ] = useState('');
@@ -41,7 +47,7 @@ export function BankPage() {
           <li key={e.id}>
             <button className="pick-row" onClick={() => { setOpen(e); setEditing(false); }} data-testid="bank-row">
               <MoveThumb e={e} size={40} />
-              <span className="move-text"><strong>{e.name}</strong><span className="muted small">{[e.category, e.primaryMuscle ?? e.focus, equipmentText(e)].filter(Boolean).join(' · ')}</span></span>
+              <span className="move-text"><strong>{e.name}</strong><span className="muted small">{bankLine(e)}</span></span>
               {e.flag && <span className="tag warn" title={e.flag}>Not in spreadsheet</span>}
               {!e.cue && <span className="tag warn">Cue needed</span>}
               {e.custom && <span className="tag">Yours</span>}

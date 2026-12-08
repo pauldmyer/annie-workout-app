@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
-import { compile, equipmentOf, equipmentText, fmt, showArtFor, total } from '../../shared/compile';
+import { compile, equipmentOf, equipmentText, fmt, movesText, showArtFor, total } from '../../shared/compile';
 import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, BlockItem, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { getState, saveWorkout, useStore } from '../store';
@@ -62,13 +62,13 @@ export function Editor({ id }: { id: string }) {
         </header>
         <div className="editor-cta" data-testid="editor-cta">
           <span className="cta-total tnum"><strong>{fmt(secs)}</strong> total</span>
-          <button className="btn primary" disabled={empty} onClick={() => go(`/studio/w/${w.id}/publish`)} data-testid="preview-publish">Preview &amp; publish</button>
+          <button className="btn primary" disabled={empty} onClick={() => go(`/studio/w/${w.id}/publish`)} data-testid="preview-publish">Preview &amp; send</button>
         </div>
       </div>
 
       <div className="summary-strip" aria-live="polite">
         <span className="sum-total"><Icon name="clock" size={16} /> <strong data-testid="total-time">{fmt(secs)}</strong> total</span>
-        <span>{steps.filter((s) => s.kind === 'work').length} work intervals</span>
+        <span data-testid="move-count">{movesText(steps)}</span>
         <button className="chip-btn" onClick={() => setTiming({})} data-testid="default-timing">Work {w.work}s · Rest {w.rest}s</button>
         {equipment.length > 0 && <span className="muted">{equipment.join(' · ')}</span>}
       </div>

@@ -61,7 +61,7 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
         <h2 id="past-h" className="section-title">Every workout you’ve sent</h2>
         <a className="btn small ghost" href="#/studio/schedule"><Icon name="calendar" size={16} /> On the calendar</a>
       </div>
-      <p className="hint">Everything you’ve published, to reuse. Open one to publish it again, edit a copy, or run it on the TV.</p>
+      <p className="hint">Everything you’ve sent, to reuse. Open one to send it again, edit a copy, or run it on the TV.</p>
       <div className="search">
         <Icon name="search" size={18} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, muscle group or exercise" aria-label="Search past workouts" data-testid="past-search" />
@@ -95,7 +95,7 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
                   <a className="row-link" href={`#/studio/past/${p.id}`} data-testid="past-row">
                     <div>
                       <strong>{p.snapshot.title}</strong>
-                      <span className="muted">{fmtLong(p.snapshot.totalSeconds)} · {templateTitle(p.snapshot.template)}{list.length > 1 ? ` · published ${list.length}×` : ''}</span>
+                      <span className="muted">{fmtLong(p.snapshot.totalSeconds)} · {templateTitle(p.snapshot.template)}{list.length > 1 ? ` · sent ${list.length}×` : ''}</span>
                       <span className="past-dates" data-testid="past-dates">{list.map((x) => `${pubDate(x)} · ${who(x)}`).join('  ·  ')}</span>
                     </div>
                     <Icon name="chevron" />

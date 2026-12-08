@@ -43,7 +43,7 @@ export function Today() {
         {lead ? (
           <WorkoutCard p={lead} kicker={lead.date === today ? `Today’s class · ${dayLabel(lead.date).replace('Today · ', '')}` : `Next class · ${dayLabel(lead.date)}`} big />
         ) : (
-          <div className="card empty-today"><h2 className="serif">No class workout yet</h2><p className="muted">Annie hasn’t published today’s workout. Recent ones are below for travel days.</p></div>
+          <div className="card empty-today"><h2 className="serif">No class workout yet</h2><p className="muted">Annie hasn’t sent today’s workout yet. Recent ones are below for travel days.</p></div>
         )}
 
         {justForYou.length > 0 && (

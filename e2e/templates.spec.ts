@@ -89,7 +89,7 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:30');
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();
-  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
   const tv = (await page.getByRole('link', { name: 'Run on TV' }).getAttribute('href'))!;
 
   await page.clock.install();
@@ -133,14 +133,14 @@ test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
   await page.getByTestId('day-tomorrow').click();
   await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Upper Back, Biceps & Quads 3×3 on Tomorrow');
   await page.getByTestId('publish-again-confirm').click();
-  await expect(page.getByRole('heading', { name: 'Published again' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent again' })).toBeVisible();
 
   await page.getByTestId('see-schedule').click();
   await page.getByTestId('view-week').click();
   await expect(page.locator('[data-testid^="day-"].focus').getByTestId('sched-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' })).toHaveCount(1); // tomorrow
   await page.goto('/#/studio/past');
   await page.getByTestId('past-search').fill('Biceps & Quads');
-  await expect(card3x3).toContainText('published 2×');
+  await expect(card3x3).toContainText('sent 2×');
 
   await card3x3.click();
   await page.getByTestId('edit-copy').click();

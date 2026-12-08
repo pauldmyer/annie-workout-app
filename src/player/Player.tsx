@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { fmt, fmtLong, roundText, whereText } from '../../shared/compile';
+import { fmt, fmtLong, movesText, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
 import { markStarted, useClientArt, usePublication, useStore, type Pub } from '../store';
 import { useTimer } from '../timer/useTimer';
@@ -116,7 +116,7 @@ function Run({ pub, mode, exitTo }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: str
         <section className="pl-ready">
           <p className="kicker">{mode === 'tv' ? 'Class TV' : 'Ready when you are'}</p>
           <h1>{pub.snapshot.title}</h1>
-          <p className="pl-meta">{fmtLong(totalSecs)} · {workoutSteps.filter((s) => s.kind === 'work').length} intervals · {pub.snapshot.equipment.join(', ')}</p>
+          <p className="pl-meta">{fmtLong(totalSecs)} · {movesText(workoutSteps)} · {pub.snapshot.equipment.join(', ')}</p>
           <p className="pl-first">First up: <strong>{workoutSteps[0]?.name}</strong></p>
           <div className="pl-options">
             <CountdownSettings t={t} />

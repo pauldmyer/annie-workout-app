@@ -105,6 +105,7 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
   // names, so no voice line shows at all (it appears only when a move would say just "Start").
   await expect(page.getByTestId('voice-summary')).toHaveCount(0);
   await expect(page.getByTestId('lead-in-missing')).toHaveCount(0);
+  await expect(page.locator('.meta-line')).toContainText('27 moves'); // different moves, not "53 work intervals"
   await expect(page.locator('main, .publish')).not.toContainText(/render-names|docs\/|frozen/);
 });
 

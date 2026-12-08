@@ -35,8 +35,9 @@ test('4x2 example (#01) → swap two → pick a day → publish in 10 taps', asy
   await expect(page.getByTestId('publish')).toBeDisabled(); // no day yet
   await t.tap(page.getByTestId('day-tomorrow'));
   await t.tap(page.getByTestId('publish'));
-  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toContainText('Back, Biceps & Legs');
+  await expect(page.getByRole('status')).toContainText('Whole class');
   await expect(page.getByRole('status')).not.toContainText('v1'); // no version numbers for Annie
   expect(t.count).toBe(10);
 
@@ -123,4 +124,24 @@ test('mixed section types update the total live', async ({ page }) => {
   const work = page.locator('.tl-row.work .tl-name');
   await expect(work).toHaveText(['Deadlift', 'Deadlift', 'Curl', 'Curl', 'Push-Up', 'Bird Dog']);
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('5:45');
+});
+
+test('words: Preview & send, "Send to class" or "Send to <first name>", "27 moves", and no doubled muscle', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByTestId('example-4x2').click();
+  await expect(page.getByTestId('preview-publish')).toHaveText('Preview & send');
+  await expect(page.getByTestId('move-count')).toHaveText('27 moves');
+  await page.getByTestId('preview-publish').click();
+  await expect(page.getByText('Preview & send', { exact: true })).toBeVisible();
+  await page.getByTestId('day-tomorrow').click();
+  await expect(page.getByTestId('publish')).toHaveText(/^Send to class · /);
+  await page.getByRole('radio', { name: /One person/ }).click();
+  await page.getByTestId('person-select').selectOption({ label: 'Maya Chen' });
+  await expect(page.getByTestId('publish')).toHaveText(/^Send to Maya · /);
+  await expect(page.locator('main, .publish')).not.toContainText(/publish/i);
+
+  await page.goto('/#/studio/exercises');
+  const curl = page.getByTestId('bank-row').filter({ has: page.locator('strong', { hasText: /^Curl$/ }) });
+  await expect(curl).toContainText('Biceps · Dumbbells');
+  await expect(curl).not.toContainText('Biceps · Biceps');
 });
