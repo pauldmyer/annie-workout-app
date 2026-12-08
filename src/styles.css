@@ -1221,7 +1221,10 @@ html[data-theme='dark'] .player.is-rest {
   body * { visibility: hidden; }
   .signs, .signs * { visibility: visible; }
   .signs { position: absolute; inset: 0 auto auto 0; width: 100%; gap: 0; }
-  .sign { border: 0; border-radius: 0; break-after: page; break-inside: avoid; min-height: 9.5in; justify-content: center; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Saves ink (Luke, Dec 8): white paper, no tinted boxes; the picture's mat and floor print as white or a thin
+     grey line. Only the figure, the number and the words carry ink. */
+  html, body, #root, .signs-page, .signs { background: #fff !important; }
+  .sign { border: 0; border-radius: 0; background: #fff !important; break-after: page; break-inside: avoid; min-height: 9.5in; justify-content: center; --art-mat: #fff; --art-prop: #fff; --art-floor: #d9d9d9; --art-bg: #fff; --art-halo: #fff; }
   .sign-n { font-size: 10rem; }
   .sign-name { font-size: 3.4rem; }
 }
