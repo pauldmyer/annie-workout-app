@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { ArtReview, Exercise, Workout } from '../../shared/schema';
 import type { ArtReview as ArtReviewT, Exercise as ExerciseT, Publication, Workout as WorkoutT } from '../../shared/types';
-import { PublicationDoc, PublishedMeta, User } from '../records';
+import { MovedDate, PublicationDoc, PublishedMeta, User } from '../records';
 import { keys } from './keys';
 import type { RedisLike, SetOptions } from './redis';
 
@@ -120,20 +120,58 @@ export class Repo {
   markPublished(workoutId: string, meta: PublishedMeta) { return this.put(keys.workoutPublished(workoutId), meta); }
 
   // ── Publications ──
-  async getPublication(id: string): Promise<Publication | null> {
-    const [raw, status] = await this.redis.mget([keys.publication(id), keys.publicationStatus(id)]);
-    if (raw === null) return null;
-    return { ...parseStored(PublicationDoc, raw, keys.publication(id)), status: parseStatus(status) };
+  /**
+   * The document (write-once), its status, and the day it was moved to, if it was (Schedule → Move).
+   * The snapshot is never touched by a move: only `date` (and `movedFrom`) differ.
+   */
+  private assemble(id: string, raw: string, status: string | null, moved: string | null): Publication {
+    const p: Publication = { ...parseStored(PublicationDoc, raw, keys.publication(id)), status: parseStatus(status) };
+    if (!moved) return p;
+    const m = parseStored(MovedDate, moved, keys.publicationDate(id));
+    return { ...p, date: m.date, movedFrom: m.from };
   }
-  /** Loads only the publications in `index` whose day passes `keepDay`. */
+  async getPublication(id: string): Promise<Publication | null> {
+    const [raw, status, moved] = await this.redis.mget([keys.publication(id), keys.publicationStatus(id), keys.publicationDate(id)]);
+    if (raw === null) return null;
+    return this.assemble(id, raw, status, moved);
+  }
+  /**
+   * Loads only the publications in `index` whose day passes `keepDay`. Index members are `day|id`;
+   * a move re-indexes (add the new member, then remove the old one), so for a moment one id can
+   * have two members: each id is loaded once and kept by its real day.
+   */
   async listPublications(index: string, keepDay: (date: string) => boolean = () => true): Promise<Publication[]> {
-    const ids = (await this.redis.smembers(index)).map((m) => m.split('|') as [string, string]).filter(([d]) => keepDay(d)).map(([, id]) => id);
+    const ids = [...new Set((await this.redis.smembers(index)).map((m) => m.split('|') as [string, string]).filter(([d]) => keepDay(d)).map(([, id]) => id))];
     if (!ids.length) return [];
-    const raws = await this.redis.mget([...ids.map(keys.publication), ...ids.map(keys.publicationStatus)]);
-    return ids.flatMap((_, i) => {
+    const n = ids.length;
+    const raws = await this.redis.mget([...ids.map(keys.publication), ...ids.map(keys.publicationStatus), ...ids.map(keys.publicationDate)]);
+    return ids.flatMap((id, i) => {
       const raw = raws[i];
-      return raw == null ? [] : [{ ...parseStored(PublicationDoc, raw, keys.publication(ids[i]!)), status: parseStatus(raws[ids.length + i] ?? null) }];
+      if (raw == null) return [];
+      const p = this.assemble(id, raw, raws[n + i] ?? null, raws[2 * n + i] ?? null);
+      return keepDay(p.date) ? [p] : [];
     });
+  }
+  /**
+   * Schedule → Move: the same publication (same id, same frozen snapshot) on another day. The
+   * day is stored next to the document, like its status, so the document stays write-once.
+   */
+  async movePublication(p: Publication, date: string, now: Date) {
+    const from = p.movedFrom ?? p.date;
+    const moved: MovedDate = { date, from, movedAt: now.toISOString() };
+    await this.redis.set(keys.publicationDate(p.id), JSON.stringify(MovedDate.parse(moved)));
+    const indexes = [keys.publications(), p.audience.type === 'class' ? keys.classPublications() : keys.personPublications(p.audience.clientId)];
+    for (const ix of indexes) await this.redis.sadd(ix, [`${date}|${p.id}`]);
+    for (const ix of indexes) await this.redis.srem(ix, [`${p.date}|${p.id}`]);
+    return { ...p, date, movedFrom: from };
+  }
+  /** Someone started this workout (once per person). Returns how many people have. */
+  async recordRun(pubId: string, userId: string): Promise<void> {
+    if (await this.redis.sadd(keys.publicationRuns(pubId), [userId])) await this.redis.incr(keys.publicationRunCount(pubId));
+  }
+  async runCounts(ids: string[]): Promise<number[]> {
+    if (!ids.length) return [];
+    return (await this.redis.mget(ids.map(keys.publicationRunCount))).map((v) => Number(v ?? 0));
   }
   /** Write-once: SET NX. The snapshot is never rewritten after this. */
   async createPublication(p: Publication) {

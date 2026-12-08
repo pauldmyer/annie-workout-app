@@ -62,11 +62,16 @@ Say it in your own words. Here's what Claude will do, and what you check.
 - Before any change to saved data, Claude asks you for a backup. In the Studio, scroll to the bottom of any page (or open Settings) and tap **Download a backup**. Keep the file.
 - Claude always asks before anything that costs money or sends email.
 
+## Schedule (in the Studio)
+The first tab shows what runs on which day (a week on the phone, a month on a computer). Tap a workout to **move** it to another day (nothing about the workout changes, nobody gets an email, and anyone in the middle of it carries on), **copy** it to another day, **edit it as a new workout**, **unpublish** it, preview it or run it on the TV. On a computer you can also drag it to another day; **Undo** puts it back. Tap **+ Schedule** on any day from today to put a workout there.
+
 ## Settings (in the Studio)
 Most everyday changes need no code: open the Studio → **Settings**.
 - **Add or remove a trainer** (someone who can open the Studio): Settings → Admin → **Trainers**. Type their email and tap **Add a trainer**. No email is sent: they open the app, type their address and get a code. **Remove** takes their access away and signs them out. The owners (Annie, you, and anyone else listed in Vercel as `TRAINER_EMAILS`) can't be removed here, and that's on purpose: to change the owners, ask Luke.
 - **Send email to clients:** the safety switch. **Keep it off until Luke says the app is ready.** While it's off, only trainers get sign-in codes and invites aren't emailed (Clients shows a link to copy instead), and every Studio page says so.
 - **Pictures clients see:** "All except Needs a change" or "Approved only" (before launch: Approved only).
+- **Class schedule:** the days the class meets (and the time, just for show). Schedule then flags a class day with no class workout yet.
+- **Clients can see upcoming workouts:** Off (as before), or This week (their own workouts for the rest of the week).
 - **Workout defaults:** work and rest for new blank workouts, and the countdown for phones that haven't picked their own.
 - **Data and status:** Download a backup, what's running, and **Send a test email to me**.
 

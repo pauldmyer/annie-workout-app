@@ -4,6 +4,10 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** A **Schedule** tab, first in the Studio: a week on the phone and a month on a computer, showing every published workout on its day, for the class or one client. Tap one to move it to another day (it stays exactly as published, anyone mid-workout carries on, and no email is sent), copy it, edit it as a new workout, unpublish it (the app says whether anyone has started it), preview it or run it on the TV. On a computer, drag it to another day, with Undo. "+ Schedule" puts a draft, a past workout or a template on any day from today. With the class days set in Settings, a class day with no workout is flagged.
+- **Dec 8, 2026:** Workouts is now the builder: a "Next up" card links to Schedule, and Past workouts is the list to reuse from.
+- **Dec 8, 2026:** A new setting lets clients see their own workouts for the rest of the week on Today (off by default: clients see exactly what they did before).
+
 - **Dec 7, 2026:** The app's icon is Annie's own logo mark, the sage triangle "A" from her website, on the app's forest green: on the Home Screen, in the app switcher and in the browser tab.
 
 - **Dec 7, 2026:** A **Settings** tab. Everyone can change their name and email (confirmed with a code sent to the new address), sign out of all their devices, or delete their account. On each phone they choose the countdown, sound, "That's halfway", moving pictures, keeping the screen awake and the text size, see the workouts saved for offline (and clear them), add the app to the Home Screen, check for an update and report a problem. Clients get a tab bar with Today and Settings.

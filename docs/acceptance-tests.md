@@ -18,7 +18,7 @@ Status key:
 | S16 | `npm run import-bank` merges Annie's notes by name and alias, reports duplicates, conflicts and missing fields, and writes nothing without `--apply`. | U (fake folder) |
 | S17 | The bank is exactly Annie's spreadsheet (121) + Kettlebell High Pull; card exercises keep their ids; the five card workouts run exactly as long as before. | U (fixture .xlsx; real names where the private file exists) |
 | S18 | Annie uploads a form video from her phone: trainer-only ticket, MP4/MOV ≤ 300 MB, quota (1 GB) with a warning at 80% and a block when full; progress, cancel and retry; replace and remove keep old files. | U · P (local driver) · D (iPhone Photo Library, HEVC) |
-| S19 | Past workouts: every date with its audience; date filter; Week (Sun–Sat) and Month views; Publish again from the calendar. | U (month/year boundaries) · P |
+| S19 | Past workouts: every date with its audience; date filter. (The Week and Month calendars moved to Schedule: SC2.) | U (month/year boundaries) · P |
 | S20 | A move's animation can be switched off for one workout (and defaults from the bank); the published snapshot keeps it. | U · P |
 | S2 | Every section has **Add exercises**. Pick 3 moves; they are added in tap order. A chip removes one before adding. | P |
 | S3 | Create a move inline from the picker. "Save to my exercise bank" on: it appears in Exercises. Off: it appears only in this workout. | P (manual) |
@@ -57,6 +57,19 @@ Status key:
 | ST8 | Pictures: the stored setting (All except "Needs a change" / Approved only) reaches every app; only trainers change it; with Approved only, pending pictures disappear for clients. | U · P (`e2e/moves.spec.ts`) |
 | ST9 | Workout defaults apply to new blank workouts only (templates unchanged); the countdown default applies to devices that haven't chosen. | P · U (templates still pinned in `shared/templates.test.ts`) |
 | ST10 | Data: settings are one stored document with defaults, so a database or backup from before Settings loads; the backup carries the settings and trainer list. Send a test email goes only to the trainer who asks, only where Resend is set up. | U |
+
+## Schedule
+
+| ID | Test | Status |
+| --- | --- | --- |
+| SC1 | The Studio tabs are Schedule, Workouts, Exercises, Clients, Settings; all five fit an iPhone SE (320 px) at 44 px; the Studio still opens on Workouts. | P |
+| SC2 | Week (phones) and Month (960 px+) views: Sunday → Saturday, today highlighted, past days dimmed, Previous / Today / Next; tapping a month day opens it in the week; filter All / Class / one client; view and filter remembered. | U (`shared/schedule.test.ts`) · P |
+| SC3 | Move to another day (the sheet, and drag with Undo on a desktop): the same id and snapshot on the new day, the stored document untouched, a running session unchanged, clients' Today and saved offline copy follow, no email; idempotent; never the past; live only; clients refused the same way for any id. | U (`server/schedule.test.ts`) · P |
+| SC4 | Copy to another day = Publish again with the day filled in (idempotent, trainer-only); Edit as a new workout opens a new draft; Unpublish asks first and says whether anyone has started it. | U · P |
+| SC5 | "+ Schedule" from today on: a draft, a past workout or a template, with the day filled in in the publish flow; no day in the past. | P |
+| SC6 | Class schedule (Settings → Admin): nothing assumed until set; a class day without a live class workout is flagged with a "+ Schedule" shortcut. | U · P |
+| SC7 | Clients can see upcoming workouts: Off (default) sends nothing new and only the next class day ahead; This week adds only the caller's own workouts for the rest of the week. | U · P |
+| SC8 | Workouts home shows "Next up" (linking to Schedule); Past workouts is a list; Publish's done screen links to the day in Schedule. | P |
 
 ## Timer and voice (unit)
 

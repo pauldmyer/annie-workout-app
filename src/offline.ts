@@ -17,7 +17,7 @@ import { artUrl, blockArtId, hasArt, preloadArt } from './ui/art-store';
 
 export interface SavedMe { id: string; role: 'trainer' | 'client'; name: string; clientId?: string; email?: string; owner?: boolean; app?: ClientAppSettings }
 export type SavedPub = PublicPublication & { artReviews?: Record<string, ArtReviewView> };
-export interface SavedToday { class: SavedPub[]; mine: SavedPub[]; artReviews?: Record<string, ArtReviewView> }
+export interface SavedToday { class: SavedPub[]; mine: SavedPub[]; artReviews?: Record<string, ArtReviewView>; thisWeek?: string[] }
 
 const DB_NAME = 'annie-offline';
 const STORE = 'kv';
@@ -73,6 +73,13 @@ export async function rememberUser(me: SavedMe, today?: SavedToday): Promise<voi
     const last = await safely(() => run<SavedMe>('readonly', (s) => s.get('me')));
     if (last && last.id !== me.id) await wipe();
     await run('readwrite', (s) => { s.put(me, 'me'); if (today) s.put(today, 'today'); });
+    // A workout Annie moved to another day: the copy saved for offline follows (same id, same snapshot).
+    if (today) {
+      for (const p of [...today.class, ...today.mine]) {
+        const saved = await run<SavedPub>('readonly', (s) => s.get(`pub:${p.id}`));
+        if (saved && saved.date !== p.date) await run('readwrite', (s) => s.put({ ...saved, date: p.date, movedFrom: p.movedFrom }, `pub:${p.id}`));
+      }
+    }
   });
 }
 

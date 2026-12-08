@@ -37,6 +37,11 @@ function Admin() {
           options={[{ value: 'all-except-changes-requested', label: <>All except<small>“Needs a change”</small></> }, { value: 'approved-only', label: <>Approved only<small>“That’s my version”</small></> }]} />
         <p className="hint">Before launch this switches to <strong>Approved only</strong>, once the pictures have been reviewed in Exercises → Pictures.</p>
       </Section>
+      <ClassSchedule />
+      <Section id="admin-upcoming" title="Clients and upcoming workouts" note="Off: clients see today’s class (or the next one), their own workouts and recent classes, as before. This week: their Today also lists their own class and personal workouts for the rest of the week, never anyone else’s.">
+        <Choice<'off' | 'this-week'> label="Clients can see upcoming workouts" value={s.clientsSeeUpcoming} onChange={(v) => save({ clientsSeeUpcoming: v })} testId="see-upcoming"
+          options={[{ value: 'off', label: 'Off' }, { value: 'this-week', label: 'This week' }]} />
+      </Section>
       <Section id="admin-defaults" title="Workout defaults" note="New blank workouts start with this work and rest. The 4x2, 3x3 and Friday Circuit templates keep their own times.">
         <Choice<number> label="Work" value={s.workoutDefaults.work} onChange={(v) => save({ workoutDefaults: { ...s.workoutDefaults, work: v } })} testId="default-work"
           options={[30, 40, 45, 60].map((v) => ({ value: v, label: `${v} s` }))} />
@@ -168,6 +173,32 @@ function DataAndStatus() {
         <Icon name="mail" size={18} /> Send a test email to me
       </button>
       {sent && <p className="hint" role="status">{sent}</p>}
+      {error && <p className="warn-text" role="alert">{error}</p>}
+    </Section>
+  );
+}
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** The days the class meets (and an optional time): Schedule flags class days with no class workout yet. */
+function ClassSchedule() {
+  const cs = useStore((x) => x.admin!.settings.classSchedule);
+  const [error, setError] = useState('');
+  const save = (patch: Partial<typeof cs>) => { setError(''); saveSettings({ classSchedule: { ...cs, ...patch } }).catch((e) => setError(message(e, 'Couldn’t save.'))); };
+  const toggle = (d: number) => save({ days: cs.days.includes(d) ? cs.days.filter((x) => x !== d) : [...cs.days, d].sort() });
+  return (
+    <Section id="admin-class" title="Class schedule" note="The days the class meets. Schedule then flags a class day that has no class workout yet. Nothing is assumed until you pick days; the time is only shown, never used to send anything.">
+      <div className="filter-row wrap day-chips" role="group" aria-label="Class days">
+        {DAYS.map((d, i) => (
+          <button key={d} type="button" className={'chip-btn' + (cs.days.includes(i) ? ' on' : '')} aria-pressed={cs.days.includes(i)} onClick={() => toggle(i)} data-testid={`class-day-${i}`}>{d}</button>
+        ))}
+      </div>
+      <div className="settings-inline">
+        <label className="field"><span>Time (optional)</span>
+          <input type="time" value={cs.time ?? ''} onChange={(e) => save({ time: e.target.value || null })} data-testid="class-time" />
+        </label>
+        {cs.time && <button className="btn" onClick={() => save({ time: null })}>Clear</button>}
+      </div>
       {error && <p className="warn-text" role="alert">{error}</p>}
     </Section>
   );

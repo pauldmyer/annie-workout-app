@@ -12,7 +12,8 @@ import { keys } from './db/keys';
 import type { RedisLike } from './db/redis';
 import { parseStored, Repo } from './db/repo';
 import { MemoryOutbox, type EmailSender } from './email';
-import { publishWorkout, republish } from './publish';
+import { movePublication, publishWorkout, republish } from './publish';
+import { weekStart } from '../shared/calendar';
 import { CodeRecord, EmailChange, UploadTicket, User, VideoRecord } from './records';
 import { clientSettings, readSettings, writeSettings } from './settings';
 import { LocalVideoStore, type VideoStore } from './videos';
@@ -413,12 +414,19 @@ export function createApp(deps: Deps) {
     const byDate = (a: Publication, b: Publication) => a.date.localeCompare(b.date) || a.publishedAt.localeCompare(b.publishedAt);
     // Open decision #13: today's/upcoming class, the N most recent past classes, and your own.
     const cls = live(await repo.listPublications(keys.classPublications())).sort(byDate);
-    const upcoming = cls.filter((p) => p.date >= today);
+    // Class workouts ahead: today's and the next class day's (Today shows "Next class"), and, if
+    // Settings → Admin → "Clients can see upcoming workouts" is "This week", the rest of this week.
+    const seeWeek = u.role === 'client' && (await readSettings(redis, config)).clientsSeeUpcoming === 'this-week';
+    const weekEnd = addDays(weekStart(today), 6);
+    const nextDay = cls.find((p) => p.date > today)?.date;
+    const upcoming = cls.filter((p) => p.date === today || p.date === nextDay || (seeWeek && p.date > today && p.date <= weekEnd));
     const recent = cls.filter((p) => p.date < today).slice(-config.recentClassWorkouts);
     const since = addDays(today, -config.justForYouDaysBack);
     const mine = live(await repo.listPublications(keys.personPublications(u.id), (d) => d >= since)).sort(byDate);
     const shown = [...recent, ...upcoming, ...mine];
-    return c.json({ date: today, viewer: meView(u), class: [...recent, ...upcoming].map(publicView), mine: mine.map(publicView), artReviews: await artReviewsFor(shown) });
+    // "This week" (only when that setting is on): the caller's own class and personal workouts after today.
+    const thisWeek = seeWeek ? [...upcoming, ...mine].filter((p) => p.date > today && p.date <= weekEnd).sort(byDate).map((p) => p.id) : undefined;
+    return c.json({ date: today, viewer: meView(u), class: [...recent, ...upcoming].map(publicView), mine: mine.map(publicView), artReviews: await artReviewsFor(shown), ...(thisWeek ? { thisWeek } : {}) });
   });
 
   /** Clients see live class workouts and their own. "Missing" and "not yours" are the same 404. */
@@ -430,6 +438,20 @@ export function createApp(deps: Deps) {
     if (u.role === 'trainer') return c.json({ ...p, artReviews: await artReviewsFor([p]) });
     const visible = p.status === 'live' && (p.audience.type === 'class' || p.audience.clientId === u.id);
     return visible ? c.json({ ...publicView(p), artReviews: await artReviewsFor([p]) }) : c.json(NOT_FOUND, 404);
+  });
+
+  /**
+   * The timer was started (Start tapped, online): remembered once per person, so Schedule can say
+   * whether anyone has run a workout before it's unpublished. Same visibility rule (and 404) as reading it.
+   */
+  app.post('/publications/:id/started', signedIn, async (c) => {
+    const u = me(c);
+    const id = Id.safeParse(c.req.param('id')).data;
+    const p = id ? await repo.getPublication(id) : null;
+    const visible = !!p && (u.role === 'trainer' || (p.status === 'live' && (p.audience.type === 'class' || p.audience.clientId === u.id)));
+    if (!visible) return c.json(NOT_FOUND, 404);
+    await repo.recordRun(p!.id, u.id);
+    return c.json({ ok: true });
   });
 
   // ── Studio (trainer only). Every route below carries trainerOnly explicitly. ──
@@ -459,8 +481,22 @@ export function createApp(deps: Deps) {
 
   app.get('/publications', trainerOnly, async (c) => {
     const from = IsoDate.safeParse(c.req.query('from')).data;
-    const list = await repo.listPublications(keys.publications(), (d) => !from || d >= from);
-    return c.json(list.sort((a, b) => a.date.localeCompare(b.date) || a.publishedAt.localeCompare(b.publishedAt)));
+    const list = (await repo.listPublications(keys.publications(), (d) => !from || d >= from)).sort((a, b) => a.date.localeCompare(b.date) || a.publishedAt.localeCompare(b.publishedAt));
+    // How many people have started each one (Schedule → Unpublish says so).
+    const runs = await repo.runCounts(list.map((p) => p.id));
+    return c.json(list.map((p, i) => ({ ...p, runs: runs[i] })));
+  });
+  /** Schedule → Move to another day: the same publication and snapshot on a new day (server/publish.ts → movePublication). */
+  const MoveBody = z.object({ date: IsoDate, today: IsoDate, idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/) });
+  app.post('/publications/:id/move', trainerOnly, async (c) => {
+    const body = MoveBody.parse(await c.req.json());
+    const id = Id.safeParse(c.req.param('id')).data;
+    if (!id) return c.json(NOT_FOUND, 404);
+    const r = await movePublication(repo, now(), { ...body, publicationId: id });
+    if (!r.ok) return r.status === 404 ? c.json(NOT_FOUND, 404) : err(c, r.status, r.error);
+    console.info(`[schedule] ${me(c).name} moved ${id} to ${body.date}`);
+    const [runs] = await repo.runCounts([id]);
+    return c.json({ ...r.publication, runs });
   });
   /** "Publish again" from Past workouts: the same frozen workout, a new audience and day. */
   app.post('/publications/:id/republish', trainerOnly, async (c) => {

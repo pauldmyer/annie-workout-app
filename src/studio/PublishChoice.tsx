@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { addDays } from '../../shared/dates';
 import { PUBLISH_DEFAULTS } from '../../shared/template-defaults';
 import type { Audience } from '../../shared/types';
-import { dayLabel, localDate, useStore } from '../store';
+import { dayLabel, localDate, takePublishDay, useStore } from '../store';
 import { Icon } from '../ui/icons';
 
 // "Who gets it" and "Which day", shared by Preview & publish and Past workouts → Publish again.
@@ -10,8 +10,9 @@ import { Icon } from '../ui/icons';
 
 export interface Choice { audType: 'class' | 'person'; person: string; date: string; note: string }
 
-export function usePublishChoice() {
-  return useState<Choice>(() => ({ audType: 'class', person: '', date: addDays(localDate(), PUBLISH_DEFAULTS.daysAhead), note: '' }));
+/** `date`: a day to start with (Schedule → "+ Schedule" or "Copy to another day"); else the one "+ Schedule" left, else tomorrow. */
+export function usePublishChoice(date?: string | null) {
+  return useState<Choice>(() => ({ audType: 'class', person: '', date: (date && date >= localDate() ? date : null) ?? takePublishDay() ?? addDays(localDate(), PUBLISH_DEFAULTS.daysAhead), note: '' }));
 }
 export const audienceOf = (c: Choice): Audience | null => (c.audType === 'class' ? { type: 'class' } : c.person ? { type: 'person', clientId: c.person } : null);
 

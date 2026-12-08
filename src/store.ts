@@ -24,6 +24,8 @@ export { ApiError } from './api';
 export type Pub = PublicPublication & Partial<Pick<Publication, 'workoutId' | 'idempotencyKey'>> & {
   /** Annie's picture reviews for this publication's moves (sent with it; never stored in it). */
   artReviews?: Record<string, ArtReviewView>;
+  /** Trainer only: how many people have started it (Schedule → Unpublish says so). */
+  runs?: number;
 };
 /** Who is signed in (GET /api/me), with the settings every app reads (server/settings.ts → clientSettings). */
 type Me = ({ role: 'trainer'; id: string; name: string } | { role: 'client'; id: string; clientId: string; name: string }) & {
@@ -70,9 +72,11 @@ export interface State {
   app: ClientAppSettings;
   /** Trainers: Settings → Admin. */
   admin: AdminData | null;
+  /** Clients, when "Clients can see upcoming workouts" is "This week": their own workouts later this week (ids). */
+  thisWeek: string[] | null;
 }
 
-const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false, account: null, app: DEFAULT_APP, admin: null };
+const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false, account: null, app: DEFAULT_APP, admin: null, thisWeek: null };
 const accountOf = (me: Me) => ({ id: me.id, email: me.email ?? '', owner: !!me.owner });
 
 let state: State = EMPTY;
@@ -122,7 +126,7 @@ async function load(me: Me) {
     void rememberUser(me);
   } else {
     const t = await api<SavedToday>('GET', `/api/today?date=${localDate()}`);
-    commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine], artReviews: t.artReviews ?? {}, account: accountOf(me), app: me.app ?? DEFAULT_APP });
+    commit({ ...EMPTY, status: 'ready', viewer, publications: [...t.class, ...t.mine], artReviews: t.artReviews ?? {}, account: accountOf(me), app: me.app ?? DEFAULT_APP, thisWeek: t.thisWeek ?? null });
     // Kept on this device for opening Today offline (wiped on sign-out; src/offline.ts).
     void rememberUser(me, t);
   }
@@ -136,7 +140,7 @@ async function loadSaved(): Promise<boolean> {
   const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId ?? '', name: me.name };
   const fromToday = today ? [...today.class, ...today.mine] : [];
   const publications = [...fromToday, ...pubs.filter((p) => !fromToday.some((x) => x.id === p.id))];
-  commit({ ...EMPTY, status: 'ready', viewer, publications, artReviews: today?.artReviews ?? {}, offline: true, account: { id: me.id, email: me.email ?? '', owner: !!me.owner }, app: me.app ?? DEFAULT_APP });
+  commit({ ...EMPTY, status: 'ready', viewer, publications, artReviews: today?.artReviews ?? {}, offline: true, thisWeek: today?.thisWeek ?? null, account: { id: me.id, email: me.email ?? '', owner: !!me.owner }, app: me.app ?? DEFAULT_APP });
   return true;
 }
 
@@ -361,6 +365,44 @@ export async function publish(workoutId: string, audience: Audience, date: strin
   });
   return p;
 }
+// ── Schedule ──
+
+/**
+ * Move to another day: the same publication (and frozen snapshot) on `date`. Shown straight away;
+ * put back if the server refuses. Retrying with the same key never moves it twice (server/publish.ts).
+ */
+export async function movePublication(pubId: string, date: string, idempotencyKey = `mv_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`): Promise<Pub> {
+  requireTrainer();
+  const before = state.publications.find((p) => p.id === pubId);
+  mutate((d) => { const p = d.publications.find((x) => x.id === pubId); if (p) { p.movedFrom ??= p.date; p.date = date; } });
+  try {
+    const p = await api<Pub>('POST', `/api/publications/${encodeURIComponent(pubId)}/move`, { date, today: localDate(), idempotencyKey });
+    mutate((d) => { const i = d.publications.findIndex((x) => x.id === pubId); if (i >= 0) d.publications[i] = { ...d.publications[i]!, ...p }; });
+    return p;
+  } catch (e) {
+    if (before) mutate((d) => { const i = d.publications.findIndex((x) => x.id === pubId); if (i >= 0) d.publications[i] = before; });
+    throw e;
+  }
+}
+
+/** The timer was started: counted once per person on the server (online only; never blocks the timer). */
+export function markStarted(pubId: string) {
+  void api('POST', `/api/publications/${encodeURIComponent(pubId)}/started`).catch(() => {});
+}
+
+/**
+ * "+ Schedule" on a day: the day to prefill in the publish flow that follows (Preview & publish, or
+ * Publish again). Used once; forgotten after 30 minutes, and never a day before today.
+ */
+let publishDay: { date: string; at: number } | null = null;
+export function setPublishDay(date: string | null) { publishDay = date ? { date, at: Date.now() } : null; }
+export function takePublishDay(): string | null {
+  const d = publishDay;
+  publishDay = null;
+  return d && Date.now() - d.at < 30 * 60_000 && d.date >= localDate() ? d.date : null;
+}
+export const peekPublishDay = () => (publishDay && publishDay.date >= localDate() && Date.now() - publishDay.at < 30 * 60_000 ? publishDay.date : null);
+
 export function unpublish(pubId: string) {
   requireTrainer();
   mutate((d) => { const p = d.publications.find((x) => x.id === pubId); if (p) p.status = 'unpublished'; });

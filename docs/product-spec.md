@@ -19,10 +19,22 @@ Success at launch:
 
 ### Annie's Studio (trainer only)
 
-**Workouts** (home)
+The tabs, in order: **Schedule, Workouts, Exercises, Clients, Settings** (a bottom bar on phones, five tabs that fit an iPhone SE at 44 px; a side nav from 960 px). The Studio still opens on Workouts.
+
+**Schedule** (what runs on which day; `src/studio/Schedule.tsx`, grouping and flags in `shared/schedule.ts`)
+- **Week** (the default on phones): an agenda Sunday → Saturday, today highlighted, past days dimmed but shown, Previous / **Today** / Next. Each day lists its publications as cards: title, total time, audience ("Class" chip or the client's name) and status (Live / Unpublished).
+- **Month** (the default from 960 px): a month grid with compact cards (dots and a count on phones). Tapping a day opens it in the week agenda.
+- **Filter:** All / Class / one client. The view and the filter are remembered on the device.
+- **A workout's actions** (a bottom sheet on phones, a dialog on a computer): **Preview** (exactly what the timer runs), **Run on TV**, **Move to** another day, **Copy to that day** ("Publish again" with the day filled in), **Edit as a new workout** (a new draft; the published snapshot never changes) and **Unpublish** (asks first, and says whether anyone has started it yet).
+- **Move:** the same publication (same id, same frozen snapshot) on a new day. The day is stored next to the write-once document, like its status (`aw:v1:pub:<id>:date`), and the indexes are updated; the document is never rewritten. A session already running keeps its snapshot; clients' Today and their offline copy (same id) show the new day on their next load; no email is sent. Idempotent on a key (a replayed request can't undo an Undo); never into the past; live workouts only. Not "publish again + unpublish", which would leave a second id, an unpublished leftover in clients' offline copies and Past workouts, and no clean Undo.
+- **Desktop:** drag a card to another day (from today on) to move it, with an **Undo** toast. Keyboard and touch use the sheet's Move.
+- **"+ Schedule"** on every day from today on: pick a draft (→ Preview & publish), a past workout (→ Publish again) or a template (→ the builder); the day is filled in. Never a day in the past.
+- **Class days** (Settings → Admin → **Class schedule**: the days the class meets and an optional time, display only; empty until set): a class day from today on without a live class workout shows "Wed: no class workout yet" with a "+ Schedule" shortcut (an outlined day in the month).
+
+**Workouts** (home, the builder)
+- **Next up:** the next class workout (today or later), linking to Schedule.
 - **Start a workout:** four templates: **4x2**, **3x3**, **Friday Circuit** and **Blank** (layouts and times in `shared/template-defaults.ts`; see `docs/timing-rules.md` §Templates). Each has **Start blank** and, where one exists, **Use example** (one of her cards in that template). Either creates a draft and opens the editor.
-- **Past workouts:** every workout ever published, newest first, each listing **every date it was published for, with its audience**. Search by title, muscle group or exercise; filter by template and by date (This week, Last week, This month, Last month, a custom range). A **List / Week / Month** switch shows them on a calendar (Sunday → Saturday weeks: seven columns on a laptop, stacked days on a phone; months: up to three per day plus "+N more", or dots on a phone, with a tap opening that day). Future days read "Published for", never "Done". Any workout opens its preview with **Edit a copy**, **Publish again** and **Run on TV**. Opening one shows a read-only preview with **Publish again** (asks only for the audience and day, then publishes the same frozen workout as a new publication) and **Edit a copy** (a new draft). Her five cards are seeded here as past class workouts, dated by their newsletters (two dates marked approximate).
-- **Published:** what is live today and later, with an audience chip (Whole class / a person's name), the day, total time and version. Actions: **Run on TV**, Edit, Unpublish.
+- **Past workouts:** every workout ever published, newest first, each listing **every date it was published for, with its audience**. Search by title, muscle group or exercise; filter by template and by date (This week, Last week, This month, Last month, a custom range). It's the list to reuse from; the calendar is Schedule. Any workout opens its preview with **Edit a copy**, **Publish again** and **Run on TV**. Opening one shows a read-only preview with **Publish again** (asks only for the audience and day, then publishes the same frozen workout as a new publication) and **Edit a copy** (a new draft). Her five cards are seeded here as past class workouts, dated by their newsletters (two dates marked approximate).
 - **Drafts:** unpublished work, including drafts edited since they were last published. Drafts sync across Annie's devices in production.
 
 **Editor**
@@ -86,9 +98,10 @@ A tab bar at the bottom: **Today** and **Settings**.
 - **Offline:** the workouts saved on this device, the space they use, and **Clear saved workouts** (confirmed; the person stays signed in).
 - **App:** Add to Home Screen (this browser's steps), the version and **Check for update** (the usual update banner; never during a timer), Report a problem, and **Contact Annie** (a mailto link, hidden while email to clients is off).
 
-- **Today:** the brand header and "Hi, Maya". Then:
+- **Today:** the brand header and "Hi, Maya". The server sends today's class and the next class day's, recent classes and the person's own workouts; with Settings → Admin → **Clients can see upcoming workouts: This week** (default Off) it also sends **This week**: the caller's own class and personal workouts for the rest of the week, never anyone else's. Then:
   - **Today's class** (or **Next class · Mon Dec 7** if Annie published ahead), with title, duration, equipment, muscle-group chips, Annie's note, a large **Start**, and **See the moves**
   - **Just for you**: private assignments
+  - **This week** (only when that setting is on)
   - **Recent class workouts** for travel days
   - an Add to Home Screen tip with the steps for the browser in use (`src/pwa/install-guide.ts`: iPhone/iPad Safari, iPhone Chrome, other iPhone browsers, Android Chrome, desktop Chrome/Edge, Mac Safari), or the Install button where the browser offers one; hidden once installed. The Home Screen name is **Annie Exercises**
 - **Workout detail ("See the moves"):** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows:
@@ -131,7 +144,7 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 - `Section` and `MoveRef`
 - `Block` and `BlockItem`
 - `Section` may carry `roundTiming` (one work/rest per round), a `betweenRounds` block (circuits), `stations` (say Station/Round), `slots` (the template's move count) and an `unconfirmed` flag
-- `Publication`: an immutable `snapshot` that includes the compiled `steps`, plus (trainer only, never sent to clients) the `source` workout for "Edit a copy", `repeatOf` for "Publish again", and an optional `dateNote` for approximate dates
+- `Publication`: an immutable `snapshot` (and, after Schedule → Move, the day it now runs on plus `movedFrom`, stored beside the document) that includes the compiled `steps`, plus (trainer only, never sent to clients) the `source` workout for "Edit a copy", `repeatOf` for "Publish again", and an optional `dateNote` for approximate dates
 - `Client`, `Invite` and `Session` (with the person's session `epoch`)
 - `AppSettings` (Settings → Admin; stored as one document where every field is optional, so a database or backup from before Settings loads with the defaults: `server/settings.ts`). Backups (`GET /api/export`, still `format: 1`) now also carry `settings` and the trainer list; older backups without them stay readable.
 
@@ -152,6 +165,8 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 | `POST /api/videos/uploads` | trainer | A one-time upload ticket for Annie's video (type, size and quota checked first) |
 | `POST /api/videos/uploads/:id/complete` | trainer | Confirm the stored file, record it, and attach it to the exercise |
 | `DELETE /api/exercises/:id/video` | trainer | Take the video off the exercise (the file is kept) |
+| `POST /api/publications/:id/move` | trainer | Schedule → Move: body `date`, `today`, `idempotencyKey`. The same publication on a new day (never the past; live only). Clients get the Studio's usual 403 whether it exists or not |
+| `POST /api/publications/:id/started` | signed in | The timer was started: remembered once per person (the visibility rule and 404 of reading it). `GET /api/publications` (trainer) carries `runs` |
 | `POST /api/publications/:id/republish` | trainer | "Publish again": the same frozen snapshot, a new audience and day. Idempotent on `idempotencyKey`. |
 | `GET /api/export` | trainer | Full JSON backup |
 | `POST /api/problems` | signed in | "Report a problem" note (time, screen, workout ID); 20 a day per person |

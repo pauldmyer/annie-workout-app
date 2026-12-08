@@ -30,6 +30,8 @@ describe('settings: stored, trainer-only, old data loads', () => {
       emailToClients: true, // dev/test default; production starts OFF (below)
       artVisibility: 'all-except-changes-requested',
       contactEmail: TRAINER_EMAIL,
+      classSchedule: { days: [], time: null }, // no class days assumed until a trainer sets them
+      clientsSeeUpcoming: 'off',
       workoutDefaults: { work: 45, rest: 15 },
       timerDefaults: { countdownSeconds: 3, countdownStyle: 'beeps' },
     });

@@ -16,6 +16,8 @@ export function defaultSettings(config: Config): AppSettingsT {
     emailToClients: config.emailToClientsDefault,
     artVisibility: DEFAULT_ART_VISIBILITY,
     contactEmail: config.trainerEmails[0] ?? null,
+    classSchedule: { days: [], time: null },
+    clientsSeeUpcoming: 'off',
     workoutDefaults: { work: DEFAULT_WORK_SECONDS, rest: DEFAULT_REST_SECONDS },
     timerDefaults: { countdownSeconds: TIMER_DEFAULTS.countdownSeconds, countdownStyle: TIMER_DEFAULTS.countdownStyle },
   };

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Id, IsoDateTime, Publication, Role } from '../shared/schema';
+import { Id, IsoDate, IsoDateTime, Publication, Role } from '../shared/schema';
 
 // Documents only the server stores. Shared shapes live in shared/schema.ts.
 
@@ -39,6 +39,10 @@ export type EmailChange = z.infer<typeof EmailChange>;
 /** The stored, write-once publication. Its live/unpublished status is stored separately. */
 export const PublicationDoc = Publication.omit({ status: true });
 export type PublicationDoc = z.infer<typeof PublicationDoc>;
+
+/** A publication moved to another day (Schedule → Move). `from`: the day it was first published for. */
+export const MovedDate = z.object({ date: IsoDate, from: IsoDate, movedAt: IsoDateTime });
+export type MovedDate = z.infer<typeof MovedDate>;
 
 /** Which draft revision was last published, and as which version. */
 export const PublishedMeta = z.object({ version: z.number().int().min(1), revision: z.number().int().min(0) });
