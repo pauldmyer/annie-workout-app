@@ -2,9 +2,11 @@
 
 **Owner of everything below: Paul Myer.** Luke is a collaborator, not an owner. Paul creates each account himself. **Everything starts on a free plan**, sized for a free family-and-friends class. The table at the end says what would make anything cost money.
 
+> **THE SURPRISE (top rule, Dec 2026).** The app is a Christmas surprise for Annie. Until Luke says it has been revealed, nothing may contact her or show up for her: no emails, invites, sign-in codes, shares or notifications to her address, and never test with it. The Squarespace account and the domain are under **Annie's login** (annieeatsandexercises@gmail.com), so Squarespace's own notices go to her: change nothing there that would make Squarespace write to her, and never change her existing DNS records.
+
 > **Never share passwords, keys or codes in a chat, an email, or this repository.** Paste a secret only into the place it's used: Vercel's Environment Variables screen. Claude never asks for one. If anyone, including Claude, asks you to paste a key into a chat, say no.
 
-**Where it stands (Dec 7 2026):** GitHub, Vercel (Hobby) and the Upstash database exist, with option (a) below: the repository is **public for the build month** and goes back to private before launch. Not yet: Resend, the domain and Blob, which Paul does with his own Claude (**Next: Resend, the domain and Blob**, below).
+**Where it stands (Dec 7 2026, night):** everything exists, on free plans. GitHub, Vercel (Hobby) and the Upstash database (option (a) below: the repository is **public for the build month** and goes back to private before launch), plus Resend, the app's address and Blob, which Paul did with his own Claude (**N1–N4, done**, below). `https://app.annieeatsandexercises.com/api/health` answers `{"ok":true,"store":"upstash","version":"27d1fb6"}`. Vercel Authentication is **off** while Luke tests on his phone; it goes back on before launch (HANDOFF.md → Launch checklist).
 
 ## The services
 
@@ -13,20 +15,20 @@
 | **GitHub** | Paul's personal account (`pauldmyer/annie-workout-app`) | **Free**. Public for the build month (option (a)), private before launch. Luke is a collaborator. | Holds the code; runs the automatic checks on every change | None |
 | **Vercel** | Paul's personal account (team "Annie Exercises", project `annie-workout-app`) | **Hobby** (free): personal, non-commercial use. One person only. | Hosts the app; builds a trial version of every change; runs the live version from `main` | Automatic: `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` |
 | **Upstash Redis** | Created **inside Paul's Vercel project** through the Vercel Marketplace. No separate Upstash login. | **Free**: one database only (`annie-production`, Production) | Stores workouts, Annie's exercises, clients and sign-ins | Automatic when connected: the database address and token (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`; the app accepts either pair) |
-| **Vercel Blob** | Created **inside Paul's Vercel project** | Included with Hobby: **1 GB stored, 10 GB transferred a month** | Annie's own form videos | Automatic when connected: `BLOB_READ_WRITE_TOKEN` |
-| **Resend** | Paul's account | **Free** | Sends sign-in codes and invite emails | `RESEND_API_KEY` (Paul pastes it into Vercel) |
+| **Vercel Blob** | Created **inside Paul's Vercel project** (`annie-videos`, Public, iad1, Production only) | Included with Hobby: **1 GB stored, 10 GB transferred a month** | Annie's own form videos | When connected **with "Add a read-write token env var" ticked**: `BLOB_READ_WRITE_TOKEN` (plus `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY`, which the app doesn't use) |
+| **Resend** | Paul's account (pdmyer@gmail.com) | **Free** | Sends sign-in codes and invite emails from `mail.annieeatsandexercises.com` (us-east-1, Verified) | `RESEND_API_KEY` (Paul pasted it into Vercel: Production, Sensitive) |
 | **Claude** (claude.ai) | Paul's account | A plan that includes Claude Code on the web | How Paul asks for changes after launch (see `MAINTAINING.md`) | None |
-| **Domain** | Annie's `annieeatsandexercises.com`, registered on Squarespace | Her existing plan | `app.annieeatsandexercises.com` for the app, `mail.annieeatsandexercises.com` for Resend's emails | None: DNS records only (below) |
+| **Domain** | Annie's `annieeatsandexercises.com`, registered on Squarespace **under Annie's login** (annieeatsandexercises@gmail.com) | Her existing plan | `app.annieeatsandexercises.com` for the app, `mail.annieeatsandexercises.com` for Resend's emails | None: our four DNS records only (N1, N2) |
 
 Settings Paul types in himself (Vercel → Project → Settings → Environment Variables, **Production only**):
 
 | Name | What to put | Where it comes from |
 | --- | --- | --- |
 | `AUTH_SECRET` | A random password, 40 or more characters | Generate it in Apple Passwords or 1Password, then paste it straight into Vercel. Don't save it anywhere else. |
-| `APP_URL` | The app's address. Now `https://annie-workout-app.vercel.app`; **moves to `https://app.annieeatsandexercises.com`** once Vercel says that domain is valid (N1 below) | The Vercel domain, then Annie's |
-| `TRAINER_EMAILS` | Annie's address and Paul's (set Dec 7 2026, so Paul can download backups and report problems) | Annie |
+| `APP_URL` | `https://app.annieeatsandexercises.com` (since Dec 7 2026, N1) | Annie's domain |
+| `TRAINER_EMAILS` | The **owners**: Annie's address and paul@athian.ag (Dec 7 2026); Paul is adding Luke's (and maybe pdmyer@gmail.com). Owners always have Studio access and can't be removed in the app. Other trainers are added in Studio → Settings → Admin, not here. | Paul |
 | `RESEND_API_KEY` | The key from Resend | Resend → API Keys |
-| `EMAIL_FROM` | `Annie <workouts@mail.annieeatsandexercises.com>` (the part before @ is up to Annie), **once Resend says the domain is Verified** (N2 below) | A verified domain in Resend |
+| `EMAIL_FROM` | `Annie <workouts@mail.annieeatsandexercises.com>` (set Dec 7 2026, N2) | A verified domain in Resend |
 
 Settings for **Preview** only (trial versions):
 
@@ -85,10 +87,10 @@ Do these in order. Each takes a few minutes.
 ### 5. Resend (free)
 1. Sign up at resend.com.
 2. **Domains → Add domain**: the domain Annie's emails will come from. A sending subdomain is easiest, e.g. `mail.anniesdomain.com`.
-3. Resend lists DNS records: a TXT record for **SPF**, records for **DKIM**, and an **MX** record for the sending subdomain. Whoever manages the domain adds them exactly as shown (Luke can help).
+3. Resend lists DNS records (for us, Dec 2026: a DKIM TXT and two CNAMEs, `send.mail` and `rsend.mail`; see N2). Whoever manages the domain adds them exactly as shown, without touching existing records (Luke can help).
 4. Back in Resend, press **Verify** and wait until it says **Verified**. This can take a few minutes, sometimes an hour or two.
 5. **API Keys → Create**, permission **Sending access**, for that domain only. Copy the key **straight into** Vercel as `RESEND_API_KEY` (Production only).
-6. **No email goes to Annie or her clients until Luke says the app is ready.**
+6. **No email goes to Annie or her clients until Luke says the app is ready** (the surprise; the app's **Send email to clients** switch stays off until then).
 
 ### 6. Claude
 1. Sign in at claude.ai on a plan that includes Claude Code.
@@ -157,36 +159,53 @@ Pick **one** option for the build month (rule 2 above). Both cost nothing for th
 | b6 | Luke | Terminal, iPhone | As a8, a9 (Luke's own commits now deploy, because he's a member). | Free |
 | b7 | Paul | Vercel | As a10. **Before launch**: remove Luke's seat and go back to **Hobby** (Settings → Billing), unless you decide to stay on Pro (`docs/roadmap.md` item 5). | Back to $0 |
 
-## Next: Resend, the domain and Blob (Paul, with his Claude)
+## Resend, the domain and Blob (N1–N4: done Dec 7 2026, Paul with his Claude)
 
-Paul does the clicks; his Claude reads the screens with him and checks each step. Nobody pastes a key into a chat: keys go straight from Resend into Vercel. No email goes to Annie or a client until Luke says the app is ready. Until `RESEND_API_KEY` and `EMAIL_FROM` exist, Production answers "Not configured: No email" (`/api/health`), as now.
+**Done.** Paul did the clicks; his Claude read the screens with him. Nobody pasted a key into a chat: keys went straight from Resend into Vercel. **No email goes to Annie or a client until Luke says the app is ready** (the surprise, top of this file); in the app this is the **Send email to clients** switch (Studio → Settings → Admin), off by default. The steps below are kept as the record, corrected to what Resend actually asked for.
 
-**Adding a DNS record on Squarespace** (used in N1 and N2): Squarespace → **Domains** → `annieeatsandexercises.com` → **DNS** → **DNS Settings** → **Custom records** → **Add record**. Copy Type, Priority (MX only) and Data/Value exactly as Vercel or Resend shows them. In **Host**, type **only the part before `.annieeatsandexercises.com`**: Squarespace adds the rest. So `app.annieeatsandexercises.com` is Host `app`, a Resend name like `resend._domainkey.mail.annieeatsandexercises.com` is Host `resend._domainkey.mail`, and `send.mail.annieeatsandexercises.com` (Resend's MX and SPF) is Host `send.mail`. (The sending domain is `mail.…`, not `send.…`: Resend already puts its MX and SPF on a `send` name, so `send.…` would give confusing `send.send` hosts.) Leave the existing records (Annie's website) alone.
+**What exists now (our four DNS records, all on Squarespace under Annie's login):**
 
-### N1. The app's address: `app.annieeatsandexercises.com`
+| Type | Host (Squarespace) | Data | For |
+| --- | --- | --- | --- |
+| CNAME | `app` | `249f94d803a0e806.vercel-dns-017.com` | the app's address (N1) |
+| TXT | `resend._domainkey.mail` | Resend's DKIM key (as Resend shows it) | Resend signs as `mail.annieeatsandexercises.com` (N2) |
+| CNAME | `send.mail` | `send.forge.rmta.net` | Resend's sending (bounces, SPF) (N2) |
+| CNAME | `rsend.mail` | `rsend.forge.rmta.net` | Resend's sending (N2) |
+
+**Deliberately not added:** the root `_dmarc` record Resend suggests, and Resend's receiving MX (the app never receives email).
+
+**DMARC on the root domain (don't touch):** `annieeatsandexercises.com` already has a strict DMARC (`p=reject`, strict alignment), plus a second, conflicting DMARC from an Entri preset. Leave both alone: they belong to Annie's website setup. App email passes anyway, because Resend signs for `mail.annieeatsandexercises.com` exactly (DKIM aligned with the From address).
+
+**Squarespace rules:** never change or delete an existing record. Her website developer (Zach) knows about our four records and the surprise.
+
+**Earlier trouble, fixed:** the domain had been suspended for an unverified email address on the Squarespace account; Paul verified it and it's back online. Squarespace's notices go to Annie's inbox.
+
+**Adding a DNS record on Squarespace** (used in N1 and N2): Squarespace → **Domains** → `annieeatsandexercises.com` → **DNS** → **DNS Settings** → **Custom records** → **Add record**. Copy Type and Data/Value exactly as Vercel or Resend shows them. In **Host**, type **only the part before `.annieeatsandexercises.com`**: Squarespace adds the rest. So `app.annieeatsandexercises.com` is Host `app`, a Resend name like `resend._domainkey.mail.annieeatsandexercises.com` is Host `resend._domainkey.mail`, and `send.mail.annieeatsandexercises.com` (a Resend CNAME) is Host `send.mail`. (The sending domain is `mail.…`, not `send.…`: Resend already puts its own records on a `send` name, so `send.…` would give confusing `send.send` hosts.) **Never change the existing records** (Annie's website and its DMARC).
+
+### N1. The app's address: `app.annieeatsandexercises.com` (done)
 1. Vercel → project `annie-workout-app` → **Settings → Domains** → **Add** → `app.annieeatsandexercises.com`, for **Production**.
 2. Vercel shows one record (usually a CNAME, Name `app`). Add it on Squarespace as above: Host `app`, Data exactly as Vercel shows.
 3. Wait until Vercel says **Valid Configuration** (minutes, sometimes an hour or two). Vercel makes the https certificate itself.
 4. Vercel → **Settings → Environment Variables** → `APP_URL` (Production) → **Edit** → `https://app.annieeatsandexercises.com`. It takes effect at the next production deployment (the next merge to `main`). Invite emails then link to the new address.
 5. The old `annie-workout-app.vercel.app` keeps working. A Home Screen app keeps the address it was added from, so anyone testing adds it again from the new address (and signs in again).
 
-### N2. Resend: `mail.annieeatsandexercises.com`
+### N2. Resend: `mail.annieeatsandexercises.com` (done: account pdmyer@gmail.com, us-east-1, Verified)
 1. Sign up at resend.com with Paul's email (free plan).
 2. **Domains → Add domain** → `mail.annieeatsandexercises.com`, region **North Virginia (us-east-1)**, closest to the app (Vercel `iad1`).
-3. Resend lists DNS records: **DKIM** (TXT), and **MX** and **SPF** (TXT) for its sending subdomain. Add each on Squarespace as above (Host = Resend's name without `.annieeatsandexercises.com`; MX with Resend's priority). DMARC is optional: skip it for now.
+3. Resend lists DNS records. **What it actually asked for (Dec 2026):** a **TXT** `resend._domainkey.mail` (DKIM), a **CNAME** `send.mail` → `send.forge.rmta.net` and a **CNAME** `rsend.mail` → `rsend.forge.rmta.net`. Not the MX + SPF TXT it used to ask for. Add each on Squarespace as above (Host = Resend's name without `.annieeatsandexercises.com`). Skip Resend's root `_dmarc` and its receiving MX.
 4. Press **Verify** in Resend and wait for **Verified** (minutes to a few hours).
 5. **API Keys → Create API key**: name `annie-workout-app`, permission **Sending access**, domain `mail.annieeatsandexercises.com`. Copy it once, straight into Vercel → **Settings → Environment Variables** → `RESEND_API_KEY`, **Production** only, marked Sensitive.
 6. Same screen: `EMAIL_FROM` (Production) = `Annie <workouts@mail.annieeatsandexercises.com>`.
-7. The first real email (a sign-in code to Paul's own address) is a real send: only with Luke's OK.
+7. The first real email (a sign-in code to Paul's own address) is a real send: only with Luke's OK. Never to Annie's address (the surprise).
 
-### N3. Vercel Blob: Annie's videos
-1. Vercel → the project → **Storage → Create → Blob**, name `annie-videos`, access **Public** (the app uses public, unguessable addresses: `docs/open-decisions.md` → Annie's videos), region Washington, D.C. (`iad1`). **Connect** to **Production** only.
+### N3. Vercel Blob: Annie's videos (done: `annie-videos`, Public, iad1, Production only)
+1. Vercel → the project → **Storage → Create → Blob**, name `annie-videos`, access **Public** (the app uses public, unguessable addresses: `docs/open-decisions.md` → Annie's videos), region Washington, D.C. (`iad1`). **Connect** to **Production** only, and **tick "Add a read-write token env var"**: without it Vercel adds no `BLOB_READ_WRITE_TOKEN`.
 2. Check **Settings → Environment Variables** now lists `BLOB_READ_WRITE_TOKEN` for Production. If Vercel only offers a private store, or adds no such token, stop and ask Luke: the upload code expects a public store and that token.
 
-### N4. Then
-1. Luke merges the next change to `main` (or Paul, on Luke's OK): Production deploys. Open `https://app.annieeatsandexercises.com/api/health`: `"ok": true, "store": "upstash"`.
-2. Paul signs in to the Studio with his own address (the first real email, N2 step 7).
-3. The HANDOFF launch checklist (private repository, Vercel Authentication back on, pictures approved-only), then Annie's rehearsal.
+### N4. Then (done)
+1. PR #1 merged: Production deployed. `https://app.annieeatsandexercises.com/api/health` → `{"ok":true,"store":"upstash","version":"27d1fb6"}` (Dec 7 2026).
+2. Paul signed in to the Studio with his own address and published a test workout (remove it before the reveal).
+3. Next: the HANDOFF launch checklist, with Paul standing in for Annie in the rehearsal.
 
 **What is free:** GitHub, Vercel Hobby, Upstash (free plan), Vercel Blob (1 GB with Hobby), Resend (free plan). **What costs money:** only Vercel Pro in option (b), and only while it's on.
 
@@ -197,4 +216,5 @@ Paul does the clicks; his Claude reads the screens with him and checks each step
    - **Its limit:** each running copy of the function has its own memory. A sign-in code, a session, or anything Annie changes lives in the copy that handled it. If Vercel sends the next request to another copy, the code "didn't work", the person looks signed out, or a change seems gone. A quiet test version is usually answered by one copy, which is why the iPhone check worked. `server/production.test.ts` shows both cases.
    - **Smallest fix, if it bites:** a second database, connected to **Preview** only (with `DEMO_MODE=1`); the app already uses it when connected, so nothing in the code changes. The free plan's one database is taken, so check the options and prices first (a paid Upstash plan, or a free Redis database elsewhere). It's Paul's decision.
 3. **Paul in the Studio:** yes, his address is in `TRAINER_EMAILS` (he can download backups, report problems, and publish).
-4. **The domain:** Annie's `annieeatsandexercises.com` on Squarespace: `app.` for the app, `send.` for Resend (Next, above).
+4. **The domain:** Annie's `annieeatsandexercises.com` on Squarespace: `app.` for the app, `mail.` for Resend (N1, N2).
+5. **Trainers (with the Settings branch):** `TRAINER_EMAILS` is the owner list. Paul adds and removes other trainers in Studio → Settings → Admin; they're stored in the database, and adding one sends no email.

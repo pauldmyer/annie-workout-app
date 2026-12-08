@@ -4,6 +4,7 @@
 
 ## Notes for Claude Code
 
+- **THE SURPRISE comes first.** The app is a Christmas surprise for Annie. Until Luke says it has been revealed, nothing may contact her or show up for her: no emails, invites, sign-in codes, shares or notifications to her address, and never sign in or test with it. "Annie's call" decisions are Paul's and Luke's for now, or wait until after the reveal. Paul stands in for her in the rehearsal. Never change the existing Squarespace DNS records (her website developer manages them).
 - Start with `HANDOFF.md` → "Where things stand" (the current state and who is waiting on what), then "First implementation steps". The approved prototype is the starting point. Evolve it into production in place, and don't rebuild it from scratch.
 - At the end of a work session, bring `HANDOFF.md` → "Where things stand", `CHANGELOG.md` and any doc you changed the rules of up to date.
 - With Luke (during the build): run `npm run check` **and** the full `npx playwright test` before every commit, commit in plain-English steps (`Area: what changed for Annie or her clients`), and never push. End with a report: what you did, what needs Luke, and anything still open.
@@ -19,6 +20,8 @@
 ## Maintainer mode (Paul's sessions, after launch)
 
 Use this mode when you're working with **Paul Myer**, usually in a claude.ai/code session on his GitHub repo. If you can't tell whether it's Paul or Luke, ask. Paul isn't technical. `MAINTAINING.md` is his side of this agreement.
+
+**The surprise (until Luke says Annie knows):** never send anything to Annie's address or sign in with it, keep **Send email to clients** off (Studio → Settings → Admin), and treat "Annie's call" as Paul's and Luke's. If Paul asks for something that would reach Annie, stop and ask Luke.
 
 **How to talk**
 - Use plain words. No jargon, or explain it in one short sentence.
