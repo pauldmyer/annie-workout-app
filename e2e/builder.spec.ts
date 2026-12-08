@@ -110,3 +110,30 @@ test('the title gets the full width; "Preview" is a bar at the bottom of a phone
   await title.press('Enter'); // Return finishes editing: no line breaks in a title
   await expect(title).toHaveValue('Upper Back, Shoulders, Biceps, Quads & a Very Long Core Finisher');
 });
+
+test('laptop: two columns, the sets and the live timeline, which follows every edit', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'a laptop layout');
+  await signInAs(page, 'annie');
+  await page.getByTestId('example-4x2').click();
+  const preview = page.getByTestId('editor-preview');
+  await expect(preview).toBeVisible();
+  const sets = (await page.getByTestId('section-0').boundingBox())!;
+  const side = (await preview.boundingBox())!;
+  expect(side.x).toBeGreaterThan(sets.x + sets.width); // beside, not below
+  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('50:15');
+  await expect(preview.locator('.tl-row.work .tl-name').first()).toContainText('Curtsy Lunge');
+  await page.getByTestId('section-0').getByTestId('move-row').first().click();
+  await page.getByTestId('move-remove').click();
+  await expect(preview.locator('.tl-row.work .tl-name').first()).toContainText('Reverse-Grip Bent-Over Row');
+  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('48:15');
+  await expect(page.getByTestId('total-time')).toHaveText('48:15');
+  // Its own scroll: the timeline scrolls inside the column, the page stays put.
+  expect(await preview.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+});
+
+test('phone: no side timeline (Preview shows it)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'iphone', 'a phone layout');
+  await signInAs(page, 'annie');
+  await page.getByTestId('example-4x2').click();
+  await expect(page.getByTestId('editor-preview')).toBeHidden();
+});

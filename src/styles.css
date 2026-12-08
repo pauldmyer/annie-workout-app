@@ -269,6 +269,7 @@ a { color: var(--forest-3); }
 .tl-row.work .tl-name { font-weight: 600; }
 .tl-row.rest { color: var(--subtle); font-size: 0.83rem; }
 .tl-row.block.work .tl-name { color: var(--forest-3); }
+.tl-row.block { margin: 0; } /* not the page's .block spacing */
 .tl-row.end { font-weight: 700; color: var(--forest); border-top: 1px solid var(--line); margin-top: 0.4rem; padding-top: 0.5rem; }
 .tl-at { color: var(--subtle); font-size: 0.8rem; }
 .tl-name small { color: var(--warn); font-weight: 500; }
@@ -868,6 +869,15 @@ html[data-text-size='largest'] { font-size: 125%; }
   .editor-top .editor-bar { flex: 1; min-width: 0; border-bottom: 0; }
   .editor-cta { position: static; padding: 0.5rem 0.9rem; border-top: 0; box-shadow: none; background: transparent; }
   .editor-cta .btn { flex: none; }
+  .cta-total { display: none; }
   .editor .toast { bottom: 1.5rem; }
   .editor .studio-foot { padding-bottom: 1.5rem; }
+}
+
+/* ── Builder on a laptop (960 px and up): sets on the left, the live timeline on the right ── */
+.editor-preview { display: none; }
+@media (min-width: 960px) {
+  .editor-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 1.5rem; max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 1.25rem; align-items: start; }
+  .editor-body .editor-main { max-width: none; padding-left: 0; padding-right: 0; }
+  .editor-preview { display: block; position: sticky; top: calc(var(--safe-top) + 80px); margin-top: 0.75rem; max-height: calc(100vh - var(--safe-top) - 100px); overflow-y: auto; overscroll-behavior: contain; }
 }

@@ -11,6 +11,7 @@ import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { NewMoveForm, Picker } from './Picker';
+import { Timeline } from './Publish';
 import { WatchHow } from '../client/Today';
 
 type Patch = (w: Workout) => void;
@@ -72,6 +73,7 @@ export function Editor({ id }: { id: string }) {
         {equipment.length > 0 && <span className="muted">{equipment.join(' · ')}</span>}
       </div>
 
+      <div className="editor-body">
       <main className="editor-main">
         {originText(w) && <p className="hint origin">{originText(w)}</p>}
         {w.sections.length > 1 && (
@@ -106,6 +108,12 @@ export function Editor({ id }: { id: string }) {
         <BlockRow block={w.closing} fallback="No closing block" closing onEdit={() => setBlockSheet({})} />
         <StudioFooter />
       </main>
+      {/* Laptops (960 px and up): the timeline beside the sets, live as she edits. Phones: Preview. */}
+      <aside className="editor-preview timeline" aria-label="Exactly what the timer runs" data-testid="editor-preview">
+        <h2 className="card-title">Exactly what the timer runs <span className="muted tnum">· {fmt(secs)}</span></h2>
+        <Timeline steps={steps} />
+      </aside>
+      </div>
 
       {picker && (
         <Picker
