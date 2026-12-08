@@ -32,6 +32,8 @@ type Me = ({ role: 'trainer'; id: string; name: string } | { role: 'client'; id:
   email?: string;
   /** In TRAINER_EMAILS: can't be removed or deleted in the app, and their address is set in Vercel. */
   owner?: boolean;
+  /** Trainers: has this account seen the Studio's welcome (finished or skipped)? */
+  welcomed?: boolean;
   app?: ClientAppSettings;
 };
 /** Studio → Settings → Admin (trainers only). */
@@ -67,7 +69,7 @@ export interface State {
   /** Opened without a connection: showing what was saved on this device (src/offline.ts). */
   offline: boolean;
   /** The signed-in person's own account details (Settings → Account). */
-  account: { id: string; email: string; owner: boolean } | null;
+  account: { id: string; email: string; owner: boolean; welcomed?: boolean } | null;
   /** What every app reads from the Studio's settings: picture visibility, Contact Annie, the countdown default. */
   app: ClientAppSettings;
   /** Trainers: Settings → Admin. */
@@ -77,7 +79,7 @@ export interface State {
 }
 
 const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false, account: null, app: DEFAULT_APP, admin: null, thisWeek: null };
-const accountOf = (me: Me) => ({ id: me.id, email: me.email ?? '', owner: !!me.owner });
+const accountOf = (me: Me) => ({ id: me.id, email: me.email ?? '', owner: !!me.owner, welcomed: me.welcomed });
 
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
@@ -442,6 +444,12 @@ export function reportProblem(r: { note: string; screen: string; workoutId?: str
 }
 
 // ── Settings → Account (everyone) ──
+
+/** The Studio's welcome was finished or skipped: not shown again for this account (on any device). Sends nothing. */
+export function markWelcomed() {
+  mutate((d) => { if (d.account) d.account.welcomed = true; });
+  api<Me>('POST', '/api/me/welcomed').then(applyMe).catch(() => { /* shown again next time: harmless */ });
+}
 
 function applyMe(me: Me) {
   mutate((d) => {

@@ -42,7 +42,7 @@ function EmailOffBanner() {
   if (!off) return null;
   return (
     <p className="email-off" role="status" data-testid="email-off-banner">
-      <strong>Email to clients is off.</strong> Only trainers get sign-in codes; invites are copied as links, not emailed. <a href="#/studio/settings">Settings</a>
+      <strong>Email to clients is off.</strong> Only trainers get sign-in codes; invites are copied as links, not emailed. <a href="#/studio/settings/admin/email">Settings</a>
     </p>
   );
 }

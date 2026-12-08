@@ -54,17 +54,13 @@ export function ReportProblem({ onClose }: { onClose: () => void }) {
           <label className="field"><span>What happened? What did you expect?</span>
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={2000} placeholder="e.g. The total time looks wrong after I swapped a move." data-testid="problem-note" />
           </label>
-          <dl className="facts small">
-            <dt>Time</dt><dd>{new Date().toLocaleString()}</dd>
-            <dt>Screen</dt><dd>{ctx.screen}</dd>
-            {ctx.workoutId && <><dt>Workout</dt><dd>{ctx.workoutId}</dd></>}
-          </dl>
+          <p className="hint">The time, this screen and the app version are added for you.</p>
           <button className="btn primary block-btn" data-testid="problem-save">Save report</button>
         </form>
       ) : (
         <div className="stack">
           {error && <p className="warn-text">{error} Copy this anyway:</p>}
-          <p className="hint">{trainer ? 'Copy this and paste it to Claude (or send it to Paul).' : 'Saved. If Annie asks, copy this and send it to her.'}</p>
+          <p className="hint">{trainer ? 'Saved. Copy this and send it to Paul, who looks after the app.' : 'Saved. If Annie asks, copy this and send it to her.'}</p>
           <pre className="report-text" data-testid="problem-text">{saved}</pre>
           <button className="btn primary" onClick={() => { void navigator.clipboard?.writeText(saved).then(() => setCopied(true)).catch(() => {}); }}>{copied ? 'Copied' : 'Copy'}</button>
           <button className="btn ghost" onClick={onClose}>Done</button>

@@ -8,7 +8,7 @@ const publishTodayFrom3x3 = async (page: import('@playwright/test').Page, before
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();
-  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
 };
 
 test('See the moves: looping animation, and YouTube plays inline', async ({ page }) => {
@@ -78,7 +78,7 @@ test('Settings → Admin → Pictures “Approved only”: only approved picture
   await page.goto('/#/studio/art');
   await page.getByTestId('review-goblet-squat').getByTestId('mine').click();
   await expect(page.getByTestId('review-goblet-squat')).toHaveAttribute('data-status', 'approved');
-  await page.goto('/#/studio/settings');
+  await page.goto('/#/studio/settings/admin/pictures');
   await page.getByTestId('art-visibility-approved-only').click();
   await expect(page.getByTestId('art-visibility-approved-only')).toHaveAttribute('aria-checked', 'true');
   await page.goto('/#/studio/art');

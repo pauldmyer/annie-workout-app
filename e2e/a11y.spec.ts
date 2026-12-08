@@ -1,0 +1,76 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { LEAD_IN_MS, signInAs } from './helpers';
+
+// Readable text (Dec 2026): every main screen passes axe's colour-contrast check (WCAG AA: 4.5:1 for
+// normal text, 3:1 for large), in the light theme and the dark one (the phone's setting, emulated).
+
+async function contrast(page: Page, where: string) {
+  await page.waitForTimeout(250); // fades and the picture clock settle
+  const r = await new AxeBuilder({ page }).withRules(['color-contrast']).exclude('.proto-bar').analyze();
+  const bad = r.violations.flatMap((v) => v.nodes.map((n) => `${where}: ${n.target.join(' ')} — ${n.any[0]?.message ?? n.failureSummary}`));
+  if (process.env.A11Y_REPORT) { for (const b of bad) console.log('A11Y', b); return; } // explore: list them all
+  expect(bad, bad.join('\n')).toEqual([]);
+}
+
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`${scheme} theme`, () => {
+    test.beforeEach(async ({ page }) => { await page.emulateMedia({ colorScheme: scheme }); });
+
+    test('sign-in', async ({ page }) => {
+      await page.request.post('/api/dev/seed', { data: {} });
+      await page.request.post('/api/auth/logout');
+      await page.goto('/#/');
+      await expect(page.getByTestId('email')).toBeVisible();
+      await contrast(page, 'sign-in');
+    });
+
+    test('Studio screens', async ({ page }) => {
+      await signInAs(page, 'annie');
+      await contrast(page, 'Workouts');
+      await page.getByTestId('example-4x2').click();
+      await expect(page.getByLabel('Workout title')).toBeVisible();
+      await page.getByTestId('expand-all').click();
+      await contrast(page, 'builder');
+      await page.getByTestId('section-0').getByTestId('move-row').first().click();
+      await contrast(page, 'move sheet');
+      await page.keyboard.press('Escape');
+      await page.getByTestId('preview-publish').click();
+      await page.getByTestId('day-tomorrow').click();
+      await contrast(page, 'Preview & send');
+      for (const [path, name] of [['schedule', 'Schedule'], ['past', 'Past workouts'], ['exercises', 'Exercises'], ['art', 'Pictures'], ['clients', 'Clients'], ['settings', 'Settings'], ['settings/timer', 'Settings → Timer'], ['settings/admin', 'Settings → Admin'], ['settings/admin/trainers', 'Admin → Trainers'], ['welcome', 'Welcome']] as const) {
+        await page.goto(`/#/studio/${path}`);
+        await page.waitForLoadState('networkidle');
+        await contrast(page, name);
+      }
+      await page.goto('/#/studio/schedule');
+      await page.getByTestId('view-month').click();
+      await contrast(page, 'Schedule (month)');
+      await page.getByTestId('view-week').click();
+      await page.getByTestId('sched-card').first().click();
+      await contrast(page, 'Schedule actions');
+    });
+
+    test('client screens and the timer', async ({ page }) => {
+      await page.clock.install();
+      await signInAs(page, 'maya');
+      await contrast(page, 'Today');
+      await page.getByTestId('workout-card').first().getByRole('link', { name: 'See the moves' }).click();
+      await expect(page.locator('.detail-moves li').first()).toBeVisible();
+      await contrast(page, 'See the moves');
+      await page.goto('/#/settings');
+      await contrast(page, 'client Settings');
+      await page.goto('/#/today');
+      await page.getByTestId('start').first().click();
+      await expect(page.getByTestId('pl-start')).toBeVisible();
+      await contrast(page, 'timer: ready');
+      await page.getByTestId('pl-start').click();
+      await page.clock.runFor(LEAD_IN_MS + 2_000);
+      await expect(page.getByTestId('phase')).toHaveText('Work');
+      await contrast(page, 'timer: work');
+      await page.clock.runFor(45_000);
+      await expect(page.getByTestId('phase')).toHaveText('Rest');
+      await contrast(page, 'timer: rest');
+    });
+  });
+}

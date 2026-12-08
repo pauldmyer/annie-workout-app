@@ -8,6 +8,12 @@ import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { NewMoveForm } from './Picker';
 
+/** "Biceps · Dumbbells": the category, the main muscle unless it only repeats the category, and the equipment. */
+export function bankLine(e: Exercise): string {
+  const parts = [e.category, e.primaryMuscle ?? e.focus, equipmentText(e)].filter((x): x is string => !!x);
+  return parts.filter((x, i) => parts.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i).join(' · ');
+}
+
 export function BankPage() {
   const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
   const [q, setQ] = useState('');
@@ -20,14 +26,14 @@ export function BankPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <div><p className="kicker">Annie’s Studio</p><h1>Exercises</h1></div>
+        <div><p className="kicker">Your studio</p><h1>Exercises</h1></div>
         <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={18} /> New move</button>
       </header>
-      <a className="banner" href="#/studio/art">
-        <span><strong>Pictures</strong><span className="muted small">{bank.filter((e) => hasArt(e.id)).length} moves have a picture · {bank.filter((e) => !hasArt(e.id)).length} still need one · review each one</span></span>
+      <a className="info-card" href="#/studio/art" data-testid="pictures-card">
+        <span><span className="info-kicker">Pictures</span><span className="muted">{bank.filter((e) => hasArt(e.id)).length} moves have a picture · {bank.filter((e) => !hasArt(e.id)).length} still need one · review each one</span></span>
         <Icon name="chevron" />
       </a>
-      <p className="hint">{bank.length} moves from Annie’s cards and Paul’s questionnaire{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}.</p>
+      <p className="hint">{bank.length} of your moves{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}.</p>
       <div className="search">
         <Icon name="search" size={18} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, alias, muscle, equipment" aria-label="Search exercises" />
@@ -41,7 +47,7 @@ export function BankPage() {
           <li key={e.id}>
             <button className="pick-row" onClick={() => { setOpen(e); setEditing(false); }} data-testid="bank-row">
               <MoveThumb e={e} size={40} />
-              <span className="move-text"><strong>{e.name}</strong><span className="muted small">{[e.category, e.primaryMuscle ?? e.focus, equipmentText(e)].filter(Boolean).join(' · ')}</span></span>
+              <span className="move-text"><strong>{e.name}</strong><span className="muted small">{bankLine(e)}</span></span>
               {e.flag && <span className="tag warn" title={e.flag}>Not in spreadsheet</span>}
               {!e.cue && <span className="tag warn">Cue needed</span>}
               {e.custom && <span className="tag">Yours</span>}
@@ -77,7 +83,6 @@ export function BankPage() {
                 <dt>Harder</dt><dd>{open.harder ?? <span className="muted">—</span>}</dd>
                 <dt>Demo video</dt><dd>{open.demoUrl ? <a href={open.demoUrl} target="_blank" rel="noreferrer">{open.demoUrl}</a> : <span className="muted">—</span>}</dd>
                 {open.switchNote && <><dt>Sides</dt><dd>{open.switchNote}</dd></>}
-                <dt>Source</dt><dd className="small">{open.source}</dd>
               </dl>
               <button className="btn" onClick={() => setEditing(true)}>Edit</button>
             </div>

@@ -15,6 +15,7 @@ test.beforeAll(() => {
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(`${TODAY}T10:00:00`));
   await signInAs(page, 'annie', { today: TODAY });
+  await page.getByTestId('see-all-past').click();
 });
 
 

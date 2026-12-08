@@ -66,7 +66,7 @@ export function Picker({ open, onClose, onPick, swapFor, already, sectionName }:
     >
       <div className="search">
         <Icon name="search" size={18} />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Annie’s moves, muscles, equipment" aria-label="Search exercises" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your moves, muscles, equipment" aria-label="Search exercises" />
         {q && <button className="icon-btn subtle" aria-label="Clear search" onClick={() => setQ('')}><Icon name="x" size={16} /></button>}
       </div>
       <div className="filter-row" role="group" aria-label="Category">
@@ -136,7 +136,7 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
       saveExercise(e);
       onSaved(e);
     }}>
-      <label className="field"><span>Name (Annie’s name for it)</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plank Row" autoFocus /></label>
+      <label className="field"><span>Name (what you call it)</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plank Row" autoFocus /></label>
       <label className="field"><span>Other names people search for</span><input value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="e.g. Renegade Row" /></label>
       <fieldset className="field"><legend>Category</legend><div className="filter-row wrap" role="radiogroup" aria-label="Category">{CATEGORIES.map((c) => <button type="button" role="radio" aria-checked={category === c} key={c} className={'chip-btn' + (category === c ? ' on' : '')} onClick={() => setCategory(c)}>{c}</button>)}</div></fieldset>
       <fieldset className="field"><legend>Muscle groups</legend><div className="filter-row wrap">{GROUPS.map((g) => <button type="button" key={g} className={'chip-btn' + (groups.includes(g) ? ' on' : '')} onClick={() => setGroups(toggle(groups, g))}>{g}</button>)}</div></fieldset>

@@ -19,7 +19,7 @@ export function Today() {
   const thisWeekIds = useStore((s) => s.thisWeek);
   const today = localDate();
   if (viewer.role === 'trainer') {
-    return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>{import.meta.env.DEV ? 'Switch “View as” to a client to see it.' : 'This is what your clients see. To run a class, use Run on TV from Workouts.'}</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
+    return <main className="center-page"><div className="empty-card"><h1>Today is the client view</h1><p>{import.meta.env.DEV ? 'Switch “View as” to a client to see it.' : 'This is what your clients see. To run a class, open it in Schedule and tap Run on TV.'}</p><a className="btn" href="#/studio">Back to Studio</a></div></main>;
   }
   const live = all.filter((p) => p.status === 'live');
   const cls = live.filter((p) => p.audience.type === 'class');
@@ -43,7 +43,7 @@ export function Today() {
         {lead ? (
           <WorkoutCard p={lead} kicker={lead.date === today ? `Today’s class · ${dayLabel(lead.date).replace('Today · ', '')}` : `Next class · ${dayLabel(lead.date)}`} big />
         ) : (
-          <div className="card empty-today"><h2 className="serif">No class workout yet</h2><p className="muted">Annie hasn’t published today’s workout. Recent ones are below for travel days.</p></div>
+          <div className="card empty-today"><h2 className="serif">No class workout yet</h2><p className="muted">Annie hasn’t sent today’s workout yet. Recent ones are below for travel days.</p></div>
         )}
 
         {justForYou.length > 0 && (
@@ -90,10 +90,9 @@ function WorkoutCard({ p, kicker, big }: { p: Pub; kicker: string; big?: boolean
   const s = p.snapshot;
   return (
     <article className={'wo-card' + (big ? ' big' : '')} data-testid="workout-card">
-      <p className="kicker">{kicker}</p>
+      <p className="wo-when">{kicker}</p>
       <h2 className="serif">{s.title}</h2>
-      <p className="meta-line"><Icon name="clock" size={16} /> {fmtLong(s.totalSeconds)} <span className="dot" /> {s.equipment.join(', ')}</p>
-      <div className="chips">{s.focus.map((f) => <span key={f} className="chip">{f}</span>)}</div>
+      <p className="wo-meta">{[fmtLong(s.totalSeconds), s.equipment.join(', '), s.focus.join(', ')].filter(Boolean).join(' · ')}</p>
       {p.note && <p className="note">“{p.note}” <span className="muted">— Annie</span></p>}
       <div className="wo-actions">
         <a className="btn primary big" href={`#/play/${p.id}`} data-testid="start"><Icon name="play" size={18} /> Start</a>

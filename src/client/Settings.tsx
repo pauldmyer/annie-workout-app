@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Brand } from '../App';
 import { confirmEmailChange, deleteAccount, requestEmailChange, signOut, signOutEverywhere, updateName, useStore } from '../store';
-import { setPref, usePrefs, type TextSize } from '../prefs';
+import { setPref, usePrefs, type TextSize, type Theme } from '../prefs';
 import { deviceCountdown, deviceCountdownStyle } from '../timer/useTimer';
 import type { CountdownSeconds } from '../timer/engine';
 import { clearSavedWorkouts, offlineSummary } from '../offline';
@@ -10,9 +10,10 @@ import { InstallSection } from '../pwa/InstallHint';
 import { useReducedMotion } from '../ui/Art';
 import { ReportProblem } from '../ui/ReportProblem';
 import { Sheet } from '../ui/Sheet';
-import { Icon } from '../ui/icons';
+import { Icon, type IconName } from '../ui/icons';
 import { dayLabel } from '../store';
 import { ClientNav } from './ClientNav';
+import { EmptyState } from '../ui/EmptyState';
 
 // Settings, for everyone (clients in their app, trainers in the Studio with an extra Admin section).
 //  - Account: on the server, and every rule is the server's (server/app.ts → /api/me…).
@@ -20,31 +21,73 @@ import { ClientNav } from './ClientNav';
 //  - Offline: what this device keeps (src/offline.ts).
 //  - App: Add to Home Screen, the version and updates, Report a problem, Contact Annie.
 
-/** The client app's Settings tab (#/settings). */
-export function ClientSettings() {
+/** The client app's Settings tab (#/settings, and #/settings/<section>). */
+export function ClientSettings({ section }: { section?: string }) {
   return (
     <div className="client">
       <header className="client-head"><Brand /></header>
       <main className="client-main settings">
-        <h1 className="serif">Settings</h1>
-        <SettingsSections />
+        {!isSection(section) && <h1 className="serif">Settings</h1>}
+        <SettingsSections base="#/settings" section={section} />
       </main>
       <ClientNav active="settings" />
     </div>
   );
 }
 
-/** Every section for everyone; `admin` (Studio only) goes after them. */
-export function SettingsSections({ admin }: { admin?: ReactNode }) {
+/** Everyone's sections; the Studio adds Admin (trainers only). */
+const SECTIONS = [
+  { id: 'account', title: 'Account', icon: 'user', page: () => <AccountSection /> },
+  { id: 'timer', title: 'Timer', icon: 'clock', page: () => <TimerSection /> },
+  { id: 'display', title: 'Display', icon: 'eye', page: () => <DisplaySection /> },
+  { id: 'offline', title: 'Offline', icon: 'download', page: () => <OfflineSection /> },
+  { id: 'app', title: 'App', icon: 'settings', page: () => <AppSection /> },
+] as const satisfies readonly { id: string; title: string; icon: IconName; page: () => ReactNode }[];
+export const isSection = (id?: string) => id === 'admin' || SECTIONS.some((s) => s.id === id);
+
+/**
+ * Settings as a short list (Account, Timer, Display, Offline, App, and Admin for trainers); each opens
+ * its own page with a back arrow. `base` is the list's address (#/settings, or #/studio/settings).
+ */
+export function SettingsSections({ base, section, admin }: { base: string; section?: string; admin?: { summary: string; page: ReactNode; ownBack?: boolean } }) {
+  const viewer = useStore((s) => s.viewer);
+  const account = useStore((s) => s.account);
+  const prefs = usePrefs();
+  useStore((s) => s.app.timerDefaults);
+  const open = SECTIONS.find((s) => s.id === section);
+  if (open || (section === 'admin' && admin)) {
+    return (
+      <div className="settings-detail" data-testid="settings">
+        {!(section === 'admin' && admin?.ownBack) && <a className="back-link settings-back" href={base} data-testid="settings-back"><Icon name="back" size={18} /> Settings</a>}
+        {open ? open.page() : admin!.page}
+      </div>
+    );
+  }
+  const summary: Record<(typeof SECTIONS)[number]['id'], string> = {
+    account: [viewer.name, account?.email].filter(Boolean).join(' · '),
+    timer: `${deviceCountdown()} sec · ${deviceCountdownStyle() === 'beeps' ? 'Beeps' : 'Count'} · Sound ${prefs.sound ? 'on' : 'off'}`,
+    display: `${{ auto: 'Automatic', light: 'Light', dark: 'Dark' }[prefs.theme]} · ${{ normal: 'Normal', large: 'Large', largest: 'Largest' }[prefs.textSize]} text`,
+    offline: 'Workouts kept on this device',
+    app: viewer.role === 'trainer' ? 'Home Screen, updates, report a problem, welcome tour' : 'Home Screen, updates, report a problem',
+  };
+  const items = [...SECTIONS.map((s) => ({ id: s.id as string, title: s.title as string, icon: s.icon as IconName, summary: summary[s.id] })), ...(admin ? [{ id: 'admin', title: 'Admin', icon: 'users' as IconName, summary: admin.summary }] : [])];
+  return <SettingsList base={base} items={items} testId="settings" />;
+}
+
+/** A list of settings pages: title, a one-line summary of what's set, and a chevron. */
+export function SettingsList({ base, items, testId }: { base: string; items: { id: string; title: string; icon?: IconName; summary: string }[]; testId: string }) {
   return (
-    <div className="settings-sections" data-testid="settings">
-      <AccountSection />
-      <TimerSection />
-      <DisplaySection />
-      <OfflineSection />
-      <AppSection />
-      {admin}
-    </div>
+    <ul className="list-card settings-nav" data-testid={testId}>
+      {items.map((it) => (
+        <li key={it.id}>
+          <a className="row-link settings-link" href={`${base}/${it.id}`} data-testid={`settings-link-${it.id}`}>
+            {it.icon && <span className="settings-link-icon" aria-hidden="true"><Icon name={it.icon} size={20} /></span>}
+            <div><strong>{it.title}</strong><span className="muted">{it.summary}</span></div>
+            <Icon name="chevron" />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -114,7 +157,7 @@ function AccountSection() {
         <button className="btn" onClick={() => void signOut()} data-testid="settings-sign-out">Sign out</button>
         <button className="btn" onClick={() => setSheet('everywhere')} disabled={offline} data-testid="settings-sign-out-everywhere">Sign out of all devices</button>
         {account?.owner
-          ? <p className="hint">Your address is an owner of the app (set in Vercel), so this account can’t be deleted here.</p>
+          ? <p className="hint">Your address is one of the app’s owners, so this account can’t be deleted here.</p>
           : <button className="btn danger" onClick={() => setSheet('delete')} disabled={offline} data-testid="settings-delete">Delete my account</button>}
       </div>
       {sheet === 'everywhere' && <SignOutEverywhere onClose={() => setSheet(null)} />}
@@ -135,7 +178,7 @@ function EmailRow({ email, owner, disabled }: { email: string; owner: boolean; d
   if (step === 'show') {
     return (
       <div className="settings-row">
-        <span><span className="cd-label">Email</span><strong data-testid="settings-email">{email}</strong>{owner && <small className="muted block-small">An owner address: Paul changes it in Vercel.</small>}</span>
+        <span><span className="cd-label">Email</span><strong data-testid="settings-email">{email}</strong>{owner && <small className="muted block-small">An owner address: ask Paul to change it.</small>}</span>
         {!owner && <button className="btn small" onClick={() => { setStep('new'); setDone(''); setError(''); }} disabled={disabled} data-testid="settings-email-change">Change</button>}
         {done && <p className="hint" role="status">{done}</p>}
       </div>
@@ -195,7 +238,7 @@ function DeleteAccount({ trainer, onClose }: { trainer: boolean; onClose: () => 
   return (
     <Sheet open onClose={onClose} title="Delete your account?">
       <p>{trainer
-        ? 'You lose access to the Studio. Annie’s workouts, exercises and clients stay as they are.'
+        ? 'You lose access to the Studio. The workouts, exercises and clients stay as they are.'
         : 'Your account and the workouts Annie sent just to you are removed. To use the app again, Annie would invite you again.'}</p>
       <p className="warn-text">This can’t be undone.</p>
       <Toggle label="Yes, delete my account" checked={sure} onChange={setSure} testId="delete-sure" />
@@ -233,7 +276,9 @@ function TimerSection() {
 function DisplaySection() {
   const prefs = usePrefs();
   return (
-    <Section id="display" title="Display" note="Text size for the whole app on this device, the timer included.">
+    <Section id="display" title="Display" note="For the whole app on this device. The timer keeps its own colours.">
+      <Choice<Theme> label="Appearance" value={prefs.theme} onChange={(v) => setPref('theme', v)} testId="settings-theme"
+        options={[{ value: 'auto', label: <>Automatic<small>like the phone</small></> }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
       <Choice<TextSize> label="Text size" value={prefs.textSize} onChange={(v) => setPref('textSize', v)} testId="settings-text"
         options={[{ value: 'normal', label: 'Normal' }, { value: 'large', label: <span style={{ fontSize: '1.1em' }}>Large</span> }, { value: 'largest', label: <span style={{ fontSize: '1.2em' }}>Largest</span> }]} />
     </Section>
@@ -259,7 +304,7 @@ function OfflineSection() {
           <ul className="settings-list">{summary.workouts.map((w) => <li key={w.id}>{w.title} <span className="muted small">· {dayLabel(w.date)}</span></li>)}</ul>
           <button className="btn" onClick={() => setConfirm(true)} data-testid="offline-clear">Clear saved workouts</button>
         </>
-      ) : <p className="muted" data-testid="offline-count">No workouts saved on this device yet.</p>}
+      ) : <EmptyState figure="forearm-plank-hold" title="No workouts saved on this device yet." testId="offline-count" />}
       {note && <p className="hint" role="status">{note}</p>}
       {confirm && (
         <Sheet open onClose={() => setConfirm(false)} title="Clear saved workouts?">
@@ -286,6 +331,7 @@ const UPDATE_TEXT = {
 
 function AppSection() {
   const contact = useStore((s) => s.app.contactEmail);
+  const trainer = useStore((s) => s.viewer.role === 'trainer');
   const { busy } = usePwa();
   const [update, setUpdate] = useState<keyof typeof UPDATE_TEXT | 'checking' | null>(null);
   const [report, setReport] = useState(false);
@@ -300,6 +346,7 @@ function AppSection() {
       {update && update !== 'checking' && <p className="hint" role="status" data-testid="update-result">{UPDATE_TEXT[update]}</p>}
       <div className="settings-actions">
         <button className="btn" onClick={() => setReport(true)} data-testid="settings-report">Report a problem</button>
+        {trainer && <a className="btn" href="#/studio/welcome" data-testid="welcome-tour">Welcome tour</a>}
         {contact && <a className="btn" href={`mailto:${contact}?subject=${encodeURIComponent('Annie Exercises')}`} data-testid="contact-annie"><Icon name="mail" size={18} /> Contact Annie</a>}
       </div>
       {report && <ReportProblem onClose={() => setReport(false)} />}

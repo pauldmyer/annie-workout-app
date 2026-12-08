@@ -10,7 +10,7 @@ Today Annie juggles three tools:
 This app replaces all three. **Annie builds a workout once. It runs on the class TV, and the same workout runs on each client's phone.** The class is 6–8 people, plus clients who are travelling or training remotely.
 
 Success at launch:
-- Annie can copy a circuit, swap two moves and publish in **under 3 minutes**, without coaching. The prototype path is 9 taps.
+- Annie can copy a circuit, swap two moves and send it in **under 3 minutes**, without coaching. The path is 10 taps (no day is preselected, so picking one is a tap; it was 9 before Dec 2026).
 - A client can start a workout unaided: open the Home Screen icon, tap Start.
 - The timer runs hands-free with the approved voice, shows the next move during rest, and keeps running if Wi-Fi drops.
 - It looks like Annie: calm, polished, sage and forest green, her names, her logo.
@@ -21,37 +21,42 @@ Success at launch:
 
 The tabs, in order: **Schedule, Workouts, Exercises, Clients, Settings** (a bottom bar on phones, five tabs that fit an iPhone SE at 44 px; a side nav from 960 px). The Studio still opens on Workouts.
 
+**Words (Dec 2026).** The Studio talks *to* the trainer who's signed in: "Your studio", "your moves", "your other devices", "your clients" (it may be Annie, Paul or Luke). Clients still see "Annie" where it means her ("From Annie", "— Annie", "Contact Annie"). In the UI: **Send** (not Publish): "Preview & send", "Send to class" or "Send to Maya" (first name), "Sent", "Send again"; **Take it down** (not Unpublish), "Taken down"; a workout's size is its number of different moves ("27 moves", not "53 work intervals"). API routes and data fields keep their names (`/publish`, `unpublish`, `Publication`). Nothing behind the scenes shows: no version numbers, ids, file or docs paths, service names (Vercel, Upstash, Resend, `TRAINER_EMAILS`), example card notes or "Unconfirmed" tags (those stay in the data and docs; the dev bar lists a draft's pending values, never production).
+
 **Schedule** (what runs on which day; `src/studio/Schedule.tsx`, grouping and flags in `shared/schedule.ts`)
 - **Week** (the default on phones): an agenda Sunday → Saturday, today highlighted, past days dimmed but shown, Previous / **Today** / Next. Each day lists its publications as cards: title, total time, audience ("Class" chip or the client's name) and status (Live / Unpublished).
 - **Month** (the default from 960 px): a month grid with compact cards (dots and a count on phones). Tapping a day opens it in the week agenda.
 - **Filter:** All / Class / one client. The view and the filter are remembered on the device.
-- **A workout's actions** (a bottom sheet on phones, a dialog on a computer): **Preview** (exactly what the timer runs), **Run on TV**, **Move to** another day, **Copy to that day** ("Publish again" with the day filled in), **Edit as a new workout** (a new draft; the published snapshot never changes) and **Unpublish** (asks first, and says whether anyone has started it yet).
+- **A workout's actions** (a bottom sheet on phones, a dialog on a computer): **Preview** (exactly what the timer runs), **Run on TV**, **Move to** another day, **Copy to that day** ("Send again" with the day filled in), **Edit as a new workout** (a new draft; the sent snapshot never changes) and **Take it down** (asks first, and says whether anyone has started it yet).
+- Cards: the title, then one quiet line ("Class · 39 min"); "Taken down" shows as a warning label. A week with nothing in it shows a friendly empty state.
 - **Move:** the same publication (same id, same frozen snapshot) on a new day. The day is stored next to the write-once document, like its status (`aw:v1:pub:<id>:date`), and the indexes are updated; the document is never rewritten. A session already running keeps its snapshot; clients' Today and their offline copy (same id) show the new day on their next load; no email is sent. Idempotent on a key (a replayed request can't undo an Undo); never into the past; live workouts only. Not "publish again + unpublish", which would leave a second id, an unpublished leftover in clients' offline copies and Past workouts, and no clean Undo.
 - **Desktop:** drag a card to another day (from today on) to move it, with an **Undo** toast. Keyboard and touch use the sheet's Move.
-- **"+ Schedule"** on every day from today on: pick a draft (→ Preview & publish), a past workout (→ Publish again) or a template (→ the builder); the day is filled in. Never a day in the past.
+- **"+ Schedule"** on every day from today on: pick a draft (→ Preview & send), a past workout (→ Send again) or a template (→ the builder); the day is filled in. Never a day in the past.
 - **Class days** (Settings → Admin → **Class schedule**: the days the class meets and an optional time, display only; empty until set): a class day from today on without a live class workout shows "Wed: no class workout yet" with a "+ Schedule" shortcut (an outlined day in the month).
 
-**Workouts** (home, the builder)
-- **Next up:** the next class workout (today or later), linking to Schedule.
-- **Start a workout:** four templates: **4x2**, **3x3**, **Friday Circuit** and **Blank** (layouts and times in `shared/template-defaults.ts`; see `docs/timing-rules.md` §Templates). Each has **Start blank** and, where one exists, **Use example** (one of her cards in that template). Either creates a draft and opens the editor.
-- **Past workouts:** every workout ever published, newest first, each listing **every date it was published for, with its audience**. Search by title, muscle group or exercise; filter by template and by date (This week, Last week, This month, Last month, a custom range). It's the list to reuse from; the calendar is Schedule. Any workout opens its preview with **Edit a copy**, **Publish again** and **Run on TV**. Opening one shows a read-only preview with **Publish again** (asks only for the audience and day, then publishes the same frozen workout as a new publication) and **Edit a copy** (a new draft). Her five cards are seeded here as past class workouts, dated by their newsletters (two dates marked approximate).
-- **Drafts:** unpublished work, including drafts edited since they were last published. Drafts sync across Annie's devices in production.
+**Workouts** (home, the builder), in this order (Dec 2026):
+- **Next up:** the next class workout (today or later), a light card with a forest accent bar, linking to Schedule.
+- **Pick up where you left off:** drafts (unpublished work, and workouts changed since they were sent), only when there are any, newest first; each can be deleted (asks first; what was sent stays on the schedule). With none: "No drafts yet. Start from last week's class?" and a button that copies it into a draft. Drafts sync across devices.
+- **Reuse a past workout:** the three most recent workouts sent, each with **Use again** (straight to Send again), then **See all past workouts** (`#/studio/past`): everything sent, newest first, each with **every date it was sent for, with its audience**; search by title, muscle group or exercise; filter by template and by date (This week, Last week, This month, Last month, a custom range). Any one opens a read-only preview with **Send again** (asks only for the audience and day, then sends the same frozen workout as a new publication), **Edit a copy** (a new draft) and **Run on TV**. Her five cards are seeded as past class workouts, dated by their newsletters (two dates marked approximate).
+- **Start from a template:** the **4x2**, **3x3** and **Friday Circuit** (layouts and times in `shared/template-defaults.ts`; `docs/timing-rules.md` §Templates), each with **Start with an example** (one of her cards in that template, where one exists) and **Start empty**; then **Start from scratch** (the blank template). Each creates a draft and opens the builder.
 
-**Editor**
-- A sticky bar holds the title and **Preview & publish**.
-- A summary strip shows the live total runtime, the number of work intervals, the default *Work 45s · Rest 15s* (tap to change) and the equipment.
-- Each section card has:
-  - a forest header with the name, an optional label ("Core finisher · on the floor") and the section's time
+**Builder**
+- **Top bar:** the back arrow and the workout's name, which gets the full width and wraps to a second line (Return finishes editing). **Preview & send** sits in the bar on a laptop, and in a sticky bar at the bottom of a phone (with the total), above the safe area.
+- A summary strip: the live total, the number of different moves ("27 moves"), the default *Work 45s · Rest 15s* (tap to change) and the equipment. Under it, where the draft came from ("Started from the 4x2 example", "Copied from …").
+- **Sets fold to one line:** "Set 1 · Circuit 2× · 4 moves · 7:45" with the move pictures. Closed by default except the one being worked on (the first with room for more moves); tap to open; **Expand all** / **Collapse all**. Which sets are open is remembered on the device, per workout; a new set opens.
+- An open set has:
+  - a header: its name (a forest title on sage-soft), an optional label ("Core finisher · on the floor"), its time, close and delete
   - one **How it runs** control: "Circuit · N× through" (A B A B), "Straight sets · N× each" (A A B B) or "One pass", with N inline and a sentence such as "Goes through these 4 moves 2 times"
   - a timing chip (work/rest for the set, or **different each round**, e.g. the Friday Circuit's 1:00/0:15 · 1:00/0:15 · 0:30/0:10)
-  - for circuits with more than one round, a **Between rounds** row (e.g. Run 1:30 · Break 1:30)
-  - an "Unconfirmed" flag when a template value is pending (e.g. "the run's length"), and a move count per template ("2 of 4 moves")
-  - a numbered move list with a thumbnail and Annie's focus label
-  - **Add exercises**
+  - a numbered move list with a thumbnail and Annie's focus label, and **Add exercises** with the template's move count ("2 of 4 moves")
+  - for circuits with more than one round, **Between rounds** (e.g. Run 1:30 · Break 1:30)
+  - **Then:** the named between-sets block that follows it (the 4x2/3x3 block, Rest 2:30, custom…)
+- The workout ends with a **Then, to finish** row for the closing block ("Plank 1:00 · 14 stretches × 0:30").
+- **Undo:** deleting a set, a move or a block item shows "Deleted … · Undo" for 8 seconds (no "are you sure?"), like Schedule's moves.
+- **Laptop (960 px and up):** two columns: the sets on the left, and on the right **Exactly what the timer runs**, the live timeline, updating with every edit, with its own scroll.
 - Tapping a move opens a sheet with its animation (large), its cue and **Swap** (primary), Timing, Move up/down, Remove and **Edit exercise**, plus a **Show animation in the timer** switch for that move in this workout. Move rows show the animated thumbnail.
 - Station sets (the Friday Circuit) say **Station** and **Round** in the builder, preview and timer ("Round 2 of 3 · Station 5 of 13"), and call the rest a **Switch**.
 - Every timing is visible and editable: workout, set, round and move work/rest, the between-set and between-round blocks, and the closing. 45 s / 15 s is the default everywhere.
-- Between sections there is a **Then** row: the named between-sets block (the 4x2/3x3 block, Rest 2:30, custom…). The workout ends with a **Then, to finish** row for the closing block. Unconfirmed blocks carry a flag.
 
 **Picker** (borrowed from Setwise's interaction pattern; the content is Annie's)
 - Search covers names, aliases, focus, muscle groups and equipment. Shorthand like "db", "kb" and "rdl" works.
@@ -60,11 +65,11 @@ The tabs, in order: **Schedule, Workouts, Exercises, Clients, Settings** (a bott
 - Swap mode is a single tap and opens on the swapped move's muscle group. Search still looks through everything.
 - **New move** (or "Create '<query>'" when nothing matches) opens an inline form: name, aliases, groups, equipment, cue, easier/harder, a demo video link (YouTube or any https video, including one of Annie), a disabled **Upload a video (coming soon)**, and **Save to my exercise bank** (on by default; off makes it a one-off for this workout).
 
-**Preview & publish**
-- The left side holds the summary, **Who gets it** (Whole class / One person + picker) and **Which day** (Today / **Tomorrow**, the default, weekends included / pick a date). Below those come an optional note and a sentence that states everything: *"Whole class will see Back, Biceps & Legs for Mon, Dec 7."* Then **Publish to whole class**.
+**Preview & send**
+- The left side holds the summary ("50:15 total · 27 moves · equipment"), **Who gets it** (Whole class / One person + picker) and **Which day** (Today / Tomorrow / pick a date). **No day is preselected** (Dec 2026, Luke): until one is picked, the button is disabled with "Pick a day" beside it. Opened from Schedule ("+ Schedule", Copy to that day), that day is filled in. Below those come an optional note and, larger and bolder, the sentence that states everything: *"Whole class will see Back, Biceps & Legs on Tue, Dec 8."* Then **Send to class · Tue, Dec 8** (or **Send to Maya · …**, the person's first name), and "Changes after you send it won't affect anyone mid-workout."
 - The right side is **Exactly what the timer runs**: every step with its start time, grouped by set and round, including blocks, side notes, and the final "You are all done."
-- A voice panel shows how many moves have their own recorded "Start …" clip, and names the fallback.
-- A one-person publish appears under "Just for you" and never replaces the class workout.
+- Only if a move has no recorded name: one plain line, "2 moves will say just “Start”." (The voice check page, dev only, lists them for whoever records them.)
+- A one-person workout appears under "Just for you" and never replaces the class workout.
 - When a class workout already exists on the chosen day, a warning appears.
 
 **Exercises:** the bank list, which Annie maintains herself (every field is editable in the app). The bank is exactly **Annie's spreadsheet** ("Annie Exercise Library", 121 exercises) plus Kettlebell High Pull from a card. It's filtered by her **categories** (Squat, Lunge, Hinge, Glutes, Chest, Shoulders, Back, Biceps, Triceps, Combo, Core, Cardio, in her order), in the bank and the picker. Search also covers her primary and secondary muscles. Equipment follows the sheet: "A / B" means either works, "A + B" means both are needed.
@@ -77,29 +82,31 @@ The tabs, in order: **Schedule, Workouts, Exercises, Clients, Settings** (a bott
 - **Pictures:** each move's picture is a data file (`shared/art/<exercise-id>.json`: 2–4 keyframes, or 1 for a hold) that the app draws and moves smoothly, in one house style (`docs/art-style.md`). The Pictures page shows each one moving with its keyframes, lists moves with no picture yet (they show a muscle-group monogram), and lets Annie mark every picture **That's my version** / **Needs a change** with a "What should change?" note, saved on the server. A redrawn picture comes back as pending. Clients see every picture except the ones marked "Needs a change" (`docs/open-decisions.md` A6).
 - **Importing her notes:** `npm run import-bank -- <folder>` reads the exercises Annie wrote up (.md/.json/.txt), merges them with the card moves by name and aliases, and reports duplicates, conflicts and missing fields. Dry run unless `--apply`. A shipped import adds new moves and fills empty fields; it never overwrites her edits.
 
-**Clients:** the roster with Joined / Invited (with expiry) / Invite expired, plus **Invite someone**. Everyone joins the main class by default. After inviting, the invite's link shows with **Copy link** (and **New link** / **Re-invite** on anyone not yet joined): while email to clients is off, copying it is the only way to send it.
+**Clients:** the roster with Joined / Invited (with expiry) / Invite expired (labels in ok / info / warn colours), plus **Invite someone**. On a phone each person's name and email have their own lines (never squeezed), the status sits beneath, and New link / Re-invite is on the right, down to an iPhone SE. With nobody yet, a friendly empty state. Everyone joins the main class by default. After inviting, the invite's link shows with **Copy link** (and **New link** / **Re-invite** on anyone not yet joined): while email to clients is off, copying it is the only way to send it.
 
-**Settings** (Studio nav; the same sections as clients, then **Admin**, trainers only; every change is checked on the server):
+**Settings** (Studio nav; the same list as clients, then **Admin**, trainers only; every change is checked on the server). **Admin** is a list of its own pages, like Settings (`#/studio/settings/admin/<page>`): Trainers, Email to clients, Pictures, Class schedule, Clients and upcoming workouts, Workout defaults, Video storage, Data and status. Each shows what's set on the list.
 - **Trainers:** everyone with Studio access. Owners come from `TRAINER_EMAILS` in Vercel: they always have access, are recreated by `ensureTrainers`, and can't be removed in the app. Other trainers are added and removed by email and stored in the database. Adding one sends no email (they sign in with a code); a client given access goes back to being a client when it's removed, anyone else is removed. Nobody removes themselves or the last trainer, and removal ends their sessions.
 - **Email to clients** (the pre-launch safety switch): **Send email to clients**, **off by default in production** (on in development and trial versions, which never send real email). While off: only trainers get sign-in codes (a client asking gets the usual answer and no code), invites are created and copied as links but not emailed, the invite page says no code was sent, clients can't change their email, "Contact Annie" is hidden, and the Studio shows a banner on every page. Each held email is logged (`[email-switch]`, without the address). Turning it on asks for confirmation. The "Contact Annie" address is set here.
 - **Pictures:** what clients see: **All except "Needs a change"** (now) or **Approved only**. A stored setting (it replaced the `ART_CLIENT_VISIBILITY` constant); `docs/open-decisions.md` A6.
 - **Workout defaults:** work and rest for new **blank** workouts, and the countdown (length and style) for devices that haven't chosen their own. Templates keep `shared/template-defaults.ts`.
 - **Video storage:** "X of 1 GB used".
-- **Data and status:** Download a backup; version, database (memory/Upstash), email set up or not, the app's address; **Send a test email to me** (only to the trainer who asks, only where Resend is set up).
+- **Data and status:** Download a backup; version, data ("Saved online" / "Test data"), email set up or not, the app's address; **Send a test email to me** (only to the trainer who asks, only where Resend is set up).
+
+**The welcome** (trainers, once per account; `src/studio/Welcome.tsx`): on the first Studio visit, before the page: three short cards with a figure, **Build a workout** (from a template or a past one), **Send it to the class or one person**, **Run it on the TV**, then **How to get this on your TV** (AirPlay from an iPhone or iPad to an Apple TV or AirPlay TV; or a laptop on HDMI with Run on TV, full screen and the Space / ← / → keys). **Skip** on every card. Finished or skipped, the server remembers it on the account (`welcomedAt`, `POST /api/me/welcomed`; any device); Settings → App → **Welcome tour** opens it again. It never sends anything to anyone. The demo trainers in development have seen it.
 
 ### Client app
 
 A tab bar at the bottom: **Today** and **Settings**.
 
-**Settings** (everyone, clients and trainers):
+**Settings** (everyone, clients and trainers; Dec 2026): a short list (**Account, Timer, Display, Offline, App**, and **Admin** for trainers), each with a one-line summary of what's set ("3 sec · Beeps · Sound on"); each opens its own page (`#/settings/<section>`, `#/studio/settings/<section>`) with a back arrow.
 - **Account:** display name; email, changed by a code sent to the **new** address (the old one keeps working until it's typed in; owners' addresses are set in Vercel; an address already in use gets no code); **Sign out**; **Sign out of all devices** (ends every session of this person: a per-person session epoch); **Delete my account** (confirmed; removes the person, their sign-in and the workouts addressed only to them; owners can't, nor the last trainer).
 - **Timer, saved on this device** (`src/prefs.ts`; the countdown and sound stay changeable during a workout): countdown length and style, sound, "That's halfway", moving pictures (the phone's Reduce Motion also stops them), keep the screen awake.
-- **Display:** text size, Normal / Large / Largest, app-wide (every size is in rem; the timer follows and its controls stay on screen).
+- **Display:** **Appearance**, Automatic (the default: follows the phone's light/dark setting, live) / Light / Dark; and text size, Normal / Large / Largest, app-wide (every size is in rem; the timer follows and its controls stay on screen). Both are saved on this device.
 - **Offline:** the workouts saved on this device, the space they use, and **Clear saved workouts** (confirmed; the person stays signed in).
-- **App:** Add to Home Screen (this browser's steps), the version and **Check for update** (the usual update banner; never during a timer), Report a problem, and **Contact Annie** (a mailto link, hidden while email to clients is off).
+- **App:** Add to Home Screen (this browser's steps), the version and **Check for update** (the usual update banner; never during a timer), Report a problem, **Contact Annie** (a mailto link, hidden while email to clients is off), and for trainers **Welcome tour** (the welcome again).
 
 - **Today:** the brand header and "Hi, Maya". The server sends today's class and the next class day's, recent classes and the person's own workouts; with Settings → Admin → **Clients can see upcoming workouts: This week** (default Off) it also sends **This week**: the caller's own class and personal workouts for the rest of the week, never anyone else's. Then:
-  - **Today's class** (or **Next class · Mon Dec 7** if Annie published ahead), with title, duration, equipment, muscle-group chips, Annie's note, a large **Start**, and **See the moves**
+  - **Today's class** (or **Next class · Mon Dec 7** if Annie sent it ahead): the day and the title large; the time, equipment and muscle groups on one quieter line; Annie's note as her quote ("… — Annie"); a large **Start**, and **See the moves**
   - **Just for you**: private assignments
   - **This week** (only when that setting is on)
   - **Recent class workouts** for travel days
@@ -131,11 +138,16 @@ A tab bar at the bottom: **Today** and **Settings**.
 2. **Swap is the main action on a move.** It is the primary button in the move sheet, and it opens the picker on the same muscle group.
 3. **Blocks are named and editable.** Cardio, run/carry, recovery, plank and stretches are items in named blocks, not special cases. Presets fill them, and Annie can rename or retime any item. This keeps unconfirmed details changeable with one tap.
 4. **The preview is the program.** The timeline is the compile() output itself, not a description of it.
-5. **The audience and the day are stated in plain words** right above the Publish button, and the button repeats the audience.
-6. **The design is phone-first and native-feeling.** Bottom sheets on phones (a dialog from 720 px), 44 px or larger targets, a 16 px input font (no iOS zoom), a sticky primary action, and a bottom tab bar that becomes a side nav from 960 px.
-7. **Brand:** forest headers and a sage finisher band, as on Annie's cards. Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. The Home Screen icon and favicon are Annie's logo mark (the sage triangle "A" of her website logo, `public/brand/annie-mark.svg`, its sage `#9fba9d`) on forest, named **Annie Exercises**. A text wordmark inside the app.
+5. **The audience and the day are stated in plain words** right above the Send button, and the button repeats both ("Send to class · Tue, Dec 8"). No day is preselected.
+6. **The design is phone-first and native-feeling.** Bottom sheets on phones (a dialog from 720 px), 44 px or larger targets, a 16 px input font (no iOS zoom), a sticky primary action (the builder's at the bottom, in thumb reach), and a bottom tab bar that becomes a side nav from 960 px. Studio pages keep a readable max width, centred.
+7. **Brand:** a forest and sage palette from Annie's cards (since Dec 2026 the forest fill is kept for the main button; see 10). Serif display type (Iowan/Palatino, close to her card titles) with a system sans body. The Home Screen icon and favicon are Annie's logo mark (the sage triangle "A" of her website logo, `public/brand/annie-mark.svg`, its sage `#9fba9d`) on forest, named **Annie Exercises**. A text wordmark inside the app.
 8. **Thumbnails show the actual move** where a picture exists (cropped to the move, animating only while on screen, at most 8 at once). Otherwise they show a calm muscle-group monogram. No anatomy heat maps.
 9. **Illustrations** follow one house style, `docs/art-style.md`: original pose data on one 120 × 112 grid, side view (front view for sideways moves), a friendly jointed figure with near limbs in forest and far limbs in sage, one shared set of equipment, and smooth keyframe motion. Annie reviews each one in Studio → Exercises → Pictures.
+10. **One main button per screen.** A solid forest fill means "the main button"; information is a light card with a forest accent bar ("Next up", Pictures), and set headers are a forest title on sage-soft.
+11. **Two pill styles.** *Tappable* (`.chip-btn`: outlined; when chosen, a sage fill with a forest ring) and *label* (`.chip`, `.tag`, `.status`, `.class-chip`: quiet, rounded, sentence case), with status colours that mean something: joined/live = ok, invited = info, expired/taken down = warn.
+12. **Readable text.** Every text is at least WCAG AA (4.5:1) on every background it sits on, the timer's fields included, in both themes (`e2e/a11y.spec.ts`, axe). Past days are a quiet tint, never faded with opacity.
+13. **Dark mode** follows the phone by default (Settings → Display → Appearance): the same tokens re-pointed (`html[data-theme='dark']` in `src/styles.css`): forest backgrounds, light text, sage accents, the main button a light sage fill with dark text, pictures drawn light on a dark tile. The status-bar strip and `theme-color` follow (`src/prefs.ts`). The timer keeps its own colours in both.
+14. **Calm brand touches:** Annie's triangle mark on sign-in, the invite and the welcome; friendly empty states with a small figure (no drafts, an empty week, no clients, nothing saved offline). No new colours.
 
 ## Data model (production)
 
@@ -168,12 +180,13 @@ These are the zod schemas in `shared/schema.ts` (types inferred in `shared/types
 | `DELETE /api/exercises/:id/video` | trainer | Take the video off the exercise (the file is kept) |
 | `POST /api/publications/:id/move` | trainer | Schedule → Move: body `date`, `today`, `idempotencyKey`. The same publication on a new day (never the past; live only). Clients get the Studio's usual 403 whether it exists or not |
 | `POST /api/publications/:id/started` | signed in | The timer was started: remembered once per person (the visibility rule and 404 of reading it). `GET /api/publications` (trainer) carries `runs` |
-| `POST /api/publications/:id/republish` | trainer | "Publish again": the same frozen snapshot, a new audience and day. Idempotent on `idempotencyKey`. |
+| `POST /api/publications/:id/republish` | trainer | "Send again" (the API calls it republish): the same frozen snapshot, a new audience and day. Idempotent on `idempotencyKey`. |
 | `GET /api/export` | trainer | Full JSON backup |
 | `POST /api/problems` | signed in | "Report a problem" note (time, screen, workout ID); 20 a day per person |
-| `GET /api/me`, `PUT /api/me` | signed in | Who I am (with `email`, `owner`, and the settings every app reads: picture visibility, Contact Annie, the countdown default); change my name |
+| `GET /api/me`, `PUT /api/me` | signed in | Who I am (with `email`, `owner`, for trainers `welcomed`, and the settings every app reads: picture visibility, Contact Annie, the countdown default); change my name |
 | `POST /api/me/email`, `POST /api/me/email/verify` | signed in | Change my email: a code to the new address, then the code. Owners refused; paused for clients while email to clients is off |
 | `POST /api/auth/logout-everywhere` | signed in | End every session of mine |
+| `POST /api/me/welcomed` | trainer | The Studio's welcome was finished or skipped: remembered on the account (`welcomedAt`), not shown again. Sends nothing |
 | `POST /api/me/delete` | signed in | Body `{ confirm: true }`. Not owners, not the last trainer |
 | `GET/PUT /api/settings` | trainer | Settings → Admin: the stored settings (plus the trainer list and app status on GET); PUT takes any subset, each change logged |
 | `POST /api/trainers`, `DELETE /api/trainers/:id` | trainer | Give or take Studio access by email. No email sent. Owners, yourself and the last trainer can't be removed |

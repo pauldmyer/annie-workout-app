@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { dayLabel, inviteClient, localDate, reinvite, useStore, type Invited } from '../store';
 import { Icon } from '../ui/icons';
+import { EmptyState } from '../ui/EmptyState';
 
 export function ClientsPage() {
   const clients = useStore((s) => s.clients);
@@ -14,8 +15,8 @@ export function ClientsPage() {
   const label = { joined: 'Joined', invited: 'Invited', expired: 'Invite expired' } as const;
   return (
     <div className="page">
-      <header className="page-head"><div><p className="kicker">Annie’s Studio</p><h1>Clients</h1></div></header>
-      <p className="hint">Everyone joins the main class by default. Class workouts reach everyone here; “One person” workouts reach only that person.</p>
+      <header className="page-head"><div><p className="kicker">Your studio</p><h1>Clients</h1></div></header>
+      <p className="hint">Your clients join the main class. Class workouts reach all of them; a “One person” workout reaches only that person.</p>
       <form className="card invite" onSubmit={async (e) => {
         e.preventDefault(); if (!ok || busy) return;
         setBusy(true); setError(''); setSent(null); setCopied(false);
@@ -30,13 +31,21 @@ export function ClientsPage() {
         {error && <p className="warn-text" role="alert">{error}</p>}
         {sent && <InviteNote invited={sent} copied={copied} onCopy={() => setCopied(true)} />}
       </form>
+      {clients.length === 0 && (
+        <EmptyState figure="jumping-jacks" title="No clients yet." testId="clients-empty">
+          <p>Invite someone above: they get a link to join, and see your class workouts on Today.</p>
+        </EmptyState>
+      )}
       <ul className="list-card">
         {clients.map((c) => (
-          <li key={c.id} className="client-row">
+          <li key={c.id} className="client-row person-row" data-testid="client-row">
             <span className="avatar" aria-hidden="true">{c.name.split(' ').map((p) => p[0]).join('')}</span>
-            <span className="move-text"><strong>{c.name}</strong><span className="muted small">{c.email} · Main class</span></span>
-            <span className={'status ' + c.status}>{label[c.status]}{c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span>
-            {c.status !== 'joined' && <button className="btn small" onClick={() => { setCopied(false); reinvite(c.id).then(setSent).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t re-invite.')); }} data-testid="reinvite">{c.status === 'expired' ? 'Re-invite' : 'New link'}</button>}
+            <span className="person-text">
+              <strong className="person-name" data-testid="client-name">{c.name}</strong>
+              <span className="person-email muted">{c.email}</span>
+            </span>
+            <span className="person-status"><span className={'status ' + c.status} data-testid="client-status">{label[c.status]}{c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span></span>
+            {c.status !== 'joined' && <button className="btn small person-action" onClick={() => { setCopied(false); reinvite(c.id).then(setSent).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t re-invite.')); }} data-testid="reinvite">{c.status === 'expired' ? 'Re-invite' : 'New link'}</button>}
           </li>
         ))}
       </ul>

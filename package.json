@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Annie's Workout App \u2014 design prototype (Cowork phase). Mock data only; no server, no sends.",
+  "description": "Annie's Workout App — design prototype (Cowork phase). Mock data only; no server, no sends.",
   "engines": {
     "node": ">=22.12"
   },
@@ -35,6 +35,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
     "@types/react": "^19.2.0",

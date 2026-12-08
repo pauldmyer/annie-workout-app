@@ -79,7 +79,7 @@ export function VideoUpload({ exercise }: { exercise: Exercise }) {
           </label>
           {exercise.video && (
             <button type="button" className="btn ghost danger" data-testid="remove-video" onClick={() => {
-              if (!confirm('Remove your video from this exercise? Workouts already published keep showing it.')) return;
+              if (!confirm('Remove your video from this exercise? Workouts already sent keep showing it.')) return;
               removeExerciseVideo(exercise.id).then((r) => setUsage(r.usage)).catch((e) => setState({ kind: 'error', message: e instanceof Error ? e.message : 'Couldn’t remove it.' }));
             }}>Remove</button>
           )}

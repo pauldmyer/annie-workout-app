@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
-import { compile, equipmentOf, fmt, fmtLong, groupsOf, roundText, total } from '../../shared/compile';
+import { compile, equipmentOf, fmt, fmtLong, groupsOf, movesText, roundText, total } from '../../shared/compile';
 import { uid } from '../../shared/templates';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import type { Publication, Step } from '../../shared/types';
 import { dayLabel, publish, setViewer, useStore } from '../store';
-import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
+import { audienceOf, PublishChoice, readyToSend, sendLabel, shortDay, usePublishChoice } from './PublishChoice';
 import { loadManifest } from '../timer/voice';
 import { clipIdFor, LEAD_IN_ID, withBuiltins, type ClipManifest } from '../timer/voice-clips';
 import { Icon } from '../ui/icons';
@@ -31,7 +31,6 @@ export function PublishPage({ id }: { id: string }) {
   const personName = clients.find((c) => c.id === person)?.name;
   const manifest = useClipManifest();
   const work = [...new Map(steps.filter((s) => s.kind === 'work').map((s) => [s.exerciseId ?? s.name, s])).values()];
-  const named = work.filter((s) => clipIdFor(s, manifest));
   const unnamed = work.filter((s) => !clipIdFor(s, manifest)).map((s) => s.name);
 
   if (done) {
@@ -39,8 +38,8 @@ export function PublishPage({ id }: { id: string }) {
       <main className="center-page">
         <div className="done-card" role="status">
           <span className="done-icon"><Icon name="check" size={28} /></span>
-          <h1>Published</h1>
-          <p><strong>{done.snapshot.title}</strong> · v{done.version}</p>
+          <h1>Sent</h1>
+          <p><strong>{done.snapshot.title}</strong></p>
           <p className="muted">{done.audience.type === 'class' ? 'Whole class' : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
           <p className="hint">It now appears in the app under {done.audience.type === 'class' ? 'Today' : '“Just for you”'}. No email or push notification is sent.</p>
           <div className="stack">
@@ -58,35 +57,32 @@ export function PublishPage({ id }: { id: string }) {
     <div className="publish">
       <header className="editor-bar">
         <button className="icon-btn" onClick={() => go(`/studio/w/${w.id}`)} aria-label="Back to editing"><Icon name="back" /></button>
-        <div className="editor-title"><strong className="title-text">Preview &amp; publish</strong><span className="muted small">{w.title}</span></div>
+        <div className="editor-title"><strong className="title-text">Preview &amp; send</strong><span className="muted small">{w.title}</span></div>
       </header>
       <div className="publish-grid">
-        <section className="publish-side" aria-label="Publish">
+        <section className="publish-side" aria-label="Send">
           <div className="card">
             <p className="kicker">{w.kicker ?? 'Workout'}</p>
             <h1 className="serif">{w.title}</h1>
-            <p className="meta-line"><span><strong>{fmt(secs)}</strong> total · {steps.filter((s) => s.kind === 'work').length} intervals · {equipmentOf(w, byId).join(', ')}</span></p>
+            <p className="meta-line"><span><strong>{fmt(secs)}</strong> total · {movesText(steps)} · {equipmentOf(w, byId).join(', ')}</span></p>
             <p className="muted small">{groupsOf(w, byId).join(' · ')}</p>
           </div>
 
           <div className="card">
             <PublishChoice c={choice} set={setChoice} title={w.title} workoutId={w.id} />
             {error && <p className="warn-text" role="alert">{error}</p>}
-            <button className="btn primary block-btn big" disabled={!audience || busy} onClick={async () => {
+            <button className="btn primary block-btn big" disabled={!readyToSend(choice) || busy} onClick={async () => {
               setBusy(true); setError('');
-              try { setDone(await publish(w.id, audience!, date, idemKey, note.trim() || undefined)); } catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t publish. Try again.'); } finally { setBusy(false); }
+              try { setDone(await publish(w.id, audience!, date, idemKey, note.trim() || undefined)); } catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t send it. Try again.'); } finally { setBusy(false); }
             }} data-testid="publish">
-              {busy ? 'Publishing…' : <>Publish to {audType === 'class' ? 'whole class' : personName ?? '…'}</>}
+              {busy ? 'Sending…' : <>{sendLabel(audType, personName)}{date ? ` · ${shortDay(date)}` : ''}</>}
             </button>
-            <p className="hint">Publishing saves a frozen copy. Later edits become a new version; anyone mid-workout keeps the copy they started.</p>
+            <p className="hint">Changes after you send it won’t affect anyone mid-workout.</p>
           </div>
 
-          <div className="card subtle">
-            <h2 className="card-title">Voice</h2>
-            <p className="small" data-testid="voice-summary">{named.length} of {work.length} moves say their own name (“Start goblet squat.”).{unnamed.length ? ` These open with the recorded “Start.”: ${unnamed.join(', ')}.` : ''} Never a browser voice.</p>
-            {!manifest.clips[LEAD_IN_ID] && <p className="hint" data-testid="lead-in-missing">“Starting in ten seconds.” isn’t recorded yet: the lead-in counts down without it.</p>}
-            <p className="hint">New names are recorded in the same voice with tools/render-names.py (docs/timing-rules.md §Voice).</p>
-          </div>
+          {/* Only when a move has no recorded name (the voice check page lists them for whoever records them). */}
+          {unnamed.length > 0 && <p className="hint voice-missing" data-testid="voice-summary" title={unnamed.join(', ')}>{unnamed.length} {unnamed.length === 1 ? 'move' : 'moves'} will say just “Start”.</p>}
+          {import.meta.env.DEV && !manifest.clips[LEAD_IN_ID] && <p className="hint" data-testid="lead-in-missing">Dev: “Starting in ten seconds.” isn’t recorded yet.</p>}
         </section>
 
         <section className="timeline" aria-label="Exactly what the timer will run">

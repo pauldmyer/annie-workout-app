@@ -23,7 +23,7 @@ Paul's Google Doc (owned by Luke, shared with Paul). Paul started answering on *
 | P10b | Countdown at the end of rests too? | **Confirmed (Paul):** "Only end of exercises". Rests, switches and breaks run out quietly; exercises, cardio, run, plank, stretches and the lead-in keep it | `TIMER_DEFAULTS.countdownInRests` |
 | P11 | "That's halfway" on at all; skip rules | **Confirmed (Paul):** on, at the middle of every exercise. Skip under 10 s or within 1.5 s of the countdown | `TIMER_DEFAULTS.halfway` |
 | P12 | Default work / rest | **Confirmed (Paul):** 45 s / 15 s | `DEFAULT_WORK_SECONDS`, `DEFAULT_REST_SECONDS` |
-| P13 | Default publish day | **Confirmed (Paul):** tomorrow, weekends included | `PUBLISH_DEFAULTS.daysAhead` |
+| P13 | Default publish day | **Changed (Luke, Dec 7 2026):** no day preselected: the trainer picks one (the Send button waits; from Schedule, its day is filled in). Before: tomorrow, weekends included (Paul). | `PUBLISH_DEFAULTS.daysAhead` (`null`; a number of days ahead brings a default back) |
 | P15 | **Lead-in** before the first exercise: on? how long? | On: "Starting in ten seconds.", a 10 s timer ending with the device's countdown (3 low beeps + 1 high by default); not part of workout times | `TIMER_DEFAULTS.leadIn` |
 | P16 | Show the **next move's animation during a rest**? | On | `TIMER_DEFAULTS.artDuringRest` |
 | P14 | Past workouts: the exact dates of card #02 (shown as "mid-October 2026") and Lower Back, Triceps & Glutes ("early November 2026") | Oct 15 and Nov 2, both marked approximate | `server/seed.ts` → `PAST_CARDS` |
@@ -70,7 +70,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | 14 | Behaviour after an interruption (build plan Q8) | Option A suggested | Pause and offer Resume | P |
 | 15 | Annie's TV setup (build plan Q9) | Unknown: AirPlay, HDMI from a laptop, or the TV's own browser | The TV view works for any of the three. Must be tested on her actual TV. | P/L |
 | 16 | Illustration style and variants | **Updated Dec 2026:** one house style (`docs/art-style.md`): keyframes that move smoothly, side or front view, a shared equipment set. The first six were redrawn in it. | Studio → Exercises → Pictures: Annie marks each "That's my version" / "Needs a change" with a note (saved on the server, tied to the picture's version: a redraw comes back as pending). Who sees what: A6 | A |
-| 17 | Default publish day | The monthly schedule lists weekday classes at 6:15 and 7:30 am | **Updated:** tomorrow, weekends included (Today / Tomorrow / pick a date) (see P13) | **P (pending)** |
+| 17 | Default publish day | The monthly schedule lists weekday classes at 6:15 and 7:30 am | **Updated (Dec 7 2026):** none preselected; Today / Tomorrow / pick a date (see P13) | **P (pending)** |
 
 ## Decided for launch (from Luke's brief)
 

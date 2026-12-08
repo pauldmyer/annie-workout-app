@@ -21,7 +21,7 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();
-  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
 
   await switchTo(page, 'maya');
   const card = page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' });
@@ -42,8 +42,8 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
 test('Pictures: moves without one are listed; Annie reviews each picture', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.goto('/#/studio/exercises');
-  await expect(page.locator('.banner')).toContainText(/\d+ moves have a picture/);
-  await page.locator('.banner').click();
+  await expect(page.getByTestId('pictures-card')).toContainText(/\d+ moves have a picture/);
+  await page.getByTestId('pictures-card').click();
   await expect(page.getByRole('heading', { name: 'Pictures', exact: true })).toBeVisible();
   await expect(page.getByTestId('needs-picture')).toContainText('Windshield Wipers'); // no picture yet: listed, with its monogram
   await expect(page.getByTestId('needs-picture')).not.toContainText('Goblet Squat');

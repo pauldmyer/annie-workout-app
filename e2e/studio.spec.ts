@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { pickRow, signInAs, tapCounter } from './helpers';
 
-// S1: start from an example (card #01 in the 4x2), swap two moves, preview, publish to the whole class. 9 taps.
-test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) => {
+// S1: start from an example (card #01 in the 4x2), swap two moves, preview, pick the day, send to the whole class.
+// 10 taps (9 before Dec 2026, when tomorrow was preselected; now no day is, so nothing goes out on a day nobody chose).
+test('4x2 example (#01) → swap two → pick a day → publish in 10 taps', async ({ page }) => {
   await signInAs(page, 'annie');
   const t = tapCounter();
 
@@ -31,12 +32,16 @@ test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) =>
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('50:15');
   await expect(page.locator('.tl-row.work .tl-name').first()).toContainText('Forward Lunge');
 
+  await expect(page.getByTestId('publish')).toBeDisabled(); // no day yet
+  await t.tap(page.getByTestId('day-tomorrow'));
   await t.tap(page.getByTestId('publish'));
-  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('v1');
-  expect(t.count).toBe(9);
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Back, Biceps & Legs');
+  await expect(page.getByRole('status')).toContainText('Whole class');
+  await expect(page.getByRole('status')).not.toContainText('v1'); // no version numbers for Annie
+  expect(t.count).toBe(10);
 
-  // It's on Schedule (tomorrow, the default day), for the class.
+  // It's on Schedule (tomorrow, the day picked), for the class.
   await page.getByTestId('see-schedule').click();
   await page.getByTestId('view-week').click();
   await expect(page.getByTestId('sched-card').filter({ hasText: 'Back, Biceps & Legs' }).first()).toContainText('Class');
@@ -91,7 +96,7 @@ test('mixed section types update the total live', async ({ page }) => {
     await expect(page.getByTestId(`section-${si}`).getByTestId('move-row')).toHaveCount(names.length);
   };
   await addTwo(0, ['Deadlift', 'Curl']);
-  await page.getByRole('button', { name: 'Add a section' }).click();
+  await page.getByTestId('add-section').click(); // a new set opens
   await addTwo(1, ['Push-Up', 'Bird Dog']);
 
   // Two circuits, 2× through: (4×45 + 3×15) + 15 + (4×45 + 3×15) = 7:45
@@ -119,4 +124,24 @@ test('mixed section types update the total live', async ({ page }) => {
   const work = page.locator('.tl-row.work .tl-name');
   await expect(work).toHaveText(['Deadlift', 'Deadlift', 'Curl', 'Curl', 'Push-Up', 'Bird Dog']);
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('5:45');
+});
+
+test('words: Preview & send, "Send to class" or "Send to <first name>", "27 moves", and no doubled muscle', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByTestId('example-4x2').click();
+  await expect(page.getByTestId('preview-publish')).toHaveText('Preview & send');
+  await expect(page.getByTestId('move-count')).toHaveText('27 moves');
+  await page.getByTestId('preview-publish').click();
+  await expect(page.getByText('Preview & send', { exact: true })).toBeVisible();
+  await page.getByTestId('day-tomorrow').click();
+  await expect(page.getByTestId('publish')).toHaveText(/^Send to class · /);
+  await page.getByRole('radio', { name: /One person/ }).click();
+  await page.getByTestId('person-select').selectOption({ label: 'Maya Chen' });
+  await expect(page.getByTestId('publish')).toHaveText(/^Send to Maya · /);
+  await expect(page.locator('main, .publish')).not.toContainText(/publish/i);
+
+  await page.goto('/#/studio/exercises');
+  const curl = page.getByTestId('bank-row').filter({ has: page.locator('strong', { hasText: /^Curl$/ }) });
+  await expect(curl).toContainText('Biceps · Dumbbells');
+  await expect(curl).not.toContainText('Biceps · Biceps');
 });

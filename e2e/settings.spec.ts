@@ -5,23 +5,32 @@ import { lastEmail, signInAs } from './helpers';
 const codeIn = (text: string) => /\b(\d{6})\b/.exec(text)![1]!;
 const sentTo = async (page: Page, to: string) => ((await (await page.request.get('/api/dev/outbox')).json()) as { to: string }[]).filter((e) => e.to === to).length;
 
-async function openSettings(page: Page) {
+async function openSettings(page: Page, section?: string) {
   await page.getByTestId('nav-settings').click();
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  if (section) await open(page, section);
+}
+/** From the Settings list (or Admin's), one section's own page. */
+async function open(page: Page, section: string) {
+  await page.getByTestId(`settings-link-${section}`).click();
+  await expect(page.getByTestId('settings-back').or(page.getByTestId('admin-back'))).toBeVisible();
 }
 
 test.describe('a client', () => {
   test('Settings from the tab bar: name, timer choices on this device, and the timer uses them', async ({ page }) => {
     await signInAs(page, 'maya');
     await openSettings(page);
+    await expect(page.getByTestId('settings-link-admin')).toHaveCount(0); // no Admin for clients
+    await open(page, 'account');
     await expect(page.getByTestId('settings-email')).toHaveText('maya@example.com');
-    await expect(page.getByTestId('settings-admin-trainers')).toHaveCount(0); // no Admin for clients
 
     await page.getByTestId('settings-name').fill('Maya C.');
     await page.getByTestId('settings-name-save').click();
     await expect(page.getByText('Saved.')).toBeVisible();
 
     // Timer: defaults shown, then changed on this device.
+    await page.getByTestId('settings-back').click();
+    await open(page, 'timer');
     await expect(page.getByTestId('settings-countdown-3')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('settings-countdown-10').click();
     await page.getByTestId('settings-style-voice').click();
@@ -39,7 +48,7 @@ test.describe('a client', () => {
     await page.getByTestId('countdown-settings').click();
     await page.getByRole('dialog').getByTestId('countdown-5').click();
     await page.getByRole('button', { name: 'Done' }).click();
-    await page.goto('/#/settings');
+    await page.goto('/#/settings/timer');
     await expect(page.getByTestId('settings-countdown-5')).toHaveAttribute('aria-checked', 'true');
     // Moving pictures off: the workout's pictures hold still.
     await page.getByTestId('nav-today').click();
@@ -50,7 +59,7 @@ test.describe('a client', () => {
 
   test('text size: the whole app, kept on this device; the timer’s controls stay on screen', async ({ page }) => {
     await signInAs(page, 'maya');
-    await openSettings(page);
+    await openSettings(page, 'display');
     const base = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
     await page.getByTestId('settings-text-largest').click();
     await expect(page.locator('html')).toHaveAttribute('data-text-size', 'largest');
@@ -68,7 +77,7 @@ test.describe('a client', () => {
 
   test('change email: a code to the new address, then sign in with it', async ({ page }) => {
     await signInAs(page, 'maya');
-    await openSettings(page);
+    await openSettings(page, 'account');
     await page.getByTestId('settings-email-change').click();
     await page.getByTestId('settings-new-email').fill('maya.chen@example.org');
     await page.getByTestId('settings-email-next').click();
@@ -89,7 +98,7 @@ test.describe('a client', () => {
     await page.getByTestId('workout-card').first().getByRole('link', { name: 'See the moves' }).click();
     await expect(page.locator('.detail-moves li').first()).toBeVisible();
     // Opening it saved it on this device (the production build also says so: e2e/pwa.spec.ts).
-    await page.goto('/#/settings');
+    await page.goto('/#/settings/offline');
     await expect(async () => {
       await page.reload();
       await expect(page.getByTestId('offline-count')).toContainText('1 workout saved', { timeout: 1000 });
@@ -98,12 +107,14 @@ test.describe('a client', () => {
     await page.getByTestId('offline-clear').click();
     await page.getByTestId('offline-clear-confirm').click();
     await expect(page.getByTestId('offline-count')).toHaveText('No workouts saved on this device yet.');
+    await page.getByTestId('settings-back').click();
+    await open(page, 'account');
     await expect(page.getByTestId('settings-email')).toBeVisible(); // still signed in
   });
 
   test('App: version, check for update, report a problem, Contact Annie', async ({ page }) => {
     await signInAs(page, 'maya');
-    await openSettings(page);
+    await openSettings(page, 'app');
     await expect(page.getByTestId('app-version')).toHaveText('dev');
     await page.getByTestId('check-update').click();
     await expect(page.getByTestId('update-result')).toBeVisible();
@@ -126,7 +137,7 @@ test.describe('a client', () => {
     await phone.getByTestId('verify').click();
     await expect(phone.getByText('Hi, Maya')).toBeVisible();
 
-    await openSettings(page);
+    await openSettings(page, 'account');
     await page.getByTestId('settings-sign-out-everywhere').click();
     await page.getByTestId('confirm-sign-out-everywhere').click();
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
@@ -137,7 +148,7 @@ test.describe('a client', () => {
 
   test('delete my account', async ({ page }) => {
     await signInAs(page, 'maya');
-    await openSettings(page);
+    await openSettings(page, 'account');
     await page.getByTestId('settings-delete').click();
     await expect(page.getByTestId('confirm-delete')).toBeDisabled();
     await page.getByTestId('delete-sure').check();
@@ -156,12 +167,18 @@ test.describe('a trainer', () => {
     await signInAs(page, 'annie');
     await page.getByRole('link', { name: 'Settings' }).click();
     await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
-    await expect(page.getByTestId('settings-timer')).toBeVisible(); // everyone's sections too
+    // Everyone's sections, then Admin: a short list, each its own page.
+    for (const id of ['account', 'timer', 'display', 'offline', 'app', 'admin']) await expect(page.getByTestId(`settings-link-${id}`)).toBeVisible();
+    await open(page, 'account');
+    await expect(page.getByTestId('settings-delete')).toHaveCount(0); // owners can't delete themselves here
+    await page.getByTestId('settings-back').click();
+    await open(page, 'admin');
+    await expect(page.getByTestId('admin-list')).toBeVisible();
+    await open(page, 'trainers');
     const rows = page.getByTestId('trainer-row');
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Owner');
     await expect(rows.first()).toContainText('You');
-    await expect(page.getByTestId('settings-delete')).toHaveCount(0); // owners can't delete themselves here
 
     await page.getByTestId('trainer-email').fill('helper@example.org');
     await page.getByTestId('trainer-name').fill('Helper');
@@ -175,7 +192,7 @@ test.describe('a trainer', () => {
 
   test('email to clients off: a banner, invites copied as links, no codes for clients; on needs a confirmation', async ({ page }) => {
     await signInAs(page, 'annie');
-    await page.goto('/#/studio/settings');
+    await page.goto('/#/studio/settings/admin/email');
     await expect(page.getByTestId('email-off-banner')).toHaveCount(0);
     await page.getByTestId('email-to-clients').uncheck();
     await expect(page.getByTestId('email-off-banner')).toBeVisible();
@@ -194,8 +211,8 @@ test.describe('a trainer', () => {
     await page.request.post('/api/auth/code', { data: { email: 'maya@example.com' } });
     expect(await sentTo(page, 'maya@example.com')).toBe(before);
 
-    // Turning it back on asks first.
-    await page.goto('/#/studio/settings');
+    // Turning it back on asks first (the banner's link opens the switch).
+    await page.getByTestId('email-off-banner').getByRole('link', { name: 'Settings' }).click();
     await page.getByTestId('email-to-clients').click(); // asks first: the switch stays off until confirmed
     await page.getByRole('button', { name: 'Keep it off' }).click();
     await expect(page.getByTestId('email-to-clients')).not.toBeChecked();
@@ -207,7 +224,7 @@ test.describe('a trainer', () => {
 
   test('workout defaults: a new blank workout starts with them', async ({ page }) => {
     await signInAs(page, 'annie');
-    await page.goto('/#/studio/settings');
+    await page.goto('/#/studio/settings/admin/defaults');
     await page.getByTestId('default-work-40').click();
     await page.getByTestId('default-rest-20').click();
     await expect(page.getByTestId('default-rest-20')).toHaveAttribute('aria-checked', 'true');
@@ -218,11 +235,30 @@ test.describe('a trainer', () => {
 
   test('data and status: backup, the app’s status, and no test email where email isn’t set up', async ({ page }) => {
     await signInAs(page, 'annie');
-    await page.goto('/#/studio/settings');
+    await page.goto('/#/studio/settings/admin/data');
     await expect(page.getByTestId('settings-backup')).toHaveAttribute('href', '/api/export');
-    await expect(page.getByTestId('app-status')).toContainText('Memory');
+    await expect(page.getByTestId('app-status')).toContainText('Test data');
     await expect(page.getByTestId('app-status')).toContainText('Not set up here');
     await expect(page.getByTestId('test-email')).toBeDisabled();
+    await page.getByTestId('admin-back').click();
+    await open(page, 'video');
     await expect(page.getByTestId('video-usage')).toContainText('of 1.0 GB used');
   });
+});
+
+test('Settings is a short list; each section opens its own page with a back arrow', async ({ page }) => {
+  await signInAs(page, 'maya');
+  await openSettings(page);
+  const list = page.getByTestId('settings-nav').or(page.getByTestId('settings'));
+  await expect(page.locator('.settings-link')).toHaveCount(5); // Account, Timer, Display, Offline, App
+  await expect(page.getByTestId('settings-link-account')).toContainText('Maya Chen · maya@example.com');
+  await expect(page.getByTestId('settings-link-timer')).toContainText('3 sec · Beeps · Sound on');
+  await expect(page.getByTestId('settings-countdown-3')).toHaveCount(0); // the controls live on the section pages
+  await open(page, 'timer');
+  await expect(page).toHaveURL(/#\/settings\/timer$/);
+  await expect(page.getByTestId('settings-timer')).toBeVisible();
+  await expect(page.getByTestId('settings-account')).toHaveCount(0);
+  await page.getByTestId('settings-back').click();
+  await expect(list.first()).toBeVisible();
+  await expect(page).toHaveURL(/#\/settings$/);
 });

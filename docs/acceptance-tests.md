@@ -10,26 +10,43 @@ Status key:
 
 | ID | Test | Status |
 | --- | --- | --- |
-| S1 | From Workouts, **4x2 → Use example** (card #01), swap two moves, preview, publish to the whole class. **9 taps. Under 3 minutes for Annie, unaided** (time her once). | P (taps) · D (Annie) |
+| S1 | From Workouts, **4x2 → Start with an example** (card #01), swap two moves, preview, pick the day, send to the whole class. **10 taps** (9 before Dec 2026, when tomorrow was preselected). **Under 3 minutes for Annie, unaided** (time her once). | P (taps) · D (Annie) |
 | S12 | Each template starts blank (and from its example where one exists) with the right sets, blocks and closing. | P |
-| S13 | Past workouts: search by title, muscle group or exercise; filter by template; Publish again asks only for audience and day; Edit a copy opens a new draft. | P · U (API) |
-| S14 | The publish day defaults to tomorrow, including Friday → Saturday. | P |
+| S13 | Past workouts (Workouts → See all past workouts): search by title, muscle group or exercise; filter by template; Send again asks only for audience and day; Edit a copy opens a new draft. | P · U (API) |
+| S14 | **No day is preselected** when sending: the button is disabled with "Pick a day" until one is picked, then repeats it ("Send to class · Sat, Dec 5"); the sentence above it is larger and bolder. From Schedule, its day stays filled in. | P |
 | S15 | Annie adds a demo link in the app; clients see "Watch how" on the workout and the timer. Pictures: moves without one are listed; each picture can be reviewed. | P |
 | S16 | `npm run import-bank` merges Annie's notes by name and alias, reports duplicates, conflicts and missing fields, and writes nothing without `--apply`. | U (fake folder) |
 | S17 | The bank is exactly Annie's spreadsheet (121) + Kettlebell High Pull; card exercises keep their ids; the five card workouts run exactly as long as before. | U (fixture .xlsx; real names where the private file exists) |
 | S18 | Annie uploads a form video from her phone: trainer-only ticket, MP4/MOV ≤ 300 MB, quota (1 GB) with a warning at 80% and a block when full; progress, cancel and retry; replace and remove keep old files. | U · P (local driver) · D (iPhone Photo Library, HEVC) |
 | S19 | Past workouts: every date with its audience; date filter. (The Week and Month calendars moved to Schedule: SC2.) | U (month/year boundaries) · P |
-| S20 | A move's animation can be switched off for one workout (and defaults from the bank); the published snapshot keeps it. | U · P |
+| S20 | A move's animation can be switched off for one workout (and defaults from the bank); the sent snapshot keeps it. | U · P |
 | S2 | Every section has **Add exercises**. Pick 3 moves; they are added in tap order. A chip removes one before adding. | P |
 | S3 | Create a move inline from the picker. "Save to my exercise bank" on: it appears in Exercises. Off: it appears only in this workout. | P (manual) |
 | S4 | One workout mixes Circuit, Straight sets and One pass. The total updates live. | P |
 | S5 | Workout, section and move timing overrides apply in that order. Presets and ±5 s work. | P (manual) · U |
 | S6 | The between-sets preset changes one set or all sets. The closing block can be added, removed and edited. | P |
 | S7 | The preview timeline matches the timer step for step: same names, durations and order. | U (compile is the only source) |
-| S8 | The audience (Whole class / one named person) and the day are stated in a sentence before Publish. | P |
-| S9 | Double-tapping Publish creates one publication (idempotency key). | U (API, concurrent retry test) |
-| S10 | Editing a published workout makes a new version. Unpublishing hides it from Today. **A session already running is unaffected.** | P (snapshot captured on mount) · B |
+| S8 | The audience (Whole class / one named person) and the day are stated in a sentence before Send; the button says "Send to class" or "Send to <first name>". | P |
+| S9 | Double-tapping Send creates one publication (idempotency key). | U (API, concurrent retry test) |
+| S10 | Editing a sent workout makes a new version. Taking it down hides it from Today. **A session already running is unaffected.** | P (snapshot captured on mount) · B |
 | S11 | Drafts sync between Annie's phone and laptop, and a conflict is surfaced. | U (API compare-and-set) · P (autosave survives reload) · D (two devices) |
+
+## Usability and design (Dec 2026 polish)
+
+| ID | Test | Status |
+| --- | --- | --- |
+| UX1 | The Studio talks to the signed-in trainer ("Your studio", "your moves"); clients still see "From Annie" / "— Annie". No behind-the-scenes text shows: no voice block (only "N moves will say just “Start”." when one has no recorded name), no version numbers, ids, file or docs paths, service names, example card notes or "Unconfirmed" tags (dev bar only). | P (`e2e/lead-in.spec.ts`, `e2e/templates.spec.ts`, `e2e/studio.spec.ts`) |
+| UX2 | Workouts home order: Next up · Pick up where you left off (drafts, or "No drafts yet. Start from last week's class?") · Reuse a past workout (3, Use again, See all) · Start from a template (Start with an example / Start empty; Start from scratch last). Deleting a draft asks first. | P (`e2e/templates.spec.ts`) |
+| UX3 | Builder: sets are one-line summaries with pictures, one open by default, tap to open, Expand all / Collapse all, remembered on the device, a new set opens; How it runs, timing, Between rounds and Then live inside the open set. | P (`e2e/builder.spec.ts`) |
+| UX4 | Deleting a set, a move or a block item shows "Deleted … · Undo" for 8 seconds; Undo puts it back where it was. | P (fake clock) |
+| UX5 | The builder's title wraps to two lines; "Preview & send" is a sticky bar at the bottom of a phone (above the safe area) and in the header on a laptop. From 960 px: two columns, the sets and the live timeline (its own scroll), which follows every edit. | P |
+| UX6 | Clients on an iPhone SE: name and email on their own lines (never squeezed or cut), the status beneath, the button on the right at 44 px. | P (`e2e/clients.spec.ts`) |
+| UX7 | Settings is a short list (Account, Timer, Display, Offline, App, Admin for trainers), each its own page with a back arrow; Admin is a list of its own pages. Every setting and test id kept. | P (`e2e/settings.spec.ts`) |
+| UX8 | Words: Preview & send, Send to class / Send to <first name>, Sent, Send again, Take it down, Taken down, "27 moves"; Exercises rows don't repeat a muscle ("Biceps · Dumbbells"). API routes and data fields unchanged. | P |
+| UX9 | The welcome: once per account (server, any device), three cards with figures then the TV page, Skip anywhere, re-opened from Settings → App → Welcome tour, sends nothing. | U (`server/settings.test.ts`) · P (`e2e/welcome.spec.ts`) |
+| UX10 | One solid (forest) button per Studio screen; Next up and Pictures are light cards; set headers sage-soft; tappable pills vs quiet labels, status colours ok / info / warn; Annie's mark on sign-in; empty states with a figure. | P (`e2e/brand.spec.ts`) |
+| UX11 | **Contrast:** axe's colour-contrast check passes on sign-in, Workouts, the builder and its move sheet, Preview & send, Schedule (week, month, actions), Past workouts, Exercises, Pictures, Clients, Settings and Admin, the welcome, a client's Today and See the moves, and the timer (ready, work, rest), in light and dark. | P (`e2e/a11y.spec.ts`) · D (Annie reads it in daylight) |
+| UX12 | **Dark mode:** follows the phone (emulated), live when it switches; Settings → Display → Appearance Automatic / Light / Dark, kept on the device; status-bar strip and theme-color follow; pictures drawn light on a dark tile; the timer keeps its colours. | P (`e2e/dark.spec.ts`) · D (a real iPhone at night, Home Screen app) |
 
 ## Clients and role isolation
 
@@ -41,15 +58,15 @@ Status key:
 | R4 | The client bundle receives no drafts, roster or other people's assignments (check the network payloads). | U (payload scan) |
 | R5 | An invite is one-use, tied to its email, and expires after 7 days. Reusing it, using it from another email, or using it after expiry fails. Recovery is by email code. | U · P (invite → code → Today) |
 | R5b | **One code per iPhone client.** On iPhone/iPad (Safari, Chrome or another browser, each with its own steps) the invite page shows "Add to Home Screen" steps before asking for the email ("Continue in this browser instead" keeps the old flow). In the Home Screen app, normal sign-in with the invited address sends a code and joins, claiming the invite once. Expired, used or replaced invites and unknown addresses get the same answer and no code. Laptops and Android keep the link flow. | U (`server/isolation.test.ts` → R5) · P (iPhone WebKit: Safari steps, and Chrome iOS steps → Home Screen app → one code → Today) · D (a real iPhone: one code from invite to Today) |
-| R6 | Unpublishing removes the workout from Today on the next load. A client already mid-workout finishes it. | U (API) · D (mid-workout) |
+| R6 | Taking it down removes the workout from Today on the next load. A client already mid-workout finishes it. | U (API) · D (mid-workout) |
 
 ## Settings
 
 | ID | Test | Status |
 | --- | --- | --- |
-| ST1 | Clients reach Settings from the tab bar (Today · Settings); trainers from the Studio nav, with Admin below everyone's sections. Clients never see Admin, and every Admin route answers 403 to a client cookie and changes nothing. | P (iPhone WebKit, desktop) · U (`server/isolation.test.ts` R3) |
+| ST1 | Clients reach Settings from the tab bar (Today · Settings); trainers from the Studio nav, with Admin after everyone's sections (a list of pages). Clients never see Admin, and every Admin route answers 403 to a client cookie and changes nothing. | P (iPhone WebKit, desktop) · U (`server/isolation.test.ts` R3) |
 | ST2 | Account: change the display name; change email with a code to the **new** address (the old one works until then; an address in use gets no code; owners refused); Sign out; Sign out of all devices ends every session of that person only; Delete my account (confirmed) removes the person and their own data, never an owner or the last trainer. | U (`server/settings.test.ts`) · P |
-| ST3 | Timer and display, saved on this device: countdown, style, sound, halfway, moving pictures, keep awake, text size (Normal/Large/Largest, app-wide). The timer uses them; the countdown stays changeable during a workout; at Largest the timer's controls stay on screen. | P |
+| ST3 | Timer and display, saved on this device: countdown, style, sound, halfway, moving pictures, keep awake, appearance (Automatic/Light/Dark), text size (Normal/Large/Largest, app-wide). The timer uses them; the countdown stays changeable during a workout; at Largest the timer's controls stay on screen. | P |
 | ST4 | Offline: the saved workouts and the space they use; Clear saved workouts (confirmed) keeps the person signed in. | P |
 | ST5 | App: Add to Home Screen steps for the browser; version and Check for update (never during a timer); Report a problem (clients too, 20 a day); Contact Annie only while email to clients is on. | P · U |
 | ST6 | Trainers: owners (`TRAINER_EMAILS`) listed and never removable; add by email sends no email and they sign in with a code; removal ends their sessions (a former client goes back to being a client); nobody removes themselves or the last trainer. | U · P |
@@ -65,11 +82,11 @@ Status key:
 | SC1 | The Studio tabs are Schedule, Workouts, Exercises, Clients, Settings; all five fit an iPhone SE (320 px) at 44 px; the Studio still opens on Workouts. | P |
 | SC2 | Week (phones) and Month (960 px+) views: Sunday → Saturday, today highlighted, past days dimmed, Previous / Today / Next; tapping a month day opens it in the week; filter All / Class / one client; view and filter remembered. | U (`shared/schedule.test.ts`) · P |
 | SC3 | Move to another day (the sheet, and drag with Undo on a desktop): the same id and snapshot on the new day, the stored document untouched, a running session unchanged, clients' Today and saved offline copy follow, no email; idempotent; never the past; live only; clients refused the same way for any id. | U (`server/schedule.test.ts`) · P |
-| SC4 | Copy to another day = Publish again with the day filled in (idempotent, trainer-only); Edit as a new workout opens a new draft; Unpublish asks first and says whether anyone has started it. | U · P |
-| SC5 | "+ Schedule" from today on: a draft, a past workout or a template, with the day filled in in the publish flow; no day in the past. | P |
+| SC4 | Copy to another day = Send again with the day filled in (idempotent, trainer-only); Edit as a new workout opens a new draft; Take it down asks first and says whether anyone has started it. | U · P |
+| SC5 | "+ Schedule" from today on: a draft, a past workout or a template, with the day filled in in the send flow; no day in the past. | P |
 | SC6 | Class schedule (Settings → Admin): nothing assumed until set; a class day without a live class workout is flagged with a "+ Schedule" shortcut. | U · P |
 | SC7 | Clients can see upcoming workouts: Off (default) sends nothing new and only the next class day ahead; This week adds only the caller's own workouts for the rest of the week. | U · P |
-| SC8 | Workouts home shows "Next up" (linking to Schedule); Past workouts is a list; Publish's done screen links to the day in Schedule. | P |
+| SC8 | Workouts home shows "Next up" (linking to Schedule); past workouts are a list (the recent three on the home, all of them one tap further); the "Sent" screen links to the day in Schedule. | P |
 
 ## Timer and voice (unit)
 

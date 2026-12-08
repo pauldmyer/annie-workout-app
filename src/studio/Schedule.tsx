@@ -9,6 +9,7 @@ import { blankFrom, TEMPLATE_IDS } from '../../shared/templates';
 import { createWorkout, dayLabel, editCopyOf, getState, localDate, movePublication, setPublishDay, unpublish, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
+import { EmptyState } from '../ui/EmptyState';
 import { templateTitle } from './PastWorkouts';
 
 // Studio → Schedule: what runs on which day. A week agenda (Sunday → Saturday; the default on
@@ -77,13 +78,12 @@ export function SchedulePage({ day }: { day?: string }) {
       <button key={p.id} type="button" className={'sched-card' + (compact ? ' compact' : '') + (p.status !== 'live' ? ' off' : '') + (p.audience.type === 'class' ? ' class' : ' person')}
         onClick={() => setOpen(p.id)} draggable={drag || undefined}
         onDragStart={drag ? (e) => { e.dataTransfer.setData('text/x-annie-pub', p.id); e.dataTransfer.effectAllowed = 'move'; } : undefined}
-        data-testid="sched-card" data-pub={p.id} aria-label={`${p.snapshot.title}, ${who(p)}, ${dayLabel(p.date)}${p.status !== 'live' ? ', unpublished' : ''}. Actions`}>
+        data-testid="sched-card" data-pub={p.id} aria-label={`${p.snapshot.title}, ${who(p)}, ${dayLabel(p.date)}${p.status !== 'live' ? ', taken down' : ''}. Actions`}>
         <strong>{p.snapshot.title}</strong>
         {!compact && (
           <span className="sched-meta">
-            <span className={'aud-chip ' + p.audience.type}>{p.audience.type === 'class' ? <Icon name="users" size={12} /> : <Icon name="user" size={12} />}{who(p)}</span>
-            <span className="muted small">{fmtLong(p.snapshot.totalSeconds)}</span>
-            <span className={'status ' + (p.status === 'live' ? 'joined' : 'expired')}>{p.status === 'live' ? 'Live' : 'Unpublished'}</span>
+            <span className="sched-who">{p.audience.type === 'class' ? <Icon name="users" size={14} /> : <Icon name="user" size={14} />}{who(p)} · {fmtLong(p.snapshot.totalSeconds)}</span>
+            {p.status !== 'live' && <span className="status expired">Taken down</span>}
           </span>
         )}
       </button>
@@ -99,7 +99,7 @@ export function SchedulePage({ day }: { day?: string }) {
   return (
     <div className="page schedule">
       <header className="page-head">
-        <div><p className="kicker">Annie’s Studio</p><h1>Schedule</h1></div>
+        <div><p className="kicker">Your studio</p><h1>Schedule</h1></div>
         <div className="seg view-switch" role="radiogroup" aria-label="View">
           {(['week', 'month'] as const).map((v) => (
             <button key={v} role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)} data-testid={`view-${v}`}>{v === 'week' ? 'Week' : 'Month'}</button>
@@ -123,8 +123,13 @@ export function SchedulePage({ day }: { day?: string }) {
         <button className="btn small ghost" onClick={() => setAnchor(view === 'week' ? addDays(anchor, 7) : addMonths(anchor, 1))} aria-label={view === 'week' ? 'Next week' : 'Next month'}><Icon name="chevron" size={16} /></button>
         <h2 className="cal-title" data-testid="cal-title">{view === 'week' ? weekLabel(anchor) : monthLabel(anchor)}</h2>
       </div>
-      {!classSchedule?.days.length && <p className="hint">Tip: set the class days in <a href="#/studio/settings">Settings → Class schedule</a>, and days without a class workout are flagged here.</p>}
+      {!classSchedule?.days.length && <p className="hint">Tip: set the class days in <a href="#/studio/settings/admin/class">Settings → Class schedule</a>, and days without a class workout are flagged here.</p>}
 
+      {view === 'week' && week.every((d) => d.items.length === 0) && (
+        <EmptyState figure="forearm-plank-hold" title="Nothing scheduled this week." testId="sched-empty">
+          <p>Tap <strong>+ Schedule</strong> on a day to plan it, or send a workout from Workouts.</p>
+        </EmptyState>
+      )}
       {view === 'week' ? (
         <ol className="sched-week" data-testid="sched-week">
           {week.map((d) => (
@@ -185,13 +190,13 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
       <div className="sched-actions" data-testid="sched-actions">
         <p className="sched-what">
           <strong>{dayLabel(p.date)}</strong>{p.movedFrom && p.movedFrom !== p.date ? <span className="muted small"> (moved from {dayLabel(p.movedFrom)})</span> : null}
-          <br /><span className="muted">{who(p)} · {fmtLong(p.snapshot.totalSeconds)} · {templateTitle(p.snapshot.template)} · {live ? 'Live' : 'Unpublished'}</span>
+          <br /><span className="muted">{who(p)} · {fmtLong(p.snapshot.totalSeconds)} · {templateTitle(p.snapshot.template)} · {live ? 'Live' : 'Taken down'}</span>
         </p>
         {confirming ? (
           <div className="stack" data-testid="unpublish-confirm">
-            <p><strong>Unpublish it?</strong> It disappears from {p.audience.type === 'class' ? 'everyone’s' : `${who(p)}’s`} Today.</p>
+            <p><strong>Take it down?</strong> It disappears from {p.audience.type === 'class' ? 'everyone’s' : `${who(p)}’s`} Today.</p>
             <p data-testid="runs-note">{runs === 0 ? 'Nobody has started it yet.' : `${runs} ${runs === 1 ? 'person has' : 'people have'} already started it. Anyone in the middle of it keeps going.`}</p>
-            <button className="btn danger" onClick={() => { unpublish(p.id); onClose(); }} data-testid="unpublish-yes">Unpublish</button>
+            <button className="btn danger" onClick={() => { unpublish(p.id); onClose(); }} data-testid="unpublish-yes">Take it down</button>
             <button className="btn" onClick={() => setConfirming(false)}>Keep it</button>
           </div>
         ) : (
@@ -211,12 +216,12 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
                 }}><Icon name="calendar" size={18} /> Move to {dayLabel(day).replace(/^(Today|Tomorrow) · .*/, '$1')}</button>}
                 <button className="btn" disabled={day < today} onClick={() => go(`/studio/past/${p.id}/again/${day}`)} data-testid="act-copy"><Icon name="copy" size={18} /> Copy to that day</button>
               </div>
-              <p className="hint">{live ? 'Moving keeps it exactly as published; anyone already running it carries on. No email is sent.' : 'Unpublished: copy it to publish it again.'}</p>
+              <p className="hint">{live ? 'Moving keeps it exactly as sent; anyone already running it carries on. No email is sent.' : 'Taken down: copy it to send it again.'}</p>
             </div>
             {error && <p className="warn-text" role="alert">{error}</p>}
             <div className="sched-action-grid">
               <button className="btn" onClick={() => { const nid = editCopyOf(p); if (nid) go(`/studio/w/${nid}`); else setError('This one can’t be copied.'); }} data-testid="act-edit"><Icon name="swap" size={18} /> Edit as a new workout</button>
-              {live && <button className="btn danger" onClick={() => setConfirming(true)} data-testid="act-unpublish"><Icon name="trash" size={18} /> Unpublish</button>}
+              {live && <button className="btn danger" onClick={() => setConfirming(true)} data-testid="act-unpublish"><Icon name="trash" size={18} /> Take it down</button>}
             </div>
           </>
         )}
@@ -244,7 +249,7 @@ function ScheduleDay({ day, onClose }: { day: string; onClose: () => void }) {
         <ul className="list-card">
           {drafts.filter((w) => hit(w.title)).slice(0, 8).map((w) => (
             <li key={w.id}><button className="row-link pick-row-btn" onClick={() => { setPublishDay(day); go(`/studio/w/${w.id}/publish`); }} data-testid="pick-draft">
-              <div><strong>{w.title}</strong><span className="muted">{w.publishedVersion ? `Published v${w.publishedVersion}${w.dirty ? ' · edited since' : ''}` : 'Not published yet'}</span></div><Icon name="chevron" />
+              <div><strong>{w.title}</strong><span className="muted">{w.publishedVersion ? (w.dirty ? 'Changed since you sent it' : 'Sent before') : 'Not sent yet'}</span></div><Icon name="chevron" />
             </button></li>
           ))}
         </ul>
@@ -268,7 +273,7 @@ function ScheduleDay({ day, onClose }: { day: string; onClose: () => void }) {
             }}>{TEMPLATES[t].title}</button>
           ))}
         </div>
-        <p className="hint">A template opens in the builder to add moves; when you publish it, {dayLabel(day)} is already chosen.</p>
+        <p className="hint">A template opens in the builder to add moves; when you send it, {dayLabel(day)} is already chosen.</p>
       </div>
     </Sheet>
   );

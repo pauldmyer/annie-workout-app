@@ -31,7 +31,7 @@ test('upload a form video; clients see "Annie’s form video" first', async ({ p
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();
-  await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
   await switchTo(page, 'maya');
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByRole('link', { name: 'See the moves' }).click();
   const goblet = page.locator('.detail-moves li').filter({ hasText: 'Goblet Squat' }).first();

@@ -49,9 +49,8 @@ test('views: week on a phone, month on a laptop; Today, back and forth; remember
   await expect(day(page, '2026-12-07')).toHaveClass(/past/); // dimmed, still shown
   await expect(day(page, '2026-12-07').getByTestId('sched-card')).toContainText('Lower Back, Triceps & Glutes');
   const card = day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS });
-  await expect(card).toContainText('Class');
-  await expect(card).toContainText('39 min');
-  await expect(card).toContainText('Live');
+  await expect(card.locator('.sched-meta')).toHaveText('Class · 39 min'); // one quiet line; "Taken down" only when it is
+  await expect(card).not.toContainText('Taken down');
   await page.getByRole('button', { name: 'Next week' }).click();
   await expect(page.getByTestId('cal-title')).toHaveText(weekLabel(addDays(TODAY, 7)));
   await page.getByTestId('sched-today').click();
@@ -126,9 +125,9 @@ test('+ Schedule on an empty day: pick a past workout, the day is filled in, it 
   await pick.getByTestId('pick-past').filter({ hasText: 'Lower Back, Triceps & Glutes' }).first().click();
   await expect(page.getByTestId('day-pick')).toHaveValue(sat);
   await expect(page.getByTestId('day-pick')).toHaveAttribute('min', TODAY);
-  await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Lower Back, Triceps & Glutes for Sat, Dec 12');
+  await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Lower Back, Triceps & Glutes on Sat, Dec 12');
   await page.getByTestId('publish-again-confirm').click();
-  await expect(page.getByRole('heading', { name: 'Published again' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sent again' })).toBeVisible();
   await page.getByTestId('see-schedule').click();
   await expect(day(page, sat)).toHaveClass(/focus/);
   await expect(day(page, sat).getByTestId('sched-card')).toContainText('Lower Back, Triceps & Glutes');
@@ -141,7 +140,7 @@ test('+ Schedule a draft: the publish page has the day filled in', async ({ page
   await page.getByTestId('view-week').click();
   await day(page, addDays(TODAY, 1)).getByTestId('sched-add').click();
   await page.getByTestId('pick-draft').first().click();
-  await expect(page.getByTestId('confirm-line')).toContainText('for Tomorrow');
+  await expect(page.getByTestId('confirm-line')).toContainText('on Tomorrow');
   await expect(page.getByTestId('day-pick')).toHaveValue(addDays(TODAY, 1));
 });
 
@@ -149,6 +148,8 @@ test('class days (Settings → Class schedule): a class day with no class workou
   await openSchedule(page, 'week');
   await expect(page.getByTestId('class-flag')).toHaveCount(0); // nothing assumed until set
   await page.getByTestId('studio-tab-settings').click();
+  await page.getByTestId('settings-link-admin').click();
+  await page.getByTestId('settings-link-class').click();
   await page.getByTestId('class-day-3').click(); // Wed
   await page.getByTestId('class-day-5').click(); // Fri
   await page.getByTestId('class-time').fill('06:15');
@@ -168,6 +169,7 @@ test('class days (Settings → Class schedule): a class day with no class workou
 test('unpublish asks first and says whether anyone has started it; edit as a new workout', async ({ page }) => {
   await openSchedule(page, 'week');
   await day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS }).click();
+  await expect(page.getByTestId('act-unpublish')).toHaveText('Take it down');
   await page.getByTestId('act-unpublish').click();
   await expect(page.getByTestId('runs-note')).toHaveText('Nobody has started it yet.');
   await page.getByRole('button', { name: 'Keep it' }).click();
@@ -181,20 +183,20 @@ test('unpublish asks first and says whether anyone has started it; edit as a new
   await page.getByTestId('act-unpublish').click();
   await expect(page.getByTestId('runs-note')).toContainText('1 person has already started it');
   await page.getByTestId('unpublish-yes').click();
-  await expect(day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS })).toContainText('Unpublished');
+  await expect(day(page, TODAY).getByTestId('sched-card').filter({ hasText: CLASS })).toContainText('Taken down');
 
   await day(page, TODAY).getByTestId('sched-card').filter({ hasText: 'Hotel gym' }).click();
   await page.getByTestId('act-edit').click();
   await expect(page.getByTestId('preview-publish')).toBeVisible(); // the builder, on a new copy
 });
 
-test('Workouts home: a "Next up" card links to Schedule; Past workouts stays as the list', async ({ page }) => {
+test('Workouts home: a "Next up" card links to Schedule; the recent past workouts stay below it', async ({ page }) => {
   await page.goto('/#/studio');
   const next = page.getByTestId('next-up');
   await expect(next).toContainText(CLASS);
   await expect(next).toContainText('Today');
   await expect(page.locator('.pub-row')).toHaveCount(0); // the upcoming list moved to Schedule
-  await expect(page.getByTestId('past-row').first()).toBeVisible();
+  await expect(page.getByTestId('recent-row').first()).toBeVisible();
   await next.click();
   await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible();
   await expect(day(page, TODAY)).toHaveClass(/focus/);
@@ -212,7 +214,7 @@ test('clients see "This week" only when Settings says so, and only their own', a
   await expect(page.getByTestId('this-week')).toHaveCount(0); // off: exactly as before
 
   await switchTo(page, 'annie');
-  await page.goto('/#/studio/settings');
+  await page.goto('/#/studio/settings/admin/upcoming');
   await page.getByTestId('see-upcoming-this-week').click();
   await expect(page.getByTestId('see-upcoming-this-week')).toHaveAttribute('aria-checked', 'true');
   await switchTo(page, 'maya');
