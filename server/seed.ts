@@ -99,6 +99,12 @@ const DEMO: { id: string; name: string; state: 'joined' | 'invited' | 'expired' 
 export async function seedDemo(repo: Repo, trainerEmails: string[], now: Date) {
   await ensureBank(repo);
   await ensureTrainers(repo, trainerEmails, now);
+  // The demo trainers have seen the welcome (the e2e tests and local runs open straight on Workouts;
+  // e2e/welcome.spec.ts adds a new trainer to see it once).
+  for (const email of trainerEmails) {
+    const t = await repo.getUserByEmail(email);
+    if (t && !t.welcomedAt) await repo.putUser({ ...t, welcomedAt: now.toISOString() });
+  }
   const day = 24 * 3600 * 1000;
   for (const d of DEMO) {
     const email = `${d.name.split(' ')[0]!.toLowerCase()}@example.com`;

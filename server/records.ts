@@ -20,6 +20,8 @@ export const User = z.object({
   sessionEpoch: z.number().int().min(0).optional(),
   /** A client who was given trainer access: removing it makes them a client again. */
   wasClient: z.boolean().optional(),
+  /** Trainers: when they finished or skipped the Studio's welcome (shown once per account). Missing = not yet. */
+  welcomedAt: IsoDateTime.optional(),
 });
 export type User = z.infer<typeof User>;
 

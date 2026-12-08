@@ -32,6 +32,8 @@
   --art-mat: #e2ecde;
   /* The thin gap around near limbs, gear and joint dots: always the picture's background. */
   --art-halo: #f1f6ee;
+  /* The tile behind pictures (thumbnails, the welcome, empty states). */
+  --art-bg: #f1f6ee;
   /* The iPhone's status bar and notch (Home Screen app, black-translucent): the page runs under them. */
   --safe-top: env(safe-area-inset-top, 0px);
   color-scheme: light;
@@ -908,5 +910,38 @@ html[data-text-size='largest'] { font-size: 125%; }
 .confirm-line { font-size: 1.12rem; line-height: 1.45; padding: 0.8rem 0.95rem; color: var(--ink); }
 .confirm-line strong { font-weight: 700; color: var(--forest); }
 .pick-day { color: var(--warn); font-weight: 650; margin: 0.35rem 0 0.5rem; }
+
+/* ── The Studio's welcome (once per account; Settings → App → Welcome tour) ── */
+.welcome { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; min-height: calc(100dvh - var(--safe-top)); }
+.welcome-card { width: 100%; max-width: 30rem; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 1rem 1.25rem 1.25rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.welcome-top { display: flex; align-items: center; justify-content: space-between; }
+.welcome-figure { display: flex; align-items: center; justify-content: center; min-height: 11rem; margin: 0.25rem 0 0.75rem; border-radius: 18px; background: var(--art-bg); }
+.welcome-title { font-size: 1.9rem; line-height: 1.1; margin: 0; color: var(--forest); font-weight: 400; }
+.welcome-body { font-size: 1.08rem; line-height: 1.5; color: var(--ink); margin: 0.3rem 0 0.4rem; }
+.welcome-dots { display: flex; gap: 0.4rem; justify-content: center; margin: 0.6rem 0 0.2rem; }
+.welcome-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.welcome-dots i.on { background: var(--forest-3); width: 22px; border-radius: 4px; }
+.welcome-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.4rem; }
+.welcome-actions .btn { min-height: 50px; }
+.welcome-actions .btn.primary { flex: 1; }
+.wl-build { display: flex; align-items: center; gap: 1rem; }
+.wl-sheet { display: grid; gap: 0.35rem; padding: 0.5rem; border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); }
+.wl-row { display: flex; align-items: center; gap: 0.4rem; }
+.wl-row i { width: 3.5rem; height: 0.45rem; border-radius: 3px; background: var(--line-2); }
+.wl-big { display: inline-flex; }
+.wl-send { display: grid; justify-items: center; gap: 0.6rem; }
+.wl-group { display: flex; gap: 0.25rem; }
+.wl-chips { display: flex; gap: 0.4rem; }
+.wl-chip { padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--forest-3); color: var(--forest); background: var(--paper); font-size: 0.85rem; font-weight: 650; }
+.wl-tv { display: grid; justify-items: center; }
+.wl-screen { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem; border-radius: 10px; border: 5px solid #11180f; background: #1f2b1d; color: #f4f7f1;
+  --art-near: #f4f7f1; --art-far: #a3bd96; --art-iron: #d5e3d0; --art-floor: rgba(255, 255, 255, 0.22); --art-prop: rgba(255, 255, 255, 0.16); --art-mat: rgba(255, 255, 255, 0.1); --art-halo: #1f2b1d; }
+.wl-clock { font-size: 2.4rem; font-weight: 300; font-variant-numeric: tabular-nums; }
+.wl-stand { width: 4rem; height: 0.5rem; border-radius: 0 0 6px 6px; background: #11180f; }
+.welcome-tv h2 { display: flex; align-items: center; gap: 0.45rem; font-size: 1.05rem; margin: 0.9rem 0 0.1rem; color: var(--forest); }
+.welcome-tv .hint { margin: 0 0 0.3rem; }
+.welcome-tv .steps { margin: 0; }
+kbd { font: inherit; font-size: 0.85em; font-weight: 650; padding: 0.05rem 0.35rem; border-radius: 5px; border: 1px solid var(--line-2); background: var(--mist); }
+.annie-mark { display: block; }
 .chip-btn.date { position: relative; min-height: 44px; }
 .chip-btn.date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

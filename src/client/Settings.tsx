@@ -67,7 +67,7 @@ export function SettingsSections({ base, section, admin }: { base: string; secti
     timer: `${deviceCountdown()} sec · ${deviceCountdownStyle() === 'beeps' ? 'Beeps' : 'Count'} · Sound ${prefs.sound ? 'on' : 'off'}`,
     display: `${{ normal: 'Normal', large: 'Large', largest: 'Largest' }[prefs.textSize]} text`,
     offline: 'Workouts kept on this device',
-    app: 'Home Screen, updates, report a problem',
+    app: viewer.role === 'trainer' ? 'Home Screen, updates, report a problem, welcome tour' : 'Home Screen, updates, report a problem',
   };
   const items = [...SECTIONS.map((s) => ({ id: s.id as string, title: s.title as string, icon: s.icon as IconName, summary: summary[s.id] })), ...(admin ? [{ id: 'admin', title: 'Admin', icon: 'users' as IconName, summary: admin.summary }] : [])];
   return <SettingsList base={base} items={items} testId="settings" />;
@@ -328,6 +328,7 @@ const UPDATE_TEXT = {
 
 function AppSection() {
   const contact = useStore((s) => s.app.contactEmail);
+  const trainer = useStore((s) => s.viewer.role === 'trainer');
   const { busy } = usePwa();
   const [update, setUpdate] = useState<keyof typeof UPDATE_TEXT | 'checking' | null>(null);
   const [report, setReport] = useState(false);
@@ -342,6 +343,7 @@ function AppSection() {
       {update && update !== 'checking' && <p className="hint" role="status" data-testid="update-result">{UPDATE_TEXT[update]}</p>}
       <div className="settings-actions">
         <button className="btn" onClick={() => setReport(true)} data-testid="settings-report">Report a problem</button>
+        {trainer && <a className="btn" href="#/studio/welcome" data-testid="welcome-tour">Welcome tour</a>}
         {contact && <a className="btn" href={`mailto:${contact}?subject=${encodeURIComponent('Annie Exercises')}`} data-testid="contact-annie"><Icon name="mail" size={18} /> Contact Annie</a>}
       </div>
       {report && <ReportProblem onClose={() => setReport(false)} />}

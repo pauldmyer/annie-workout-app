@@ -319,3 +319,22 @@ describe('send a test email to me', () => {
     expect((await a.get('/api/settings')).body.status.emailConfigured).toBe(true);
   });
 });
+
+describe('the Studio welcome (once per account)', () => {
+  test('a trainer sees it until they finish or skip it; then never again, on any device; clients never', async () => {
+    expect((await annie.get('/api/me')).body.welcomed).toBe(false);
+    const sentBefore = s.outbox.sent.length;
+    const r = await annie.post('/api/me/welcomed', {});
+    expect(r.status).toBe(200);
+    expect(r.body.welcomed).toBe(true);
+    expect(s.outbox.sent.length).toBe(sentBefore); // sends nothing to anyone
+    const laptop = await signIn(s, TRAINER_EMAIL); // another device, same account
+    expect((await laptop.get('/api/me')).body.welcomed).toBe(true);
+    expect((await annie.post('/api/me/welcomed', {})).body.welcomed).toBe(true); // idempotent
+
+    const maya = (await inviteAndJoin(s, annie, 'Maya', 'maya@test.example')).agent;
+    expect((await maya.get('/api/me')).body.welcomed).toBeUndefined();
+    expect((await maya.post('/api/me/welcomed', {})).status).toBe(403);
+    expect((await s.agent().post('/api/me/welcomed', {})).status).toBe(401);
+  });
+});

@@ -11,6 +11,8 @@ import { PastWorkout } from './PastWorkout';
 import { VoiceCheck } from './VoiceCheck';
 import { StudioSettings } from './Settings';
 import { SchedulePage } from './Schedule';
+import { Welcome } from './Welcome';
+import { useStore } from '../store';
 
 // Annie's Studio: its own bundle, loaded only for the trainer (src/App.tsx). Clients never
 // download any of it. Every picture is in this bundle, so Studio screens never fetch one.
@@ -19,6 +21,10 @@ primeArt(ART);
 /** The Studio's pages. `route` is the hash path split on "/", starting with "studio". */
 export default function StudioApp({ route }: { route: string[] }) {
   const [, b, c, d, e] = route;
+  // A trainer's first visit (once per account): the welcome, then the page they opened.
+  const welcomed = useStore((s) => s.account?.welcomed);
+  if (b === 'welcome') return <Welcome />;
+  if (welcomed === false) return <Welcome onDone={() => {}} />;
   if (b === 'w' && c && d === 'publish') return <PublishPage id={c} />;
   if (b === 'w' && c) return <Editor id={c} />;
   // Past workout; "…/again/<day>" opens Publish again with that day (Schedule → Copy, "+ Schedule").

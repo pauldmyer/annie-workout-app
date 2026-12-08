@@ -274,10 +274,19 @@ export function createApp(deps: Deps) {
   const isOwner = (u: User) => config.trainerEmails.includes(u.email);
   /** Everything the app needs about the person signed in, plus the settings every app reads. */
   async function meFull(u: User) {
-    return { ...meView(u), email: u.email, owner: isOwner(u), app: clientSettings(await readSettings(redis, config)) };
+    return { ...meView(u), email: u.email, owner: isOwner(u), ...(u.role === 'trainer' ? { welcomed: !!u.welcomedAt } : {}), app: clientSettings(await readSettings(redis, config)) };
   }
   /** Email to clients off (the pre-launch switch, Settings → Admin): note what was held back in the log. */
   const held = (what: string, role: string) => console.warn(`[email-switch] off: ${what} for a ${role} not emailed`);
+
+  /** The Studio's welcome was seen (finished or skipped): it isn't shown again for this account. Sends nothing. */
+  app.post('/me/welcomed', signedIn, async (c) => {
+    const u = me(c);
+    if (u.role !== 'trainer') return err(c, 403, 'Only for trainers.');
+    const next = u.welcomedAt ? u : { ...u, welcomedAt: now().toISOString() };
+    if (next !== u) await repo.putUser(next);
+    return c.json(await meFull(next));
+  });
 
   const NameBody = z.object({ name: z.string().trim().min(1).max(120) });
   app.put('/me', signedIn, async (c) => {
