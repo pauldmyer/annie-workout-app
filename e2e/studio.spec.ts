@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { pickRow, signInAs, tapCounter } from './helpers';
 
-// S1: start from an example (card #01 in the 4x2), swap two moves, preview, publish to the whole class. 9 taps.
-test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) => {
+// S1: start from an example (card #01 in the 4x2), swap two moves, preview, pick the day, send to the whole class.
+// 10 taps (9 before Dec 2026, when tomorrow was preselected; now no day is, so nothing goes out on a day nobody chose).
+test('4x2 example (#01) → swap two → pick a day → publish in 10 taps', async ({ page }) => {
   await signInAs(page, 'annie');
   const t = tapCounter();
 
@@ -31,13 +32,15 @@ test('4x2 example (#01) → swap two → publish in 9 taps', async ({ page }) =>
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('50:15');
   await expect(page.locator('.tl-row.work .tl-name').first()).toContainText('Forward Lunge');
 
+  await expect(page.getByTestId('publish')).toBeDisabled(); // no day yet
+  await t.tap(page.getByTestId('day-tomorrow'));
   await t.tap(page.getByTestId('publish'));
   await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
   await expect(page.getByRole('status')).toContainText('Back, Biceps & Legs');
   await expect(page.getByRole('status')).not.toContainText('v1'); // no version numbers for Annie
-  expect(t.count).toBe(9);
+  expect(t.count).toBe(10);
 
-  // It's on Schedule (tomorrow, the default day), for the class.
+  // It's on Schedule (tomorrow, the day picked), for the class.
   await page.getByTestId('see-schedule').click();
   await page.getByTestId('view-week').click();
   await expect(page.getByTestId('sched-card').filter({ hasText: 'Back, Biceps & Legs' }).first()).toContainText('Class');

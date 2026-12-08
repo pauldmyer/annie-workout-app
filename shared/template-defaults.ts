@@ -180,6 +180,10 @@ export const EXAMPLES: Partial<Record<TemplateId, { card: string; note: string }
 // ── Publishing ───────────────────────────────────────────────────────────────
 
 export const PUBLISH_DEFAULTS = {
-  /** The day Preview & publish starts on: 1 = tomorrow (weekends included). (Paul, Dec 6 2026: yes) */
-  daysAhead: 1,
+  /**
+   * The day Preview & send starts on: null = none, the trainer picks one (the button waits for it).
+   * Luke, Dec 7 2026: no day preselected, so nothing goes out on a day nobody chose. (Before: 1 =
+   * tomorrow, Paul, Dec 6 2026.) Opened from Schedule, that day is still filled in.
+   */
+  daysAhead: null as number | null,
 };

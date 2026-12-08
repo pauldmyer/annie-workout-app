@@ -87,6 +87,7 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await expect(page.locator('.tl-row.work').nth(4)).toContainText('Station 5 ·');
   await expect(page.locator('.tl-row').filter({ hasText: 'Switch' }).first()).toContainText('0:15');
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:30');
+  await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();
   await expect(page.getByRole('heading', { name: 'Published' })).toBeVisible();
   const tv = (await page.getByRole('link', { name: 'Run on TV' }).getAttribute('href'))!;
@@ -128,8 +129,9 @@ test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
   await card3x3.click();
   await expect(page.getByRole('heading', { name: 'Upper Back, Biceps & Quads 3×3' })).toBeVisible();
   await page.getByTestId('publish-again').click();
-  await expect(page.getByTestId('day-tomorrow')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Upper Back, Biceps & Quads 3×3 for Tomorrow');
+  await expect(page.getByTestId('publish-again-confirm')).toBeDisabled(); // no day preselected
+  await page.getByTestId('day-tomorrow').click();
+  await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Upper Back, Biceps & Quads 3×3 on Tomorrow');
   await page.getByTestId('publish-again-confirm').click();
   await expect(page.getByRole('heading', { name: 'Published again' })).toBeVisible();
 
@@ -147,16 +149,28 @@ test('Past workouts: search, publish again, edit a copy', async ({ page }) => {
   await expect(page.locator('.sec-card')).toHaveCount(4);
 });
 
-test('the publish day defaults to tomorrow, even on a Friday (Saturday)', async ({ page }) => {
+test('no day is preselected: the button waits for one, then repeats it (weekends included)', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-04T09:00:00')); // a Friday morning
   await signInAs(page, 'annie');
   await page.getByTestId('example-4x2').click();
   await page.getByTestId('preview-publish').click();
-  await expect(page.getByTestId('day-tomorrow')).toHaveAttribute('aria-pressed', 'true');
+  for (const id of ['day-today', 'day-tomorrow']) await expect(page.getByTestId(id)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('day-pick')).toHaveValue('');
+  await expect(page.getByTestId('pick-day')).toHaveText('Pick a day');
+  await expect(page.getByTestId('publish')).toBeDisabled();
+  await expect(page.getByTestId('confirm-line')).toContainText('on the day you pick');
+  await page.getByTestId('day-tomorrow').click();
   await expect(page.getByTestId('day-tomorrow')).toHaveText('Tomorrow · Sat, Dec 5');
-  await expect(page.getByTestId('confirm-line')).toContainText('for Tomorrow · Sat, Dec 5');
+  await expect(page.getByTestId('confirm-line')).toContainText('on Tomorrow · Sat, Dec 5');
+  await expect(page.getByTestId('pick-day')).toHaveCount(0);
+  await expect(page.getByTestId('publish')).toBeEnabled();
+  await expect(page.getByTestId('publish')).toContainText('Sat, Dec 5');
   await page.getByTestId('day-today').click();
-  await expect(page.getByTestId('confirm-line')).toContainText('for Today · Fri, Dec 4');
+  await expect(page.getByTestId('confirm-line')).toContainText('on Today · Fri, Dec 4');
+  await expect(page.getByTestId('publish')).toContainText('Fri, Dec 4');
+  // The sentence that states everything is the largest, boldest text by the button.
+  const size = await page.getByTestId('confirm-line').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(size).toBeGreaterThanOrEqual(17);
 });
 
 test('Workouts home: Next up, then drafts, reuse a past workout, and templates, in that order', async ({ page }) => {

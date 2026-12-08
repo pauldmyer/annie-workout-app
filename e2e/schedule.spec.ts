@@ -126,7 +126,7 @@ test('+ Schedule on an empty day: pick a past workout, the day is filled in, it 
   await pick.getByTestId('pick-past').filter({ hasText: 'Lower Back, Triceps & Glutes' }).first().click();
   await expect(page.getByTestId('day-pick')).toHaveValue(sat);
   await expect(page.getByTestId('day-pick')).toHaveAttribute('min', TODAY);
-  await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Lower Back, Triceps & Glutes for Sat, Dec 12');
+  await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Lower Back, Triceps & Glutes on Sat, Dec 12');
   await page.getByTestId('publish-again-confirm').click();
   await expect(page.getByRole('heading', { name: 'Published again' })).toBeVisible();
   await page.getByTestId('see-schedule').click();
@@ -141,7 +141,7 @@ test('+ Schedule a draft: the publish page has the day filled in', async ({ page
   await page.getByTestId('view-week').click();
   await day(page, addDays(TODAY, 1)).getByTestId('sched-add').click();
   await page.getByTestId('pick-draft').first().click();
-  await expect(page.getByTestId('confirm-line')).toContainText('for Tomorrow');
+  await expect(page.getByTestId('confirm-line')).toContainText('on Tomorrow');
   await expect(page.getByTestId('day-pick')).toHaveValue(addDays(TODAY, 1));
 });
 

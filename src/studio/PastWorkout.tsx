@@ -9,7 +9,7 @@ import { dayLabel, editCopyOf, republishPublication, useStore } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Timeline } from './Publish';
-import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
+import { audienceOf, PublishChoice, readyToSend, shortDay, usePublishChoice } from './PublishChoice';
 import { pubDate } from './PastWorkouts';
 
 /** Past workouts → one workout, read-only, with "Publish again" and "Edit a copy". */
@@ -91,13 +91,13 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
         <Sheet open onClose={() => setAgain(false)} title="Publish again">
           <PublishChoice c={choice} set={setChoice} title={s.title} />
           {error && <p className="warn-text" role="alert">{error}</p>}
-          <button className="btn primary block-btn big" disabled={!audience || busy} data-testid="publish-again-confirm" onClick={async () => {
+          <button className="btn primary block-btn big" disabled={!readyToSend(choice) || busy} data-testid="publish-again-confirm" onClick={async () => {
             setBusy(true); setError('');
             try { setDone(await republishPublication(p.id, audience!, choice.date, idemKey, choice.note.trim() || undefined)); }
             catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t publish. Try again.'); }
             finally { setBusy(false); }
           }}>
-            {busy ? 'Publishing…' : <>Publish to {choice.audType === 'class' ? 'whole class' : personName ?? '…'}</>}
+            {busy ? 'Publishing…' : <>Publish to {choice.audType === 'class' ? 'whole class' : personName ?? '…'}{choice.date ? ` · ${shortDay(choice.date)}` : ''}</>}
           </button>
           <p className="hint">The same workout exactly as it ran before. To change anything, use Edit a copy.</p>
         </Sheet>

@@ -6,7 +6,7 @@ import { uid } from '../../shared/templates';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import type { Publication, Step } from '../../shared/types';
 import { dayLabel, publish, setViewer, useStore } from '../store';
-import { audienceOf, PublishChoice, usePublishChoice } from './PublishChoice';
+import { audienceOf, PublishChoice, readyToSend, shortDay, usePublishChoice } from './PublishChoice';
 import { loadManifest } from '../timer/voice';
 import { clipIdFor, LEAD_IN_ID, withBuiltins, type ClipManifest } from '../timer/voice-clips';
 import { Icon } from '../ui/icons';
@@ -71,11 +71,11 @@ export function PublishPage({ id }: { id: string }) {
           <div className="card">
             <PublishChoice c={choice} set={setChoice} title={w.title} workoutId={w.id} />
             {error && <p className="warn-text" role="alert">{error}</p>}
-            <button className="btn primary block-btn big" disabled={!audience || busy} onClick={async () => {
+            <button className="btn primary block-btn big" disabled={!readyToSend(choice) || busy} onClick={async () => {
               setBusy(true); setError('');
               try { setDone(await publish(w.id, audience!, date, idemKey, note.trim() || undefined)); } catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t publish. Try again.'); } finally { setBusy(false); }
             }} data-testid="publish">
-              {busy ? 'Publishing…' : <>Publish to {audType === 'class' ? 'whole class' : personName ?? '…'}</>}
+              {busy ? 'Publishing…' : <>Publish to {audType === 'class' ? 'whole class' : personName ?? '…'}{date ? ` · ${shortDay(date)}` : ''}</>}
             </button>
             <p className="hint">Changes after you send it won’t affect anyone mid-workout.</p>
           </div>
