@@ -98,6 +98,10 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await page.getByTestId('publish').click();
   await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
   const tv = (await page.getByRole('link', { name: 'Run on TV' }).getAttribute('href'))!;
+  // Print station signs, straight from the "Sent" screen.
+  await page.getByTestId('sent-print-signs').click();
+  await expect(page.getByRole('heading', { name: 'Station signs' })).toBeVisible();
+  await expect(page.getByTestId('sign')).toHaveCount(13);
 
   await page.clock.install();
   await page.goto('/' + tv);

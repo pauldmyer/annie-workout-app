@@ -10,6 +10,7 @@ import { audienceOf, PublishChoice, readyToSend, sendLabel, shortDay, usePublish
 import { loadManifest } from '../timer/voice';
 import { clipIdFor, LEAD_IN_ID, withBuiltins, type ClipManifest } from '../timer/voice-clips';
 import { Icon } from '../ui/icons';
+import { hasStations } from '../player/stations';
 
 export function PublishPage({ id }: { id: string }) {
   const w = useStore((s) => s.workouts.find((x) => x.id === id));
@@ -45,6 +46,7 @@ export function PublishPage({ id }: { id: string }) {
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
             <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
+            {hasStations(done.snapshot) && <a className="btn" href={`#/studio/signs/${done.id}`} data-testid="sent-print-signs"><Icon name="list" size={18} /> Print station signs</a>}
             {import.meta.env.DEV && <button className="btn" onClick={() => { const cid = done.audience.type === 'person' ? done.audience.clientId : 'c_jordan'; void setViewer({ role: 'client', clientId: cid }).then(() => go('/today')); }}><Icon name="eye" size={18} /> See it as a client (dev)</button>}
             <a className="btn ghost" href="#/studio">Back to Build</a>
           </div>
