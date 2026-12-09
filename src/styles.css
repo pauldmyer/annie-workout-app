@@ -1226,18 +1226,24 @@ html[data-theme='dark'] .player.is-rest {
 .sign-cue { margin: 0; font-size: 1.4rem; max-width: 30rem; color: #3b4a37; }
 .sign-next { margin: 0.5rem 0 0; font-size: 1.1rem; font-weight: 650; color: #3b4a37; }
 @media print {
-  /* No page margin: the browser then prints no header or footer (date, title, address, page number)
-     (Luke, Dec 8). The sign keeps its own white space instead, with "Annie Exercises" at the top. */
+  /* One sign per page, on every printer and phone (Luke, Dec 8: on iPhone the signs ran across pages).
+     Safari only starts a new page between plain blocks, so the print layout is plain blocks (no flex, nothing
+     absolute), and each sign is under 8.5 in tall: it fits a Letter or A4 page even with the iPhone's own
+     margins and its address and date line. No page margin: Chrome then adds no header or footer of its own
+     (iPhone always adds its small line). White paper, no tinted boxes, to save ink. */
   @page { size: letter portrait; margin: 0; }
-  body { background: #fff !important; }
-  body * { visibility: hidden; }
-  .signs, .signs * { visibility: visible; }
-  .signs { position: absolute; inset: 0 auto auto 0; width: 100%; gap: 0; }
-  /* Saves ink (Luke, Dec 8): white paper, no tinted boxes; the picture's mat and floor print as white or a thin
-     grey line. Only the figure, the number and the words carry ink. */
-  html, body, #root, .signs-page, .signs { background: #fff !important; }
-  .sign { position: relative; box-sizing: border-box; height: 10.95in; padding: 0.9in 0.6in 0.6in; overflow: hidden; border: 0; border-radius: 0; background: #fff !important; break-after: page; break-inside: avoid; justify-content: center; --art-mat: #fff; --art-prop: #fff; --art-floor: #d9d9d9; --art-bg: #fff; --art-halo: #fff; }
-  .sign-brand { position: absolute; top: 0.45in; left: 0; right: 0; margin: 0; }
-  .sign-n { font-size: 10rem; }
-  .sign-name { font-size: 3.4rem; }
+  html, body, #root, .app { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; }
+  .app:has(.signs-page) > :not(.signs-page) { display: none !important; }
+  .signs-page { max-width: none; margin: 0; padding: 0; background: #fff !important; }
+  .signs-bar { display: none !important; }
+  .signs { display: block; background: #fff !important; }
+  .sign { display: block; position: static; height: auto; margin: 0; padding: 0.55in 0.6in 0; border: 0; border-radius: 0; text-align: center; background: #fff !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; --art-mat: #fff; --art-prop: #fff; --art-floor: #d9d9d9; --art-bg: #fff; --art-halo: #fff; }
+  .sign:last-child { page-break-after: auto; break-after: auto; }
+  .sign-brand { display: block; margin: 0 0 0.3in; font-size: 12pt; }
+  .sign-n { display: block; margin: 0 0 0.1in; font-size: 9.5rem; }
+  .sign-art { display: block; width: 4in; margin: 0 auto 0.15in; }
+  .sign-art svg { display: block; width: 100%; height: auto; }
+  .sign-name { margin: 0 auto 0.1in; max-width: 6.5in; font-size: 3.2rem; }
+  .sign-cue { margin: 0 auto; max-width: 6in; font-size: 1.3rem; }
+  .sign-next { margin: 0.2in 0 0; }
 }

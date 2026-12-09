@@ -12,6 +12,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
   - Walk-Outs, Front Lunge Twist and Cross Body Toe Touch are new exercises with new pictures (waiting for Annie on the Pictures page). Until their voice clips are recorded, they say "Start."
   - With the warm-up on a Friday, the break before the first station says "Go to your starting station".
 
+- **Dec 8, 2026:** Station signs print one per page on an iPhone too (they ran across pages), on Letter or A4, with a bigger number and picture.
+
 - **Dec 8, 2026:** On a phone held sideways (what the TV shows when Annie mirrors), each station's name gets two full lines on the board; the number sits beside the picture. **Print station signs** is also on the "Sent" screen after sending a Friday Circuit (and after Send again), and the signs print on plain white (no tinted backgrounds), to save ink, with just "Annie Exercises" at the top: no date, web address or page numbers from the browser.
 
 - **Dec 8, 2026:** The Friday Circuit runs the way the class does it, everyone at a different station:
