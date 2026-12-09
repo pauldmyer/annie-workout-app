@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** The app opens in **Light** mode by default. Anyone can choose **Dark** or **Match phone** in Settings → Display. Annie's logo is now at the top of the Studio's screens on her phone and at the top of every printed station sign. **Windshield Wipers** has a moving picture (seen from her feet: the legs swing side to side like a wiper), waiting for Annie on the Pictures page. The Home Screen icon files have new names, so a phone picks up the new icon when the app is added again.
+
 - **Dec 8, 2026:** Annie's **official logo** from her graphic designer: the stacked version on the sign-in screen, the side-by-side version at the top of the app and in the Studio menu (with cream lettering in dark mode). The **app icon** and the **browser tab icon** are now the logo's exact triangle on its dark green, no words. To see the new Home Screen icon, remove the app and add it to the Home Screen again.
 
 - **Dec 8, 2026:** Every new workout starts with **Annie's warm-up**, right after "Starting in 10 seconds": High Knees, Bodyweight Squat, Bird Dog, Walk-Outs, Jumping Jacks, Front Lunge Twist, Cross Body Toe Touch and Squat Jumps, 20 seconds each with no breaks, then a 1-minute break before Set 1 (3:40). It shows at the top of the builder as **To start**, where Annie can change, reorder, retime or remove it for that workout. The Friday Circuit starts without it unless she turns on **Friday Circuits too**.

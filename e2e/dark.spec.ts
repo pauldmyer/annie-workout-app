@@ -1,15 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LEAD_IN_MS, signInAs, switchTo } from './helpers';
 
-// Dark mode (Dec 2026): follows the phone's setting by default; Settings → Display → Appearance can pin
-// Light or Dark on this device. The status bar strip and the browser's theme-color follow; the timer
+// Dark mode (Dec 2026): Light by default (Luke, Dec 8 2026); Settings → Display → Appearance can choose
+// Dark or Match phone on this device. The status bar strip and the browser's theme-color follow; the timer
 // keeps its own colours. (Contrast in both themes: e2e/a11y.spec.ts.)
 
 const bg = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
 const themeColor = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content');
 
-test('the phone in dark mode: every main screen is dark; the timer keeps its look', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+test('Dark: every main screen is dark; the timer keeps its look', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', '"dark"'));
   await signInAs(page, 'annie');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await themeColor(page)).toBe('#0b110a');
@@ -43,18 +43,20 @@ test('the phone in dark mode: every main screen is dark; the timer keeps its loo
   expect(await page.getByTestId('move').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(31, 43, 29)');
 });
 
-test('Settings → Display → Appearance: Automatic (the default), Light or Dark, on this device', async ({ page }) => {
+test('Settings → Display → Appearance: Light (the default, even on a phone in dark mode), Dark or Match phone', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await signInAs(page, 'maya');
   await page.goto('/#/settings/display');
-  await expect(page.getByTestId('settings-theme-auto')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByTestId('settings-theme-light').click();
+  await expect(page.getByTestId('settings-theme-light')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(await themeColor(page)).toBe('#1f2b1d');
+  await page.getByTestId('settings-theme-dark').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light'); // kept on this device
-  await page.getByTestId('settings-theme-auto').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark'); // kept on this device
+  await page.getByTestId('settings-theme-light').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByTestId('settings-theme-auto').click(); // Match phone
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ colorScheme: 'light' }); // the phone switches at sunrise: Automatic follows, no reload
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

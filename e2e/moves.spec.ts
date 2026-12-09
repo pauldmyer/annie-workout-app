@@ -102,40 +102,49 @@ test('reduced motion: pictures hold their still frame', async ({ page }) => {
   await expect(page.locator('.detail-moves .pose-loop[data-moving]')).toHaveCount(0);
 });
 
-test('a move with no picture (Windshield Wipers) shows its name and Annie’s cue, and no empty picture', async ({ page }) => {
-  const CUE = 'Legs up, rotate side to side under control; bend knees to scale.';
+test('a move with no picture (one Annie adds) shows its name and her cue, and no empty picture', async ({ page }) => {
+  // Every exercise in her bank has a picture now (Windshield Wipers since Dec 8 2026); a move she adds has none.
+  const NAME = 'Zebra Hop';
+  const CUE = 'Hop side to side over a line, soft knees.';
   await page.clock.install();
   await signInAs(page, 'annie');
   await page.goto('/#/studio/exercises');
-  await page.getByTestId('bank-row').filter({ has: page.locator('strong').getByText('Windshield Wipers', { exact: true }) }).click();
+  await page.getByRole('button', { name: 'New move' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Name (what you call it)').fill(NAME);
+  await form.getByRole('radio', { name: 'Cardio' }).click();
+  await form.getByRole('button', { name: 'Legs', exact: true }).click();
+  await form.getByLabel('Coaching cue (one line)').fill(CUE);
+  await form.getByRole('button', { name: 'Add move' }).click();
+  await page.getByTestId('bank-row').filter({ has: page.locator('strong').getByText(NAME, { exact: true }) }).click();
   await expect(page.getByRole('dialog')).toContainText(CUE);
   await expect(page.getByRole('dialog').locator('.pose-loop, .pose-art')).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   await publishTodayFrom3x3(page, async () => {
-    await noWarmup(page); // so Windshield Wipers is first after the lead-in
-    await page.getByTestId('section-0').getByTestId('move-row').first().click(); // Goblet Squat → Windshield Wipers
+    await noWarmup(page); // so the new move is first after the lead-in
+    await page.getByTestId('section-0').getByTestId('move-row').first().click(); // Goblet Squat → the new move
     await page.getByTestId('swap').click();
-    await page.getByRole('dialog').getByLabel('Search exercises').fill('Windshield');
-    await pickRow(page, 'Windshield Wipers').click();
-    await expect(page.getByTestId('section-0').getByTestId('move-row').first()).toContainText('Windshield Wipers');
+    await page.getByRole('dialog').getByLabel('Search exercises').fill(NAME);
+    await pickRow(page, NAME).click();
+    await expect(page.getByTestId('section-0').getByTestId('move-row').first()).toContainText(NAME);
   });
 
   await switchTo(page, 'maya');
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByRole('link', { name: 'See the moves' }).click();
-  const row = page.locator('.detail-moves li').filter({ hasText: 'Windshield Wipers' }).first();
+  const row = page.locator('.detail-moves li').filter({ hasText: NAME }).first();
   await expect(row).toContainText(CUE);
   await expect(row.getByTestId('move-art')).toHaveCount(0); // the muscle-group monogram instead
 
   await page.goto('/#/today');
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Biceps & Quads 3×3' }).getByTestId('start').click();
   await page.getByTestId('pl-start').click();
-  await expect(page.getByTestId('move')).toHaveText('Windshield Wipers'); // the lead-in: first up
+  await expect(page.getByTestId('move')).toHaveText(NAME); // the lead-in: first up
   await expect(page.locator('.pl-cue')).toHaveText(CUE);
   await expect(page.getByTestId('pl-art').locator('.pose-loop')).toHaveCount(0); // space kept, nothing drawn
   await page.getByTestId('skip').click();
   await expect(page.getByTestId('phase')).toHaveText('Work');
-  await expect(page.getByTestId('move')).toHaveText('Windshield Wipers');
+  await expect(page.getByTestId('move')).toHaveText(NAME);
   await expect(page.locator('.pl-cue')).toHaveText(CUE);
   await expect(page.getByTestId('pl-art').locator('.pose-loop')).toHaveCount(0);
 });

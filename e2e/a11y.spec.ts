@@ -15,7 +15,7 @@ async function contrast(page: Page, where: string) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} theme`, () => {
-    test.beforeEach(async ({ page }) => { await page.emulateMedia({ colorScheme: scheme }); });
+    test.beforeEach(async ({ page }) => { await page.addInitScript((t) => localStorage.setItem('theme', JSON.stringify(t)), scheme); await page.emulateMedia({ colorScheme: scheme }); });
 
     test('sign-in', async ({ page }) => {
       await page.request.post('/api/dev/seed', { data: {} });

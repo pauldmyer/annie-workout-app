@@ -55,7 +55,7 @@ test('installable: manifest, icons and theme; Studio and the name clips are not 
   expect(res.ok()).toBe(true);
   const m = await res.json();
   expect(m).toMatchObject({ name: 'Annie Exercises', short_name: 'Annie Exercises', display: 'standalone', start_url: '/', scope: '/', theme_color: '#1f2b1d' });
-  for (const [src, size] of [['/icons/icon-192.png', 192], ['/icons/icon-512.png', 512], ['/icons/icon-maskable-512.png', 512], ['/icons/apple-touch-icon.png', 180]] as const) {
+  for (const [src, size] of [['/icons/icon-192.v2.png', 192], ['/icons/icon-512.v2.png', 512], ['/icons/icon-maskable-512.v2.png', 512], ['/icons/apple-touch-icon.v2.png', 180]] as const) {
     const png = await page.request.get(src);
     expect(png.headers()['content-type'], src).toBe('image/png');
     const b = await png.body();
@@ -65,7 +65,7 @@ test('installable: manifest, icons and theme; Studio and the name clips are not 
 
   await signInAs(page, 'maya');
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
-  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/icons/apple-touch-icon.png');
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/icons/apple-touch-icon.v2.png');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1f2b1d');
   // The name under the Home Screen icon (iPhone reads this; Android and desktop read the manifest).
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'Annie Exercises');

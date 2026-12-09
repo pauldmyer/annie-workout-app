@@ -1,0 +1,97 @@
+{
+  "exerciseId": "windshield-wipers",
+  "label": "Windshield Wipers",
+  "note": "Seen from the feet: lying on the back, arms out on the mat, legs up together; lower both legs to one side under control, back up through the middle, then to the other side, like a windshield wiper.",
+  "view": "front",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3.2,
+  "loop": "cycle",
+  "still": 1,
+  "contacts": [
+    "hip",
+    "ha",
+    "ha2"
+  ],
+  "props": [
+    {
+      "item": "mat",
+      "x1": 4,
+      "x2": 116
+    }
+  ],
+  "keys": [
+    {
+      "label": "Legs up",
+      "sh": [60, 87.5],
+      "hip": [60, 102.5],
+      "el": [39.2, 93.18],
+      "ha": [32, 104],
+      "kn": [54.88, 80.5],
+      "ft": [55.27, 58.51],
+      "el2": [80.8, 93.18],
+      "ha2": [88, 104],
+      "kn2": [65.12, 80.5],
+      "ft2": [64.73, 58.51],
+      "hd": [60, 77.5],
+      "scale": {
+        "torso": 0.6
+      }
+    },
+    {
+      "label": "To one side",
+      "sh": [60, 87.5],
+      "hip": [60, 102.5],
+      "el": [39.2, 93.18],
+      "ha": [32, 104],
+      "kn": [70.33, 87.22],
+      "ft": [86.15, 71.94],
+      "el2": [80.8, 93.18],
+      "ha2": [88, 104],
+      "kn2": [80.22, 86.15],
+      "ft2": [94.94, 69.8],
+      "hd": [60, 77.5],
+      "scale": {
+        "torso": 0.6
+      }
+    },
+    {
+      "label": "Legs up",
+      "sh": [60, 87.5],
+      "hip": [60, 102.5],
+      "el": [39.2, 93.18],
+      "ha": [32, 104],
+      "kn": [54.88, 80.5],
+      "ft": [55.27, 58.51],
+      "el2": [80.8, 93.18],
+      "ha2": [88, 104],
+      "kn2": [65.12, 80.5],
+      "ft2": [64.73, 58.51],
+      "hd": [60, 77.5],
+      "scale": {
+        "torso": 0.6
+      }
+    },
+    {
+      "label": "To the other side",
+      "sh": [60, 87.5],
+      "hip": [60, 102.5],
+      "el": [39.2, 93.18],
+      "ha": [32, 104],
+      "kn": [39.78, 86.15],
+      "ft": [25.06, 69.8],
+      "el2": [80.8, 93.18],
+      "ha2": [88, 104],
+      "kn2": [49.67, 87.22],
+      "ft2": [33.85, 71.94],
+      "hd": [60, 77.5],
+      "scale": {
+        "torso": 0.6
+      }
+    }
+  ],
+  "reviewNotes": "New Dec 8 2026 (Luke asked for it; before, A8 left it without a picture because it reads best from above). Drawn as if looking at her from her feet: the body lies away from us (short), arms out on the mat, and the legs swing left and right like a wiper. Legs straight-ish (the bent-knee version is the easier one). When the legs are straight up they hide her head and body, as they would from her feet; the picture shown when still is one side.",
+  "references": [
+    "ACE Exercise Library: Lying Windshield Wipers (supine trunk rotation)"
+  ]
+}

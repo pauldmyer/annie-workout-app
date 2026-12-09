@@ -133,6 +133,8 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 .studio-frame { flex: 1; display: flex; flex-direction: column-reverse; min-height: 0; }
 .studio-nav { display: flex; justify-content: space-around; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); position: sticky; bottom: 0; z-index: 5; }
 .studio-nav-brand { display: none; }
+.studio-top { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.9rem 1rem 0; }
+.studio-top .studio-word { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); padding-bottom: 0.15rem; }
 .nav-item { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.5rem 1rem 0.45rem; font-size: 0.72rem; font-weight: 600; color: var(--subtle); text-decoration: none; min-width: 72px; }
 .nav-item.on { color: var(--forest); }
 .studio-main { flex: 1; }
@@ -498,6 +500,7 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
   .studio-frame { flex-direction: row; }
   .studio-nav { flex-direction: column; justify-content: flex-start; gap: 0.25rem; width: 220px; border-top: 0; border-right: 1px solid var(--line); padding: 1.2rem 0.75rem; position: sticky; top: var(--safe-top); height: calc(100vh - var(--safe-top)); }
   .studio-nav-brand { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0 0.5rem 1.2rem; }
+  .studio-top { display: none; }
   .studio-word { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); padding-bottom: 0.15rem; }
   .nav-item { flex-direction: row; gap: 0.6rem; font-size: 0.95rem; padding: 0.6rem 0.75rem; border-radius: 10px; }
   .nav-item.on { background: var(--sage-soft); }
@@ -1219,7 +1222,7 @@ html[data-theme='dark'] .player.is-rest {
 .signs-bar h1 { margin: 0; font-family: var(--serif); font-weight: 400; }
 .signs { display: flex; flex-direction: column; gap: 1rem; }
 .sign { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: #1f2b1d; --art-near: #1f2b1d; --art-far: #a3bd96; --art-halo: #fff; --art-bg: #fff; }
-.sign-brand { margin: 0 0 0.5rem; font-family: var(--serif); font-size: 1.1rem; color: #3b4a37; letter-spacing: 0.02em; }
+.sign-logo { display: block; height: 48px; width: auto; margin: 0 auto 0.5rem; }
 .sign-n { font-family: var(--serif); font-size: 7rem; line-height: 1; color: #1f2b1d; }
 .sign-art svg { width: min(100%, 360px); height: auto; }
 .sign-name { margin: 0; font-size: 2.6rem; line-height: 1.1; }
@@ -1239,7 +1242,7 @@ html[data-theme='dark'] .player.is-rest {
   .signs { display: block; background: #fff !important; }
   .sign { display: block; position: static; height: auto; margin: 0; padding: 0.55in 0.6in 0; border: 0; border-radius: 0; text-align: center; background: #fff !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; --art-mat: #fff; --art-prop: #fff; --art-floor: #d9d9d9; --art-bg: #fff; --art-halo: #fff; }
   .sign:last-child { page-break-after: auto; break-after: auto; }
-  .sign-brand { display: block; margin: 0 0 0.3in; font-size: 12pt; }
+  .sign-logo { height: 0.5in; width: auto; margin: 0 auto 0.2in; }
   .sign-n { display: block; margin: 0 0 0.1in; font-size: 9.5rem; }
   .sign-art { display: block; width: 4in; margin: 0 auto 0.15in; }
   .sign-art svg { display: block; width: 100%; height: auto; }

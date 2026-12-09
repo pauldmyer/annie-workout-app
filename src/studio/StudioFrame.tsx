@@ -28,6 +28,8 @@ export function StudioFrame({ active, children }: { active: string; children: Re
         ))}
       </nav>
       <main className="studio-main">
+        {/* Phones and tablets: Annie's logo at the top (wider screens have it in the side menu). */}
+        <header className="studio-top" data-testid="studio-top"><Brand small /><span className="studio-word">Studio</span></header>
         <EmailOffBanner />
         {children}
         <StudioFooter />
