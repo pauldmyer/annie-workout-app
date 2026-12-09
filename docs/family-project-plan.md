@@ -42,12 +42,11 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 
 ## 3. Big design decisions still open (the holes)
 
-1. **Where Claude runs: chat project or a coding session.** A claude.ai Project (instructions + knowledge files) can't run code, push to GitHub or render voice. Everything in §1 except "How do I" needs a coding environment:
-   - (a) the Claude desktop app with the project folder on Paul's laptop and its shell, or
-   - (b) claude.ai/code cloud sessions on the GitHub repo (what `CLAUDE.md` → Maintainer mode was written for).
-
-   **Recommendation:** (b) for code changes, so nothing technical lives on Paul's laptop, plus the desktop app's browser for anything done in the live app.
-2. **The folder must be the GitHub repo, not a zip.** A zipped copy goes stale after the first change, and two copies drift apart. Paul's working folder should be a `git clone` that Claude pulls at the start of every session (or, with (b), no local copy at all). The zip can still be the way to deliver the project's instructions and skills.
+1. **Where Claude runs (settled, Dec 9 2026):** the same kind of setup Luke builds with. Claude in the Claude app with a cloud workspace that runs code (tests, pictures, voice rendering, `gh`), GitHub connected with push access to the repo, the Vercel connector, and the desktop app linked to Paul's laptop for his folders and its browser. Luke sets up the connectors on Paul's account. What has to be replicated, from what this build needed:
+   - **GitHub:** Paul's account connected with push access to `pauldmyer/annie-workout-app` (the session clones it and uses `gh`).
+   - **The desktop app open on Paul's laptop**, with the project folder connected, whenever Claude needs his files or his signed-in browser.
+   - **The voice model** (hole 4): the cloud workspace can't download it, so it came from Luke's Mac through the desktop link.
+2. **The folder should be a copy of the GitHub repo, not a frozen zip.** The repo is the source of truth; the cloud session clones it fresh each time. Paul's local folder (from the zip) should hold the project's own material (instructions, the voice model, backups), and if it holds the code too, Claude updates it from GitHub at the start of a session so it never drifts.
 3. **How Claude acts inside the live app without passwords.** "Build it and schedule it" and "find the exercise she added" need the live app as a trainer. Rules forbid storing credentials. Options:
    - (a) Claude uses the browser Paul or Annie is already signed into (Claude in Chrome / the built-in browser) and clicks through the Studio. No secrets, slower.
    - (b) **"Open in the app" links.** Claude writes the workout or exercise into a link; tapping it opens the builder pre-filled, and Annie taps Send. No secrets, Annie stays in control. A small feature to build.
@@ -99,4 +98,5 @@ Newest first. One line each: what changed and which section it touches.
 - **Dec 9 2026:** Phone and laptop must ship together; `e2e/parity.spec.ts` checks every main screen (`ship-a-change` must screenshot both).
 - **Dec 9 2026:** Multiple classes (6 am, 7 am): `design-workout` asks which class; invites pick a class; Schedule filters by class (§1, §2).
 - **Dec 9 2026:** "Clients and upcoming workouts" defaults to This week; clients see their last 2 class workouts.
+- **Dec 9 2026:** Hole 1 settled: Paul's project runs like this build (Claude app, cloud workspace, GitHub and Vercel connectors, desktop link to his laptop).
 - **Dec 9 2026:** Plan started (Luke).
