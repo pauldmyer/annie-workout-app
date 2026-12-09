@@ -352,6 +352,18 @@ html:not([data-theme='dark']) .studio-top .studio-word { color: #b3ccae; }
 html:not([data-theme='dark']) .client-head .hello { color: #e8efe4; }
 html:not([data-theme='dark']) .client-head .icon-btn { color: #ffffff; }
 html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
+/* On a laptop the Studio's logo sits in the side menu: its top turns forest and the bar runs on across the
+   top of the page, so the laptop matches the phone. */
+@media (min-width: 960px) {
+  html:not([data-theme='dark']) .studio-nav-brand { background: #1f2b1d; height: 64px; align-items: center; margin: -1.2rem calc(-0.75rem - 1px) 0.9rem -0.75rem; padding: 0 1.25rem; }
+  html:not([data-theme='dark']) .studio-nav-brand .annie-logo .logo-light { display: none; }
+  html:not([data-theme='dark']) .studio-nav-brand .annie-logo .logo-dark { display: block; }
+  html:not([data-theme='dark']) .studio-nav-brand .studio-word { color: #b3ccae; }
+  html:not([data-theme='dark']) .studio-top { display: block; position: sticky; top: var(--safe-top); z-index: 4; height: 64px; padding: 0; }
+  html:not([data-theme='dark']) .studio-top > * { display: none; }
+  /* Jumps (Clients → "Your classes") stop below the bar, not under it. */
+  html:not([data-theme='dark']) .studio-main .card { scroll-margin-top: calc(76px + var(--safe-top)); }
+}
 .client-main { max-width: 720px; width: 100%; margin: 0 auto; padding: 0.4rem 1rem 6rem; }
 .client-main > h1 { font-size: 2rem; margin: 0.1rem 0 0.4rem; }
 .wo-card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 1.1rem 1.15rem 1.2rem; box-shadow: var(--shadow); margin-bottom: 0.9rem; }
@@ -537,7 +549,9 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
   .studio-word { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); padding-bottom: 0.15rem; }
   .nav-item { flex-direction: row; gap: 0.6rem; font-size: 0.95rem; padding: 0.6rem 0.75rem; border-radius: 10px; }
   .nav-item.on { background: var(--sage-soft); }
-  .publish-grid { grid-template-columns: 380px 1fr; align-items: start; }
+  .publish-grid { grid-template-columns: 440px 1fr; align-items: start; }
+  /* "Whole class · 6 people" / "One person · Private" on one line each (Luke, Dec 9 2026). */
+  .publish-side .seg.two button span, .publish-side .seg.two button small { white-space: nowrap; }
   .publish-side { position: sticky; top: calc(70px + var(--safe-top)); }
 }
 
