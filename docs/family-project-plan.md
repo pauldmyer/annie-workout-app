@@ -27,8 +27,8 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 | --- | --- | --- | --- |
 | `exercise-pictures` | **Exists** | Draws or redraws a move's moving picture in the house style; leaves it pending for Annie | `npm run art:*`, `docs/art-style.md` |
 | `exercise-voice` | To write (recipe 8 today) | Renders a move's spoken name (or any new spoken line) in Annie's timer voice, the listening check on Voice check, updates the manifest | `tools/render-names.py`, Voice check page, `scripts/check-voice.mjs` |
-| `new-exercise` | To write | "I added / add an exercise": finds or creates it, completes the description in Annie's words, then runs `exercise-pictures` and `exercise-voice`, one plan, one "yes" | the two above, `ship-a-change` |
-| `design-workout` | To write | "Describe a workout": asks template, focus, equipment, length, who and when; suggests moves and order from her bank; "build it" creates and schedules | the app's workout/publish API (§3), `compile()` totals |
+| `new-exercise` | To write | "I added / add an exercise": finds or creates it, completes the description in Annie's words, then runs `exercise-pictures` and `exercise-voice`, one plan, one "yes" | the two above, `npm run link` (an exercise link), `ship-a-change` |
+| `design-workout` | To write | "Describe a workout": asks template, focus, equipment, length, who and when; suggests moves and order from her bank; "build it" makes an Open in app link (§7) she opens and sends | `npm run link` (checks the moves, prints the `compile()` total, the link and the code) |
 | `sweep` | To write | Finds everything missing or broken (pictures, voices, videos, "Needs a change", empty class days, storage) and offers to fix | `art:missing`, Voice check, `/api/videos/usage`, `/api/health` |
 | `fix-it` | To write (recipe 1) | Bug reports: logs → reproduce → smallest fix → phone and laptop proof | Vercel logs, "Report a problem" text |
 | `change-a-default` | To write (recipe 3) | Template defaults and settings | `shared/template-defaults.ts` |
@@ -110,34 +110,39 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 - `/api/health` (shows the live version).
 - CI: `check` plus `e2e` on 4 machines (about 6 min). The rule on `main` that checks must pass, and auto-merge.
 - Phone and laptop parity check (`e2e/parity.spec.ts`).
+- **Open in app links** (§7): `npm run link -- <file.json>`, `#/studio/from-claude/<code>`, Studio → Build → Paste from Claude.
 
-## 7. "Open in app" links (to build before launch)
+## 7. "Open in app" links (built Dec 9 2026)
 
-How Claude gets a workout or a new exercise into the app with no password, and a person always confirms.
+How Claude gets a workout or a new exercise into the app with no password, and a person always confirms. Code: `shared/claude-link.ts` (the format and its checks), `src/studio/FromClaude.tsx` (the screens), `scripts/link.ts` (`npm run link`).
 
 **Workout:**
 1. Annie describes it and Claude suggests moves.
 2. She says "build it" and Claude makes a link.
 3. She opens it. The Studio shows "From Claude: check this workout", with the builder filled in as a **new draft**:
-   - the template, the title, the sets in order with Annie's own moves, the times, the warm-up and stretches
-   - the class and day she asked for, chosen on Preview & send
-4. Nothing is sent until she taps **Send to …**. She can change anything first.
+   - the template, the title, the sets in order with Annie's own moves, the times, the warm-up and stretches (left out of the link: the template's, with her own warm-up and stretches from Settings)
+   - the class (or one person) and day she asked for, chosen on Preview & send. This is remembered on the device that opened the link.
+   - a move that isn't in her bank shows as **"Not found: “…”"**, and tapping it offers **Pick a move**. It can't be sent until every move is one of hers (the server refuses too).
+4. Nothing is sent until she taps **Send to …**. She can change anything first. Opening the same link again goes back to the same draft (until it's sent).
 
-**New exercise:** the link opens the new-move form filled in (name, cue, muscles, equipment, sides, easier/harder, aliases). She taps **Save**. Claude then sees the new move (her signed-in browser or the export), and runs pictures and voice.
+**New exercise:** the link opens Exercises with the new-move form filled in (name, aliases, category, muscle groups, equipment, cue, easier/harder, demo link). What the form has no field for (sides, main and other muscles, the label under the name, the spoken name) is listed under the form and saved with it. If she already has a move by that name, the form says so. She taps **Save**. Claude then sees the new move (her signed-in browser or the export), and runs pictures and voice.
 
 **How it works:**
-- **The link itself:** the details travel in the link after `#` (`…/#/studio/from-claude/<code>`), compressed. That part of a link never reaches the server. A full 4x2 workout is about 1-2 KB, fine for a link.
-- **Checks:** the app checks the details with the same rules as everything else. A move that's no longer in her bank is shown as "not found, pick a move", never guessed.
-- **Who can use it:** only a trainer. A client opening it sees "not available".
-- **What it can't do:** it can't overwrite or send anything, only fill in a new draft or form.
-- **Versions:** the format is versioned, so links from an older Claude still open.
-- **The phone catch:** on an iPhone, a link opens in Safari, not in the Home Screen app, and Safari may not be signed in. So the same screen offers **Paste from Claude**: copy a short code in the chat, paste it in Studio → Build. On the laptop (where Paul's project runs), the link just works.
-- **Claude's side:** a script (`npm run link -- workout.json`) checks the workout against her bank, shows the total time from `compile()`, and prints the link and the code. `design-workout` and `new-exercise` use it.
-- **Tests:** unit tests for reading and checking a link (bad, old or tampered); e2e on phone and laptop (link → draft → Send; paste code → form → Save; a client is refused). About a day of work.
+- **The link itself:** the details travel in the link after `#` (`…/#/studio/from-claude/<code>`), compressed. That part of a link never reaches the server. The code is `aw1.<compressed JSON>.<checksum>`. A full 4x2 workout makes a link of about 460 characters.
+- **Matching moves:** by Annie's exercise id (from her backup), or by her exact name (case, spaces and dash styles don't matter), or by an alias only one move has. Nothing else: a near miss ("Glute Bridge" when she has "Glute Bridge Hip Taps") is "not found, pick a move", never guessed. Classes and people match by name or id the same way; one that doesn't match is said in the builder, and she picks on Preview & send.
+- **Checks:** the app checks the details with the same schemas as everything else (`shared/schema.ts`), and the draft must pass the app's own Workout check. Fields only the app sets (an id, "sent", a video, a picture review) can't be in a link. The checksum only catches a code that was cut off or garbled in copying; it isn't a lock. The safety is what a link can do, and a person confirming.
+- **Who can use it:** only a trainer. A client opening it sees "This page isn't available". Signed out, the link opens after signing in.
+- **What it can't do:** it can't overwrite, save or send anything, only fill in a new draft or form.
+- **Versions:** the code starts with its format version (`aw1`). Every version's reader stays in the app, so links from an older Claude still open (the tests pin a version 1 code). A link from a newer app says "update the app" instead of guessing.
+- **The phone catch:** on a phone, a link opens in the phone's default browser (Safari, Chrome or another), not in the Home Screen app, and that browser may not be signed in. So Studio → Build has **Paste from Claude**: copy the code in the chat and paste it there (a whole link works too). On the laptop (where Paul's project runs), the link just works in the signed-in browser.
+- **Claude's side:** `npm run link -- <file.json> [--bank <backup.json>]` checks the workout against her bank (the repo's, or her backup's with `--bank`, which also checks classes and people), shows the total time from `compile()`, and prints the link and the code. A move that isn't hers stops it (`--allow-missing` makes the link anyway, for Annie to pick in the app). `design-workout` and `new-exercise` use it.
+- **Tests:** `shared/claude-link.test.ts` (bad, old, newer and tampered links; drafts, moves, classes and people), `scripts/link.test.ts`, the server refusing a move not in the bank (`server/api.test.ts`), and `e2e/from-claude.spec.ts` on phone and laptop (link → draft → pick a move → Send; paste code → form → Save; a client is refused; a broken link; a link opened signed out).
 
 ## 6. Log: changes that affect this plan
 
 Newest first. One line each: what changed and which section it touches.
+
+- **Dec 9 2026:** "Open in app" links built (§7): `npm run link`, `#/studio/from-claude/<code>`, Paste from Claude on Build. A link opens in the phone's default browser, not only Safari (§7 corrected). `design-workout` and `new-exercise` use `npm run link` (§2); listed in §5.
 
 - **Dec 9 2026:** Auto-merge plus a rule on `main` requiring `check` and `e2e` (§2 `ship-a-change`, §3.5). CI split across 4 machines in Playwright's container, about 6 min (§5). Local tests before a commit are now only the affected specs plus parity.
 - **Dec 9 2026:** Phone and laptop must ship together; `e2e/parity.spec.ts` checks every main screen (`ship-a-change` must screenshot both).

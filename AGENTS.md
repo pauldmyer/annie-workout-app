@@ -51,6 +51,8 @@ npx playwright test # the full e2e on iPhone (WebKit) and desktop: the dev serve
                     # build (dist-e2e/, `vite preview`) for the installable app and offline (e2e/pwa.spec.ts)
 npm run preview    # the production build locally (service worker on), same memory API
 npm run icons      # re-render the Home Screen icons (public/icons/) from scripts/make-icons.ts
+npm run link -- <file.json> [--bank <backup.json>]  # an "Open in app" link: checks a workout or new exercise
+                    # against Annie's bank, prints the compile() total, the link and the code (shared/claude-link.ts)
 npm run build:vercel # the build plus Vercel's build output (.vercel/output, the bundled /api function); no network
 npm run art:missing  # exercise pictures: also art:build, art:review, art:pose, art:notes (.claude/skills/exercise-pictures)
 npm run typecheck

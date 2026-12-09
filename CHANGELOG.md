@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 9, 2026:** Claude can hand Annie a workout or a new exercise as a link (or a short code). Opening it as a trainer fills in a **new draft** in the builder (with the class and day already chosen on Preview & send) or the **new-move form**. Nothing is sent or saved until she taps Send or Save, and she can change anything first. A move Claude names that isn't one of hers shows as "Not found" with **Pick a move**, and the workout can't be sent until she picks. On a phone, where a link opens in the browser rather than the Home Screen app, she can paste the code in **Build → Paste from Claude**. Clients who open a link see "This page isn't available".
+
 - **Dec 9, 2026:** Behind the scenes: changes ship faster. GitHub runs the full test suite split across 4 machines at once, in a container that already has the browsers (a run took 15-35 min, now about 5-8), and Claude runs only the tests a change touches before committing.
 
 - **Dec 9, 2026:** Behind the scenes: a new automatic check makes sure every main screen works and looks the same on a phone and a laptop, and the build rules now say every change ships on both together.
