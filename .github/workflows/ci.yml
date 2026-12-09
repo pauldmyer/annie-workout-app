@@ -31,12 +31,21 @@ jobs:
       # Voice files unchanged, types, unit + API + role-isolation tests, reference timer tests, build.
       - run: npm run check
 
-  e2e:
-    name: e2e
+  # The end-to-end tests, split across 4 machines that run at the same time (each starts its own
+  # dev server and store, so the split is safe). They run in Playwright's own container, which already
+  # has the browsers and their system libraries: installing those took 12-22 min a run (Dec 2026).
+  # Keep the image tag equal to the installed @playwright/test version (package-lock.json).
+  e2e-shard:
+    name: e2e ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
-    # Installing the browsers alone has taken 12-18 min on GitHub's runners (Dec 7 2026), so 20 left
-    # too little time for the tests; the browsers are cached between runs too.
-    timeout-minutes: 45
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,25 +53,27 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium webkit
-      - if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium webkit
-      # iPhone 13 (WebKit) and desktop Chrome.
-      - run: npx playwright test
+      # iPhone 13 (WebKit) and desktop Chrome; a quarter of the tests on each machine.
+      - run: npx playwright test --shard=${{ matrix.shard }}/4
         env:
           CI: '1'
+          HOME: /root
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
           retention-days: 7
+
+  # One "e2e" result for the pull request (and any required check): passes only if every part passed.
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    needs: e2e-shard
+    if: always()
+    steps:
+      - run: |
+          echo "Parts: ${{ needs.e2e-shard.result }}"
+          test "${{ needs.e2e-shard.result }}" = "success"
