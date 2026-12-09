@@ -109,6 +109,7 @@ export class VoiceDriver {
   private manifest: ClipManifest = withBuiltins(null);
   private files: Record<string, string> = {};
   private preloading: Promise<void> | null = null;
+  private preparing: Promise<void> | null = null;
   /** `steps`: this workout's steps, so only the name clips it uses are loaded. */
   constructor(private steps: readonly { kind: string; name: string; exerciseId?: string }[] = []) {}
 
@@ -128,6 +129,27 @@ export class VoiceDriver {
       }));
     })();
     return this.preloading;
+  }
+
+  /**
+   * Get the voice ready BEFORE Start (Luke, Dec 8 2026: on an iPhone the opening line came ~3 s late,
+   * because Start was the moment every clip got decoded). When the timer screen opens: fetch the clips,
+   * make the audio context (it waits, silent, until Start resumes it inside the tap, as iOS requires)
+   * and decode every clip. Start then only has to resume it. Harmless if it fails: Start does it all.
+   */
+  prepare(): Promise<void> {
+    this.preparing ??= (async () => {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      await this.preload();
+      if (!AC || !window.TimerVoice || this.ctx) return;
+      try {
+        const ctx = new AC({ latencyHint: 'playback' });
+        this.ctx = ctx;
+        this.voice = window.TimerVoice.create(ctx, this.assets());
+        await this.voice.load();
+      } catch { /* Start sets the audio up again */ }
+    })();
+    return this.preparing;
   }
 
   /** This workout's assets: reference clips + extras + "start:<name>" for each step that has a clip. */

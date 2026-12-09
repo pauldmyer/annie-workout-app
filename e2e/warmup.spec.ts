@@ -75,7 +75,7 @@ test('a workout that opens with the warm-up: "Starting warm-up in ten seconds.",
   await page.clock.runFor(300);
   expect(await rec.assetKeys()).toEqual(expect.arrayContaining(['startingWarmupIn', 'start:High Knees']));
   await expect.poll(rec.cues).toEqual(['startingWarmupIn']);
-  await page.clock.runFor(12_200); // the warm-up phrase is 2.2 s, then the 10 s count
+  await page.clock.runFor(10_000); // the 10 s count, from the tap
   await expect(page.getByTestId('phase')).toHaveText('Warm-up');
   await expect(page.getByTestId('move')).toHaveText('High Knees');
   await page.clock.runFor(600);

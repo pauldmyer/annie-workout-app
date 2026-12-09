@@ -11,8 +11,12 @@ test('lead-in: "Starting in ten seconds.", a 10 s timer, then the first exercise
   await page.clock.install();
   await signInAs(page, 'maya');
   await openTimer(page);
+  // The voice is made and its clips decoded when the timer opens, before Start, so the tap speaks at once.
+  await expect.poll(rec.assetKeys).toEqual(expect.arrayContaining(['startingIn', 'start:Kettlebell High Pull']));
+  expect(await rec.cues()).toEqual([]);
   await page.getByTestId('pl-start').click();
   await expect(page.getByTestId('phase')).toHaveText('Starting in');
+  await expect(page.getByTestId('clock')).toHaveText('10'); // the count starts at the tap
   await expect(page.getByTestId('where')).toHaveText('Get ready');
   await page.clock.runFor(300);
   expect(await rec.assetKeys()).toEqual(expect.arrayContaining(['startingIn', 'start:Kettlebell High Pull', 'start:Dumbbell Overhead Press', 'halfway']));
