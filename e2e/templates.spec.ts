@@ -132,6 +132,15 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await expect(page.getByTestId('sign')).toHaveCount(13);
   await expect(page.getByTestId('sign').nth(4)).toContainText(fifth);
   await expect(page.getByTestId('sign').nth(12)).toContainText('Next: station 1');
+  // Printed: every sign starts at the very top of its page. On an iPhone the app's room for the status bar
+  // (the safe-area inset) pushed page 1 lower than the rest (Luke, Dec 8 2026). Simulated here at 47 px.
+  await page.evaluate(() => document.documentElement.style.setProperty('--safe-top', '47px'));
+  await page.emulateMedia({ media: 'print' });
+  expect(await page.locator('.app').evaluate((el) => getComputedStyle(el).paddingTop)).toBe('0px');
+  expect(await page.getByTestId('sign').first().evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY))).toBe(0);
+  expect(await page.locator('.app').evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none'); // no status-bar strip
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => document.documentElement.style.removeProperty('--safe-top'));
 
   // A client's phone: pick where you start; the timer follows you round (5, 6, … 13, 1 …).
   await switchTo(page, 'maya');

@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** Printed station signs: the first page now lines up with the rest (on an iPhone its logo and number sat lower).
+
 - **Dec 8, 2026:** Printed station signs: a small logo at the top, a much bigger station number, and no dark bar across the first page on an iPhone. Every sign fits one page again, even with a two-line name.
 
 - **Dec 8, 2026:** A workout that starts with the warm-up now opens with **"Starting warm-up in ten seconds."** (in Annie's timer voice) and the screen says "Starting warm-up in". Workouts without a warm-up still say "Starting in ten seconds."
