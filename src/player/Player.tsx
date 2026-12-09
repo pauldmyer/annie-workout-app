@@ -89,6 +89,8 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
   // The lead-in isn't part of the workout: progress starts at the first exercise.
   const elapsed = done ? totalSecs : lead ? 0 : (offsets[v.index] ?? 0) + (v.length - v.left) / 1000;
   const nextWork = steps.slice(v.index + 1).find((s) => s.kind === 'work');
+  /** The stations haven't started yet (a warm-up runs first): send people to their starting station. */
+  const firstStation = nextWork?.name === BOARD_STEP && !steps.slice(0, v.index + 1).some((s) => s.name === BOARD_STEP);
   const demoFor = (exerciseId?: string) => (exerciseId ? pub.snapshot.sections.flatMap((x) => x.moves).find((m) => m.exerciseId === exerciseId)?.demoUrl : undefined);
   const sections = pub.snapshot.sections.length;
   // "Round 2 of 3 · Station 5 of 13" for circuits; during a switch, the station coming up.
@@ -201,7 +203,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
               </>
             ) : resting ? (
               <>
-                <p className="pl-label" data-testid="up-next-line">{nextWork?.name === BOARD_STEP ? 'Up next — back to the stations' : upNextLine(nextWork, gear)}</p>
+                <p className="pl-label" data-testid="up-next-line">{nextWork?.name === BOARD_STEP ? (firstStation ? 'Up next — go to your starting station' : 'Up next — back to the stations') : upNextLine(nextWork, gear)}</p>
                 <h1 className="pl-move" data-testid="move">{nextWork?.name === BOARD_STEP ? roundText(nextWork) : nextWork?.name ?? 'Finish'}</h1>
                 {nextWork?.sideNote && <p className="pl-side">{nextWork.sideNote}</p>}
                 {nextWork?.cue && <Cue key={nextWork.cue} text={nextWork.cue} />}

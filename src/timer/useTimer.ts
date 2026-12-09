@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createTimer, type CountdownSeconds, type HalfwayRule, type Timer, type TimerView } from './engine';
+import { createTimer, type CountdownSeconds, type Timer, type TimerView } from './engine';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
 import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
 import { countsDown, type RunStep } from './run-steps';
+import { HALFWAY } from './halfway';
 import { getPrefs, setPref, usePrefs, type CountdownStyle } from '../prefs';
 import { getState } from '../store';
 
@@ -31,10 +32,6 @@ import { getState } from '../store';
 export type { CountdownStyle };
 
 const H = TIMER_DEFAULTS.halfway;
-/** Work intervals only; block items (cardio, run/carry, plank, stretches) only if configured. */
-const HALFWAY: HalfwayRule<RunStep> | undefined = H.enabled
-  ? { eligible: (s) => s.kind === 'work' && !s.lead && (!s.block || H.inBlocks), minSeconds: H.minIntervalSeconds, clearOfCountdown: H.clearOfCountdownSeconds }
-  : undefined;
 /** Seconds before the count starts that its beeps are put on the audio clock. */
 const BEEP_LOOKAHEAD = 0.5;
 /** This device's countdown, or the Studio's default for devices that haven't chosen, or TIMER_DEFAULTS. */

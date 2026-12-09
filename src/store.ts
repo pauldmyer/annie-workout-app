@@ -100,6 +100,12 @@ export function useStore<T>(select: (s: State) => T): T {
 }
 export const getState = () => state;
 
+/** Annie's warm-up and stretches for new workouts (Settings → Admin), or undefined for the built-in ones. */
+export function routines(): import('../shared/templates').Routines | undefined {
+  const s = state.admin?.settings;
+  return s ? { warmup: s.warmup, warmupOnFriday: s.warmupOnFriday, stretches: s.stretches } : undefined;
+}
+
 export class Forbidden extends Error {}
 function requireTrainer() {
   if (state.viewer.role !== 'trainer') throw new Forbidden('Studio is only available to Annie.');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInAs, switchTo } from './helpers';
+import { noWarmup, signInAs, switchTo } from './helpers';
 
 // Annie maintains her bank in the app; clients get a clear "Watch how" wherever a demo exists.
 test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
@@ -18,6 +18,7 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
   // A workout with Goblet Squat (the 3x3 example), published to the class for today.
   await page.goto('/#/studio');
   await page.getByTestId('template-3x3').click(); await page.getByTestId('example-3x3').click();
+  await noWarmup(page); // so Goblet Squat is first after the lead-in
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();

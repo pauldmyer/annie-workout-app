@@ -62,7 +62,7 @@ export type TemplateId = '4x2' | '3x3' | 'friday' | 'blank';
 export const DEFAULT_WORK_SECONDS = 45;
 export const DEFAULT_REST_SECONDS = 15;
 
-export interface ItemDefault { name: string; kind: 'work' | 'rest'; seconds: number; cue?: string }
+export interface ItemDefault { name: string; kind: 'work' | 'rest'; seconds: number; cue?: string; halfway?: boolean }
 
 /** Runs after each of sets 1–3 in the 4x2 and 3x3, replacing the set's last rest. (Paul, Dec 6 2026: 3:45) */
 export const BETWEEN_SETS = {
@@ -89,17 +89,43 @@ export const STRETCHES = {
     'Runner Lunge', 'Pull Back', 'Runner Lunge', 'Pull Back',
     'Standing Quad Stretch', 'Standing Quad Stretch',
   ],
-  /** 0:30 each. (pending Paul: the time column is blank in his doc) */
+  /** 0:30 each. (Luke, Dec 8 2026) */
   seconds: 30,
-  /** Rest between stretches, in seconds. 0 = straight from one to the next. (pending Paul) */
+  /** Rest between stretches, in seconds. 0 = straight from one to the next. (Luke, Dec 8 2026: no breaks) */
   restBetween: 0,
+};
+
+/**
+ * The warm-up Annie leads before every class (Paul, Dec 8 2026): 20 s per move, no breaks, in this order.
+ * Then a 1:00 break before Set 1 (Luke, Dec 8). It starts every new 4x2, 3x3 and from-scratch workout,
+ * right after the "Get ready" lead-in; not the Friday Circuit unless Settings → Admin → Warm-up & stretches
+ * says so (Luke: "they don't do it on Friday"). Annie edits each workout's warm-up in the builder and the
+ * default in Settings. A block, so "That's halfway" isn't called during it (Luke, Dec 8).
+ * "Slow Squats (Air Squats)" is her Bodyweight Squat; "Walk-Outs", "Front Lunge Twist" and
+ * "Cross Body Toe Touch" were added to the bank for it.
+ */
+export const WARMUP = {
+  name: 'Warm-up',
+  seconds: 20,
+  moves: [
+    { exerciseId: 'high-knees', name: 'High Knees' },
+    { exerciseId: 'bodyweight-squat', name: 'Bodyweight Squat' },
+    { exerciseId: 'bird-dog', name: 'Bird Dog' },
+    { exerciseId: 'walk-outs', name: 'Walk-Outs' },
+    { exerciseId: 'jumping-jacks', name: 'Jumping Jacks' },
+    { exerciseId: 'front-lunge-twist', name: 'Front Lunge Twist' },
+    { exerciseId: 'cross-body-toe-touch', name: 'Cross Body Toe Touch' },
+    { exerciseId: 'squat-jumps', name: 'Squat Jumps' },
+  ],
+  breakAfter: { name: 'Break', seconds: 60 },
+  onFriday: false,
 };
 
 /** The 4x2 and 3x3 closing: straight from the last core move into the plank (Paul, Dec 6 2026), then the stretches. */
 export const CLOSING_PLANK_AND_STRETCH = {
   name: 'Plank & stretch',
-  unconfirmed: 'Pending Paul: the plank’s length, and any rest between the stretches.',
-  plank: { name: 'Plank', kind: 'work', seconds: 60, cue: 'Elbows under the shoulders, squeeze, hips level.' } as ItemDefault,
+  // 1:00, and the only closing item with "That's halfway" (Paul, Dec 8 2026). Stretches 0:30 each, no breaks.
+  plank: { name: 'Plank', kind: 'work', seconds: 60, cue: 'Elbows under the shoulders, squeeze, hips level.', halfway: true } as ItemDefault,
 };
 
 /** The Friday Circuit: 13 stations, the same order each round. (pending Paul) */
@@ -136,14 +162,14 @@ export const TEMPLATES: Record<TemplateId, {
 }> = {
   '4x2': {
     title: '4x2',
-    summary: '3 sets of 4 moves, 2× through · core set · plank & 14 stretches',
+    summary: 'Warm-up · 3 sets of 4 moves, 2× through · core set · plank & 14 stretches',
     sets: [{ moves: 4, rounds: 2 }, { moves: 4, rounds: 2 }, { moves: 4, rounds: 2 }, { moves: 4, rounds: 2, label: 'Core finisher · on the floor' }],
     betweenSets: true,
     closing: 'plank-and-stretch',
   },
   '3x3': {
     title: '3x3',
-    summary: '3 sets of 3 moves, 3× through · core set of 3, 2× · plank & 14 stretches',
+    summary: 'Warm-up · 3 sets of 3 moves, 3× through · core set of 3, 2× · plank & 14 stretches',
     // Core: 3 moves, 2× (Paul, Dec 6 2026: "I think it is only three exercises two times through").
     sets: [{ moves: 3, rounds: 3 }, { moves: 3, rounds: 3 }, { moves: 3, rounds: 3 }, { moves: 3, rounds: 2, label: 'Core finisher · on the floor' }],
     betweenSets: true,
@@ -158,10 +184,10 @@ export const TEMPLATES: Record<TemplateId, {
   },
   blank: {
     title: 'Blank',
-    summary: 'One empty set, 45 s work / 15 s rest. For anything custom.',
+    summary: 'Warm-up · one empty set, 45 s work / 15 s rest · stretches. For anything custom.',
     sets: [{ moves: 0, rounds: 2 }],
     betweenSets: false,
-    closing: null,
+    closing: 'stretch',
   },
 };
 

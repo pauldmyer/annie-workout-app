@@ -145,7 +145,10 @@
     {
       "id": "bodyweight-squat",
       "name": "Bodyweight Squat",
-      "aliases": [],
+      "aliases": [
+        "Air Squat",
+        "Slow Squat"
+      ],
       "groups": [
         "Legs",
         "Glutes"
@@ -2768,6 +2771,85 @@
       "source": "Card: Upper Back, Shoulders & Legs (Nov 2026)",
       "spoken": "kettlebell high pull",
       "flag": "On a card, not in the spreadsheet"
+    },
+    {
+      "id": "walk-outs",
+      "name": "Walk-Outs",
+      "aliases": [
+        "Inchworm",
+        "Walk-Out"
+      ],
+      "groups": [
+        "Core",
+        "Shoulders"
+      ],
+      "focus": "Core + shoulders",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Core",
+      "primaryMuscle": "Core",
+      "secondaryMuscles": [
+        "Shoulders",
+        "Hamstrings"
+      ],
+      "cue": "Lean over and touch your toes, walk your hands out to a plank, then walk back to your toes. Repeat.",
+      "source": "Paul: Annie's warm-up (Dec 8 2026), not in the spreadsheet",
+      "flag": "Warm-up: Annie to check the cue",
+      "spoken": "walk outs"
+    },
+    {
+      "id": "front-lunge-twist",
+      "name": "Front Lunge Twist",
+      "aliases": [
+        "Lunge with a twist"
+      ],
+      "groups": [
+        "Legs",
+        "Glutes",
+        "Core"
+      ],
+      "focus": "Legs + rotation",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Lunge",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes",
+        "Obliques"
+      ],
+      "cue": "Step forward into a lunge and twist your chest toward the front leg; step back and switch.",
+      "sides": "alternating",
+      "source": "Paul: Annie's warm-up (Dec 8 2026), not in the spreadsheet",
+      "flag": "Warm-up: Annie to check the cue",
+      "spoken": "front lunge twist"
+    },
+    {
+      "id": "cross-body-toe-touch",
+      "name": "Cross Body Toe Touch",
+      "aliases": [
+        "Opposite toe touch"
+      ],
+      "groups": [
+        "Cardio",
+        "Core"
+      ],
+      "focus": "Cardio + hamstrings",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "secondaryMuscles": [
+        "Hamstrings",
+        "Obliques"
+      ],
+      "cue": "Kick one leg up and reach the opposite hand to the toes; switch sides.",
+      "sides": "alternating",
+      "source": "Paul: Annie's warm-up (Dec 8 2026), not in the spreadsheet",
+      "flag": "Warm-up: Annie to check the cue",
+      "spoken": "cross body toe touch"
     }
   ],
   "fills": {}

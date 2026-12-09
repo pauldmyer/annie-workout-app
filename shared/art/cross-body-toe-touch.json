@@ -1,0 +1,84 @@
+{
+  "exerciseId": "cross-body-toe-touch",
+  "label": "Cross Body Toe Touch",
+  "note": "Kick one straight leg up in front and reach the opposite hand across to the toes, other arm swinging back; stand tall and switch sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 1.6,
+  "loop": "cycle",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [54, 35.5],
+      "hip": [54, 60.5],
+      "el": [53.51, 49.49],
+      "ha": [53.51, 62.49],
+      "kn": [54, 82.5],
+      "ft": [54, 104.5],
+      "el2": [53.51, 49.49],
+      "ha2": [53.51, 62.49],
+      "kn2": [54, 82.5],
+      "ft2": [54, 104.5]
+    },
+    {
+      "label": "Dark leg kicks",
+      "sh": [64.57, 37.84],
+      "hip": [54, 60.5],
+      "el": [51.41, 42.63],
+      "ha": [40.15, 49.13],
+      "kn": [73.05, 49.5],
+      "ft": [92.11, 38.5],
+      "el2": [78.56, 38.33],
+      "ha2": [91.49, 36.97],
+      "kn2": [54, 82.5],
+      "ft2": [54, 104.5],
+      "contacts": [
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Stand",
+      "sh": [54, 35.5],
+      "hip": [54, 60.5],
+      "el": [53.51, 49.49],
+      "ha": [53.51, 62.49],
+      "kn": [54, 82.5],
+      "ft": [54, 104.5],
+      "el2": [53.51, 49.49],
+      "ha2": [53.51, 62.49],
+      "kn2": [54, 82.5],
+      "ft2": [54, 104.5]
+    },
+    {
+      "label": "Other leg kicks",
+      "sh": [64.57, 37.84],
+      "hip": [54, 60.5],
+      "el": [78.56, 38.33],
+      "ha": [91.49, 36.97],
+      "kn": [54, 82.5],
+      "ft": [54, 104.5],
+      "el2": [51.41, 42.63],
+      "ha2": [40.15, 49.13],
+      "kn2": [73.05, 49.5],
+      "ft2": [92.11, 38.5],
+      "contacts": [
+        "ft",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "New Dec 8 2026 for the warm-up. Paul: kick up, opposite hand. Standing leg straight, kicking leg straight up in front (a little above hip height), chest hinging forward so the opposite hand meets the toes; the other arm swings back. Alternating, so both turns are shown.",
+  "references": [
+    "JMU Kinesiology dynamic flexibility cards: kick the leg up, touch the toes to the opposite hand",
+    "Special Olympics Dynamic Stretches Guide: toe touches"
+  ]
+}

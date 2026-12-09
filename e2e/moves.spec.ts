@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pickRow, signInAs, switchTo } from './helpers';
+import { noWarmup, pickRow, signInAs, switchTo } from './helpers';
 
 const publishTodayFrom3x3 = async (page: import('@playwright/test').Page, before?: () => Promise<void>) => {
   await page.goto('/#/studio');
@@ -35,6 +35,7 @@ test('turning a move’s animation off hides it in the timer', async ({ page }) 
   await page.clock.install();
   await signInAs(page, 'annie');
   await publishTodayFrom3x3(page, async () => {
+    await noWarmup(page); // so Goblet Squat is first after the lead-in
     await page.getByTestId('section-0').getByTestId('move-row').first().click(); // Goblet Squat
     const sw = page.getByTestId('show-art');
     await expect(sw).toBeChecked(); // on by default: it has a picture
@@ -112,6 +113,7 @@ test('a move with no picture (Windshield Wipers) shows its name and Annie’s cu
   await page.keyboard.press('Escape');
 
   await publishTodayFrom3x3(page, async () => {
+    await noWarmup(page); // so Windshield Wipers is first after the lead-in
     await page.getByTestId('section-0').getByTestId('move-row').first().click(); // Goblet Squat → Windshield Wipers
     await page.getByTestId('swap').click();
     await page.getByRole('dialog').getByLabel('Search exercises').fill('Windshield');

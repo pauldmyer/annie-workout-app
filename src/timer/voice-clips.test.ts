@@ -58,10 +58,17 @@ const MANIFEST = withBuiltins(JSON.parse(readFileSync(new URL('../../public/time
 const FILES = Object.fromEntries(Object.entries(MANIFEST.clips).filter(([, c]) => c.file).map(([id]) => [id, `audio:${id}`]));
 const byId = new Map(BANK.map((e) => [e.id, e]));
 
+/**
+ * Added to the bank before their clip could be rendered (Annie's warm-up, Dec 8 2026). They say the
+ * recorded "Start." until Luke renders them on his Mac (tools/render-names.py) and listens on
+ * Voice check. Remove each one here once its clip is in the manifest: the test below insists.
+ */
+const CLIP_PENDING = ['walk-outs', 'front-lunge-twist', 'cross-body-toe-touch'];
+
 describe('every exercise says its name', () => {
-  test('every bank exercise has a recorded "Start <name>." clip', () => {
-    const missing = BANK.filter((e) => !MANIFEST.clips[e.id]).map((e) => e.name);
-    expect(missing).toEqual([]);
+  test('every bank exercise has a recorded "Start <name>." clip (except those still to render)', () => {
+    const missing = BANK.filter((e) => !MANIFEST.clips[e.id]).map((e) => e.id);
+    expect(missing).toEqual(CLIP_PENDING);
   });
   test('block items and the lead-in have clips; rests keep the approved "Rest."', () => {
     for (const name of ['Cardio', 'Run or Farmer Carry', 'Plank', 'Run']) expect(clipIdsFor([{ kind: 'work', name }], MANIFEST), name).not.toEqual([LEAD_IN_ID]);
@@ -89,7 +96,9 @@ describe('every exercise says its name', () => {
       expect(m.tick()).toBe('intervalEnd');
       const s = m.view().current!;
       const key = opening(s);
-      if (s.kind === 'work' && !/^Stretch \d+$/.test(s.name)) {
+      if (s.exerciseId && CLIP_PENDING.includes(s.exerciseId)) {
+        expect(key, s.name).toBe('start'); // the recorded "Start.", never silence
+      } else if (s.kind === 'work' && !/^Stretch \d+$/.test(s.name)) {
         expect(key, `${s.name} (${s.sectionName}, round ${s.round})`).toBe(`start:${s.name}`);
         expect(assets[key!]).toMatch(/^audio:|^OTE$|^NS$|^HC$/);
         // After Skip the same step opens the same way.

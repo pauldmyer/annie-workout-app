@@ -33,6 +33,10 @@ describe('settings: stored, trainer-only, old data loads', () => {
       classSchedule: { days: [], time: null }, // no class days assumed until a trainer sets them
       clientsSeeUpcoming: 'off',
       workoutDefaults: { work: 45, rest: 15 },
+      // The built-in warm-up (8 moves × 0:20, then a 1:00 break), off on Fridays, and the 14 stretches.
+      warmup: expect.objectContaining({ name: 'Warm-up', preset: 'warm-up', items: expect.any(Array) }),
+      warmupOnFriday: false,
+      stretches: expect.objectContaining({ items: expect.any(Array) }),
       timerDefaults: { countdownSeconds: 3, countdownStyle: 'beeps' },
     });
     expect(r.body.status).toMatchObject({ store: 'unknown', emailConfigured: false, version: 'dev' });
@@ -45,6 +49,22 @@ describe('settings: stored, trainer-only, old data loads', () => {
     expect(put.body).toMatchObject({ artVisibility: 'approved-only', workoutDefaults: { work: 40, rest: 20 }, emailToClients: true });
     expect((await annie.get('/api/settings')).body.settings.artVisibility).toBe('approved-only');
     expect(logs.some((l) => l.includes('[settings]') && l.includes('artVisibility'))).toBe(true);
+  });
+
+  test('the warm-up and stretches for new workouts: built-in until changed, kept, logged by item, and stable between reads', async () => {
+    const first = (await annie.get('/api/settings')).body.settings;
+    expect(first.warmup.items.map((i: { name: string; seconds: number }) => `${i.name} ${i.seconds}`)).toEqual([
+      'High Knees 20', 'Bodyweight Squat 20', 'Bird Dog 20', 'Walk-Outs 20', 'Jumping Jacks 20', 'Front Lunge Twist 20', 'Cross Body Toe Touch 20', 'Squat Jumps 20', 'Break 60',
+    ]);
+    expect(first.stretches.items).toHaveLength(14);
+    expect((await annie.get('/api/settings')).body.settings).toEqual(first); // same ids every read: an open page sees no change
+    const warmup = { ...first.warmup, items: [first.warmup.items[4], { id: 'it_new', name: 'Arm Circles', kind: 'work', seconds: 30 }] };
+    const put = await annie.put('/api/settings', { warmup, warmupOnFriday: true });
+    expect(put.status).toBe(200);
+    expect(put.body).toMatchObject({ warmup: { items: [{ name: 'Jumping Jacks', exerciseId: 'jumping-jacks' }, { name: 'Arm Circles', seconds: 30 }] }, warmupOnFriday: true });
+    expect((await annie.get('/api/settings')).body.settings.warmup.items).toHaveLength(2);
+    expect(logs.some((l) => l.includes('changed warmup:') && l.includes('"Jumping Jacks 20s, Arm Circles 30s"'))).toBe(true);
+    expect((await annie.put('/api/settings', { warmup: { ...warmup, items: [{ id: 'x', name: 'Bad', kind: 'work', seconds: -5 }] } })).status).toBe(400);
   });
 
   test('bad values are refused', async () => {

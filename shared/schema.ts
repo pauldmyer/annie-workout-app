@@ -190,6 +190,8 @@ export const BlockItem = z.object({
   cue: text(500).optional(),
   /** Optional: a specific move from the bank (e.g. a Cardio pick such as Jumping Jacks). */
   exerciseId: Id.optional(),
+  /** "That's halfway" in this block item (blocks have none otherwise). The closing plank (Paul, Dec 8 2026). */
+  halfway: z.boolean().optional(),
 });
 
 /** A named, editable run of timed items: "Between sets", "Closing". */
@@ -197,7 +199,7 @@ export const Block = z.object({
   id: Id,
   name: text(120),
   /** Preset that produced it, for the picker label. */
-  preset: z.enum(['class-transition', 'plain-rest', 'plank-stretch', 'custom']).optional(),
+  preset: z.enum(['class-transition', 'plain-rest', 'plank-stretch', 'warm-up', 'custom']).optional(),
   items: z.array(BlockItem).max(100),
   /** Shown to Annie until the details are confirmed from a real timer. */
   unconfirmed: text(500).optional(),
@@ -238,6 +240,8 @@ export const Workout = z.object({
   focus: z.array(Group).max(10),
   work: Seconds,
   rest: Seconds,
+  /** Runs first, right after the "Get ready" lead-in (Dec 8 2026). Missing (older workouts) = none. */
+  warmup: Block.nullable().optional(),
   sections: z.array(Section).max(30),
   closing: Block.nullable(),
   /** Where this draft started. */
@@ -270,6 +274,8 @@ export const Step = z.object({
   sideNote: z.string().optional(),
   /** Part of a between-sets / between-rounds / closing block. */
   block: z.string().optional(),
+  /** A block item that still gets "That's halfway" (the closing plank). */
+  halfway: z.boolean().optional(),
   /** Station sections: "Station 5 of 13". */
   station: z.number().int().min(1).optional(),
   stations: z.number().int().min(1).optional(),
@@ -410,6 +416,12 @@ export const AppSettings = z.object({
   contactEmail: z.email().max(254).nullable(),
   /** New blank workouts start with these (templates keep shared/template-defaults.ts). */
   workoutDefaults: z.object({ work: Seconds, rest: Seconds }),
+  /** Every new workout's warm-up (Settings → Admin → Warm-up & stretches; Dec 8 2026). */
+  warmup: Block,
+  /** Put the warm-up on new Friday Circuits too (off: they don't warm up on Fridays). */
+  warmupOnFriday: z.boolean(),
+  /** The stretches that end every new workout (the 4x2 and 3x3 put the plank before them). */
+  stretches: Block,
   /** The countdown on a device that hasn't chosen its own (Settings → Timer on that device). */
   timerDefaults: z.object({ countdownSeconds: CountdownChoice, countdownStyle: CountdownStyle }),
 });

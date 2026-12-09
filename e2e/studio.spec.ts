@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pickRow, signInAs, tapCounter } from './helpers';
+import { noClosing, noWarmup, pickRow, signInAs, tapCounter } from './helpers';
 
 // S1: start from an example (card #01 in the 4x2), swap two moves, preview, pick the day, send to the whole class.
 // 11 taps (9 before Dec 2026, when tomorrow was preselected; 10 once no day was; 11 since Dec 8, when the 4x2 tile asks
@@ -30,9 +30,10 @@ test('4x2 example (#01) → swap two → pick a day → publish in 11 taps', asy
 
   await t.tap(page.getByTestId('preview-publish'));
   await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Back, Biceps & Legs');
-  // The timeline is compile() output: the 4x2 runs 50:15 and swapping keeps the shape.
-  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('50:15');
-  await expect(page.locator('.tl-row.work .tl-name').first()).toContainText('Forward Lunge');
+  // The timeline is compile() output: the 4x2 runs 53:55 (50:15 + the 3:40 warm-up) and swapping keeps the shape.
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:55');
+  await expect(page.locator('.tl-row.work .tl-name').first()).toContainText('High Knees'); // the warm-up first
+  await expect(page.locator('.tl-row.work .tl-name').nth(8)).toContainText('Forward Lunge'); // then Set 1
 
   await expect(page.getByTestId('publish')).toBeDisabled(); // no day yet
   await t.tap(page.getByTestId('day-tomorrow'));
@@ -90,6 +91,7 @@ test('multi-pick adds moves in tap order', async ({ page }) => {
 test('mixed section types update the total live', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.getByTestId('template-blank').click();
+  await noWarmup(page); await noClosing(page); // the sets only
 
   const addTwo = async (si: number, names: string[]) => {
     await page.getByTestId(`add-${si}`).click();
@@ -132,7 +134,7 @@ test('words: Preview & send, "Send to class" or "Send to <first name>", "27 move
   await signInAs(page, 'annie');
   await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
   await expect(page.getByTestId('preview-publish')).toHaveText('Preview & send');
-  await expect(page.getByTestId('move-count')).toHaveText('27 moves');
+  await expect(page.getByTestId('move-count')).toHaveText('35 moves'); // 27 + the 8 warm-up moves
   await page.getByTestId('preview-publish').click();
   await expect(page.getByText('Preview & send', { exact: true })).toBeVisible();
   await page.getByTestId('day-tomorrow').click();

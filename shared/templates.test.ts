@@ -10,6 +10,8 @@ import type { Workout } from './types';
 // (Paul's answers), update the expected totals here in the same change.
 // Dec 6 2026, Paul's doc: between sets 3:45 (run 1:00, break 1:45), 3x3 core 3 moves,
 // Friday break 1:30.
+// Dec 8 2026, Paul: a warm-up (8 moves × 0:20, then a 1:00 break = 3:40) opens the 4x2, 3x3 and
+// Blank; not the Friday Circuit unless Annie turns it on in Settings. Blank ends with the stretches.
 
 const byId = new Map(BANK.map((e) => [e.id, e]));
 /** Fill every set with as many bank moves as the template builds it for. */
@@ -25,13 +27,22 @@ describe('template totals', () => {
     expect(BETWEEN_SETS.items.map((i) => `${i.name} ${i.seconds}`)).toEqual(['Rest 15', 'Cardio 30', 'Rest 15', 'Run or Farmer Carry 60', 'Break 105']);
     expect(BETWEEN_SETS.items.reduce((t, i) => t + i.seconds, 0)).toBe(225);
   });
-  test('4x2 = 3015 s (50:15)', () => {
-    expect(secs(filled(blankFrom('4x2')))).toBe(3015);
-    expect(fmt(3015)).toBe('50:15');
+  test('warm-up = 220 s (3:40): 8 moves × 0:20, then Break 1:00', () => {
+    const w = blankFrom('4x2').warmup!;
+    expect(w.items.map((i) => `${i.name} ${i.seconds}`)).toEqual([
+      'High Knees 20', 'Bodyweight Squat 20', 'Bird Dog 20', 'Walk-Outs 20', 'Jumping Jacks 20', 'Front Lunge Twist 20', 'Cross Body Toe Touch 20', 'Squat Jumps 20', 'Break 60',
+    ]);
+    expect(w.items.every((i) => i.kind === 'rest' || i.exerciseId)).toBe(true); // each move is a bank exercise: its picture and its name
   });
-  test('3x3 = 3075 s (51:15)', () => {
-    expect(secs(filled(blankFrom('3x3')))).toBe(3075);
-    expect(fmt(3075)).toBe('51:15');
+  test('4x2 = 3235 s (53:55): 3015 + the warm-up', () => {
+    expect(secs(filled(blankFrom('4x2')))).toBe(3235);
+    expect(fmt(3235)).toBe('53:55');
+    expect(secs(filled(blankFrom('4x2', { warmup: null })))).toBe(3015);
+  });
+  test('3x3 = 3295 s (54:55): 3075 + the warm-up', () => {
+    expect(secs(filled(blankFrom('3x3')))).toBe(3295);
+    expect(fmt(3295)).toBe('54:55');
+    expect(secs(filled(blankFrom('3x3', { warmup: null })))).toBe(3075);
   });
   test('Friday Circuit = 2790 s (46:30) before the closing, 3210 s (53:30) with it', () => {
     const w = filled(blankFrom('friday'));
@@ -41,6 +52,8 @@ describe('template totals', () => {
   test('Blank starts empty with one set at 45/15', () => {
     const w = blankFrom('blank');
     expect(w.sections).toHaveLength(1);
+    expect(w.warmup?.items).toHaveLength(9);
+    expect(w.closing?.items.filter((i) => i.kind === 'work')).toHaveLength(14);
     expect([w.work, w.rest]).toEqual([45, 15]);
     expect(compile(w, byId)).toEqual([]);
   });
@@ -52,7 +65,7 @@ describe('template shapes', () => {
       const steps = compile(filled(blankFrom(id)), byId);
       const names = steps.map((s) => s.name);
       expect(names.filter((n) => n === 'Cardio')).toHaveLength(3);
-      expect(names.filter((n) => n === 'Break')).toHaveLength(3);
+      expect(steps.filter((s) => s.name === 'Break' && s.block === 'Between sets')).toHaveLength(3);
       const plank = names.indexOf('Plank');
       expect(steps[plank - 1]!.kind).toBe('work'); // the last core move, no rest before the plank
       expect(names.slice(plank + 1)).toEqual([
@@ -116,14 +129,14 @@ describe('examples from Annie’s cards', () => {
     const w = exampleFrom('4x2')!;
     expect(w.title).toBe('Back, Biceps & Legs');
     expect(w.origin).toMatch(/2:30 rest between sets/);
-    expect(secs(w)).toBe(3015);
+    expect(secs(w)).toBe(3235);
   });
   test('3x3 example: card as printed, 3 core moves like the template', () => {
     const w = exampleFrom('3x3')!;
     expect(w.sections.at(-1)!.moves).toHaveLength(3);
     expect(w.sections.at(-1)!.slots).toBe(3);
     expect(w.sections.at(-1)!.unconfirmed).toBeUndefined();
-    expect(secs(w)).toBe(3075);
+    expect(secs(w)).toBe(3295);
   });
   test('no invented examples for the Friday Circuit or Blank', () => {
     expect(exampleFrom('friday')).toBeNull();

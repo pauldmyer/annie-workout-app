@@ -12,13 +12,18 @@ const BY_CATEGORY = { Squat: 8, Lunge: 8, Hinge: 6, Glutes: 7, Chest: 7, Shoulde
 const SHEET = fileURLToPath(new URL('../private/source/Annie Exercise Library_1.xlsx', import.meta.url));
 
 describe("Annie's bank", () => {
-  test('121 from the spreadsheet + Kettlebell High Pull, in her categories', () => {
-    expect(BANK).toHaveLength(122);
+  test('121 from the spreadsheet + Kettlebell High Pull + 3 warm-up moves (Paul, Dec 8 2026), in her categories', () => {
+    expect(BANK).toHaveLength(125);
     const fromSheet = BANK.filter((e) => !e.flag);
     expect(fromSheet).toHaveLength(121);
     const counts = Object.fromEntries(CATEGORIES.map((c) => [c, fromSheet.filter((e) => e.category === c).length]));
     expect(counts).toEqual(BY_CATEGORY);
-    expect(BANK.filter((e) => e.flag).map((e) => [e.id, e.flag])).toEqual([['kettlebell-high-pull', 'On a card, not in the spreadsheet']]);
+    expect(BANK.filter((e) => e.flag).map((e) => [e.id, e.flag])).toEqual([
+      ['kettlebell-high-pull', 'On a card, not in the spreadsheet'],
+      ['walk-outs', 'Warm-up: Annie to check the cue'],
+      ['front-lunge-twist', 'Warm-up: Annie to check the cue'],
+      ['cross-body-toe-touch', 'Warm-up: Annie to check the cue'],
+    ]);
   });
 
   test.skipIf(!existsSync(SHEET))('names match the spreadsheet exactly (runs where the private file exists)', async () => {

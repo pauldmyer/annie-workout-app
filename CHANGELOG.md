@@ -4,6 +4,12 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** Every new workout starts with **Annie's warm-up**, right after "Starting in 10 seconds": High Knees, Bodyweight Squat, Bird Dog, Walk-Outs, Jumping Jacks, Front Lunge Twist, Cross Body Toe Touch and Squat Jumps, 20 seconds each with no breaks, then a 1-minute break before Set 1 (3:40). It shows at the top of the builder as **To start**, where Annie can change, reorder, retime or remove it for that workout. The Friday Circuit starts without it unless she turns on **Friday Circuits too**.
+  - **Settings → Admin → Warm-up & stretches** sets the warm-up and the end-of-workout stretches for every new workout (workouts already built keep theirs).
+  - The stretches: the 1:00 plank, then 30 seconds each, no breaks. **"That's halfway"** is called for the plank only, never during the warm-up or the stretches.
+  - Walk-Outs, Front Lunge Twist and Cross Body Toe Touch are new exercises with new pictures (waiting for Annie on the Pictures page). Until their voice clips are recorded, they say "Start."
+  - With the warm-up on a Friday, the break before the first station says "Go to your starting station".
+
 - **Dec 8, 2026:** On a phone held sideways (what the TV shows when Annie mirrors), each station's name gets two full lines on the board; the number sits beside the picture. **Print station signs** is also on the "Sent" screen after sending a Friday Circuit (and after Send again), and the signs print on plain white (no tinted backgrounds), to save ink, with just "Annie Exercises" at the top: no date, web address or page numbers from the browser.
 
 - **Dec 8, 2026:** The Friday Circuit runs the way the class does it, everyone at a different station:

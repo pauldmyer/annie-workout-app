@@ -17,7 +17,8 @@ function filled(w: Workout): Workout {
   return w;
 }
 /** A template as the timer runs it: the lead-in, then the compiled workout. */
-const run = (id: '4x2' | '3x3' | 'friday') => withLeadIn(compile(filled(blankFrom(id)), byId));
+// Without the warm-up, so the step numbers below stay those of the sets (the warm-up is a block like any other).
+const run = (id: '4x2' | '3x3' | 'friday') => withLeadIn(compile(filled(blankFrom(id, { warmup: null })), byId));
 
 const where = (steps: readonly RunStep[], index: number, elapsedMs: number, opts: { sinceBackMs?: number; phase?: Phase } = {}) =>
   backTarget(steps, { phase: opts.phase ?? 'running', index, elapsedMs, sinceBackMs: opts.sinceBackMs ?? Infinity });
@@ -69,7 +70,7 @@ describe('backTarget (the rule)', () => {
   });
 
   test('without a lead-in, the first exercise just restarts', () => {
-    const bare = compile(filled(blankFrom('4x2')), byId);
+    const bare = compile(filled(blankFrom('4x2', { warmup: null })), byId);
     expect(where(bare, 0, 1_000)).toEqual({ index: 0, restart: true });
   });
 

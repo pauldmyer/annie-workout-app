@@ -695,13 +695,17 @@ export function createApp(deps: Deps) {
     });
   });
 
+  /** A warm-up or stretches routine logs as its items ("High Knees 20s, …"), not its whole JSON. */
+  const logValue = (v: unknown) => (v && typeof v === 'object' && 'items' in v && Array.isArray(v.items)
+    ? JSON.stringify((v.items as { name: string; seconds: number }[]).map((i) => `${i.name} ${i.seconds}s`).join(', '))
+    : JSON.stringify(v));
   app.put('/settings', trainerOnly, async (c) => {
     const patch = AppSettingsPatch.parse(await c.req.json());
     const before = await readSettings(redis, config);
     const next = { ...before, ...patch };
     await writeSettings(redis, next, me(c).name, now().toISOString());
     for (const k of Object.keys(patch) as (keyof typeof patch)[]) {
-      if (JSON.stringify(before[k]) !== JSON.stringify(next[k])) console.info(`[settings] ${me(c).name} changed ${k}: ${JSON.stringify(before[k])} → ${JSON.stringify(next[k])}`);
+      if (JSON.stringify(before[k]) !== JSON.stringify(next[k])) console.info(`[settings] ${me(c).name} changed ${k}: ${logValue(before[k])} → ${logValue(next[k])}`);
     }
     return c.json(next);
   });
