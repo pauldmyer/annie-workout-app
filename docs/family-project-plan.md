@@ -68,7 +68,7 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 11. **Their data.** Every data change starts with a backup (Studio → Download a backup). The project should keep these backups somewhere Paul controls, not only in chat.
 12. **The surprise.** Until the reveal, nothing reaches Annie; the project is set up for Paul first and Annie is added after.
 
-### Recommendations so far (Luke to confirm)
+### Decisions (Luke, Dec 9 2026)
 
 - **Voice model (hole 4):** keep the model files (`supertonic-3`, about 380 MB, the same on any machine) in Paul's project folder, plus a spare copy in his Google Drive. `exercise-voice` copies them into the cloud workspace and builds its Python setup there on first use. The setup itself isn't copied, because it's machine-specific.
 - **Folder (hole 2):** the zip holds no code, only the project's own material:
@@ -78,12 +78,12 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
   - a short README
 
   The code always comes fresh from GitHub in the cloud session, so nothing drifts and Paul's laptop needs no developer tools.
-- **Acting in the live app (hole 3):**
-  - **Build "Open in app" links before launch.** Claude puts a workout or a new exercise into a link; opening it shows the builder (or the new-exercise form) filled in, and Annie or Paul taps Send or Save. No passwords, a person confirms. About a day's work.
+- **Acting in the live app (hole 3):** agreed.
+  - **Build "Open in app" links before launch** (§7). Claude puts a workout or a new exercise into a link; opening it shows the builder (or the new-exercise form) filled in, and Annie or Paul taps Send or Save. No passwords, a person confirms. About a day's work.
   - **Reading what's there:** Claude uses Paul's signed-in browser (Claude in Chrome) to open the Studio or download `/api/export`. Nothing is stored.
-- **GitHub (hole 5):** keep the repo private and move to GitHub Pro (about $4 a month). That keeps "checks must pass" and auto-merge. Annie's cues and pictures are in the repo, so it shouldn't stay public.
+- **GitHub (hole 5): stay on the free plan for now** (Luke). While the repo is public, "checks must pass" and auto-merge keep working. If it goes private on the free plan, both stop: Claude then waits for the checks itself before merging (slower, same safety). Revisit Pro if that becomes a nuisance.
 - **Deploys (hole 6):** after handover every merge goes through Paul's project (his GitHub sign-in), so Vercel deploys it. If Luke makes a change later, he opens the pull request and Paul's project ships it ("ship it"). Prove it during setup with a harmless test change.
-- **Claude plan (hole 7):** start Paul on Max for the first couple of months (the setup and first changes are the heaviest), then decide from real use.
+- **Claude plan (hole 7): Pro** (Luke built the whole app on Pro). Skills should stay lean: the affected tests locally, GitHub runs the rest.
 - **Rehearsal:** before Christmas, Paul runs three real requests in his project with Luke watching:
   - "add an exercise"
   - "build Thursday's class"
@@ -111,6 +111,30 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 - CI: `check` plus `e2e` on 4 machines (about 6 min). The rule on `main` that checks must pass, and auto-merge.
 - Phone and laptop parity check (`e2e/parity.spec.ts`).
 
+## 7. "Open in app" links (to build before launch)
+
+How Claude gets a workout or a new exercise into the app with no password, and a person always confirms.
+
+**Workout:**
+1. Annie describes it and Claude suggests moves.
+2. She says "build it" and Claude makes a link.
+3. She opens it. The Studio shows "From Claude: check this workout", with the builder filled in as a **new draft**:
+   - the template, the title, the sets in order with Annie's own moves, the times, the warm-up and stretches
+   - the class and day she asked for, chosen on Preview & send
+4. Nothing is sent until she taps **Send to …**. She can change anything first.
+
+**New exercise:** the link opens the new-move form filled in (name, cue, muscles, equipment, sides, easier/harder, aliases). She taps **Save**. Claude then sees the new move (her signed-in browser or the export), and runs pictures and voice.
+
+**How it works:**
+- **The link itself:** the details travel in the link after `#` (`…/#/studio/from-claude/<code>`), compressed. That part of a link never reaches the server. A full 4x2 workout is about 1-2 KB, fine for a link.
+- **Checks:** the app checks the details with the same rules as everything else. A move that's no longer in her bank is shown as "not found, pick a move", never guessed.
+- **Who can use it:** only a trainer. A client opening it sees "not available".
+- **What it can't do:** it can't overwrite or send anything, only fill in a new draft or form.
+- **Versions:** the format is versioned, so links from an older Claude still open.
+- **The phone catch:** on an iPhone, a link opens in Safari, not in the Home Screen app, and Safari may not be signed in. So the same screen offers **Paste from Claude**: copy a short code in the chat, paste it in Studio → Build. On the laptop (where Paul's project runs), the link just works.
+- **Claude's side:** a script (`npm run link -- workout.json`) checks the workout against her bank, shows the total time from `compile()`, and prints the link and the code. `design-workout` and `new-exercise` use it.
+- **Tests:** unit tests for reading and checking a link (bad, old or tampered); e2e on phone and laptop (link → draft → Send; paste code → form → Save; a client is refused). About a day of work.
+
 ## 6. Log: changes that affect this plan
 
 Newest first. One line each: what changed and which section it touches.
@@ -119,6 +143,6 @@ Newest first. One line each: what changed and which section it touches.
 - **Dec 9 2026:** Phone and laptop must ship together; `e2e/parity.spec.ts` checks every main screen (`ship-a-change` must screenshot both).
 - **Dec 9 2026:** Multiple classes (6 am, 7 am): `design-workout` asks which class; invites pick a class; Schedule filters by class (§1, §2).
 - **Dec 9 2026:** "Clients and upcoming workouts" defaults to This week; clients see their last 2 class workouts.
-- **Dec 9 2026:** Recommendations recorded for holes 2-7 (§3), awaiting Luke.
+- **Dec 9 2026:** Decisions (Luke): GitHub free for now, Paul on Claude Pro, everything else as recommended; "Open in app" links designed (§7), to build before launch.
 - **Dec 9 2026:** Hole 1 settled: Paul's project runs like this build (Claude app, cloud workspace, GitHub and Vercel connectors, desktop link to his laptop).
 - **Dec 9 2026:** Plan started (Luke).
