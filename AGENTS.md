@@ -44,7 +44,9 @@ npm run dev        # http://localhost:5173 (also on the LAN for iPhone testing)
                    # across restarts; Reset in the dev bar clears it
 npm run check      # voice hashes + typecheck + vitest (incl. API and role isolation) + reference tests + build
 npm test           # vitest + reference timer tests
-npx playwright test # e2e on iPhone (WebKit) and desktop: the dev server's memory store, plus a production
+npx playwright test e2e/<area>.spec.ts e2e/parity.spec.ts  # before a commit: what you changed + the phone/laptop check
+                    # (GitHub runs the full suite on every pull request, split across 4 machines)
+npx playwright test # the full e2e on iPhone (WebKit) and desktop: the dev server's memory store, plus a production
                     # build (dist-e2e/, `vite preview`) for the installable app and offline (e2e/pwa.spec.ts)
 npm run preview    # the production build locally (service worker on), same memory API
 npm run icons      # re-render the Home Screen icons (public/icons/) from scripts/make-icons.ts

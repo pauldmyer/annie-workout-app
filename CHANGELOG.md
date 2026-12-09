@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 9, 2026:** Behind the scenes: changes ship faster. GitHub runs the full test suite split across 4 machines at once, in a container that already has the browsers (a run took 15-35 min, now about 5-8), and Claude runs only the tests a change touches before committing.
+
 - **Dec 9, 2026:** Behind the scenes: a new automatic check makes sure every main screen works and looks the same on a phone and a laptop, and the build rules now say every change ships on both together.
 
 - **Dec 9, 2026:** More for classes:
