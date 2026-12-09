@@ -121,10 +121,11 @@ test('laptop: two columns, the sets and the live timeline, which follows every e
   const side = (await preview.boundingBox())!;
   expect(side.x).toBeGreaterThan(sets.x + sets.width); // beside, not below
   await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('53:55');
-  await expect(preview.locator('.tl-row.work .tl-name').first()).toContainText('Curtsy Lunge');
+  // The warm-up's 8 moves come first; then Set 1.
+  await expect(preview.locator('.tl-row.work .tl-name').nth(8)).toContainText('Curtsy Lunge');
   await page.getByTestId('section-0').getByTestId('move-row').first().click();
   await page.getByTestId('move-remove').click();
-  await expect(preview.locator('.tl-row.work .tl-name').first()).toContainText('Reverse-Grip Bent-Over Row');
+  await expect(preview.locator('.tl-row.work .tl-name').nth(8)).toContainText('Reverse-Grip Bent-Over Row');
   await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('51:55');
   await expect(page.getByTestId('total-time')).toHaveText('51:55');
   // Its own scroll: the timeline scrolls inside the column, the page stays put.
