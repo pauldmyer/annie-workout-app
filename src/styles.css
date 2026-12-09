@@ -1222,8 +1222,8 @@ html[data-theme='dark'] .player.is-rest {
 .signs-bar h1 { margin: 0; font-family: var(--serif); font-weight: 400; }
 .signs { display: flex; flex-direction: column; gap: 1rem; }
 .sign { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: #1f2b1d; --art-near: #1f2b1d; --art-far: #a3bd96; --art-halo: #fff; --art-bg: #fff; }
-.sign-logo { display: block; height: 48px; width: auto; margin: 0 auto 0.5rem; }
-.sign-n { font-family: var(--serif); font-size: 7rem; line-height: 1; color: #1f2b1d; }
+.sign-logo { display: block; height: 28px; width: auto; margin: 0 auto 0.25rem; }
+.sign-n { font-family: var(--serif); font-size: 9rem; line-height: 0.9; color: #1f2b1d; }
 .sign-art svg { width: min(100%, 360px); height: auto; }
 .sign-name { margin: 0; font-size: 2.6rem; line-height: 1.1; }
 .sign-cue { margin: 0; font-size: 1.4rem; max-width: 30rem; color: #3b4a37; }
@@ -1237,16 +1237,19 @@ html[data-theme='dark'] .player.is-rest {
   @page { size: letter portrait; margin: 0; }
   html, body, #root, .app { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; }
   .app:has(.signs-page) > :not(.signs-page) { display: none !important; }
+  .app:has(.signs-page)::before { display: none !important; } /* the iPhone status-bar strip (a dark bar on page 1) */
   .signs-page { max-width: none; margin: 0; padding: 0; background: #fff !important; }
   .signs-bar { display: none !important; }
   .signs { display: block; background: #fff !important; }
-  .sign { display: block; position: static; height: auto; margin: 0; padding: 0.55in 0.6in 0; border: 0; border-radius: 0; text-align: center; background: #fff !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; --art-mat: #fff; --art-prop: #fff; --art-floor: #d9d9d9; --art-bg: #fff; --art-halo: #fff; }
+  .sign { display: block; position: static; height: auto; margin: 0; padding: 0.25in 0.6in 0; border: 0; border-radius: 0; text-align: center; background: #fff !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; --art-mat: #fff; --art-prop: #fff; --art-floor: #d9d9d9; --art-bg: #fff; --art-halo: #fff; }
   .sign:last-child { page-break-after: auto; break-after: auto; }
-  .sign-logo { height: 0.5in; width: auto; margin: 0 auto 0.2in; }
-  .sign-n { display: block; margin: 0 0 0.1in; font-size: 9.5rem; }
-  .sign-art { display: block; width: 4in; margin: 0 auto 0.15in; }
+  /* Sized so the longest sign (a two-line name and cue) fits one page with room to spare, even on an
+     iPhone with its header and footer: under 8 in of the page. */
+  .sign-logo { height: 0.3in; width: auto; margin: 0 auto 0.05in; }
+  .sign-n { display: block; margin: 0 0 0.05in; font-size: 14rem; line-height: 0.85; }
+  .sign-art { display: block; width: 3.6in; margin: 0 auto 0.1in; }
   .sign-art svg { display: block; width: 100%; height: auto; }
-  .sign-name { margin: 0 auto 0.1in; max-width: 6.5in; font-size: 3.2rem; }
-  .sign-cue { margin: 0 auto; max-width: 6in; font-size: 1.3rem; }
-  .sign-next { margin: 0.2in 0 0; }
+  .sign-name { margin: 0 auto 0.08in; max-width: 7in; font-size: 2.8rem; line-height: 1.1; }
+  .sign-cue { margin: 0 auto; max-width: 6.5in; font-size: 1.2rem; }
+  .sign-next { margin: 0.15in 0 0; }
 }
