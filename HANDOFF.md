@@ -7,6 +7,7 @@
 
 ## Where things stand (Dec 7 2026, night)
 
+- **Family Claude project (planned, Dec 9):** Paul and Annie will maintain the app through a Claude project on Paul's laptop. `docs/family-project-plan.md` holds the plan, the skills to write, the open questions, and a log; every change that affects maintenance updates it. **Shipping since Dec 9:** a GitHub ruleset makes `check` + `e2e` required on `main`, auto-merge is on, and CI runs in about 6 min.
 - **Classes (branch `classes`, Dec 9, PR open, not merged):** more than one class (Annie's 6 am and 7 am). Clients → Classes (name, time, people); Preview & send picks one class or several; the server shows clients only their classes' workouts (R7). `shared/classes.ts`, `src/studio/ClassesCard.tsx`; product-spec → Schedule → Classes. Follow-up (Dec 9): Schedule filters per class, a class picker on the invite form, Send again keeps the classes, Today names the class, and a warning when removing a class with upcoming workouts.
 - **Production is live for testing** at https://app.annieeatsandexercises.com. `main` is at ca65266 (PR #4 merged: the timer's Back button; PR #3: the Schedule tab; before it PR #2: Settings, the email-to-clients switch, "Annie Exercises" and Annie's icon). The email switch is **off** in production.
   - **GitHub:** `pauldmyer/annie-workout-app`, **public for the build month**, private again before launch (Launch checklist). Luke is a collaborator.

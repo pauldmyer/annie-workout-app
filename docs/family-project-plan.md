@@ -1,0 +1,148 @@
+# The family Claude project: running plan
+
+Luke's goal (Dec 9 2026): once Annie has the app, Paul and Annie look after it themselves through a Claude project on Paul's laptop, under Paul's Claude account. They aren't technical. They say what they want in plain words, and Claude does everything behind the scenes: code, pictures, voice, tests, merging and checking the live app. Luke sets it up and is the person to call.
+
+**This is a living plan, not the final package.** Nothing here gets built as "the project" until Luke asks. Until then, every change to the app that affects how it's maintained adds a line to the log at the bottom (rule in `CLAUDE.md`) and updates the sections it touches.
+
+## 1. What Paul and Annie will say, and what happens
+
+| They say | Claude does | They see |
+| --- | --- | --- |
+| "I added a new exercise" | Finds it in the app, fills gaps in its description (asking about form only where Annie's words don't say), draws its moving picture, renders its spoken name, then shows the plan | A short plan: "Wall Sit: here's the picture and the voice, the cue reads…  OK?" → "Done, it's live" |
+| "Add an exercise: …" | Same, but creates the exercise first, in Annie's words | Same |
+| "I want a workout for Thursday: legs and glutes, 45 minutes" | Asks only what's missing (template, class or person, equipment, day), suggests moves and order from her bank, then on "build it" creates and schedules it | The suggested workout, then "Scheduled for Thu, 6 am class" and a link to it |
+| "Check for anything missing" | Sweeps for moves with no picture, no voice clip, a broken video, pictures marked "Needs a change", class days with no workout | A short list and one "fix all of these?" |
+| "The app is doing X and we don't like it" | Reads the logs and the report, reproduces it, makes the smallest fix, tests on phone and laptop | Before/after screenshots and a trial link, then "Fixed, it's live" |
+| "Change the 4x2 rest to 20 seconds" | Changes the setting or the template default | The new total ("the 4x2 is now 55:10") and "Done" |
+| "How do I …?" | Answers from the app's own guide, no code | Steps with the screen names they'll see |
+| "Undo that" / "the app is down" | Rolls back first, then fixes | "Back to how it was. Working on the fix." |
+
+The pattern for every change is **understand → ask only what's missing → show the plan → "yes" → build, test, merge, check live → one-line report**. "Yes", "do it", "ship it" and "build it" all mean go.
+
+## 2. Skills (planned)
+
+Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned with the code, and get packaged for Paul's account at setup if the project needs them there (see §4).
+
+| Skill | Status | What it does | Uses |
+| --- | --- | --- | --- |
+| `exercise-pictures` | **Exists** | Draws or redraws a move's moving picture in the house style; leaves it pending for Annie | `npm run art:*`, `docs/art-style.md` |
+| `exercise-voice` | To write (recipe 8 today) | Renders a move's spoken name (or any new spoken line) in Annie's timer voice, the listening check on Voice check, updates the manifest | `tools/render-names.py`, Voice check page, `scripts/check-voice.mjs` |
+| `new-exercise` | To write | "I added / add an exercise": finds or creates it, completes the description in Annie's words, then runs `exercise-pictures` and `exercise-voice`, one plan, one "yes" | the two above, `ship-a-change` |
+| `design-workout` | To write | "Describe a workout": asks template, focus, equipment, length, who and when; suggests moves and order from her bank; "build it" creates and schedules | the app's workout/publish API (§3), `compile()` totals |
+| `sweep` | To write | Finds everything missing or broken (pictures, voices, videos, "Needs a change", empty class days, storage) and offers to fix | `art:missing`, Voice check, `/api/videos/usage`, `/api/health` |
+| `fix-it` | To write (recipe 1) | Bug reports: logs → reproduce → smallest fix → phone and laptop proof | Vercel logs, "Report a problem" text |
+| `change-a-default` | To write (recipe 3) | Template defaults and settings | `shared/template-defaults.ts` |
+| `ship-a-change` | To write | The one way every skill ships: branch → PR → checks → screenshots (phone and laptop) → auto-merge → wait for live → check `/api/health` → report. Every other skill ends by calling it | `gh`, the CI rule on `main` |
+| `app-help` | To write | Plain "how do I" answers from `MAINTAINING.md`, no code | docs |
+| `backup` | To write | Before any data change: get a backup, keep it, restore if needed | Studio → Download a backup, `/api/export` |
+| `plan-the-week` | Idea | Plans the week's classes so muscle groups rotate and recent workouts don't repeat | Schedule, past workouts |
+| `voice-check` / `picture-review` | Idea | Walks Annie through reviewing new pictures and clips on her phone | Pictures page, Voice check |
+| `whats-new` | Idea | Explains what changed recently in plain words | `CHANGELOG.md` |
+| `upkeep` | Idea | Monthly: dependency updates, the Playwright container tag, storage, costs | CI, `scripts/ci-config.test.ts` |
+
+## 3. Big design decisions still open (the holes)
+
+1. **Where Claude runs (settled, Dec 9 2026):** the same kind of setup Luke builds with. Claude in the Claude app with a cloud workspace that runs code (tests, pictures, voice rendering, `gh`), GitHub connected with push access to the repo, the Vercel connector, and the desktop app linked to Paul's laptop for his folders and its browser. Luke sets up the connectors on Paul's account. What has to be replicated, from what this build needed:
+   - **GitHub:** Paul's account connected with push access to `pauldmyer/annie-workout-app` (the session clones it and uses `gh`).
+   - **The desktop app open on Paul's laptop**, with the project folder connected, whenever Claude needs his files or his signed-in browser.
+   - **The voice model** (hole 4): the cloud workspace can't download it, so it came from Luke's Mac through the desktop link.
+2. **The folder should be a copy of the GitHub repo, not a frozen zip.** The repo is the source of truth; the cloud session clones it fresh each time. Paul's local folder (from the zip) should hold the project's own material (instructions, the voice model, backups), and if it holds the code too, Claude updates it from GitHub at the start of a session so it never drifts.
+3. **How Claude acts inside the live app without passwords.** "Build it and schedule it" and "find the exercise she added" need the live app as a trainer. Rules forbid storing credentials. Options:
+   - (a) Claude uses the browser Paul or Annie is already signed into (Claude in Chrome / the built-in browser) and clicks through the Studio. No secrets, slower.
+   - (b) **"Open in the app" links.** Claude writes the workout or exercise into a link; tapping it opens the builder pre-filled, and Annie taps Send. No secrets, Annie stays in control. A small feature to build.
+   - (c) A proper connector (an MCP server for the app with its own sign-in). The most capable, the most work, and a new security surface.
+
+   **Recommendation:** (b) for workouts and exercises, (a) for reading what's there (or a backup file Paul shares).
+4. **The voice model isn't on GitHub.** Rendering a clip needs the Supertonic model and its Python setup: 634 MB in `~/.cache/annie-voice`. It had to be copied from Luke's Mac because Hugging Face is blocked in the cloud sessions. Options:
+   - keep a copy where sessions can fetch it (a private release asset or Blob storage)
+   - install it once on Paul's laptop
+   - render clips in a GitHub Action
+
+   Must be decided before `exercise-voice` works without Luke.
+5. **GitHub after the repo goes private.** The rule on `main` (checks must pass) and auto-merge only work on a free plan while the repo is public. Private needs GitHub Pro (about $4/month), or Claude goes back to watching the checks itself. See `docs/ACCOUNTS.md`.
+6. **Vercel only deploys commits it trusts** (Hobby: the owner's). Merges made as Paul deploy; anything else may not. The `ship-a-change` skill must merge as Paul (his GitHub sign-in in his session).
+7. **Paul's Claude plan.** Coding sessions, screenshots and test runs use a lot of a plan's allowance. Paul's plan needs room for it (Max, or Pro with patience).
+8. **One-time setup Paul can't do alone:** GitHub sign-in for Claude, the Vercel connector, possibly the voice model, Chrome with Claude in Chrome. Luke does this in person or on a call. List it in a setup checklist.
+9. **Annie's content rule.** Claude never invents moves, cues or modifications. `new-exercise` asks Annie whenever her words don't cover something, and checks form against ACE/NASM/ACSM/ExRx only to draw it.
+10. **Approval in the right place.** Pictures stay "pending" until Annie approves them in the app. New voice clips need a listen. "Merge" without those means a picture clients can't see yet, by design.
+11. **Their data.** Every data change starts with a backup (Studio → Download a backup). The project should keep these backups somewhere Paul controls, not only in chat.
+12. **The surprise.** Until the reveal, nothing reaches Annie; the project is set up for Paul first and Annie is added after.
+
+### Decisions (Luke, Dec 9 2026)
+
+- **Voice model (hole 4):** keep the model files (`supertonic-3`, about 380 MB, the same on any machine) in Paul's project folder, plus a spare copy in his Google Drive. `exercise-voice` copies them into the cloud workspace and builds its Python setup there on first use. The setup itself isn't copied, because it's machine-specific.
+- **Folder (hole 2):** the zip holds no code, only the project's own material:
+  - the instructions
+  - the voice model
+  - a `backups/` folder
+  - a short README
+
+  The code always comes fresh from GitHub in the cloud session, so nothing drifts and Paul's laptop needs no developer tools.
+- **Acting in the live app (hole 3):** agreed.
+  - **Build "Open in app" links before launch** (§7). Claude puts a workout or a new exercise into a link; opening it shows the builder (or the new-exercise form) filled in, and Annie or Paul taps Send or Save. No passwords, a person confirms. About a day's work.
+  - **Reading what's there:** Claude uses Paul's signed-in browser (Claude in Chrome) to open the Studio or download `/api/export`. Nothing is stored.
+- **GitHub (hole 5): stay on the free plan for now** (Luke). While the repo is public, "checks must pass" and auto-merge keep working. If it goes private on the free plan, both stop: Claude then waits for the checks itself before merging (slower, same safety). Revisit Pro if that becomes a nuisance.
+- **Deploys (hole 6):** after handover every merge goes through Paul's project (his GitHub sign-in), so Vercel deploys it. If Luke makes a change later, he opens the pull request and Paul's project ships it ("ship it"). Prove it during setup with a harmless test change.
+- **Claude plan (hole 7): Pro** (Luke built the whole app on Pro). Skills should stay lean: the affected tests locally, GitHub runs the rest.
+- **Rehearsal:** before Christmas, Paul runs three real requests in his project with Luke watching:
+  - "add an exercise"
+  - "build Thursday's class"
+  - "something looks wrong"
+
+## 4. What goes in the package (first draft)
+
+- **Project instructions** (pasted into the project): who Paul and Annie are, how to talk (plain words, restate, one question at a time, show the plan, wait for "yes"), the change pattern from §1, what never happens without a yes, when to call Luke.
+- **The repo**, with `CLAUDE.md` (Maintainer mode), `AGENTS.md`, `MAINTAINING.md` (Paul's side), `docs/` and the skills.
+- **A glossary of the app's words** ("Send", "Take it down", "Class days", "Needs a change"…), so Claude speaks the way the screens do.
+- **A "where things are" sheet:** GitHub repo, Vercel project, live address, Studio pages. Never passwords.
+- **Setup checklist** for Luke (accounts, sign-ins, connectors, voice model, a test run with a fake change).
+- **Memory:** durable facts live in the repo (`HANDOFF.md`, `docs/`, the log below), not only in Claude's memory, so a new session or a new account starts with everything.
+
+## 5. Already in place that the project builds on
+
+- `CLAUDE.md` → **Maintainer mode**: how to talk to Paul, restate first, smallest change, prove it, "ship it", eight recipes.
+- `MAINTAINING.md`: Paul's side.
+- `exercise-pictures` skill and the `art:*` tools.
+- `tools/render-names.py` and the Voice check page.
+- `npm run import-bank`.
+- Download a backup and `/api/export`.
+- Report a problem.
+- `/api/health` (shows the live version).
+- CI: `check` plus `e2e` on 4 machines (about 6 min). The rule on `main` that checks must pass, and auto-merge.
+- Phone and laptop parity check (`e2e/parity.spec.ts`).
+
+## 7. "Open in app" links (to build before launch)
+
+How Claude gets a workout or a new exercise into the app with no password, and a person always confirms.
+
+**Workout:**
+1. Annie describes it and Claude suggests moves.
+2. She says "build it" and Claude makes a link.
+3. She opens it. The Studio shows "From Claude: check this workout", with the builder filled in as a **new draft**:
+   - the template, the title, the sets in order with Annie's own moves, the times, the warm-up and stretches
+   - the class and day she asked for, chosen on Preview & send
+4. Nothing is sent until she taps **Send to …**. She can change anything first.
+
+**New exercise:** the link opens the new-move form filled in (name, cue, muscles, equipment, sides, easier/harder, aliases). She taps **Save**. Claude then sees the new move (her signed-in browser or the export), and runs pictures and voice.
+
+**How it works:**
+- **The link itself:** the details travel in the link after `#` (`…/#/studio/from-claude/<code>`), compressed. That part of a link never reaches the server. A full 4x2 workout is about 1-2 KB, fine for a link.
+- **Checks:** the app checks the details with the same rules as everything else. A move that's no longer in her bank is shown as "not found, pick a move", never guessed.
+- **Who can use it:** only a trainer. A client opening it sees "not available".
+- **What it can't do:** it can't overwrite or send anything, only fill in a new draft or form.
+- **Versions:** the format is versioned, so links from an older Claude still open.
+- **The phone catch:** on an iPhone, a link opens in Safari, not in the Home Screen app, and Safari may not be signed in. So the same screen offers **Paste from Claude**: copy a short code in the chat, paste it in Studio → Build. On the laptop (where Paul's project runs), the link just works.
+- **Claude's side:** a script (`npm run link -- workout.json`) checks the workout against her bank, shows the total time from `compile()`, and prints the link and the code. `design-workout` and `new-exercise` use it.
+- **Tests:** unit tests for reading and checking a link (bad, old or tampered); e2e on phone and laptop (link → draft → Send; paste code → form → Save; a client is refused). About a day of work.
+
+## 6. Log: changes that affect this plan
+
+Newest first. One line each: what changed and which section it touches.
+
+- **Dec 9 2026:** Auto-merge plus a rule on `main` requiring `check` and `e2e` (§2 `ship-a-change`, §3.5). CI split across 4 machines in Playwright's container, about 6 min (§5). Local tests before a commit are now only the affected specs plus parity.
+- **Dec 9 2026:** Phone and laptop must ship together; `e2e/parity.spec.ts` checks every main screen (`ship-a-change` must screenshot both).
+- **Dec 9 2026:** Multiple classes (6 am, 7 am): `design-workout` asks which class; invites pick a class; Schedule filters by class (§1, §2).
+- **Dec 9 2026:** "Clients and upcoming workouts" defaults to This week; clients see their last 2 class workouts.
+- **Dec 9 2026:** Decisions (Luke): GitHub free for now, Paul on Claude Pro, everything else as recommended; "Open in app" links designed (§7), to build before launch.
+- **Dec 9 2026:** Hole 1 settled: Paul's project runs like this build (Claude app, cloud workspace, GitHub and Vercel connectors, desktop link to his laptop).
+- **Dec 9 2026:** Plan started (Luke).
