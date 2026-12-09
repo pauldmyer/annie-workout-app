@@ -190,26 +190,28 @@ test('unpublish asks first and says whether anyone has started it; edit as a new
   await expect(page.getByTestId('preview-publish')).toBeVisible(); // the builder, on a new copy
 });
 
-test('clients see "This week" only when Settings says so, and only their own', async ({ page }) => {
+test('clients see "This week" (the default) only when Settings says so, and only their own', async ({ page }) => {
   // A class workout later this week, and one for Jordan (not Maya).
   const pubs = (await (await page.request.get('/api/publications')).json()) as { id: string; date: string; snapshot: { title: string } }[];
   const lbtg = pubs.find((p) => p.snapshot.title === 'Lower Back, Triceps & Glutes' && p.date === addDays(TODAY, -2))!;
   for (const [audience, date, key] of [[{ type: 'class' }, addDays(TODAY, 2), 'wk-1'], [{ type: 'person', clientId: 'c_jordan' }, addDays(TODAY, 1), 'wk-2']] as const) {
     expect((await page.request.post(`/api/publications/${lbtg.id}/republish`, { data: { audience, date, idempotencyKey: key } })).ok()).toBe(true);
   }
-  await switchTo(page, 'maya');
-  await expect(page.getByTestId('workout-card').first()).toBeVisible();
-  await expect(page.getByTestId('this-week')).toHaveCount(0); // off: exactly as before
-
-  await switchTo(page, 'annie');
-  await page.goto('/#/studio/settings/admin/upcoming');
-  await page.getByTestId('see-upcoming-this-week').click();
-  await expect(page.getByTestId('see-upcoming-this-week')).toHaveAttribute('aria-checked', 'true');
+  // This week is the default (Luke, Dec 9 2026).
   await switchTo(page, 'maya');
   const week = page.getByTestId('this-week');
   await expect(week).toContainText('Lower Back, Triceps & Glutes');
   await expect(week).toContainText('Fri, Dec 11 · Class');
   await expect(week.locator('li')).toHaveCount(1); // not Jordan's
+
+  await switchTo(page, 'annie');
+  await page.goto('/#/studio/settings/admin/upcoming');
+  await expect(page.getByTestId('see-upcoming-this-week')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('see-upcoming-off').click();
+  await expect(page.getByTestId('see-upcoming-off')).toHaveAttribute('aria-checked', 'true');
+  await switchTo(page, 'maya');
+  await expect(page.getByTestId('workout-card').first()).toBeVisible();
+  await expect(page.getByTestId('this-week')).toHaveCount(0); // off: no list
 });
 
 test('a client’s saved offline copy follows the move (same workout, new day)', async ({ page, browser }) => {

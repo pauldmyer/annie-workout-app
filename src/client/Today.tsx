@@ -26,7 +26,7 @@ export function Today() {
   const mine = live.filter((p) => p.audience.type === 'person');
   const todayClass = cls.filter((p) => p.date === today).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const upcoming = cls.filter((p) => p.date > today).sort((a, b) => a.date.localeCompare(b.date));
-  const recent = cls.filter((p) => p.date < today).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const recent = cls.filter((p) => p.date < today).sort((a, b) => b.date.localeCompare(a.date)); // the server sends the most recent few (config.recentClassWorkouts)
   const lead = todayClass[0] ?? upcoming[0];
   const justForYou = mine.filter((p) => p.date >= addDays(today, -7)).sort((a, b) => a.date.localeCompare(b.date));
   // Only when Annie turned on "Clients can see upcoming workouts: This week" (the server decides what's in it).

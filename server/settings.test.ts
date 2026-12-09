@@ -31,7 +31,7 @@ describe('settings: stored, trainer-only, old data loads', () => {
       artVisibility: 'all-except-changes-requested',
       contactEmail: TRAINER_EMAIL,
       classSchedule: { days: [], time: null }, // no class days assumed until a trainer sets them
-      clientsSeeUpcoming: 'off',
+      clientsSeeUpcoming: 'this-week',
       workoutDefaults: { work: 45, rest: 15 },
       // The built-in warm-up (8 moves × 0:20, then a 1:00 break), off on Fridays, and the 14 stretches.
       warmup: expect.objectContaining({ name: 'Warm-up', preset: 'warm-up', items: expect.any(Array) }),

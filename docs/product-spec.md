@@ -116,7 +116,7 @@ A tab bar at the bottom: **Today** and **Settings**.
   - **Today's class** (or **Next class · Mon Dec 7** if Annie sent it ahead): the day and the title large; the time, equipment and muscle groups on one quieter line; Annie's note as her quote ("… — Annie"); a large **Start**, and **See the moves**
   - **Just for you**: private assignments
   - **This week** (only when that setting is on)
-  - **Recent class workouts** for travel days
+  - **Recent class workouts** for travel days: the last 2 (`config.recentClassWorkouts`)
   - an Add to Home Screen tip with the steps for the browser in use (`src/pwa/install-guide.ts`: iPhone/iPad Safari, iPhone Chrome, other iPhone browsers, Android Chrome, desktop Chrome/Edge, Mac Safari), or the Install button where the browser offers one; hidden once installed. The Home Screen name is **Annie Exercises**
 - **Workout detail ("See the moves"):** the sets, each with its type and rounds ("13 stations · 3 rounds" for the Friday Circuit). Each move shows:
   - its picture as a looping animation (the most telling keyframe, still, with reduced motion; a monogram where there's no picture yet, or where Annie asked for a change)

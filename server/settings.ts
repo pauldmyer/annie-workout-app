@@ -18,7 +18,7 @@ export function defaultSettings(config: Config): AppSettingsT {
     artVisibility: DEFAULT_ART_VISIBILITY,
     contactEmail: config.trainerEmails[0] ?? null,
     classSchedule: { days: [], time: null },
-    clientsSeeUpcoming: 'off',
+    clientsSeeUpcoming: 'this-week', // Luke, Dec 9 2026 (was off)
     workoutDefaults: { work: DEFAULT_WORK_SECONDS, rest: DEFAULT_REST_SECONDS },
     // Until Annie changes them in Settings: the built-in warm-up (Paul, Dec 8 2026) and the 14 stretches.
     warmup: stableIds(defaultWarmup(), 'warmup'),

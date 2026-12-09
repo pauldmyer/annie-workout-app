@@ -54,7 +54,7 @@ export const DEFAULTS = {
   codeMaxAttempts: 5,
   codeRequestsPerWindow: 5,
   codeRequestWindowSeconds: 15 * 60,
-  recentClassWorkouts: 5,
+  recentClassWorkouts: 2, // Luke, Dec 9 2026: the last 2 (was 5)
   justForYouDaysBack: 7,
   seedPastCards: true,
   showCodeOnScreen: false,

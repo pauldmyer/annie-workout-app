@@ -131,7 +131,7 @@ describe('publishing (S9, S10)', () => {
 });
 
 describe('Today window (open decision #13, configurable)', () => {
-  test('upcoming classes, the 5 most recent past classes, and nothing older', async () => {
+  test('upcoming classes, the 2 most recent past classes, and nothing older', async () => {
     const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
     const days = [-9, -8, -7, -6, -5, -4, -3, 0, 2];
     for (const d of days) {
@@ -139,7 +139,7 @@ describe('Today window (open decision #13, configurable)', () => {
       await annie.post(`/api/workouts/${draft.id}/publish`, { audience: { type: 'class' }, date, idempotencyKey: `day${d}` });
     }
     const t = (await maya.agent.get('/api/today')).body;
-    expect(t.class.map((p: Publication) => p.date)).toEqual([-7, -6, -5, -4, -3, 0, 2].map((d) => localDate(new Date(s.now().getTime() + d * 86400000))));
+    expect(t.class.map((p: Publication) => p.date)).toEqual([-4, -3, 0, 2].map((d) => localDate(new Date(s.now().getTime() + d * 86400000))));
   });
 });
 
