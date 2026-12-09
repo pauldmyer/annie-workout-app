@@ -11,6 +11,7 @@ Annie's Workout App is for Annie Myer, a personal trainer. She builds a workout 
 - `docs/timing-rules.md`: how a workout compiles into timer steps, and the voice cue rules. **This is the contract.**
 - `docs/open-decisions.md`: anything not yet confirmed by Annie or Paul. Don't lock in defaults that are marked unconfirmed.
 - `docs/acceptance-tests.md`: what "done" means, including role isolation and real-device timer QA.
+- `docs/family-project-plan.md`: the Claude project Paul and Annie will maintain the app with (skills, open questions, a log of changes that affect it).
 
 ## Hard constraints
 

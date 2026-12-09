@@ -52,9 +52,13 @@ Every setting is listed, without values, in `.env.example`.
   - **(b) Vercel Pro for the build month** (about $20; check Vercel's pricing page), with Luke as a member. Then go back to Hobby before launch.
   - **(c) Paul merges.** Luke opens a pull request; Paul merges it on GitHub, which creates a commit by Paul that deploys. Luke's own trial versions still won't build.
 
-**GitHub Free and private repositories:** branch protection ("main needs passing checks") isn't available on GitHub Free for private repositories. While the repository is public it is (Settings → Branches), but it lapses when the repository goes private. Until Paul decides otherwise, the protection is:
-- the automatic checks on every pull request, and
-- Claude's own rules: never push to `main` (blocked in `.claude/settings.json`) and merge only after Paul says "ship it".
+**GitHub Free and private repositories:** rules on `main` ("checks must pass") and auto-merge aren't available on GitHub Free for private repositories. **Since Dec 9 2026, while the repository is public,** a ruleset "Protect main" (Settings → Rules → Rulesets) is active:
+- no deleting `main`, no force pushes
+- every change comes through a pull request (0 approvals)
+- `check` and `e2e` (GitHub Actions) must pass
+- **Allow auto-merge** is on (Settings → General): when Luke says "merge" (Paul: "ship it"), Claude turns on auto-merge and GitHub merges once the checks pass.
+
+Both lapse when the repository goes private, unless Paul moves to GitHub Pro. Without them, the protection is the automatic checks plus Claude's own rules: never push to `main` (blocked in `.claude/settings.json`), and merge only after the checks pass and Paul says "ship it".
 
 GitHub Pro (about $4 a month) adds enforced protection if Paul ever wants it.
 
