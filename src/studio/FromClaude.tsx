@@ -112,7 +112,8 @@ export function PasteFromClaude() {
 }
 
 /** The builder's note on a draft from Claude, until it's sent: check it, what wasn't found, who and when. */
-export function ClaudeNote({ w, byId }: { w: Workout; byId: Map<string, Exercise> }) {
+/** `onPick`: open the picker for a move still to pick (the first one). */
+export function ClaudeNote({ w, byId, onPick }: { w: Workout; byId: Map<string, Exercise>; onPick: (si: number, mi: number) => void }) {
   const classes = useStore((s) => s.admin?.settings.classes);
   const clients = useStore((s) => s.clients);
   if (!isFromClaude(w) || w.publishedVersion) return null;
@@ -124,9 +125,12 @@ export function ClaudeNote({ w, byId }: { w: Workout; byId: Map<string, Exercise
     <div className="claude-note" role="status" data-testid="claude-note">
       <p><strong>From Claude: check this workout.</strong> Change anything you like. Nothing is sent until you tap Send.</p>
       {missing.length > 0 && (
-        <p className="warn-text" data-testid="claude-missing">
-          {missing.length === 1 ? `“${missing[0]!.name}” isn’t in your exercises: tap it to pick a move.` : `${missing.length} moves aren’t in your exercises: tap each “Not found” to pick a move.`}
-        </p>
+        <div className="claude-missing" data-testid="claude-missing">
+          <p className="warn-text">{missing.length === 1 ? `“${missing[0]!.name}” isn’t in your exercises.` : `${missing.length} moves aren’t in your exercises.`}</p>
+          <button type="button" className="btn small claude-pick" onClick={() => onPick(missing[0]!.si, missing[0]!.mi)} data-testid="claude-pick">
+            <Icon name="swap" size={16} /> Pick a move for “{missing[0]!.name}”
+          </button>
+        </div>
       )}
       {(who || when) && <p className="muted small" data-testid="claude-plan">Preview &amp; send starts with {[who, when].filter(Boolean).join(' · ')}.</p>}
       {plan?.notes.map((n) => <p key={n} className="muted small">{n}</p>)}

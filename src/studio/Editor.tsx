@@ -30,7 +30,7 @@ export function Editor({ id }: { id: string }) {
   const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean; warmup?: boolean } | null>(null);
   const [howSheet, setHowSheet] = useState<number | null>(null);
   const [editExercise, setEditExercise] = useState<string | null>(null);
-  const [openSets, setOpenSets] = useOpenSets(id, stored);
+  const [openSets, setOpenSets] = useOpenSets(id, stored, byId);
   const [toast, setToast] = useToast();
   /** Edits the workout as it is now (for Undo, which runs after other edits may have happened). */
   const editNow = (fn: Patch) => { const cur = getState().workouts.find((x) => x.id === id); if (!cur) return; const next = structuredClone(cur); fn(next); saveWorkout(next); };
@@ -78,7 +78,9 @@ export function Editor({ id }: { id: string }) {
 
       <div className="editor-body">
       <main className="editor-main">
-        {isFromClaude(w) && !w.publishedVersion ? <ClaudeNote w={w} byId={byId} /> : originText(w) && <p className="hint origin">{originText(w)}</p>}
+        {isFromClaude(w) && !w.publishedVersion
+          ? <ClaudeNote w={w} byId={byId} onPick={(si, mi) => { const sid = w.sections[si]!.id; if (!openSets.includes(sid)) setOpenSets([...openSets, sid]); setPicker({ si, swap: mi }); }} />
+          : originText(w) && <p className="hint origin">{originText(w)}</p>}
         {w.sections.length > 1 && (
           <p className="sets-tools">
             <button className="link tap" onClick={() => setOpenSets(w.sections.map((s) => s.id))} data-testid="expand-all">Expand all</button>
@@ -261,12 +263,17 @@ function TitleField({ value, onChange }: { value: string; onChange: (v: string) 
  * Which sets are open in the builder, remembered on this device per workout. The first time: only the
  * set being worked on (the first with room for more moves, else the first). A new set opens.
  */
-function useOpenSets(id: string, w?: Workout): [string[], (ids: string[]) => void] {
+function useOpenSets(id: string, w: Workout | undefined, byId: Map<string, Exercise>): [string[], (ids: string[]) => void] {
   const key = `builder-open:${id}`;
   const [open, setOpen] = useState<string[]>(() => {
-    try { const v: unknown = JSON.parse(localStorage.getItem(key) ?? 'null'); if (Array.isArray(v)) return v.filter((x): x is string => typeof x === 'string'); } catch { /* private mode */ }
+    // A set with a move still to pick (Claude's link named one she doesn't have) always opens, so it's seen.
+    const toPick = w?.sections.filter((s) => s.moves.some((m) => m.missing && !byId.has(m.exerciseId))).map((s) => s.id) ?? [];
+    try {
+      const v: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+      if (Array.isArray(v)) { const saved = v.filter((x): x is string => typeof x === 'string'); return [...saved, ...toPick.filter((x) => !saved.includes(x))]; }
+    } catch { /* private mode */ }
     const first = w?.sections.find((s) => !s.moves.length || (s.slots ?? 0) > s.moves.length) ?? w?.sections[0];
-    return first ? [first.id] : [];
+    return [...(first && !toPick.includes(first.id) ? [first.id] : []), ...toPick];
   });
   const set = (ids: string[]) => { setOpen(ids); try { localStorage.setItem(key, JSON.stringify(ids)); } catch { /* private mode */ } };
   return [open, set];
@@ -286,6 +293,7 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
   const overridden = s.work !== undefined || s.rest !== undefined || !!s.roundTiming?.length;
   const unit = s.stations ? 'station' : 'move';
   const count = s.moves.length ? plural(s.moves.length, unit) : `No ${unit}s yet`;
+  const toPick = s.moves.filter((m) => !byId.has(m.exerciseId)).length;
   // Reorder (Luke, Dec 8): ↑ / ↓ on every row, so you watch the move change places. Done goes back.
   const [reorder, setReorder] = useState(false);
   const reordering = reorder && s.moves.length > 1;
@@ -296,9 +304,10 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
           <span className="sec-summary-text">
             <span className="sec-summary-name">{s.name}</span>
             <span className="sec-summary-line" data-testid={`set-summary-${si}`}>{[howShort(s), count, s.moves.length ? fmt(seconds) : null].filter(Boolean).join(' · ')}</span>
+            {toPick > 0 && <span className="sec-to-pick" data-testid={`set-to-pick-${si}`}>{plural(toPick, 'move')} to pick</span>}
             {s.moves.length > 0 && (
               <span className="sec-thumbs" aria-hidden="true">
-                {s.moves.slice(0, THUMBS).map((m) => <MoveThumb key={m.id} e={byId.get(m.exerciseId)} size={30} />)}
+                {s.moves.slice(0, THUMBS).map((m) => <MoveThumb key={m.id} e={byId.get(m.exerciseId)} missing={!byId.has(m.exerciseId)} size={30} />)}
                 {s.moves.length > THUMBS && <span className="sec-more">+{s.moves.length - THUMBS}</span>}
               </span>
             )}
@@ -367,7 +376,7 @@ function MoveRow({ m, n, e, w, s, onClick, reorder }: { m: MoveRef; n: number; e
       <li>
         <div className="move-row" data-testid="move-row">
           <span className="move-n">{n}</span>
-          <MoveThumb e={e} size={44} />
+          <MoveThumb e={e} missing={!e} size={44} />
           <span className="move-text"><strong>{name}</strong></span>
           <span className="reorder-arrows">
             <button className="icon-btn" disabled={!reorder.up} onClick={reorder.up} aria-label={`Move ${name} up`} data-testid="move-up"><Icon name="up" size={20} /></button>
@@ -381,7 +390,7 @@ function MoveRow({ m, n, e, w, s, onClick, reorder }: { m: MoveRef; n: number; e
     <li>
       <button className={'move-row' + (e ? '' : ' missing')} onClick={onClick} data-testid="move-row">
         <span className="move-n" aria-label={s.stations ? `Station ${n}` : undefined}>{n}</span>
-        <MoveThumb e={e} size={44} animate={showArtFor(m, e)} />
+        <MoveThumb e={e} missing={!e} size={44} animate={showArtFor(m, e)} />
         <span className="move-text">
           <strong>{name}</strong>
           {e ? <span className="muted small">{s.stations ? `Station ${n} · ` : ''}{e.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>

@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, EQUIPMENT, GROUPS, searchBank } from '../../shared/bank';
 import { uid } from '../../shared/templates';
 import type { Category, Equipment, Exercise, Group } from '../../shared/types';
@@ -157,9 +157,9 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing, pre
       <label className="field"><span>Name (what you call it)</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plank Row" autoFocus /></label>
       <label className="field"><span>Other names people search for</span><input value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="e.g. Renegade Row" /></label>
       <fieldset className="field"><legend>Category</legend><div className="filter-row wrap" role="radiogroup" aria-label="Category">{CATEGORIES.map((c) => <button type="button" role="radio" aria-checked={category === c} key={c} className={'chip-btn' + (category === c ? ' on' : '')} onClick={() => setCategory(c)}>{c}</button>)}</div></fieldset>
-      <fieldset className="field"><legend>Muscle groups</legend><div className="filter-row wrap">{GROUPS.map((g) => <button type="button" key={g} className={'chip-btn' + (groups.includes(g) ? ' on' : '')} onClick={() => setGroups(toggle(groups, g))}>{g}</button>)}</div></fieldset>
-      <fieldset className="field"><legend>Equipment</legend><div className="filter-row wrap">{EQUIPMENT.map((g) => <button type="button" key={g} className={'chip-btn' + (equipment.includes(g) ? ' on' : '')} onClick={() => setEquipment(toggle(equipment, g))}>{g}</button>)}</div></fieldset>
-      <label className="field"><span>Coaching cue (one line)</span><input value={cue} onChange={(e) => setCue(e.target.value)} placeholder="e.g. Plank on the dumbbells, row without rocking." /></label>
+      <fieldset className="field"><legend>Muscle groups</legend><div className="filter-row wrap" role="group" aria-label="Muscle groups">{GROUPS.map((g) => <button type="button" key={g} aria-pressed={groups.includes(g)} className={'chip-btn' + (groups.includes(g) ? ' on' : '')} onClick={() => setGroups(toggle(groups, g))}>{g}</button>)}</div></fieldset>
+      <fieldset className="field"><legend>Equipment</legend><div className="filter-row wrap" role="group" aria-label="Equipment">{EQUIPMENT.map((g) => <button type="button" key={g} aria-pressed={equipment.includes(g)} className={'chip-btn' + (equipment.includes(g) ? ' on' : '')} onClick={() => setEquipment(toggle(equipment, g))}>{g}</button>)}</div></fieldset>
+      <label className="field"><span>Coaching cue (one line)</span><GrowingText value={cue} onChange={setCue} placeholder="e.g. Plank on the dumbbells, row without rocking." testId="cue" /></label>
       <div className="field-pair">
         <label className="field"><span>Easier (optional)</span><input value={easier} onChange={(e) => setEasier(e.target.value)} /></label>
         <label className="field"><span>Harder (optional)</span><input value={harder} onChange={(e) => setHarder(e.target.value)} /></label>
@@ -193,5 +193,24 @@ function ClaudeExtras({ p }: { p: LinkExercise }) {
     <dl className="facts claude-extras" data-testid="claude-extras">
       {rows.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
     </dl>
+  );
+}
+
+/**
+ * One line of text that wraps instead of being cut off (the coaching cue): grows to fit, and Return
+ * finishes rather than adding a line, so it stays one line of text, as before.
+ */
+function GrowingText({ value, onChange, placeholder, testId }: { value: string; onChange: (v: string) => void; placeholder?: string; testId?: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [value]);
+  return (
+    <textarea ref={ref} rows={1} className="grow-text" value={value} placeholder={placeholder} enterKeyHint="done" data-testid={testId}
+      onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
   );
 }

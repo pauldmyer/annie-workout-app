@@ -178,3 +178,88 @@ test('a link opened while signed out opens after signing in', async ({ page }) =
   await expect(page.getByTestId('claude-note')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Workout title' })).toHaveValue('Thursday legs from Claude');
 });
+
+// Luke's iPhone test of both links (Dec 9 2026): a move to pick hid in a folded set, the cue was cut
+// off, and a chip tapped off still looked half-chosen.
+
+test('a move to pick in Set 2 opens Set 2; folded, it says so; the banner button opens the picker', async ({ page }) => {
+  await signInAs(page, 'annie');
+  const four = (ids: string[]) => ids.map((exerciseId) => ({ exerciseId }));
+  const code = await encodeLink({
+    kind: 'workout',
+    workout: { template: '4x2', title: 'Set two missing', sets: [
+      { moves: four(['goblet-squat', 'reverse-lunge', 'sumo-squat', 'curl']) },
+      { moves: [{ exerciseId: 'deadlift' }, { exerciseId: 'split-squat' }, { name: 'Wall Ball Toss' }, { exerciseId: 'bent-over-row' }] },
+      { moves: four(['romanian-deadlift', 'thruster', 'curtsy-lunge', 'kettlebell-swing']) },
+    ] },
+  });
+  await page.goto(`/#/studio/from-claude/${code}`);
+  await expect(page.getByTestId('claude-note')).toBeVisible();
+  // Set 2 is open (not only the first set), with the "?" tile on the move to pick.
+  await expect(page.getByTestId('set-toggle-1')).toHaveAttribute('aria-expanded', 'true');
+  const row = page.getByTestId('section-1').getByTestId('move-row').nth(2);
+  await expect(row).toContainText('Not found: “Wall Ball Toss”');
+  await expect(row.getByTestId('missing-thumb')).toHaveText('?');
+  await expect(page.getByTestId('set-toggle-2')).toHaveAttribute('aria-expanded', 'false');
+
+  // Folded, the set says a move is waiting, in the warning colour.
+  await page.getByTestId('set-toggle-1').click();
+  await expect(page.getByTestId('set-to-pick-1')).toHaveText('1 move to pick');
+  await expect(page.getByTestId('section-1').getByTestId('missing-thumb')).toHaveText('?');
+  expect(await page.getByTestId('set-to-pick-1').evaluate((el) => getComputedStyle(el).color)).toBe(await page.evaluate(() => {
+    const p = document.createElement('p'); p.className = 'warn-text'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c;
+  }));
+  // Opening the draft again: the set with a move to pick opens, even though it was folded here.
+  await page.reload();
+  await expect(page.getByTestId('set-toggle-1')).toHaveAttribute('aria-expanded', 'true');
+
+  // The banner's button opens the picker for it.
+  await page.getByTestId('set-toggle-1').click();
+  await page.getByTestId('claude-pick').click();
+  const picker = page.getByRole('dialog');
+  await expect(picker).toContainText('Pick a move for “Wall Ball Toss”');
+  await picker.getByRole('textbox', { name: 'Search exercises' }).fill('wall sit');
+  await pickRow(picker, 'Wall Sit').click();
+  await expect(page.getByTestId('set-toggle-1')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('section-1').getByTestId('move-row').nth(2)).toContainText('Wall Sit');
+  await expect(page.getByTestId('claude-pick')).toHaveCount(0);
+  await expect(page.getByTestId('missing-thumb')).toHaveCount(0);
+});
+
+test('a long cue is shown in full; a chip tapped off looks off', async ({ page }) => {
+  await signInAs(page, 'annie');
+  const cue = 'Hands under shoulders and knees under hips, lift the knees an inch off the floor; crawl forward four steps and back four, keeping the back flat and the hips level the whole time.';
+  const code = await encodeLink({ kind: 'exercise', exercise: { name: 'Bear Crawl', category: 'Core', groups: ['Core'], cue } });
+  await page.goto(`/#/studio/from-claude/${code}`);
+  const form = page.getByRole('dialog');
+  const box = form.getByLabel('Coaching cue (one line)');
+  await expect(box).toHaveValue(cue);
+  // A box that grows: every line of the cue is on screen, nothing scrolled out of sight.
+  const fits = (l: typeof box) => l.evaluate((el) => ({ tag: el.tagName, fits: el.scrollHeight <= el.clientHeight + 1, lines: el.clientHeight > 60 }));
+  expect(await fits(box)).toEqual({ tag: 'TEXTAREA', fits: true, lines: true });
+
+  // The link set no equipment: every equipment chip is off, and looks it.
+  const equipment = form.getByRole('group', { name: 'Equipment' }).getByRole('button');
+  for (const chip of await equipment.all()) await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  const looks = (name: string) => form.getByRole('button', { name, exact: true }).evaluate((el) => { const s = getComputedStyle(el); return [s.backgroundColor, s.borderColor, s.boxShadow]; });
+  const [offFill, offBorder, offRing] = await looks('Wall');
+  const bodyweight = form.getByRole('button', { name: 'Bodyweight', exact: true });
+  await bodyweight.click();
+  await expect(bodyweight).toHaveAttribute('aria-pressed', 'true');
+  const [onFill, onBorder, onRing] = await looks('Bodyweight');
+  expect([onFill, onBorder, onRing]).not.toEqual([offFill, offBorder, offRing]);
+  await bodyweight.click();
+  await expect(bodyweight).toHaveAttribute('aria-pressed', 'false');
+  // Still under the finger (or the mouse): none of the "on" look, the same outline as any chip that's
+  // off (a laptop may add a faint hover tint, never the on fill).
+  const [fill, border, ring] = await looks('Bodyweight');
+  expect([border, ring]).toEqual([offBorder, offRing]);
+  expect(fill).not.toBe(onFill);
+
+  // The same growing box on + New move.
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'New move' }).click();
+  const fresh = page.getByRole('dialog').getByLabel('Coaching cue (one line)');
+  await fresh.fill(cue);
+  expect(await fits(fresh)).toEqual({ tag: 'TEXTAREA', fits: true, lines: true });
+});
