@@ -59,11 +59,11 @@ const FILES = Object.fromEntries(Object.entries(MANIFEST.clips).filter(([, c]) =
 const byId = new Map(BANK.map((e) => [e.id, e]));
 
 /**
- * Added to the bank before their clip could be rendered (Annie's warm-up, Dec 8 2026). They say the
- * recorded "Start." until Luke renders them on his Mac (tools/render-names.py) and listens on
- * Voice check. Remove each one here once its clip is in the manifest: the test below insists.
+ * Moves added to the bank before their clip could be rendered say the recorded "Start." until it is
+ * (tools/render-names.py, then a listen on Voice check). List them here meanwhile; the test below
+ * insists each one is removed once its clip is in the manifest. None now (the warm-up's three: Dec 8 2026).
  */
-const CLIP_PENDING = ['walk-outs', 'front-lunge-twist', 'cross-body-toe-touch'];
+const CLIP_PENDING: string[] = [];
 
 describe('every exercise says its name', () => {
   test('every bank exercise has a recorded "Start <name>." clip (except those still to render)', () => {

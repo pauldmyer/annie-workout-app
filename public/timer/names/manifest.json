@@ -240,6 +240,13 @@
       "sha256": "a601ab9b754bed83565dbb2c6f6f7b89e68e1c54f4afad2fd7f88bea916c6d25",
       "durationSec": 1.344
     },
+    "cross-body-toe-touch": {
+      "file": "cross-body-toe-touch.wav",
+      "phrase": "Start cross body toe touch.",
+      "seed": 1316,
+      "sha256": "5282ae1f9179ddea56c46dd9412120336e78b661562f9d7d5cf2dd0c7ba004cc",
+      "durationSec": 1.603
+    },
     "curl": {
       "file": "curl.wav",
       "phrase": "Start curl.",
@@ -358,6 +365,13 @@
       "seed": 97657,
       "sha256": "8745160a7c5734cde6bd8ce65172693e21ad08f72104993187787e5384008d18",
       "durationSec": 0.819
+    },
+    "front-lunge-twist": {
+      "file": "front-lunge-twist.wav",
+      "phrase": "Start front lunge twist.",
+      "seed": 59057,
+      "sha256": "fdcbf6925ed56e8e5c7184dee04c124a149238479d91f29171c166ecb559f3ed",
+      "durationSec": 1.195
     },
     "front-racked-squat": {
       "file": "front-racked-squat.wav",
@@ -904,6 +918,13 @@
       "seed": 66700,
       "sha256": "df472ac43c709ad90957ad28398c3ca30251055288774eb831fbd0074e6de66f",
       "durationSec": 0.786
+    },
+    "walk-outs": {
+      "file": "walk-outs.wav",
+      "phrase": "Start walk outs.",
+      "seed": 88191,
+      "sha256": "3b55b21c8fb981f0b26fc7234ca5355618d7b9a26dda153d98c80f37ead74b97",
+      "durationSec": 0.817
     },
     "wall-sit": {
       "file": "wall-sit.wav",
