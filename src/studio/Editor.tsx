@@ -2,9 +2,10 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
 import { compile, equipmentOf, equipmentText, fmt, movesText, showArtFor, timingFor, total } from '../../shared/compile';
-import { betweenRounds, classTransition, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
+import { betweenRounds, classTransition, defaultWarmup, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, BlockItem, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
-import { getState, saveWorkout, useStore } from '../store';
+import { getState, routines, saveWorkout, useStore } from '../store';
+import { RoutineItems } from './RoutineItems';
 import { Toast, useToast } from '../ui/Toast';
 import { STRETCHES, TEMPLATES } from '../../shared/template-defaults';
 import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
@@ -24,7 +25,7 @@ export function Editor({ id }: { id: string }) {
   const [picker, setPicker] = useState<{ si: number; swap?: number } | null>(null);
   const [moveSheet, setMoveSheet] = useState<{ si: number; mi: number } | null>(null);
   const [timing, setTiming] = useState<{ si?: number; mi?: number } | null>(null);
-  const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean } | null>(null);
+  const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean; warmup?: boolean } | null>(null);
   const [howSheet, setHowSheet] = useState<number | null>(null);
   const [editExercise, setEditExercise] = useState<string | null>(null);
   const [openSets, setOpenSets] = useOpenSets(id, stored);
@@ -83,6 +84,7 @@ export function Editor({ id }: { id: string }) {
             <button className="link tap" onClick={() => setOpenSets([])} data-testid="collapse-all">Collapse all</button>
           </p>
         )}
+        <BlockRow block={w.warmup ?? null} fallback="No warm-up" kicker="To start" testId="warmup-block" onEdit={() => setBlockSheet({ warmup: true })} />
         {w.sections.map((s, si) => (
           <SectionCard
             key={s.id}
@@ -173,9 +175,9 @@ export function Editor({ id }: { id: string }) {
         </Sheet>
       )}
       {timing && <TimingSheet w={w} at={timing} onClose={() => setTiming(null)} edit={edit} />}
-      {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} bank={bank} onClose={() => setBlockSheet(null)} edit={edit}
+      {blockSheet && <BlockSheet w={w} si={blockSheet.si} between={blockSheet.between} warmup={blockSheet.warmup} bank={bank} onClose={() => setBlockSheet(null)} edit={edit}
         onItemDeleted={(blockId, at, item) => setToast({ text: `Deleted ${item.name}`, undo: () => editNow((d) => {
-          const b = [d.closing, ...d.sections.flatMap((x) => [x.after, x.betweenRounds])].find((x) => x?.id === blockId);
+          const b = [d.warmup, d.closing, ...d.sections.flatMap((x) => [x.after, x.betweenRounds])].find((x) => x?.id === blockId);
           b?.items.splice(at, 0, item);
         }) })} />}
       <Toast toast={toast} onDone={() => setToast(null)} />
@@ -451,6 +453,11 @@ function BlockRow({ block, fallback, closing, kicker, onEdit, testId, inner }: {
 
 /** A block in one short line: "Plank 1:00 · 14 stretches × 0:30" (each stretch is still listed in its sheet). */
 function summarizeItems(b: Block): string {
+  // The warm-up: "8 moves × 0:20 · Break 1:00".
+  const moves = b.items.filter((i) => i.kind === 'work');
+  if (b.preset === 'warm-up' && moves.length > 2 && moves.every((i) => i.seconds === moves[0]!.seconds)) {
+    return [`${moves.length} moves × ${fmt(moves[0]!.seconds)}`, ...b.items.filter((i) => i.kind === 'rest').map((i) => `${i.name} ${fmt(i.seconds)}`)].join(' · ');
+  }
   const isStretch = (i: Block['items'][number]) => /^Stretch \d+$/.test(i.name) || STRETCHES.names.includes(i.name);
   const stretches = b.items.filter(isStretch);
   const others = b.items.filter((i) => !isStretch(i)).map((i) => `${i.name} ${fmt(i.seconds)}`);
@@ -551,27 +558,36 @@ function TimingSheet({ w, at, onClose, edit }: { w: Workout; at: { si?: number; 
   );
 }
 
-/** Between sets (`si`), between rounds (`si` + `between`), or the closing (no `si`). */
-function BlockSheet({ w, si, between, bank, onClose, edit, onItemDeleted }: { w: Workout; si?: number; between?: boolean; bank: Exercise[]; onClose: () => void; edit: (fn: Patch) => void; onItemDeleted: (blockId: string, at: number, item: BlockItem) => void }) {
-  const cardio = bank.filter((e) => e.category === 'Cardio');
-  const closing = si === undefined;
+/** The warm-up (`warmup`), between sets (`si`), between rounds (`si` + `between`), or the closing (neither). */
+function BlockSheet({ w, si, between, warmup, bank, onClose, edit, onItemDeleted }: { w: Workout; si?: number; between?: boolean; warmup?: boolean; bank: Exercise[]; onClose: () => void; edit: (fn: Patch) => void; onItemDeleted: (blockId: string, at: number, item: BlockItem) => void }) {
+  const closing = si === undefined && !warmup;
   const sec = si !== undefined ? w.sections[si] : undefined;
-  const block = closing ? w.closing : between ? sec!.betweenRounds ?? null : sec!.after;
-  const target = (d: Workout) => (closing ? d.closing : between ? d.sections[si!]!.betweenRounds ?? null : d.sections[si!]!.after);
+  const block = warmup ? w.warmup ?? null : closing ? w.closing : between ? sec!.betweenRounds ?? null : sec!.after;
+  const target = (d: Workout) => (warmup ? d.warmup ?? null : closing ? d.closing : between ? d.sections[si!]!.betweenRounds ?? null : d.sections[si!]!.after);
   const setBlock = (b: Block | null, all = false) => edit((d) => {
-    if (closing) d.closing = b;
+    if (warmup) d.warmup = b;
+    else if (closing) d.closing = b;
     else if (between) d.sections[si!]!.betweenRounds = b;
     else if (all) d.sections.forEach((s, i) => { if (i < d.sections.length - 1) s.after = b ? { ...structuredClone(b), id: uid('blk') } : null; });
     else d.sections[si!]!.after = b;
   });
-  const setItems = (fn: (b: Block) => void) => edit((d) => { const b = target(d); if (b) { fn(b); b.preset = 'custom'; } });
+  // An edited warm-up stays the warm-up (its name and its place); the other blocks become custom.
+  const setItems = (fn: (b: Block) => void) => edit((d) => { const b = target(d); if (b) { fn(b); if (!warmup) b.preset = 'custom'; } });
   const [applyAll, setApplyAll] = useState(true);
   const roundRest = (sec?.stations ? 'switch' : 'rest');
   const named = (b: Block, name: string) => ({ ...b, name });
-  const presets: { label: string; sub: string; make: () => Block | null }[] = closing
+  // Annie's own warm-up and stretches (Settings → Admin → Warm-up & stretches), else the built-in ones.
+  const r = routines();
+  const yourWarmup = () => (r?.warmup ? { ...structuredClone(r.warmup), id: uid('blk'), items: r.warmup.items.map((it) => ({ ...it, id: uid('it') })) } : defaultWarmup());
+  const presets: { label: string; sub: string; make: () => Block | null }[] = warmup
     ? [
-        { label: 'Plank & stretch', sub: summarizeItems(plankAndStretches()), make: plankAndStretches },
-        { label: 'Stretch', sub: summarizeItems(stretchesOnly()), make: stretchesOnly },
+        { label: 'Your warm-up', sub: summarizeItems(yourWarmup()), make: yourWarmup },
+        { label: 'None', sub: 'Start straight into the first set', make: () => null },
+      ]
+    : closing
+    ? [
+        { label: 'Plank & stretch', sub: summarizeItems(plankAndStretches(r)), make: () => plankAndStretches(r) },
+        { label: 'Stretch', sub: summarizeItems(stretchesOnly(r)), make: () => stretchesOnly(r) },
         { label: 'None', sub: 'End after the last set', make: () => null },
       ]
     : between
@@ -588,7 +604,7 @@ function BlockSheet({ w, si, between, bank, onClose, edit, onItemDeleted }: { w:
           { label: 'Rest 3:00', sub: '', make: () => plainRest(180) },
           { label: 'Normal rest', sub: `Just the ${sec?.rest ?? w.rest}s rest`, make: () => null },
         ];
-  const title = closing ? 'Closing' : between ? `Between rounds · ${sec!.name}` : `After ${sec!.name}`;
+  const title = warmup ? 'Warm-up' : closing ? 'Closing' : between ? `Between rounds · ${sec!.name}` : `After ${sec!.name}`;
   return (
     <Sheet open onClose={onClose} title={title} footer={<button className="btn primary block-btn" onClick={onClose}>Done</button>}>
       <div className="preset-list">
@@ -596,45 +612,18 @@ function BlockSheet({ w, si, between, bank, onClose, edit, onItemDeleted }: { w:
           const made = p.make();
           const on = (block?.preset ?? null) === (made?.preset ?? null) && (made?.items.length ?? 0) === (block?.items.length ?? 0) && (block?.items[0]?.seconds ?? 0) === (made?.items[0]?.seconds ?? 0);
           return (
-            <button key={p.label} className={'preset-card' + (on ? ' on' : '')} onClick={() => setBlock(p.make(), !closing && !between && applyAll)}>
+            <button key={p.label} className={'preset-card' + (on ? ' on' : '')} onClick={() => setBlock(p.make(), !closing && !between && !warmup && applyAll)}>
               <strong>{p.label}</strong>{p.sub && <span className="muted small">{p.sub}</span>}
             </button>
           );
         })}
       </div>
-      {!closing && !between && <label className="check"><input type="checkbox" checked={applyAll} onChange={(e) => setApplyAll(e.target.checked)} /> Apply a preset between every set</label>}
+      {!closing && !between && !warmup && <label className="check"><input type="checkbox" checked={applyAll} onChange={(e) => setApplyAll(e.target.checked)} /> Apply a preset between every set</label>}
       {between && <p className="hint">Runs after every round except the last, in place of that round’s last {roundRest}.</p>}
-      {block && (
-        <ol className="item-list">
-          {block.items.map((it, k) => (
-            <li key={it.id} className={it.kind}>
-              <input aria-label="Item name" value={it.name} onChange={(e) => setItems((b) => { b.items[k]!.name = e.target.value; })} />
-              <button className="chip-btn" onClick={() => setItems((b) => { b.items[k]!.kind = it.kind === 'work' ? 'rest' : 'work'; })}>{it.kind === 'work' ? 'Work' : 'Rest'}</button>
-              <div className="stepper">
-                <button aria-label="minus 5 seconds" onClick={() => setItems((b) => { b.items[k]!.seconds = Math.max(5, it.seconds - 5); })}><Icon name="minus" size={14} /></button>
-                <span className="tnum">{fmt(it.seconds)}</span>
-                <button aria-label="plus 5 seconds" onClick={() => setItems((b) => { b.items[k]!.seconds = it.seconds + 5; })}><Icon name="plus" size={14} /></button>
-              </div>
-              <button className="icon-btn subtle" aria-label={`Delete ${it.name}`} onClick={() => { const blockId = block.id; setItems((b) => { b.items.splice(k, 1); }); onItemDeleted(blockId, k, it); }} data-testid="item-delete"><Icon name="x" size={16} /></button>
-              {it.kind === 'work' && (it.name === 'Cardio' || cardio.some((c) => c.id === it.exerciseId)) && cardio.length > 0 && (
-                <label className="cardio-pick">
-                  <span className="muted small">Cardio move</span>
-                  <select value={it.exerciseId ?? ''} data-testid="cardio-pick" onChange={(ev) => setItems((b) => {
-                    const item = b.items[k]!;
-                    const pick = cardio.find((c) => c.id === ev.target.value);
-                    if (pick) { item.exerciseId = pick.id; item.name = pick.name; item.cue = pick.cue; }
-                    else { delete item.exerciseId; item.name = 'Cardio'; item.cue = 'Annie calls the cardio move.'; }
-                  })}>
-                    <option value="">You call it (plain “Cardio”)</option>
-                    {cardio.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                </label>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      {block && <button className="btn ghost" onClick={() => setItems((b) => { b.items.push({ id: uid('it'), name: 'New item', kind: 'work', seconds: 30 }); })}><Icon name="plus" size={16} /> Add item</button>}
+      {warmup && <p className="hint">Plays right after “Starting in 10 seconds”. Change the warm-up for every new workout in Settings → Admin → Warm-up &amp; stretches.</p>}
+      {closing && <p className="hint">Change the stretches for every new workout in Settings → Admin → Warm-up &amp; stretches.</p>}
+      {block && <RoutineItems block={block} bank={bank} setItems={setItems} addMoves={warmup || closing} addSeconds={warmup ? 20 : 30}
+        onDelete={(at, item) => onItemDeleted(block.id, at, item)} />}
     </Sheet>
   );
 }

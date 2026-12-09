@@ -1,6 +1,6 @@
 import { compile, total } from './compile';
 import {
-  BETWEEN_SETS, CLOSING_PLANK_AND_STRETCH, DEFAULT_REST_SECONDS, DEFAULT_WORK_SECONDS, EXAMPLES, FRIDAY_CIRCUIT, STRETCHES, TEMPLATES,
+  BETWEEN_SETS, CLOSING_PLANK_AND_STRETCH, DEFAULT_REST_SECONDS, DEFAULT_WORK_SECONDS, EXAMPLES, FRIDAY_CIRCUIT, STRETCHES, TEMPLATES, WARMUP,
   type ItemDefault, type TemplateId,
 } from './template-defaults';
 import type { Block, Section, SectionKind, Workout } from './types';
@@ -11,10 +11,44 @@ export const uid = (p = 'id') => `${p}_${Date.now().toString(36)}${(n++).toStrin
 // ── Named, editable blocks (values from ./template-defaults.ts) ─────────────
 
 const items = (list: ItemDefault[]) => list.map((it) => ({ id: uid('it'), ...it }));
-const stretches = () => STRETCHES.names.map((name, i) => [
+/** A copy of a block's items with new ids (a default from Settings is shared by every new workout). */
+const fresh = (list: Block['items']) => list.map((it) => ({ ...structuredClone(it), id: uid('it') }));
+
+/**
+ * Annie's own defaults for every new workout (Settings → Admin → Warm-up & stretches, Dec 8 2026).
+ * Leave a field out for the built-in one; `warmup: null` for none.
+ */
+export interface Routines { warmup?: Block | null; warmupOnFriday?: boolean; stretches?: Block | null }
+
+/** The built-in warm-up (WARMUP in template-defaults): 8 moves × 0:20, then a 1:00 break. */
+export function defaultWarmup(): Block {
+  return {
+    id: uid('blk'),
+    name: WARMUP.name,
+    preset: 'warm-up',
+    items: [
+      ...WARMUP.moves.map((m) => ({ id: uid('it'), name: m.name, kind: 'work' as const, seconds: WARMUP.seconds, exerciseId: m.exerciseId })),
+      { id: uid('it'), name: WARMUP.breakAfter.name, kind: 'rest' as const, seconds: WARMUP.breakAfter.seconds },
+    ],
+  };
+}
+/** The built-in 14 stretches (STRETCHES in template-defaults), as a block. */
+export function defaultStretches(): Block {
+  return { id: uid('blk'), name: FRIDAY_CIRCUIT.closingName, preset: 'custom', items: builtInStretches() };
+}
+const builtInStretches = () => STRETCHES.names.map((name, i) => [
   ...(i > 0 && STRETCHES.restBetween > 0 ? [{ id: uid('it'), name: 'Rest', kind: 'rest' as const, seconds: STRETCHES.restBetween }] : []),
   { id: uid('it'), name, kind: 'work' as const, seconds: STRETCHES.seconds },
 ]).flat();
+const stretches = (r?: Routines) => (r?.stretches ? fresh(r.stretches.items) : builtInStretches());
+
+/** This workout's warm-up: Annie's default (or the built-in one), on a template that has one. */
+export function warmupFor(id: TemplateId, r?: Routines): Block | null {
+  if (r?.warmup === null) return null;
+  if (id === 'friday' && !(r?.warmupOnFriday ?? WARMUP.onFriday)) return null;
+  const b = r?.warmup ?? defaultWarmup();
+  return { ...structuredClone(b), id: uid('blk'), items: fresh(b.items) };
+}
 
 /** The between-set block of the 4x2 and 3x3 (confirmed in Paul's doc, Dec 6 2026). */
 export function classTransition(): Block {
@@ -31,25 +65,24 @@ export function plainRest(seconds = 150): Block {
   };
 }
 
-/** The 4x2 / 3x3 closing: plank, then the stretches (pending Paul). */
-export function plankAndStretches(): Block {
+/** The 4x2 / 3x3 closing: plank, then the stretches (Annie's default in Settings, or the built-in 14). */
+export function plankAndStretches(r?: Routines): Block {
   return {
     id: uid('blk'),
     name: CLOSING_PLANK_AND_STRETCH.name,
     preset: 'plank-stretch',
-    unconfirmed: CLOSING_PLANK_AND_STRETCH.unconfirmed,
-    items: [...items([CLOSING_PLANK_AND_STRETCH.plank]), ...stretches()],
+    items: [...items([CLOSING_PLANK_AND_STRETCH.plank]), ...stretches(r)],
   };
 }
 
-/** The Friday Circuit closing: stretches (plus a plank if Paul says so). */
-export function stretchesOnly(): Block {
+/** The Friday Circuit (and from-scratch) closing: the stretches (plus a plank if Paul says so). */
+export function stretchesOnly(r?: Routines): Block {
   return {
     id: uid('blk'),
     name: FRIDAY_CIRCUIT.closingName,
     preset: 'custom',
     unconfirmed: FRIDAY_CIRCUIT.closingUnconfirmed,
-    items: [...(FRIDAY_CIRCUIT.closingPlank ? items([CLOSING_PLANK_AND_STRETCH.plank]) : []), ...stretches()],
+    items: [...(FRIDAY_CIRCUIT.closingPlank ? items([CLOSING_PLANK_AND_STRETCH.plank]) : []), ...stretches(r)],
   };
 }
 
@@ -137,7 +170,7 @@ export const CIRCUITS: CircuitEntry[] = [
 // ── Templates: 4x2, 3x3, Friday Circuit, Blank (layout and times in ./template-defaults.ts) ──
 
 /** A template with empty sets, ready for Annie to add moves. */
-export function blankFrom(id: TemplateId): Workout {
+export function blankFrom(id: TemplateId, r?: Routines): Workout {
   const t = TEMPLATES[id];
   if (id === 'friday') {
     const f = FRIDAY_CIRCUIT;
@@ -148,15 +181,16 @@ export function blankFrom(id: TemplateId): Workout {
       roundTiming: f.rounds.map((r) => ({ ...r })),
       betweenRounds: betweenRounds(),
     };
-    return workout({ title: t.title, kicker: 'Friday Circuit', template: id, sections: [circuit], closing: stretchesOnly(), origin: `Started from the ${t.title} template` });
+    return workout({ title: t.title, kicker: 'Friday Circuit', template: id, warmup: warmupFor(id, r), sections: [circuit], closing: stretchesOnly(r), origin: `Started from the ${t.title} template` });
   }
   const sections = t.sets.map((st, i) => ({ ...sec(`Set ${i + 1}`, 'circuit', st.rounds, [], st.label), slots: st.moves || undefined }));
   if (t.betweenSets) sections.slice(0, -1).forEach((x) => (x.after = classTransition()));
-  const closing = t.closing === 'plank-and-stretch' ? plankAndStretches() : t.closing === 'stretch' ? stretchesOnly() : null;
+  const closing = t.closing === 'plank-and-stretch' ? plankAndStretches(r) : t.closing === 'stretch' ? stretchesOnly(r) : null;
   return workout({
     title: id === 'blank' ? 'New workout' : t.title,
     kicker: id === 'blank' ? undefined : 'Strength circuit',
     template: id,
+    warmup: warmupFor(id, r),
     sections,
     closing,
     origin: id === 'blank' ? 'Started blank' : `Started from the ${t.title} template`,
@@ -164,11 +198,11 @@ export function blankFrom(id: TemplateId): Workout {
 }
 
 /** A template filled with one of Annie's cards, where an example exists. */
-export function exampleFrom(id: TemplateId): Workout | null {
+export function exampleFrom(id: TemplateId, r?: Routines): Workout | null {
   const ex = EXAMPLES[id];
   const card = ex && CIRCUITS.find((c) => c.key === ex.card);
   if (!ex || !card) return null;
-  const shape = blankFrom(id);
+  const shape = blankFrom(id, r);
   const w = card.build();
   w.template = id;
   w.origin = ex.note;
@@ -176,6 +210,7 @@ export function exampleFrom(id: TemplateId): Workout | null {
     s.slots = shape.sections[i]?.slots;
     s.after = i < w.sections.length - 1 && TEMPLATES[id].betweenSets ? classTransition() : null;
   });
+  w.warmup = shape.warmup;
   w.closing = shape.closing;
   return w;
 }
@@ -183,9 +218,9 @@ export function exampleFrom(id: TemplateId): Workout | null {
 export const TEMPLATE_IDS: TemplateId[] = ['4x2', '3x3', 'friday', 'blank'];
 
 /** @deprecated Kept only so the original engine/compile tests compile unchanged: the 4x2 blank. */
-export const formatA = () => blankFrom('4x2');
+export const formatA = () => blankFrom('4x2', { warmup: null });
 /** @deprecated Kept only so the original engine/compile tests compile unchanged: the 3x3 blank. */
-export const formatB = () => blankFrom('3x3');
+export const formatB = () => blankFrom('3x3', { warmup: null });
 export function blankWorkout(): Workout {
   return blankFrom('blank');
 }
@@ -194,8 +229,8 @@ export function newSection(index: number): Section {
 }
 
 /** A template's running time once its sets are filled to their move counts (for the Workouts home). */
-export function templateSeconds(id: TemplateId): number {
-  const w = blankFrom(id);
+export function templateSeconds(id: TemplateId, r?: Routines): number {
+  const w = blankFrom(id, r);
   w.sections.forEach((s, i) => { s.moves = Array.from({ length: s.slots ?? 0 }, (_, k) => ({ id: `m${i}-${k}`, exerciseId: `slot-${i}-${k}` })); });
   return total(compile(w, new Map()));
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInAs, switchTo } from './helpers';
+import { noWarmup, signInAs, switchTo } from './helpers';
 
 // A long cue (Annie can write up to 500 characters) must never push the timer's controls off
 // the screen: the controls stay put and the middle gives way (scrolls, the cue folds to a few lines).
@@ -26,6 +26,7 @@ test('a long cue never pushes the timer controls off a small phone screen', asyn
   await page.keyboard.press('Escape');
   await page.goto('/#/studio');
   await page.getByTestId('template-3x3').click(); await page.getByTestId('example-3x3').click();
+  await noWarmup(page); // so Goblet Squat is first after the lead-in
   await page.getByTestId('preview-publish').click();
   await page.getByTestId('day-today').click();
   await page.getByTestId('publish').click();

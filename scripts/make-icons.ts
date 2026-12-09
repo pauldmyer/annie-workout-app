@@ -1,5 +1,6 @@
 // npm run icons: renders every app icon from ONE source, Annie's logo mark (public/brand/annie-mark.svg:
-// the sage triangle "A" of her website logo, redrawn as a clean shape), sage on the app's forest.
+// the triangle of her official logo, its exact path, made by scripts/make-logos.py), sage on the logo's
+// dark green (the "Annie" lettering, #1e3218). Just the triangle, no words (Luke, Dec 8 2026).
 //
 //  - public/icons/icon-192.png, icon-512.png: rounded corners, for browsers that show the icon as is
 //  - public/icons/icon-maskable-512.png: full-bleed, the mark inside the central safe circle (Android crops it)
@@ -12,7 +13,8 @@ import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const FOREST = '#1f2b1d';
+/** The official logo's dark green (her website's RGB of the "Annie" lettering). */
+const FOREST = '#1e3218';
 const root = resolve(import.meta.dirname, '..');
 const out = resolve(root, 'public/icons');
 mkdirSync(out, { recursive: true });

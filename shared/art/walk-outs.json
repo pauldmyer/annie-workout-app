@@ -1,0 +1,76 @@
+{
+  "exerciseId": "walk-outs",
+  "label": "Walk-Outs",
+  "note": "Stand, hinge over and put the hands on the floor, walk the hands out to a high plank (shoulders over the hands, a straight line heels to head), then walk them back to the toes and stand.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 4,
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "straight": [
+    "ha"
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [19, 35.5],
+      "hip": [19, 60.5],
+      "el": [18.51, 49.49],
+      "ha": [18.51, 62.49],
+      "kn": [19, 82.5],
+      "ft": [19, 104.5]
+    },
+    {
+      "label": "Hands down",
+      "sh": [33.75, 81.29],
+      "hip": [19.77, 60.57],
+      "el": [27.15, 93.64],
+      "ha": [35, 104],
+      "kn": [20.53, 82.55],
+      "ft": [19, 104.5],
+      "contacts": [
+        "ft",
+        "to",
+        "ha"
+      ]
+    },
+    {
+      "label": "Walk out",
+      "sh": [56.75, 78.85],
+      "hip": [39.07, 61.18],
+      "el": [53.84, 92.55],
+      "ha": [60, 104],
+      "kn": [30.83, 81.58],
+      "ft": [20.5, 101],
+      "to": [25.45, 105.95],
+      "contacts": [
+        "to",
+        "ha"
+      ]
+    },
+    {
+      "label": "Plank",
+      "sh": [88.44, 76.84],
+      "hip": [64.8, 84.98],
+      "el": [87.22, 90.78],
+      "ha": [89.03, 103.66],
+      "kn": [44, 92.14],
+      "ft": [23.2, 99.3],
+      "to": [25.48, 105.92],
+      "contacts": [
+        "to",
+        "ha"
+      ]
+    }
+  ],
+  "reviewNotes": "New Dec 8 2026 for the warm-up. Paul's description: lean over, touch the toes, walk the hands out to a plank, then back to the toes. Feet stay put; the heels lift as the hands walk out. Shown with straight-ish legs and a flat back (ACE). No push-up at the bottom (that's ACE's harder version).",
+  "references": [
+    "ACE Exercise Library: Inchworms"
+  ]
+}

@@ -69,9 +69,15 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
   const sections = w.sections.filter((s) => s.moves.length > 0);
   const blockSteps = (b: NonNullable<Section['after']>, si: number, round: number, rounds: number) => {
     for (const it of b.items) {
-      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: si, sectionName: b.name, round, rounds, block: b.name, ...(it.exerciseId ? { exerciseId: it.exerciseId } : {}) });
+      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: si, sectionName: b.name, round, rounds, block: b.name, ...(it.exerciseId ? { exerciseId: it.exerciseId } : {}), ...(it.halfway ? { halfway: true } : {}) });
     }
   };
+  // The warm-up runs first, right after the lead-in (Dec 8 2026): a block, so no "That's halfway".
+  if (w.warmup && sections.length) {
+    for (const it of w.warmup.items) {
+      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: -1, sectionName: w.warmup.name, round: 1, rounds: 1, block: w.warmup.name, ...(it.exerciseId ? { exerciseId: it.exerciseId } : {}), ...(it.halfway ? { halfway: true } : {}) });
+    }
+  }
   sections.forEach((s, si) => {
     const rounds = s.kind === 'once' ? 1 : s.rounds;
     const seq = order(s);
@@ -112,7 +118,7 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
   });
   if (w.closing && sections.length) {
     for (const it of w.closing.items) {
-      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: -1, sectionName: w.closing.name, round: 1, rounds: 1, block: w.closing.name });
+      if (it.seconds > 0) steps.push({ kind: it.kind, name: it.name, cue: it.cue ?? '', seconds: it.seconds, section: -1, sectionName: w.closing.name, round: 1, rounds: 1, block: w.closing.name, ...(it.exerciseId ? { exerciseId: it.exerciseId } : {}), ...(it.halfway ? { halfway: true } : {}) });
     }
   }
   // A program never ends on a rest: drop trailing rests.

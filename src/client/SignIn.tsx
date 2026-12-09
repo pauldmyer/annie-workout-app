@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Brand, go } from '../App';
-import { AnnieMark } from '../ui/AnnieMark';
+import { AnnieLogo } from '../ui/AnnieMark';
 import { InstallHint, InstallSteps, appleMobile, standalone } from '../pwa/InstallHint';
 import { APP_NAME } from '../pwa/install-guide';
 import { acceptInvite, ApiError, getInvite, requestCode, verifyCode } from '../store';
@@ -51,8 +51,7 @@ export function SignIn() {
   return (
     <main className="center-page">
       <div className="empty-card signin">
-        <AnnieMark size={56} />
-        <Brand />
+        <AnnieLogo stacked height={132} className="signin-logo" />
         <h1>Sign in</h1>
         {!sent ? (
           <form className="form" onSubmit={async (e) => {
@@ -107,8 +106,7 @@ export function InvitePage({ token }: { token: string }) {
   return (
     <main className="center-page">
       <div className="empty-card signin">
-        <AnnieMark size={56} />
-        <Brand />
+        <AnnieLogo stacked height={132} className="signin-logo" />
         {step === 'joined' ? (
           <>
             <h1>You’re in</h1>

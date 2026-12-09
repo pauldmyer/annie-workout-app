@@ -120,10 +120,14 @@ a { color: var(--forest-3); }
 .filter-row.wrap { flex-wrap: wrap; overflow: visible; }
 
 /* ── Brand ── */
-.brand { display: inline-flex; flex-direction: column; line-height: 1; }
-.brand-name { font-family: var(--serif); font-size: 1.7rem; color: var(--forest); }
-.brand-sub { font-family: var(--serif); font-style: italic; font-size: 0.72rem; color: var(--forest-3); margin-top: 0.1rem; }
-.brand.small .brand-name { font-size: 1.35rem; }
+.brand { display: inline-flex; line-height: 1; }
+/* Annie's official logo (AnnieLogo): the light-theme file, or in dark mode the one with cream lettering. */
+.annie-logo { display: inline-flex; }
+.annie-logo img { display: block; max-width: 100%; height: auto; }
+.annie-logo .logo-dark { display: none; }
+html[data-theme='dark'] .annie-logo .logo-light { display: none; }
+html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
+.signin-logo { margin: 0 0 1rem; }
 
 /* ── Studio frame ── */
 .studio-frame { flex: 1; display: flex; flex-direction: column-reverse; min-height: 0; }
@@ -235,9 +239,14 @@ a { color: var(--forest-3); }
 .item-list { list-style: none; padding: 0; margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
 .item-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.3rem 0.4rem; border-radius: 10px; background: var(--mist); }
 .item-list li.rest { background: var(--sage-soft); }
-.item-list input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0.3rem; border-radius: 6px; }
+.item-list input { flex: 1 1 9rem; min-width: 0; border: 0; background: transparent; padding: 0.3rem; border-radius: 6px; }
 .item-list .stepper span { min-width: 3.2rem; }
 .item-list .stepper button { width: 30px; height: 30px; }
+.item-list .item-order { display: inline-flex; }
+.item-list .item-order .icon-btn:disabled { opacity: 0.3; }
+.item-add { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.item-add .cardio-pick { min-width: 0; }
+.item-add .cardio-pick > span { flex: none; max-width: 6rem; }
 .check { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; font-size: 0.9rem; }
 .check input { width: 20px; height: 20px; accent-color: var(--forest); }
 
@@ -581,7 +590,7 @@ a { color: var(--forest-3); }
 .review-state.pending { color: var(--muted); }
 .review-note-label { display: grid; gap: 0.15rem; margin-top: 0.5rem; }
 .cardio-pick { flex-basis: 100%; display: flex; align-items: center; gap: 0.5rem; }
-.cardio-pick select { min-height: 44px; flex: 1; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.5rem; font-size: 16px; background: var(--paper); }
+.cardio-pick select { min-height: 44px; flex: 1; min-width: 0; max-width: 100%; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.5rem; font-size: 16px; background: var(--paper); }
 
 /* ── Move animations in the timer: above the name on a phone, in the info column elsewhere ── */
 .pl-art { height: clamp(84px, 15vh, 136px); aspect-ratio: 120 / 112; margin: 0 auto 0.4rem; }

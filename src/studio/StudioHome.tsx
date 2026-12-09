@@ -6,7 +6,7 @@ import { PastWorkouts, pastGroups, pubDate, pubMatches, templateTitle } from './
 import { blankFrom, exampleFrom, templateSeconds } from '../../shared/templates';
 import type { TemplateId } from '../../shared/template-defaults';
 import type { Workout } from '../../shared/types';
-import { createWorkout, dayLabel, deleteWorkout, editCopyOf, getState, localDate, saveWorkout, useStore, type Pub } from '../store';
+import { createWorkout, dayLabel, deleteWorkout, editCopyOf, getState, localDate, routines, saveWorkout, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 
@@ -79,7 +79,7 @@ export function StudioHome() {
   const [tile, setTile] = useState<TemplateId | null>(null);
   const [menu, setMenu] = useState<{ w: Workout; title: string; confirm: boolean } | null>(null);
   const who = (p: Pub) => (p.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
-  const example = tile ? exampleFrom(tile) : null;
+  const example = tile ? exampleFrom(tile, routines()) : null;
   const rename = () => {
     const title = menu?.title.trim();
     if (menu && title && title !== menu.w.title) saveWorkout({ ...menu.w, title });
@@ -100,9 +100,9 @@ export function StudioHome() {
         <div className="tile-grid">
           {TILES.map((id) => (
             <button key={id} className="tile" data-testid={`template-${id}`}
-              onClick={() => (exampleFrom(id) ? setTile(id) : start(blankFrom(id)))}>
+              onClick={() => (exampleFrom(id) ? setTile(id) : start(blankFrom(id, routines())))}>
               <span className="tile-title">{tileTitle(id)}</span>
-              {id !== 'blank' && <span className="tile-time"><Icon name="clock" size={14} /> {fmtLong(templateSeconds(id))}</span>}
+              {id !== 'blank' && <span className="tile-time"><Icon name="clock" size={14} /> {fmtLong(templateSeconds(id, routines()))}</span>}
               <span className="tile-outline">{outline(id)}</span>
             </button>
           ))}
@@ -169,14 +169,14 @@ export function StudioHome() {
 
       {tile && (
         <Sheet open onClose={() => setTile(null)} title={tileTitle(tile)}>
-          <p className="muted"><Icon name="clock" size={14} /> {fmtLong(templateSeconds(tile))} · {TEMPLATES[tile].summary}</p>
+          <p className="muted"><Icon name="clock" size={14} /> {fmtLong(templateSeconds(tile, routines()))} · {TEMPLATES[tile].summary}</p>
           <div className="stack">
             {example && (
               <button className="btn accent tall" onClick={() => start(example)} data-testid={`example-${tile}`}>
                 <span><strong>Start with an example</strong><span className="muted">Filled in from your card “{example.title}”</span></span>
               </button>
             )}
-            <button className="btn tall" onClick={() => start(blankFrom(tile))} data-testid={`start-${tile}`}>
+            <button className="btn tall" onClick={() => start(blankFrom(tile, routines()))} data-testid={`start-${tile}`}>
               <span><strong>Start empty</strong><span className="muted">The sets and timing, ready for your moves</span></span>
             </button>
           </div>

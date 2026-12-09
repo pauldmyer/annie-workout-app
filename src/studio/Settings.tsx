@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Choice, isSection, Section, SettingsList, SettingsSections, Toggle } from '../client/Settings';
 import { addTrainer, refreshAdmin, removeTrainer, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
-import type { AppSettingsPatch, ArtVisibility } from '../../shared/types';
+import { CLOSING_PLANK_AND_STRETCH } from '../../shared/template-defaults';
+import type { AppSettingsPatch, ArtVisibility, Block } from '../../shared/types';
+import { fmt } from '../../shared/compile';
+import { defaultStretches, defaultWarmup } from '../../shared/templates';
+import { RoutineItems } from './RoutineItems';
 import { Sheet } from '../ui/Sheet';
 import { Icon } from '../ui/icons';
 
@@ -39,6 +43,7 @@ function Admin({ sub }: { sub?: string }) {
     { id: 'pictures', title: 'Pictures', summary: s.artVisibility === 'approved-only' ? 'Clients see approved pictures only' : 'Clients see all except “Needs a change”', page: Pictures },
     { id: 'class', title: 'Class schedule', summary: s.classSchedule.days.length ? s.classSchedule.days.map((d) => DAY_NAMES[d]).join(', ') : 'No class days set', page: () => <ClassSchedule /> },
     { id: 'upcoming', title: 'Clients and upcoming workouts', summary: s.clientsSeeUpcoming === 'this-week' ? 'This week' : 'Off', page: Upcoming },
+    { id: 'routines', title: 'Warm-up & stretches', summary: `Warm-up ${fmt(blockSeconds(s.warmup))}${s.warmupOnFriday ? '' : ', not on Fridays'} · Stretches ${fmt(blockSeconds(s.stretches))}`, page: () => <Routines /> },
     { id: 'defaults', title: 'Workout defaults', summary: `Work ${s.workoutDefaults.work} s · Rest ${s.workoutDefaults.rest} s · ${s.timerDefaults.countdownSeconds} sec countdown`, page: Defaults },
     { id: 'video', title: 'Video storage', summary: 'Your form videos', page: () => <VideoStorage /> },
     { id: 'data', title: 'Data and status', summary: 'Download a backup, the app’s status', page: () => <DataAndStatus /> },
@@ -236,6 +241,58 @@ function ClassSchedule() {
         {cs.time && <button className="btn" onClick={() => save({ time: null })}>Clear</button>}
       </div>
       {error && <p className="warn-text" role="alert">{error}</p>}
+    </Section>
+  );
+}
+
+const blockSeconds = (b: Block) => b.items.reduce((t, i) => t + i.seconds, 0);
+
+/**
+ * Settings → Admin → Warm-up & stretches: what every new workout starts with (Paul, Dec 8 2026).
+ * Workouts already built keep their own; each one can still be changed in the builder.
+ */
+function Routines() {
+  const admin = useStore((s) => s.admin);
+  if (!admin) return null;
+  const s = admin.settings;
+  return (
+    <>
+      <RoutineEditor id="admin-warmup" title="Warm-up" testId="warmup"
+        note="Plays right after “Starting in 10 seconds” in every new workout. Workouts you’ve already built keep theirs."
+        saved={s.warmup} addSeconds={20} original={defaultWarmup} onSave={(b) => saveSettings({ warmup: b })}>
+        <Toggle label="Friday Circuits too" note="Off: Friday Circuits start straight at the first station." checked={s.warmupOnFriday}
+          onChange={(v) => { void saveSettings({ warmupOnFriday: v }); }} testId="warmup-friday" />
+      </RoutineEditor>
+      <RoutineEditor id="admin-stretches" title="Stretches" testId="stretches"
+        note={`The stretches at the end of every new workout, Friday Circuits included. The 4x2 and 3x3 start them with the ${fmt(CLOSING_PLANK_AND_STRETCH.plank.seconds)} plank.`}
+        saved={s.stretches} addSeconds={30} original={defaultStretches} onSave={(b) => saveSettings({ stretches: b })} />
+    </>
+  );
+}
+
+function RoutineEditor({ id, title, note, testId, saved, addSeconds, original, onSave, children }: {
+  id: string; title: string; note: string; testId: string; saved: Block; addSeconds: number;
+  original: () => Block; onSave: (b: Block) => Promise<unknown>; children?: React.ReactNode;
+}) {
+  const bank = useStore((st) => st.bank);
+  const [draft, setDraft] = useState<Block>(() => structuredClone(saved));
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const changed = JSON.stringify(draft) !== JSON.stringify(saved);
+  const save = () => { setState('saving'); onSave(draft).then(() => setState('saved'), () => setState('error')); };
+  return (
+    <Section id={id} title={`${title} · ${fmt(blockSeconds(draft))}`} note={note}>
+      {children}
+      <RoutineItems block={draft} bank={bank} addMoves addSeconds={addSeconds}
+        setItems={(fn) => { setState('idle'); setDraft((d) => { const next = structuredClone(d); fn(next); return next; }); }} />
+      <div className="settings-actions">
+        <button className="btn primary" disabled={!changed || state === 'saving' || !draft.items.length} onClick={save} data-testid={`${testId}-save`}>
+          {state === 'saving' ? 'Saving…' : 'Save for new workouts'}
+        </button>
+        {changed && <button className="btn ghost" onClick={() => setDraft(structuredClone(saved))} data-testid={`${testId}-discard`}>Discard changes</button>}
+        <button className="link tap" onClick={() => { const o = original(); setState('idle'); setDraft({ ...o, id: draft.id }); }} data-testid={`${testId}-original`}>Back to the original</button>
+      </div>
+      {state === 'saved' && !changed && <p className="hint" role="status">Saved. New workouts start with this.</p>}
+      {state === 'error' && <p className="warn-text" role="alert">Couldn’t save. Try again.</p>}
     </Section>
   );
 }

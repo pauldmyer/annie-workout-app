@@ -1,17 +1,33 @@
 import { expect, test } from '@playwright/test';
 import { signInAs, switchTo } from './helpers';
 
-// Brand touches and empty states (Dec 2026): Annie's triangle mark on sign-in; friendly empty states with
-// a small figure; one solid (forest) button per screen; labels and tappable pills look different.
+// Brand touches and empty states (Dec 2026): Annie's official logo (her designer's, Dec 8 2026) on sign-in and in
+// the headers; friendly empty states with a small figure; one solid (forest) button per screen; labels and
+// tappable pills look different.
 
-test('sign-in shows Annie’s triangle mark', async ({ page }) => {
+test('sign-in shows Annie’s official logo, stacked; dark mode shows the cream-lettered version', async ({ page }) => {
   await page.request.post('/api/dev/seed', { data: {} });
   await page.request.post('/api/auth/logout');
   await page.goto('/#/');
-  const mark = page.locator('.signin img.annie-mark');
-  await expect(mark).toBeVisible();
-  await expect(mark).toHaveAttribute('src', '/brand/annie-mark.svg');
-  expect(await mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const logo = page.locator('.signin .annie-logo');
+  await expect(logo).toHaveAccessibleName('Annie eats and exercises');
+  const light = logo.locator('img.logo-light');
+  await expect(light).toBeVisible();
+  await expect(light).toHaveAttribute('src', '/brand/annie-logo-vert.svg');
+  expect(await light.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(logo.locator('img.logo-dark')).toBeHidden();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await expect(logo.locator('img.logo-dark')).toBeVisible();
+  await expect(logo.locator('img.logo-dark')).toHaveAttribute('src', '/brand/annie-logo-vert-dark.svg');
+  await expect(light).toBeHidden();
+});
+
+test('headers show the official logo side by side', async ({ page }) => {
+  await signInAs(page, 'maya');
+  await page.goto('/#/settings');
+  const img = page.locator('.client-head .annie-logo img.logo-light');
+  await expect(img).toHaveAttribute('src', '/brand/annie-logo-hrztl.svg');
+  expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 });
 
 test('friendly empty states, each with a small figure: a week with nothing scheduled, offline', async ({ page }) => {

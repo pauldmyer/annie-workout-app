@@ -6,7 +6,7 @@ import { addDays } from '../../shared/dates';
 import { classTime, monthAgenda, weekAgenda, type AgendaDay, type ScheduleFilter } from '../../shared/schedule';
 import { TEMPLATES } from '../../shared/template-defaults';
 import { blankFrom, TEMPLATE_IDS } from '../../shared/templates';
-import { createWorkout, dayLabel, editCopyOf, getState, localDate, movePublication, setPublishDay, unpublish, useStore, type Pub } from '../store';
+import { createWorkout, dayLabel, editCopyOf, getState, routines, localDate, movePublication, setPublishDay, unpublish, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { EmptyState } from '../ui/EmptyState';
@@ -268,7 +268,7 @@ function ScheduleDay({ day, onClose }: { day: string; onClose: () => void }) {
           {TEMPLATE_IDS.map((t) => (
             <button key={t} className="chip-btn" data-testid={`pick-template-${t}`} onClick={() => {
               const d = getState().admin?.settings.workoutDefaults;
-              let w = blankFrom(t);
+              let w = blankFrom(t, routines());
               if (t === 'blank' && d) w = { ...w, work: d.work, rest: d.rest };
               setPublishDay(day);
               go(`/studio/w/${createWorkout(w)}`);

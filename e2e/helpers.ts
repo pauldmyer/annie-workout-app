@@ -128,3 +128,17 @@ export async function pastLeadIn(page: Page) {
   await page.clock.runFor(LEAD_IN_MS);
   await expect(page.getByTestId('phase')).not.toHaveText('Starting in');
 }
+
+/** In the builder: set the warm-up (or the closing) to None, for tests about the sets themselves. */
+export async function noWarmup(page: Page) {
+  await page.getByTestId('warmup-block').click();
+  await page.getByRole('dialog').getByRole('button', { name: /^None/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByTestId('warmup-block')).toContainText('No warm-up');
+}
+export async function noClosing(page: Page) {
+  await page.getByTestId('closing-block').click();
+  await page.getByRole('dialog').getByRole('button', { name: /^None/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByTestId('closing-block')).toContainText('No closing block');
+}

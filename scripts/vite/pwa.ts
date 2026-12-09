@@ -27,6 +27,9 @@ export const PUBLIC_SHELL = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
+  // Annie's logo in the headers and loading screens (light and dark), so they show offline too.
+  '/brand/annie-logo-hrztl.svg',
+  '/brand/annie-logo-hrztl-dark.svg',
 ];
 
 /** The entry chunk, its static imports (recursively) and their CSS. */

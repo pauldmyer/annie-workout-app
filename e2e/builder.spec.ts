@@ -17,7 +17,7 @@ test('sets are one-line summaries; one opens at a time by default, and the devic
   const set1 = page.getByTestId('section-0');
   for (const id of ['how-0', 'timing-0', 'between-rounds-0', 'between-block']) await expect(set1.getByTestId(id)).toBeVisible();
   await expect(page.getByTestId('between-block')).toHaveCount(1); // the closed sets' "Then" rows are folded away
-  await expect(page.getByTestId('total-time')).toHaveText('50:15'); // folding changes nothing about the workout
+  await expect(page.getByTestId('total-time')).toHaveText('53:55'); // folding changes nothing about the workout
 
   // Tap to open; Collapse all / Expand all.
   await page.getByTestId('set-toggle-2').click();
@@ -46,7 +46,7 @@ test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 secon
   await page.clock.install();
   await signInAs(page, 'annie');
   await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
-  await expect(page.getByTestId('total-time')).toHaveText('50:15');
+  await expect(page.getByTestId('total-time')).toHaveText('53:55');
   const toast = page.getByTestId('toast');
 
   // A move: Remove in its sheet, then Undo puts it back in the same place.
@@ -57,7 +57,7 @@ test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 secon
   await page.getByTestId('undo').click();
   await expect(toast).toBeHidden();
   await expect(page.getByTestId('section-0').getByTestId('move-row').nth(1)).toContainText('Reverse-Grip Bent-Over Row');
-  await expect(page.getByTestId('total-time')).toHaveText('50:15');
+  await expect(page.getByTestId('total-time')).toHaveText('53:55');
 
   // A set: no "are you sure?", just Undo.
   await page.getByTestId('set-delete-0').click();
@@ -65,7 +65,7 @@ test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 secon
   await expect(page.locator('.sec-card')).toHaveCount(3);
   await page.getByTestId('undo').click();
   await expect(page.locator('.sec-card')).toHaveCount(4);
-  await expect(page.getByTestId('total-time')).toHaveText('50:15');
+  await expect(page.getByTestId('total-time')).toHaveText('53:55');
 
   // A block item (the closing's first stretch), from inside its sheet.
   await page.getByTestId('closing-block').click();
@@ -120,13 +120,14 @@ test('laptop: two columns, the sets and the live timeline, which follows every e
   const sets = (await page.getByTestId('section-0').boundingBox())!;
   const side = (await preview.boundingBox())!;
   expect(side.x).toBeGreaterThan(sets.x + sets.width); // beside, not below
-  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('50:15');
-  await expect(preview.locator('.tl-row.work .tl-name').first()).toContainText('Curtsy Lunge');
+  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('53:55');
+  // The warm-up's 8 moves come first; then Set 1.
+  await expect(preview.locator('.tl-row.work .tl-name').nth(8)).toContainText('Curtsy Lunge');
   await page.getByTestId('section-0').getByTestId('move-row').first().click();
   await page.getByTestId('move-remove').click();
-  await expect(preview.locator('.tl-row.work .tl-name').first()).toContainText('Reverse-Grip Bent-Over Row');
-  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('48:15');
-  await expect(page.getByTestId('total-time')).toHaveText('48:15');
+  await expect(preview.locator('.tl-row.work .tl-name').nth(8)).toContainText('Reverse-Grip Bent-Over Row');
+  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('51:55');
+  await expect(page.getByTestId('total-time')).toHaveText('51:55');
   // Its own scroll: the timeline scrolls inside the column, the page stays put.
   expect(await preview.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 });

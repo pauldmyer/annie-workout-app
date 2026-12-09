@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 178.52 146.7">
-  <!-- Annie's logo mark (the sage triangle "A" of her website logo), redrawn as a clean shape.
-       The one source for every icon: npm run icons (scripts/make-icons.ts). -->
-  <path fill="#9fba9d" fill-rule="evenodd" d="M0 146.7L89.26 0L178.52 146.7L120.25 146.7L113.5 135.6A48.64 48.64 0 0 1 65.02 135.6L58.27 146.7ZM89.26 32.24L81.22 45.46A48.64 48.64 0 0 1 97.3 45.46ZM42.96 108.34L29.77 130.02L49.17 130.02L52.24 124.97A48.64 48.64 0 0 1 42.96 108.34ZM135.56 108.34L148.75 130.02L129.35 130.02L126.28 124.97A48.64 48.64 0 0 0 135.56 108.34ZM57.29 93.43A31.97 31.97 0 1 0 121.23 93.43A31.97 31.97 0 1 0 57.29 93.43Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224.65 183.89">
+  <!-- Annie's logo mark: the triangle of her official logo, its exact path (brand/official/Annie-logo-vert.eps,
+       by scripts/make-logos.py). The one source for every icon: npm run icons (scripts/make-icons.ts). -->
+  <path fill="#9fba9d" fill-rule="nonzero" d="M 158.81 156.71 C 164.23 150.35 168.13 143.15 170.52 135.58 L 187.2 162.88 L 162.58 162.88Z M 140.76 145.61 C 125.05 161.31 99.6 161.31 83.9 145.61 C 68.19 129.91 68.19 104.45 83.9 88.75 C 99.6 73.05 125.05 73.05 140.76 88.75 C 156.46 104.45 156.46 129.91 140.76 145.61Z M 62.07 162.88 L 37.45 162.88 L 54.13 135.58 C 56.52 143.15 60.42 150.35 65.84 156.71Z M 112.33 40.3 L 122.54 57.01 C 115.78 55.87 108.87 55.87 102.12 57.01Z M 112.33 0 L 0 183.89 L 73.85 183.89 L 82.18 170.25 C 100.82 180.85 123.83 180.85 142.47 170.25 L 150.8 183.89 L 224.65 183.89 L 112.33 0"/>
 </svg>
