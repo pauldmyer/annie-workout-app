@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInAs } from './helpers';
+import { recordCues, signInAs, switchTo } from './helpers';
 
 // Annie's warm-up (Paul, Dec 8 2026): first in every new workout, editable in the builder, and her
 // default for new workouts in Settings → Admin → Warm-up & stretches. Not on Fridays unless she says so.
@@ -56,4 +56,28 @@ test('Friday Circuit: no warm-up by default', async ({ page }) => {
   await page.getByTestId('template-friday').click();
   await expect(page.getByTestId('warmup-block')).toContainText('No warm-up');
   await expect(page.getByTestId('closing-block')).toContainText('14 stretches × 0:30');
+});
+
+test('a workout that opens with the warm-up: "Starting warm-up in ten seconds.", then the first warm-up move', async ({ page }) => {
+  const rec = await recordCues(page);
+  await page.clock.install();
+  await signInAs(page, 'annie');
+  await page.getByTestId('template-4x2').click(); await page.getByTestId('example-4x2').click();
+  await page.getByTestId('preview-publish').click();
+  await page.getByTestId('day-today').click();
+  await page.getByTestId('publish').click();
+  await expect(page.getByRole('heading', { name: 'Sent', exact: true })).toBeVisible();
+  await switchTo(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Back, Biceps & Legs' }).getByTestId('start').click();
+  await page.getByTestId('pl-start').click();
+  await expect(page.getByTestId('phase')).toHaveText('Starting warm-up in');
+  await expect(page.getByTestId('clock')).toHaveAccessibleName(/^Starting warm-up in \d+$/);
+  await page.clock.runFor(300);
+  expect(await rec.assetKeys()).toEqual(expect.arrayContaining(['startingWarmupIn', 'start:High Knees']));
+  await expect.poll(rec.cues).toEqual(['startingWarmupIn']);
+  await page.clock.runFor(12_200); // the warm-up phrase is 2.2 s, then the 10 s count
+  await expect(page.getByTestId('phase')).toHaveText('Warm-up');
+  await expect(page.getByTestId('move')).toHaveText('High Knees');
+  await page.clock.runFor(600);
+  await expect.poll(rec.cues).toEqual(['startingWarmupIn', 'start:High Knees']);
 });

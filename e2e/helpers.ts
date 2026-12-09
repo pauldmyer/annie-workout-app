@@ -121,12 +121,17 @@ export async function holdClock(page: Page) {
   }
 }
 
-/** After tapping Start: check the lead-in, then let it run out (fake clock installed). */
+/** A workout that opens with its warm-up: "Starting warm-up in ten seconds." (2.2 s), then the 10 s timer. */
+export const WARMUP_LEAD_IN_MS = 12_200;
+
+/** After tapping Start: check the lead-in (either one), then let it run out (fake clock installed). */
 export async function pastLeadIn(page: Page) {
-  await expect(page.getByTestId('phase')).toHaveText('Starting in');
+  const phase = page.getByTestId('phase');
+  await expect(phase).toHaveText(/^Starting (warm-up )?in$/);
+  const warmup = (await phase.textContent()) === 'Starting warm-up in';
   await holdClock(page);
-  await page.clock.runFor(LEAD_IN_MS);
-  await expect(page.getByTestId('phase')).not.toHaveText('Starting in');
+  await page.clock.runFor(warmup ? WARMUP_LEAD_IN_MS : LEAD_IN_MS);
+  await expect(phase).not.toHaveText(/^Starting (warm-up )?in$/);
 }
 
 /** In the builder: set the warm-up (or the closing) to None, for tests about the sets themselves. */

@@ -34,8 +34,11 @@ export const BUILTIN_CLIPS: ClipManifest['clips'] = {
 /** "Starting in ten seconds." for the lead-in. */
 export const LEAD_IN_ID = 'lead-starting-in';
 export const LEAD_IN_KEY = 'startingIn';
+/** "Starting warm-up in ten seconds." for the lead-in of a workout that opens with its warm-up. */
+export const LEAD_IN_WARMUP_ID = 'lead-starting-warmup-in';
+export const LEAD_IN_WARMUP_KEY = 'startingWarmupIn';
 
-type StepLike = { kind: string; name: string; exerciseId?: string };
+type StepLike = { kind: string; name: string; exerciseId?: string; warmup?: boolean };
 
 /**
  * Where a rendered clip is fetched from. The query carries the clip's own hash, so a re-rendered
@@ -59,6 +62,7 @@ export function clipIdsFor(steps: readonly StepLike[], manifest: ClipManifest): 
   const ids = new Set<string>();
   for (const s of steps) { const id = clipIdFor(s, manifest); if (id) ids.add(id); }
   if (manifest.clips[LEAD_IN_ID]) ids.add(LEAD_IN_ID);
+  if (steps.some((s) => s.warmup) && manifest.clips[LEAD_IN_WARMUP_ID]) ids.add(LEAD_IN_WARMUP_ID);
   return [...ids];
 }
 
@@ -81,6 +85,8 @@ export function workoutAssets(base: Record<string, string>, steps: readonly Step
   }
   const lead = audioFor(LEAD_IN_ID);
   if (lead) out[LEAD_IN_KEY] = lead;
+  const warm = steps.some((s) => s.warmup) ? audioFor(LEAD_IN_WARMUP_ID) : undefined;
+  if (warm) out[LEAD_IN_WARMUP_KEY] = warm;
   return out;
 }
 

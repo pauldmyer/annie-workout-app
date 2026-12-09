@@ -117,6 +117,7 @@ What it never changes: the publication snapshot (the session runs on the copy it
 - The end of that timer uses the device's own countdown setting, like every other interval: with the default 3 s Beeps, three low beeps then the high one; with 5 s, five; with Count, "three, two, one". It is never a forced count from 10.
 - It lasts `phraseSeconds + countSeconds` (1.8 + 10 s), so the phrase finishes before the timer starts. Values are in `TIMER_DEFAULTS.leadIn`. If `countSeconds` changes, re-render the phrase.
 - On screen: "Starting in" with the big count (10 … 1), plus the first exercise's name, cue and animation.
+- **A workout that opens with its warm-up** (Luke, Dec 8 2026): the voice says **"Starting warm-up in ten seconds."** (clip `lead-starting-warmup-in`, 1.63 s) and the screen says "Starting warm-up in". Its phrase gets 2.2 s (`warmupPhraseSeconds`), so it lasts 12.2 s. The warm-up's steps are marked `warmup` in `compile()`; `withLeadIn` checks the first step.
 - **Skip** during the lead-in starts the first exercise straight away.
 - The lead-in is **not part of the workout**: totals, progress and Today's durations leave it out. The preview lists it first as "Get ready · 'Starting in 10 seconds' (not counted)".
 - If the phrase isn't recorded, the lead-in still runs, and the preview says the phrase is missing.

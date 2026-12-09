@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { describe, expect, test } from 'vitest';
 import { BANK } from '../../shared/bank';
-import { BUILTIN_CLIPS, clipIdsFor, clipUrl, LEAD_IN_ID, LEAD_IN_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
+import { BUILTIN_CLIPS, clipIdsFor, clipUrl, LEAD_IN_ID, LEAD_IN_KEY, LEAD_IN_WARMUP_ID, LEAD_IN_WARMUP_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
 
 // Clips are found by exercise id, so renaming an exercise never silences it. Checked through the
 // approved, unmodified voice.js (same bytes as public/timer/voice.js; this copy loads as CommonJS).
@@ -69,6 +69,15 @@ describe('every exercise says its name', () => {
   test('every bank exercise has a recorded "Start <name>." clip (except those still to render)', () => {
     const missing = BANK.filter((e) => !MANIFEST.clips[e.id]).map((e) => e.id);
     expect(missing).toEqual(CLIP_PENDING);
+  });
+  test('a workout that opens with its warm-up loads "Starting warm-up in ten seconds."; others don\'t', () => {
+    expect(MANIFEST.clips[LEAD_IN_WARMUP_ID]?.phrase).toBe('Starting warm-up in ten seconds.');
+    const warm = [{ kind: 'work', name: 'High Knees', exerciseId: 'high-knees', warmup: true }];
+    expect(clipIdsFor(warm, MANIFEST)).toContain(LEAD_IN_WARMUP_ID);
+    expect(workoutAssets(BASE, warm, MANIFEST, FILES)[LEAD_IN_WARMUP_KEY]).toBe(`audio:${LEAD_IN_WARMUP_ID}`);
+    const plain = [{ kind: 'work', name: 'High Knees', exerciseId: 'high-knees' }];
+    expect(clipIdsFor(plain, MANIFEST)).not.toContain(LEAD_IN_WARMUP_ID);
+    expect(workoutAssets(BASE, plain, MANIFEST, FILES)[LEAD_IN_WARMUP_KEY]).toBeUndefined();
   });
   test('block items and the lead-in have clips; rests keep the approved "Rest."', () => {
     for (const name of ['Cardio', 'Run or Farmer Carry', 'Plank', 'Run']) expect(clipIdsFor([{ kind: 'work', name }], MANIFEST), name).not.toEqual([LEAD_IN_ID]);

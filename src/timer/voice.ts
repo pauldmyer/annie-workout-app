@@ -1,4 +1,4 @@
-import { clipIdsFor, clipUrl, LEAD_IN_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
+import { clipIdsFor, clipUrl, LEAD_IN_KEY, LEAD_IN_WARMUP_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
 // Thin typed adapter over the approved reference voice (public/timer/*.js, byte-identical
 // to AnnieTimerReference/dist). Nothing here synthesizes speech: if a move has no
 // recorded "Start <name>" clip, voice.js's own fallback plays the generic "Start." clip.
@@ -136,6 +136,10 @@ export class VoiceDriver {
   }
   hasLeadIn(): boolean {
     return Object.hasOwn(this.assets(), LEAD_IN_KEY);
+  }
+  /** "Starting warm-up in ten seconds." is loaded (the workout opens with its warm-up). */
+  hasWarmupLeadIn(): boolean {
+    return Object.hasOwn(this.assets(), LEAD_IN_WARMUP_KEY);
   }
 
   async ensure(): Promise<boolean> {

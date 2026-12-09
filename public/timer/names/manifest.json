@@ -548,6 +548,13 @@
       "sha256": "3c6824202e917184d867518d2bdf660765795307ac723b9224637dab7943744e",
       "durationSec": 1.303
     },
+    "lead-starting-warmup-in": {
+      "file": "lead-starting-warmup-in.wav",
+      "phrase": "Starting warm-up in ten seconds.",
+      "seed": 17114,
+      "sha256": "d59d6c762a322d722cfb07a8c93f3a830f98571214ca233e3113afae47f86c7b",
+      "durationSec": 1.63
+    },
     "leg-raises": {
       "file": "leg-raises.wav",
       "phrase": "Start leg raises.",

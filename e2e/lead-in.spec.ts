@@ -113,7 +113,7 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
 test('dev voice check lists every clip, and no exercise is missing one', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.goto('/#/studio/voice-check');
-  await expect(page.getByTestId('voice-clips').locator('li')).toHaveCount(138); // 135 rendered + the 3 original recordings
+  await expect(page.getByTestId('voice-clips').locator('li')).toHaveCount(139); // 136 rendered + the 3 original recordings
   await expect(page.getByText('Every exercise in the bank says its name.')).toBeVisible();
   await page.getByTestId('voice-clips').locator('li').filter({ hasText: 'Start goblet squat.' }).getByRole('button', { name: 'Re-render' }).click();
   await expect(page.getByTestId('redo-command')).toContainText('render-names.py --only goblet-squat');

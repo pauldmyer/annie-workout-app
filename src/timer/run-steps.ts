@@ -8,22 +8,26 @@ import type { Step } from '../../shared/types';
 export type RunStep = Step & { lead?: true };
 
 export const LEAD_IN = TIMER_DEFAULTS.leadIn;
-export const leadInSeconds = () => LEAD_IN.countSeconds + LEAD_IN.phraseSeconds;
+/** The lead-in's length: the phrase, then the 10-second count. "Starting warm-up in …" is a little longer. */
+export const leadInSeconds = (warmup = false) => LEAD_IN.countSeconds + (warmup ? LEAD_IN.warmupPhraseSeconds : LEAD_IN.phraseSeconds);
 
 export function withLeadIn(steps: readonly Step[]): RunStep[] {
   const first = steps.find((s) => s.kind === 'work');
   if (!LEAD_IN.enabled || !first) return [...steps];
+  // "Starting warm-up in ten seconds." when the workout opens with its warm-up (Luke, Dec 8 2026).
+  const warmup = !!steps[0]?.warmup;
   const lead: RunStep = {
     kind: 'work', // never +30 (that's rests only); never "halfway" (excluded by `lead`)
     name: 'Get ready',
     cue: first.cue,
-    seconds: leadInSeconds(),
+    seconds: leadInSeconds(warmup),
     section: -2,
     sectionName: 'Get ready',
     round: 1,
     rounds: 1,
     block: 'Get ready',
     lead: true,
+    ...(warmup ? { warmup: true } : {}),
   };
   return [lead, ...steps];
 }
