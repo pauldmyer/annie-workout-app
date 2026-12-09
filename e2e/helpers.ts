@@ -100,8 +100,8 @@ export async function recordCues(page: Page) {
   };
 }
 
-/** The "Get ready" lead-in: "Starting in ten seconds." (1.8 s), then a 10 s timer. Not part of the workout. */
-export const LEAD_IN_MS = 11_800;
+/** The "Get ready" lead-in: a 10 s count from the tap, "Starting in ten seconds." over its start. Not part of the workout. */
+export const LEAD_IN_MS = 10_000;
 /**
  * Stop the fake clock flowing by itself: from here the timer only moves when the test says so
  * (runFor). With the clock left running, a slow machine (GitHub's runners, Dec 2026) drifted a
@@ -121,8 +121,8 @@ export async function holdClock(page: Page) {
   }
 }
 
-/** A workout that opens with its warm-up: "Starting warm-up in ten seconds." (2.2 s), then the 10 s timer. */
-export const WARMUP_LEAD_IN_MS = 12_200;
+/** A workout that opens with its warm-up: the same 10 s, with "Starting warm-up in ten seconds." */
+export const WARMUP_LEAD_IN_MS = 10_000;
 
 /** After tapping Start: check the lead-in (either one), then let it run out (fake clock installed). */
 export async function pastLeadIn(page: Page) {

@@ -790,7 +790,9 @@ html[data-text-size='largest'] { font-size: 125%; }
 .client:has(.client-nav) .client-main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 /* Tab bars are FIXED to the bottom of the screen on phones. "position: sticky" inside the reversed flex
    column let iPhone float the bar mid-page while scrolling, with page content showing below it (Luke,
-   Dec 8). The page leaves room for the bar instead. The laptop sidebar is unchanged. */
+   Dec 8). The page leaves room for the bar instead. The laptop sidebar is unchanged.
+   iOS 26 can still leave the whole viewport shrunk after the keyboard or a picker closes, which floats
+   any fixed bar: src/pwa/viewport-heal.ts makes it re-measure (Dec 8, night). */
 .client-nav { position: fixed; left: 0; right: 0; bottom: 0; margin-top: 0; z-index: 20; }
 @media (max-width: 959.98px) {
   .studio-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; }

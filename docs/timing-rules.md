@@ -115,9 +115,10 @@ What it never changes: the publication snapshot (the session runs on the copy it
 
 - On **Start** and **Start again** (not on Resume), the voice says **"Starting in ten seconds."**, then a 10-second timer runs, then the first exercise's name plays.
 - The end of that timer uses the device's own countdown setting, like every other interval: with the default 3 s Beeps, three low beeps then the high one; with 5 s, five; with Count, "three, two, one". It is never a forced count from 10.
-- It lasts `phraseSeconds + countSeconds` (1.8 + 10 s), so the phrase finishes before the timer starts. Values are in `TIMER_DEFAULTS.leadIn`. If `countSeconds` changes, re-render the phrase.
+- It lasts `phraseSeconds + countSeconds`, now 0 + 10 s (Luke, Dec 8 2026): the count starts the moment Start is tapped and the phrase plays over its first seconds (it was 1.8 s of room first, which held the clock on 10). Values are in `TIMER_DEFAULTS.leadIn`. If `countSeconds` changes, re-render the phrase.
+- The voice is ready before Start: when the timer opens, `VoiceDriver.prepare()` fetches the clips, makes the audio context (silent until Start resumes it inside the tap) and decodes every clip, so the phrase plays at the tap instead of ~3 s later on an iPhone.
 - On screen: "Starting in" with the big count (10 … 1), plus the first exercise's name, cue and animation.
-- **A workout that opens with its warm-up** (Luke, Dec 8 2026): the voice says **"Starting warm-up in ten seconds."** (clip `lead-starting-warmup-in`, 1.63 s) and the screen says "Starting warm-up in". Its phrase gets 2.2 s (`warmupPhraseSeconds`), so it lasts 12.2 s. The warm-up's steps are marked `warmup` in `compile()`; `withLeadIn` checks the first step.
+- **A workout that opens with its warm-up** (Luke, Dec 8 2026): the voice says **"Starting warm-up in ten seconds."** (clip `lead-starting-warmup-in`, 1.63 s) and the screen says "Starting warm-up in". The same 10 s count from the tap (`warmupPhraseSeconds`: 0). The warm-up's steps are marked `warmup` in `compile()`; `withLeadIn` checks the first step.
 - **Skip** during the lead-in starts the first exercise straight away.
 - The lead-in is **not part of the workout**: totals, progress and Today's durations leave it out. The preview lists it first as "Get ready · 'Starting in 10 seconds' (not counted)".
 - If the phrase isn't recorded, the lead-in still runs, and the preview says the phrase is missing.

@@ -270,7 +270,9 @@ export function useTimer(steps: readonly RunStep[]) {
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', leave);
     routeAudio(soundRef.current);
-    void driver.preload(); // this workout's clips, before Start (works offline after Start)
+    // This workout's clips, fetched and decoded before Start (works offline after Start), so Start
+    // speaks at once.
+    void (soundRef.current ? driver.prepare() : driver.preload());
     return () => {
       clearTimeout(halfwayTimer.current);
       document.removeEventListener('visibilitychange', onVis);
