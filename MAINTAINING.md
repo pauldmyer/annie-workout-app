@@ -40,6 +40,7 @@ Say it in your own words. Here's what Claude will do, and what you check.
 - Open the trial link. If Vercel asks you to sign in, use your Vercel account. Trial links are private to you.
 - Trial versions use made-up people (Maya, Jordan…), never Annie's real clients.
 - Try what you asked for. If something looks wrong, tell Claude what you saw.
+- Every change works and looks the same on a phone and a computer. Claude checks both and sends screenshots of each; if you can, open the trial link on a computer too.
 
 ## Ship it
 - When you're happy, tell Claude **"ship it"**. Claude merges the change, and the live version updates within a couple of minutes.

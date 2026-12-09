@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 9, 2026:** Behind the scenes: a new automatic check makes sure every main screen works and looks the same on a phone and a laptop, and the build rules now say every change ships on both together.
+
 - **Dec 9, 2026:** More for classes:
   - **Schedule** can filter by **All classes** or by one class (6 am class, 7 am class).
   - **Inviting someone** on Clients lets Annie tick their class, so they're in it straight away.

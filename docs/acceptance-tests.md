@@ -48,6 +48,12 @@ Status key:
 | UX11 | **Contrast:** axe's colour-contrast check passes on sign-in, Workouts, the builder and its move sheet, Preview & send, Schedule (week, month, actions), Past workouts, Exercises, Pictures, Clients, Settings and Admin, the welcome, a client's Today and See the moves, and the timer (ready, work, rest), in light and dark. | P (`e2e/a11y.spec.ts`) · D (Annie reads it in daylight) |
 | UX12 | **Dark mode:** follows the phone (emulated), live when it switches; Settings → Display → Appearance Automatic / Light / Dark, kept on the device; status-bar strip and theme-color follow; pictures drawn light on a dark tile; the timer keeps its colours. | P (`e2e/dark.spec.ts`) · D (a real iPhone at night, Home Screen app) |
 
+## Phone and laptop
+
+| ID | Test | Status |
+| --- | --- | --- |
+| PL1 | **Phone and laptop stay in step** (Luke, Dec 9 2026). Every main screen (Studio: Schedule, Build, Exercises, Clients, Settings, Admin, Past workouts; client: Today, a workout, Settings, the timer's start screen) has no sideways scrolling, shows Annie's logo, and in light mode the forest bar, on an iPhone and a 1440 px laptop, light and dark. Every Studio tab is reachable on both. | P (`e2e/parity.spec.ts`, both projects) |
+
 ## Clients and role isolation
 
 | ID | Test | Status |
