@@ -48,7 +48,8 @@ function read<T>(key: string): T | undefined {
 const countdownOf = (v: unknown): CountdownSeconds | null => (v === 10 || v === 5 || v === 3 ? v : null);
 const styleOf = (v: unknown): CountdownStyle | null => (v === 'beeps' || v === 'voice' ? v : null);
 const sizeOf = (v: unknown): TextSize => (v === 'large' || v === 'largest' ? v : 'normal');
-const themeOf = (v: unknown): Theme => (v === 'light' || v === 'dark' ? v : 'auto');
+/** Light unless this device chose Dark or Match phone (Luke, Dec 8 2026: light by default). */
+const themeOf = (v: unknown): Theme => (v === 'auto' || v === 'dark' ? v : 'light');
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
 
 function load(): DevicePrefs {
@@ -64,7 +65,7 @@ function load(): DevicePrefs {
   };
 }
 
-let prefs: DevicePrefs = typeof localStorage === 'undefined' ? { sound: true, countdown: null, countdownStyle: null, halfway: true, motion: true, keepAwake: true, textSize: 'normal', theme: 'auto' } : load();
+let prefs: DevicePrefs = typeof localStorage === 'undefined' ? { sound: true, countdown: null, countdownStyle: null, halfway: true, motion: true, keepAwake: true, textSize: 'normal', theme: 'light' } : load();
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
@@ -91,7 +92,7 @@ export function applyTextSize() {
 
 const THEME_COLOR = { light: '#1f2b1d', dark: '#0b110a' } as const;
 const darkQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
-/** The theme in use now: the device's choice, or the phone's setting when it's Automatic. */
+/** The theme in use now: the device's choice, or the phone's setting when it's Match phone. */
 export const resolvedTheme = (): 'light' | 'dark' => (prefs.theme === 'auto' ? (darkQuery?.matches ? 'dark' : 'light') : prefs.theme);
 
 export function applyTheme() {
@@ -100,5 +101,5 @@ export function applyTheme() {
   document.documentElement.dataset.theme = t;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[t]);
 }
-// Automatic: follow the phone when it switches (at sunset, say), without a reload.
+// Match phone: follow the phone when it switches (at sunset, say), without a reload.
 darkQuery?.addEventListener?.('change', () => { if (prefs.theme === 'auto') { applyTheme(); listeners.forEach((l) => l()); } });

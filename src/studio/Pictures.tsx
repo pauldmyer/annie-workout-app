@@ -54,7 +54,7 @@ export function PicturesPage() {
         </section>
       )}
 
-      <section className="block" aria-labelledby="missing-h">
+      {missing.length > 0 && <section className="block" aria-labelledby="missing-h">
         <h2 id="missing-h" className="section-title">No picture yet <span className="muted small">· {missing.length}</span></h2>
         <p className="hint">These show a muscle-group letter until their picture is drawn. Paul can arrange the drawings.</p>
         <ul className="pic-grid" data-testid="needs-picture">
@@ -62,7 +62,7 @@ export function PicturesPage() {
             <li key={e.id} className="pic-missing"><MoveThumb e={e} size={36} /><span>{e.name}</span></li>
           ))}
         </ul>
-      </section>
+      </section>}
     </div>
   );
 }

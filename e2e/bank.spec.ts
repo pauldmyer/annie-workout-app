@@ -43,10 +43,19 @@ test('Annie adds a demo link; clients see "Watch how"', async ({ page }) => {
 test('Pictures: moves without one are listed; Annie reviews each picture', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.goto('/#/studio/exercises');
-  await expect(page.getByTestId('pictures-card')).toContainText(/\d+ moves have a picture/);
+  await expect(page.getByTestId('pictures-card')).not.toContainText('still need'); // every move in her bank has one (Dec 8 2026)
+  // A move she adds has no picture yet.
+  await page.getByRole('button', { name: 'New move' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Name (what you call it)').fill('Zebra Hop');
+  await form.getByRole('radio', { name: 'Cardio' }).click();
+  await form.getByRole('button', { name: 'Legs', exact: true }).click();
+  await form.getByLabel('Coaching cue (one line)').fill('Hop side to side over a line.');
+  await form.getByRole('button', { name: 'Add move' }).click();
+  await expect(page.getByTestId('pictures-card')).toContainText(/\d+ moves have a picture · 1 still need one/);
   await page.getByTestId('pictures-card').click();
   await expect(page.getByRole('heading', { name: 'Pictures', exact: true })).toBeVisible();
-  await expect(page.getByTestId('needs-picture')).toContainText('Windshield Wipers'); // no picture yet: listed, with its monogram
+  await expect(page.getByTestId('needs-picture')).toContainText('Zebra Hop'); // no picture yet: listed, with its monogram
   await expect(page.getByTestId('needs-picture')).not.toContainText('Goblet Squat');
 
   await expect(page.getByTestId('art-visibility')).toContainText('except the ones you marked');

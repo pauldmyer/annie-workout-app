@@ -2,10 +2,14 @@
 // the triangle of her official logo, its exact path, made by scripts/make-logos.py), sage on the logo's
 // dark green (the "Annie" lettering, #1e3218). Just the triangle, no words (Luke, Dec 8 2026).
 //
-//  - public/icons/icon-192.png, icon-512.png: rounded corners, for browsers that show the icon as is
-//  - public/icons/icon-maskable-512.png: full-bleed, the mark inside the central safe circle (Android crops it)
-//  - public/icons/apple-touch-icon.png (180): full-bleed square; iOS rounds the corners itself
-//  - public/favicon.svg: the browser tab (vector, rounded)
+//  - public/icons/icon-192.v2.png, icon-512.v2.png: rounded corners, for browsers that show the icon as is
+//  - public/icons/icon-maskable-512.v2.png: full-bleed, the mark inside the central safe circle (Android crops it)
+//  - public/icons/apple-touch-icon.v2.png (180): full-bleed square; iOS rounds the corners itself
+//  - public/favicon.v2.svg: the browser tab (vector, rounded)
+//
+// The ".v2" is in the file names so phones and browsers fetch the new icons instead of a cached old one
+// (Dec 8 2026, the official logo). For another icon change, bump it here and in index.html,
+// public/manifest.webmanifest, scripts/vite/pwa.ts and e2e/pwa.spec.ts.
 //
 // Change the mark or the background here, run `npm run icons`, and look at every size before committing.
 
@@ -37,11 +41,11 @@ export function iconSvg(size: number | null, { w = 0.62, rx = 0 }: { w?: number;
 }
 
 const icons = [
-  { file: 'icon-192.png', size: 192, rx: 22, w: 0.62 },
-  { file: 'icon-512.png', size: 512, rx: 22, w: 0.62 },
+  { file: 'icon-192.v2.png', size: 192, rx: 22, w: 0.62 },
+  { file: 'icon-512.v2.png', size: 512, rx: 22, w: 0.62 },
   // Android's mask can be a circle of 80% of the icon: the mark's corners stay inside it.
-  { file: 'icon-maskable-512.png', size: 512, rx: 0, w: 0.56 },
-  { file: 'apple-touch-icon.png', size: 180, rx: 0, w: 0.62 },
+  { file: 'icon-maskable-512.v2.png', size: 512, rx: 0, w: 0.56 },
+  { file: 'apple-touch-icon.v2.png', size: 180, rx: 0, w: 0.62 },
 ];
 
 const browser = await chromium.launch();
@@ -53,5 +57,5 @@ for (const i of icons) {
   console.log('wrote public/icons/' + i.file);
 }
 await browser.close();
-writeFileSync(resolve(root, 'public/favicon.svg'), iconSvg(null, { rx: 22, w: 0.66 }) + '\n');
-console.log('wrote public/favicon.svg');
+writeFileSync(resolve(root, 'public/favicon.v2.svg'), iconSvg(null, { rx: 22, w: 0.66 }) + '\n');
+console.log('wrote public/favicon.v2.svg');

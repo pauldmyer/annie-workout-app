@@ -14,7 +14,8 @@ describe('the picture index for client screens', () => {
       expect(hasArt(id)).toBe(true);
       expect(artUrl(id)).toMatch(new RegExp(`${id}\\.json`));
     }
-    expect(hasArt('windshield-wipers')).toBe(false);
+    expect(hasArt('windshield-wipers')).toBe(true); // drawn Dec 8 2026 (A8)
+    expect(hasArt('no-such-move')).toBe(false);
     expect(hasArt(undefined)).toBe(false);
   });
   test('block items find the same picture as the full registry', () => {

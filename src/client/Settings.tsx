@@ -66,7 +66,7 @@ export function SettingsSections({ base, section, admin }: { base: string; secti
   const summary: Record<(typeof SECTIONS)[number]['id'], string> = {
     account: [viewer.name, account?.email].filter(Boolean).join(' · '),
     timer: `${deviceCountdown()} sec · ${deviceCountdownStyle() === 'beeps' ? 'Beeps' : 'Count'} · Sound ${prefs.sound ? 'on' : 'off'}`,
-    display: `${{ auto: 'Automatic', light: 'Light', dark: 'Dark' }[prefs.theme]} · ${{ normal: 'Normal', large: 'Large', largest: 'Largest' }[prefs.textSize]} text`,
+    display: `${{ auto: 'Match phone', light: 'Light', dark: 'Dark' }[prefs.theme]} · ${{ normal: 'Normal', large: 'Large', largest: 'Largest' }[prefs.textSize]} text`,
     offline: 'Workouts kept on this device',
     app: viewer.role === 'trainer' ? 'Home Screen, updates, report a problem, welcome tour' : 'Home Screen, updates, report a problem',
   };
@@ -278,7 +278,7 @@ function DisplaySection() {
   return (
     <Section id="display" title="Display" note="For the whole app on this device. The timer keeps its own colours.">
       <Choice<Theme> label="Appearance" value={prefs.theme} onChange={(v) => setPref('theme', v)} testId="settings-theme"
-        options={[{ value: 'auto', label: <>Automatic<small>like the phone</small></> }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+        options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'auto', label: <>Match phone<small>light or dark</small></> }]} />
       <Choice<TextSize> label="Text size" value={prefs.textSize} onChange={(v) => setPref('textSize', v)} testId="settings-text"
         options={[{ value: 'normal', label: 'Normal' }, { value: 'large', label: <span style={{ fontSize: '1.1em' }}>Large</span> }, { value: 'largest', label: <span style={{ fontSize: '1.2em' }}>Largest</span> }]} />
     </Section>

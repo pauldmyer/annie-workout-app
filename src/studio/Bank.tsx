@@ -30,7 +30,7 @@ export function BankPage() {
         <button className="btn primary" onClick={() => setCreating(true)}><Icon name="plus" size={18} /> New move</button>
       </header>
       <a className="info-card" href="#/studio/art" data-testid="pictures-card">
-        <span><span className="info-kicker">Pictures</span><span className="muted">{bank.filter((e) => hasArt(e.id)).length} moves have a picture · {bank.filter((e) => !hasArt(e.id)).length} still need one · review each one</span></span>
+        <span><span className="info-kicker">Pictures</span><span className="muted">{bank.filter((e) => hasArt(e.id)).length} moves have a picture{bank.some((e) => !hasArt(e.id)) ? ` · ${bank.filter((e) => !hasArt(e.id)).length} still need one` : ''} · review each one</span></span>
         <Icon name="chevron" />
       </a>
       <p className="hint">{bank.length} of your moves{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}.</p>

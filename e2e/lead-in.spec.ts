@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { LEAD_IN_MS, noWarmup, recordCues, signInAs } from './helpers';
+import { LEAD_IN_MS, recordCues, signInAs } from './helpers';
 
 const openTimer = async (page: import('@playwright/test').Page) => {
   await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
@@ -102,22 +102,19 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
   await expect(page.getByTestId('tl-lead')).toContainText('“Starting in 10 seconds” (not counted)');
   await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:55'); // 50:15 + the 3:40 warm-up
   // 16 exercises, Cardio, Run or Farmer Carry, Plank and the 8 different stretches (14, with sides) all say their
-  // names. So do the warm-up's moves, except the three added Dec 8 2026 whose clips aren't rendered yet
-  // (CLIP_PENDING in src/timer/voice-clips.test.ts): once they are, this line goes (toHaveCount(0)).
-  await expect(page.getByTestId('voice-summary')).toHaveText('3 moves will say just “Start”.');
+  // names, and so do the warm-up's 8 moves, so no voice line shows at all (it appears only when a move
+  // would say just "Start").
+  await expect(page.getByTestId('voice-summary')).toHaveCount(0);
   await expect(page.getByTestId('lead-in-missing')).toHaveCount(0);
   await expect(page.locator('.meta-line')).toContainText('35 moves'); // different moves (27 + the 8 warm-up moves), not work intervals
   await expect(page.locator('main, .publish')).not.toContainText(/render-names|docs\/|frozen/);
 });
 
-test('dev voice check lists every clip, and the exercises still to render', async ({ page }) => {
+test('dev voice check lists every clip, and no exercise is missing one', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.goto('/#/studio/voice-check');
-  await expect(page.getByTestId('voice-clips').locator('li')).toHaveCount(135); // 132 rendered + the 3 original recordings
-  // The three warm-up moves added Dec 8 2026, until Luke renders them (CLIP_PENDING in src/timer/voice-clips.test.ts).
-  const missing = page.getByTestId('voice-missing').locator('strong');
-  await expect(missing).toHaveCount(3);
-  expect((await missing.allTextContents()).sort()).toEqual(['Cross Body Toe Touch', 'Front Lunge Twist', 'Walk-Outs']);
+  await expect(page.getByTestId('voice-clips').locator('li')).toHaveCount(138); // 135 rendered + the 3 original recordings
+  await expect(page.getByText('Every exercise in the bank says its name.')).toBeVisible();
   await page.getByTestId('voice-clips').locator('li').filter({ hasText: 'Start goblet squat.' }).getByRole('button', { name: 'Re-render' }).click();
   await expect(page.getByTestId('redo-command')).toContainText('render-names.py --only goblet-squat');
 });
@@ -134,7 +131,6 @@ test('preview: a move with no recorded name gets one plain line, nothing else ab
   await dialog.getByRole('button', { name: 'Add move' }).click();
   await page.getByTestId('add-picked').click();
   await expect(page.getByTestId('section-0').getByTestId('move-row')).toContainText('Zebra Hop');
-  await noWarmup(page); // its new moves have no clip yet either
   await page.getByTestId('preview-publish').click();
   await expect(page.getByTestId('voice-summary')).toHaveText('1 move will say just “Start”.');
 });
