@@ -77,7 +77,7 @@ function Admin({ sub }: { sub?: string }) {
   }
   function Upcoming() {
     return (
-      <Section id="admin-upcoming" title="Clients and upcoming workouts" note="Off: clients see today’s class (or the next one), their own workouts and recent classes, as before. This week: their Today also lists their own class and personal workouts for the rest of the week, never anyone else’s.">
+      <Section id="admin-upcoming" title="Clients and upcoming workouts" note="This week (the default): their Today also lists their own class and personal workouts for the rest of the week, never anyone else’s. Off: they see only today’s class (or the next one), their own workouts and their last 2 class workouts.">
         <Choice<'off' | 'this-week'> label="Clients can see upcoming workouts" value={s.clientsSeeUpcoming} onChange={(v) => save({ clientsSeeUpcoming: v })} testId="see-upcoming"
           options={[{ value: 'off', label: 'Off' }, { value: 'this-week', label: 'This week' }]} />
       </Section>

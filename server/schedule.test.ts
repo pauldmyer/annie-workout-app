@@ -136,7 +136,7 @@ describe('who has started it (before unpublishing)', () => {
 
 describe('clients and upcoming workouts (Settings → Admin)', () => {
   const sunday = () => weekStart(today());
-  test('off (default): no "This week", and only the next class day ahead; on: only their own, this week', async () => {
+  test('this week (default): only their own, this week; off: no "This week", and only the next class day ahead', async () => {
     // Mon Dec 7 2026 (T0): later this week Wed and Fri; next week Mon.
     expect(today()).toBe('2026-12-07');
     const wed = await pub('wed', { type: 'class' }, '2026-12-09');
@@ -146,12 +146,14 @@ describe('clients and upcoming workouts (Settings → Admin)', () => {
     const jordanThu = await pub('jthu', { type: 'person', clientId: jordan.id }, '2026-12-10');
     expect(sunday()).toBe('2026-12-06');
 
+    // This week is the default (Luke, Dec 9 2026); Off first, as Annie can choose it.
+    expect((await maya.agent.put('/api/settings', { clientsSeeUpcoming: 'off' })).status).toBe(403);
+    await annie.put('/api/settings', { clientsSeeUpcoming: 'off' });
     const off = (await maya.agent.get(`/api/today?date=${today()}`)).body;
     expect(off.thisWeek).toBeUndefined();
     expect(off.class.map((p: Publication) => p.id)).toEqual([wed.id]); // "Next class · Wed", as before
     expect(off.mine.map((p: Publication) => p.id)).toEqual([mayaThu.id]);
 
-    expect((await maya.agent.put('/api/settings', { clientsSeeUpcoming: 'this-week' })).status).toBe(403);
     await annie.put('/api/settings', { clientsSeeUpcoming: 'this-week' });
     const on = (await maya.agent.get(`/api/today?date=${today()}`)).body;
     expect(on.thisWeek).toEqual([wed.id, mayaThu.id, fri.id]);
