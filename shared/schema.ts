@@ -274,6 +274,8 @@ export const Step = z.object({
   sideNote: z.string().optional(),
   /** Part of a between-sets / between-rounds / closing block. */
   block: z.string().optional(),
+  /** Part of the workout's warm-up (it opens with "Starting warm-up in ten seconds."). */
+  warmup: z.boolean().optional(),
   /** A block item that still gets "That's halfway" (the closing plank). */
   halfway: z.boolean().optional(),
   /** Station sections: "Station 5 of 13". */

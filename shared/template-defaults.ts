@@ -49,6 +49,8 @@ export const TIMER_DEFAULTS = {
     countSeconds: 10,
     /** Room for "Starting in ten seconds." (1.3 s) before the timer starts. */
     phraseSeconds: 1.8,
+    /** Room for "Starting warm-up in ten seconds." (1.63 s), when the workout opens with its warm-up. */
+    warmupPhraseSeconds: 2.2,
   },
   /** Show the NEXT move's animation during a rest (under "Up next"). (pending Paul) */
   artDuringRest: true,

@@ -180,8 +180,8 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
         <section className="pl-stage">
           <div className="pl-clockwrap">
             {t.halfway && !resting && <span className="pl-halfway" role="status" data-testid="halfway">Halfway</span>}
-            <span className="pl-phase" data-testid="phase">{paused ? 'Paused' : lead ? 'Starting in' : resting ? (cur.name === 'Rest' ? 'Rest' : cur.name) : cur.block ? cur.block : 'Work'}</span>
-            <span className={'pl-clock tnum' + (lead ? ' lead' : '')} data-testid="clock" role="timer" aria-label={lead ? `Starting in ${clock}` : `${clock} remaining`}>{clock}</span>
+            <span className="pl-phase" data-testid="phase">{paused ? 'Paused' : lead ? (cur.warmup ? 'Starting warm-up in' : 'Starting in') : resting ? (cur.name === 'Rest' ? 'Rest' : cur.name) : cur.block ? cur.block : 'Work'}</span>
+            <span className={'pl-clock tnum' + (lead ? ' lead' : '')} data-testid="clock" role="timer" aria-label={lead ? `${cur.warmup ? 'Starting warm-up in' : 'Starting in'} ${clock}` : `${clock} remaining`}>{clock}</span>
             <span className="pl-bar" aria-hidden="true"><span style={{ width: `${100 * (1 - v.left / v.length)}%` }} /></span>
           </div>
           {boardNow ? (

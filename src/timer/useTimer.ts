@@ -109,10 +109,16 @@ export function useTimer(steps: readonly RunStep[]) {
     const v = machine.current.view();
     if (soundRef.current && !opening.current && v.phase === 'running' && v.left <= effCountdown() * 1000) countdownCue(v.left);
   };
-  /** The opening cue when Start is tapped: "Starting in ten seconds." for the lead-in, else the first exercise's name. */
+  /**
+   * The opening cue when Start is tapped: "Starting in ten seconds." for the lead-in ("Starting warm-up
+   * in ten seconds." when the workout opens with its warm-up), else the first exercise's name.
+   */
   const openWith = (v: TimerView<RunStep>) => {
     if (!soundRef.current) return;
-    if (v.current?.lead) { if (driver.hasLeadIn()) driver.voice?.announce(['startingIn']); }
+    if (v.current?.lead) {
+      if (v.current.warmup && driver.hasWarmupLeadIn()) driver.voice?.announce(['startingWarmupIn']);
+      else if (driver.hasLeadIn()) driver.voice?.announce(['startingIn']);
+    }
     else announce('start', v);
   };
   const clearCountdown = () => { driver.voice?.clearCountdown(); beeper.stop(); };

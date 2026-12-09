@@ -59,6 +59,8 @@ BLOCK_ITEMS = [
     ("block-standing-quad-stretch", "standing quad stretch", ["Standing Quad Stretch"]),
 ]
 LEAD_IN = ("lead-starting-in", "Starting in ten seconds.")  # keep in step with TIMER_DEFAULTS.leadIn.countSeconds
+# A workout that opens with its warm-up (Luke, Dec 8 2026). Same rule.
+LEAD_IN_WARMUP = ("lead-starting-warmup-in", "Starting warm-up in ten seconds.")
 
 
 def load_reference():
@@ -106,8 +108,8 @@ def jobs():
     for cid, spoken, names in BLOCK_ITEMS:
         spoken = overrides.get(cid, {}).get("spoken") or spoken
         out[cid] = (f"Start {spoken}.", names)
-    lid, phrase = LEAD_IN
-    out[lid] = (overrides.get(lid, {}).get("spoken") or phrase, None)
+    for lid, phrase in (LEAD_IN, LEAD_IN_WARMUP):
+        out[lid] = (overrides.get(lid, {}).get("spoken") or phrase, None)
     return out, overrides
 
 

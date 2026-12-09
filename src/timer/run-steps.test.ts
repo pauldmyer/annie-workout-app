@@ -22,3 +22,16 @@ describe('the countdown plays at the end of exercises, not rests (Paul, Dec 6 20
     expect(countsDown(undefined)).toBe(false);
   });
 });
+
+describe('the lead-in for a workout that opens with its warm-up (Luke, Dec 8 2026)', () => {
+  const step = (o: Partial<RunStep>): RunStep => ({ kind: 'work', name: 'X', cue: '', seconds: 20, section: -1, sectionName: 'Warm-up', round: 1, rounds: 1, ...o });
+  test('"Starting warm-up in ten seconds.": marked warm-up, and 2.2 s of phrase before the 10 s count', () => {
+    const [lead] = withLeadIn([step({ name: 'High Knees', block: 'Warm-up', warmup: true }), step({ name: 'Squat', section: 0 })]);
+    expect(lead).toMatchObject({ lead: true, warmup: true, seconds: 12.2 });
+  });
+  test('no warm-up first: the usual "Starting in ten seconds.", 1.8 s + 10 s', () => {
+    const [lead] = withLeadIn([step({ name: 'Squat', section: 0 })]);
+    expect(lead).toMatchObject({ lead: true, seconds: 11.8 });
+    expect(lead!.warmup).toBeUndefined();
+  });
+});
