@@ -58,5 +58,10 @@ npm run build
 
 - TypeScript strict mode. React 19 function components. No UI framework. Plain CSS in `src/styles.css` with the tokens at the top (forest/sage from Annie's cards).
 - Phone first. Every tap target is at least 44 px. Bottom sheets on phones, dialogs at 720 px and up, and a side nav at 960 px and up.
+- **Phone and laptop stay in step (Luke, Dec 9 2026).** Every feature and every look change ships on both in the same change, never one now and the other later:
+  - The same features on both. The layout may adapt (side nav vs tab bar, Month vs Week by default, drag with a mouse vs "Move to…"), but nothing exists on only one unless it can't (Home Screen install steps, a phone held sideways).
+  - The same design on both, light and dark: colours, the brand bar, wording. A style change for one width needs its counterpart at the other (`@media (min-width: 960px)`).
+  - Check both before committing: the e2e suite runs every test on the iPhone and the 1440 px laptop projects. Don't skip a project unless the behaviour truly exists on only one, and say why in `test.skip`. `e2e/parity.spec.ts` walks every main screen on both, light and dark.
+  - Look at both: screenshot the changed screens on a phone (390 px) and a laptop (1440 px) and check them before asking to merge.
 - Keep Annie's names exactly as written ("Plank Row", "Squat - Curl"). Put alternate names in `aliases`.
 - Commit subject: `Area: what changed for Annie or her clients`.

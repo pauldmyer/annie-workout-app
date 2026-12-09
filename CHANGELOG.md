@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 9, 2026:** Behind the scenes: a new automatic check makes sure every main screen works and looks the same on a phone and a laptop, and the build rules now say every change ships on both together.
+
 - **Dec 9, 2026:** On a laptop, the Studio has the same forest bar across the top as the phone (light mode). Preview & send's "Whole class · 6 people" and "One person · Private" fit on one line, and Schedule's tip points to Settings → Class days.
 
 - **Dec 9, 2026:** On a phone held sideways, the workout's start screen now fits on one screen (two columns: the workout and Start on the left, countdown and sound on the right), so there's no scrolling to reach Start. Same on the class TV.

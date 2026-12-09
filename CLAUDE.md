@@ -9,6 +9,7 @@
 - At the end of a work session, bring `HANDOFF.md` → "Where things stand", `CHANGELOG.md` and any doc you changed the rules of up to date.
 - With Luke (during the build): run `npm run check` **and** the full `npx playwright test` before every commit, commit in plain-English steps (`Area: what changed for Annie or her clients`), and never push. End with a report: what you did, what needs Luke, and anything still open.
 - Before changing timing, voice or publishing, re-read `docs/timing-rules.md` and run `npm test`.
+- Phone and laptop ship together: no feature or look change on one without the other (AGENTS.md → Conventions → "Phone and laptop stay in step"). Screenshot both before asking to merge.
 - Stop and ask Luke before any of these: creating Vercel or Upstash resources, adding secrets, sending email, pushing to a remote, or deploying.
 - Any decision listed in `docs/open-decisions.md` is Annie's or Paul's call. Keep it configurable until it's confirmed.
 - All services belong to Paul (`docs/ACCOUNTS.md`). Never ask for, read or store credentials.
@@ -31,7 +32,7 @@ Use this mode when you're working with **Paul Myer**, usually in a claude.ai/cod
 **How to change things**
 - Make the **smallest change** that does the job. No drive-by refactors.
 - Always work on a new branch, never on `main`. Push the branch and open a pull request. CI (`check` + `e2e`) and the Vercel preview run automatically.
-- **Prove it before asking to ship:** `npm run check` and `npx playwright test` pass, plus a screenshot (`npm run dev` + Playwright) or the Vercel preview link. Tell Paul exactly what to tap on his phone.
+- **Prove it before asking to ship:** `npm run check` and `npx playwright test` pass, plus screenshots on a phone **and** a laptop (`npm run dev` + Playwright) or the Vercel preview link. Every change works and looks the same on both (AGENTS.md → "Phone and laptop stay in step"). Tell Paul exactly what to tap on his phone and where to look on a laptop.
 - Merge only after Paul says **"ship it"** (or clearly the same). Use a normal merge. Never force-push, never push to `main` directly, never deploy from the command line.
 - Add a line to `CHANGELOG.md` in plain English ("Clients now see…"), dated, in the same pull request.
 
