@@ -103,6 +103,17 @@ describe('publishing (S9, S10)', () => {
     expect(after.snapshot).toEqual(p.snapshot);
   });
 
+  test('a move that isn’t in the bank (an "Open in app" link named one) is never sent', async () => {
+    const withMissing = structuredClone(draft);
+    withMissing.sections[0]!.moves[1] = { id: 'mv_x', exerciseId: '_missing', missing: 'Wall Ball Toss' };
+    const saved = (await annie.put<Workout>(`/api/workouts/${draft.id}`, withMissing)).body;
+    expect(saved.sections[0]!.moves[1]!.missing).toBe('Wall Ball Toss');
+    const r = await publish('k-missing');
+    expect(r.status).toBe(400);
+    expect((r.body as unknown as { error: string }).error).toMatch(/Wall Ball Toss/);
+    expect((await annie.get<Publication[]>('/api/publications')).body.filter((p) => p.workoutId === draft.id)).toHaveLength(0);
+  });
+
   test('a stale preview is refused', async () => {
     const r = await publish('k1', { revision: 0 });
     expect(r.status).toBe(409);

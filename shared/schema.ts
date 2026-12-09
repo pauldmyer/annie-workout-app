@@ -180,6 +180,11 @@ export const MoveRef = z.object({
   rest: Seconds.optional(),
   /** "Show animation in the timer" for this move in this workout. Missing = the exercise's default. */
   showArt: z.boolean().optional(),
+  /**
+   * An "Open in app" link (shared/claude-link.ts) named a move that isn't in the bank: the name it
+   * gave. The builder shows "Not found, pick a move" until Annie picks one; it can't be sent until then.
+   */
+  missing: text(120).optional(),
 });
 
 export const BlockItem = z.object({

@@ -39,7 +39,11 @@ export async function publishWorkout(repo: Repo, now: Date, input: PublishInput)
     if (!person || person.role !== 'client') return { ok: false, status: 400, error: 'That person is not on the roster.' };
   }
   const bank = await repo.listExercises();
-  const snapshot = snapshotOf(w, new Map(bank.map((e) => [e.id, e])));
+  const byId = new Map(bank.map((e) => [e.id, e]));
+  // A move that isn't in the bank (an "Open in app" link named one she doesn't have) is never sent as "?".
+  const missing = w.sections.flatMap((s) => s.moves).find((m) => !byId.has(m.exerciseId));
+  if (missing) return { ok: false, status: 400, error: `“${missing.missing ?? 'A move'}” isn’t in your exercises. Pick a move for it first.` };
+  const snapshot = snapshotOf(w, byId);
   if (!snapshot.steps.length) return { ok: false, status: 400, error: 'Add at least one move before publishing.' };
 
   const id = newId('pub');
