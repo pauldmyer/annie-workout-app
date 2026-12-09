@@ -4,6 +4,7 @@ import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
 import { ClientSettings } from './client/Settings';
 import { Player } from './player/Player';
+import { AnnieLogo } from './ui/AnnieMark';
 import { Icon } from './ui/icons';
 import { Sheet } from './ui/Sheet';
 import { applyUpdate, usePwa } from './pwa/register';
@@ -62,12 +63,11 @@ function DevUnconfirmed() {
   return <span className="proto-note" data-testid="dev-unconfirmed"><strong>Unconfirmed:</strong> {notes.join(' · ')}</span>;
 }
 
+/** Annie's official logo, side by side (src/ui/AnnieMark.tsx → AnnieLogo; brand/official/). */
 export function Brand({ small }: { small?: boolean }) {
-  // Text wordmark until Annie's logo file is supplied (docs/open-decisions.md).
   return (
-    <span className={'brand' + (small ? ' small' : '')}>
-      <span className="brand-name">Annie</span>
-      <span className="brand-sub">eats and exercises</span>
+    <span className={'brand' + (small ? ' small' : '')} data-testid="brand">
+      <AnnieLogo height={small ? 30 : 40} />
     </span>
   );
 }
