@@ -68,6 +68,27 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 11. **Their data.** Every data change starts with a backup (Studio → Download a backup). The project should keep these backups somewhere Paul controls, not only in chat.
 12. **The surprise.** Until the reveal, nothing reaches Annie; the project is set up for Paul first and Annie is added after.
 
+### Recommendations so far (Luke to confirm)
+
+- **Voice model (hole 4):** keep the model files (`supertonic-3`, about 380 MB, the same on any machine) in Paul's project folder, plus a spare copy in his Google Drive. `exercise-voice` copies them into the cloud workspace and builds its Python setup there on first use. The setup itself isn't copied, because it's machine-specific.
+- **Folder (hole 2):** the zip holds no code, only the project's own material:
+  - the instructions
+  - the voice model
+  - a `backups/` folder
+  - a short README
+
+  The code always comes fresh from GitHub in the cloud session, so nothing drifts and Paul's laptop needs no developer tools.
+- **Acting in the live app (hole 3):**
+  - **Build "Open in app" links before launch.** Claude puts a workout or a new exercise into a link; opening it shows the builder (or the new-exercise form) filled in, and Annie or Paul taps Send or Save. No passwords, a person confirms. About a day's work.
+  - **Reading what's there:** Claude uses Paul's signed-in browser (Claude in Chrome) to open the Studio or download `/api/export`. Nothing is stored.
+- **GitHub (hole 5):** keep the repo private and move to GitHub Pro (about $4 a month). That keeps "checks must pass" and auto-merge. Annie's cues and pictures are in the repo, so it shouldn't stay public.
+- **Deploys (hole 6):** after handover every merge goes through Paul's project (his GitHub sign-in), so Vercel deploys it. If Luke makes a change later, he opens the pull request and Paul's project ships it ("ship it"). Prove it during setup with a harmless test change.
+- **Claude plan (hole 7):** start Paul on Max for the first couple of months (the setup and first changes are the heaviest), then decide from real use.
+- **Rehearsal:** before Christmas, Paul runs three real requests in his project with Luke watching:
+  - "add an exercise"
+  - "build Thursday's class"
+  - "something looks wrong"
+
 ## 4. What goes in the package (first draft)
 
 - **Project instructions** (pasted into the project): who Paul and Annie are, how to talk (plain words, restate, one question at a time, show the plan, wait for "yes"), the change pattern from §1, what never happens without a yes, when to call Luke.
@@ -98,5 +119,6 @@ Newest first. One line each: what changed and which section it touches.
 - **Dec 9 2026:** Phone and laptop must ship together; `e2e/parity.spec.ts` checks every main screen (`ship-a-change` must screenshot both).
 - **Dec 9 2026:** Multiple classes (6 am, 7 am): `design-workout` asks which class; invites pick a class; Schedule filters by class (§1, §2).
 - **Dec 9 2026:** "Clients and upcoming workouts" defaults to This week; clients see their last 2 class workouts.
+- **Dec 9 2026:** Recommendations recorded for holes 2-7 (§3), awaiting Luke.
 - **Dec 9 2026:** Hole 1 settled: Paul's project runs like this build (Claude app, cloud workspace, GitHub and Vercel connectors, desktop link to his laptop).
 - **Dec 9 2026:** Plan started (Luke).
