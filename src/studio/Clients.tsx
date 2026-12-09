@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { dayLabel, inviteClient, localDate, reinvite, useStore, type Invited } from '../store';
+import { dayLabel, inviteClient, localDate, reinvite, saveSettings, useStore, type Invited } from '../store';
 import { Icon } from '../ui/icons';
 import { EmptyState } from '../ui/EmptyState';
 import { ClassesCard } from './ClassesCard';
@@ -13,6 +13,8 @@ export function ClientsPage() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // With classes set up, a new person goes straight into the ones ticked here (Clients → Classes otherwise).
+  const [inClasses, setInClasses] = useState<string[]>([]);
   const ok = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const label = { joined: 'Joined', invited: 'Invited', expired: 'Invite expired' } as const;
   return (
@@ -23,13 +25,31 @@ export function ClientsPage() {
       <form className="card invite" onSubmit={async (e) => {
         e.preventDefault(); if (!ok || busy) return;
         setBusy(true); setError(''); setSent(null); setCopied(false);
-        try { setSent(await inviteClient(name.trim(), email.trim())); setName(''); setEmail(''); } catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t add the invite.'); } finally { setBusy(false); }
+        try {
+          const c = await inviteClient(name.trim(), email.trim());
+          const picked = (classes ?? []).filter((k) => inClasses.includes(k.id));
+          if (classes && picked.length) await saveSettings({ classes: classes.map((k) => (inClasses.includes(k.id) && !k.memberIds.includes(c.id) ? { ...k, memberIds: [...k.memberIds, c.id] } : k)) });
+          setSent(c); setName(''); setEmail(''); setInClasses([]);
+        } catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t add the invite.'); } finally { setBusy(false); }
       }}>
         <h2 className="card-title">Invite someone</h2>
         <div className="field-pair">
           <label className="field"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="First and last name" /></label>
           <label className="field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /></label>
         </div>
+        {classes && classes.length > 0 && (
+          <div className="field" role="group" aria-labelledby="invite-classes">
+            <span id="invite-classes">Their class{classes.length > 1 ? 'es' : ''}</span>
+            <div className="filter-row wrap">
+              {classes.map((k) => {
+                const on = inClasses.includes(k.id);
+                return <button key={k.id} type="button" className={'chip-btn' + (on ? ' on' : '')} aria-pressed={on} data-testid="invite-class"
+                  onClick={() => setInClasses((l) => (on ? l.filter((x) => x !== k.id) : [...l, k.id]))}>{k.name}</button>;
+              })}
+            </div>
+            {!inClasses.length && <p className="hint">In no class, they see only what you send just to them.</p>}
+          </div>
+        )}
         <button className="btn primary" disabled={!ok || busy}><Icon name="mail" size={18} /> Add invite</button>
         {error && <p className="warn-text" role="alert">{error}</p>}
         {sent && <InviteNote invited={sent} copied={copied} onCopy={() => setCopied(true)} />}

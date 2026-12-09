@@ -34,7 +34,6 @@ export function SchedulePage({ day }: { day?: string }) {
   const pubs = useStore((s) => s.publications);
   const clients = useStore((s) => s.clients);
   const classSchedule = useStore((s) => s.admin?.settings.classSchedule);
-  const classList = useStore((s) => s.admin?.settings.classes);
   const today = localDate();
   const [view, setViewState] = useState<View>(() => (day ? 'week' : loadSaved().view ?? (wide() ? 'month' : 'week')));
   const [filter, setFilterState] = useState<ScheduleFilter>(() => loadSaved().filter ?? { kind: 'all' });
@@ -47,7 +46,13 @@ export function SchedulePage({ day }: { day?: string }) {
   const setView = (v: View) => { setViewState(v); save({ view: v }); };
   const setFilter = (f: ScheduleFilter) => { setFilterState(f); save({ filter: f }); };
   // A client filter for someone no longer on the roster falls back to everything.
-  const activeFilter: ScheduleFilter = filter.kind === 'client' && !clients.some((c) => c.id === filter.clientId) ? { kind: 'all' } : filter;
+  // So does a class filter for a class that's gone (or with only one class left).
+  const classList = useStore((s) => s.admin?.settings.classes);
+  const several = classList && classList.length > 1 ? classList : null;
+  const activeFilter: ScheduleFilter =
+    filter.kind === 'client' && !clients.some((c) => c.id === filter.clientId) ? { kind: 'all' }
+    : filter.kind === 'class' && filter.classId && !several?.some((k) => k.id === filter.classId) ? { kind: 'all' }
+    : filter;
   const classes = useStore((s) => s.admin?.settings.classes);
   const who = (p: Pub) => (p.audience.type === 'class' ? classLabel(classes, p.audience) : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
 
@@ -113,7 +118,11 @@ export function SchedulePage({ day }: { day?: string }) {
 
       <div className="sched-filters" role="group" aria-label="Show">
         <button className={'chip-btn small' + (activeFilter.kind === 'all' ? ' on' : '')} aria-pressed={activeFilter.kind === 'all'} onClick={() => setFilter({ kind: 'all' })} data-testid="filter-all">All</button>
-        <button className={'chip-btn small' + (activeFilter.kind === 'class' ? ' on' : '')} aria-pressed={activeFilter.kind === 'class'} onClick={() => setFilter({ kind: 'class' })} data-testid="filter-class">Class</button>
+        <button className={'chip-btn small' + (activeFilter.kind === 'class' && !activeFilter.classId ? ' on' : '')} aria-pressed={activeFilter.kind === 'class' && !activeFilter.classId} onClick={() => setFilter({ kind: 'class' })} data-testid="filter-class">{several ? 'All classes' : 'Class'}</button>
+        {several?.map((k) => {
+          const on = activeFilter.kind === 'class' && activeFilter.classId === k.id;
+          return <button key={k.id} className={'chip-btn small' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setFilter({ kind: 'class', classId: k.id })} data-testid="filter-one-class">{k.name}</button>;
+        })}
         <select className={'chip-select' + (activeFilter.kind === 'client' ? ' on' : '')} aria-label="One client" value={activeFilter.kind === 'client' ? activeFilter.clientId : ''}
           onChange={(e) => setFilter(e.target.value ? { kind: 'client', clientId: e.target.value } : { kind: 'all' })} data-testid="filter-client">
           <option value="">One client…</option>
