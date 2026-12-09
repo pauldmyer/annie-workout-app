@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** Printed station signs: the first page now lines up with the rest (on an iPhone its logo and number sat lower).
+
 - **Dec 8, 2026:** Tapping Start begins the 10-second countdown and the "Starting in…" voice straight away. Before, the clock sat on 10 for a couple of seconds and on an iPhone the voice came about 3 seconds late, while the timer got its sounds ready.
 
 - **Dec 8, 2026:** On an iPhone (the Home Screen app), the bottom tab bar goes back to the bottom after the keyboard or a picker (like Schedule's "One client…") closes. iOS 26 could leave it floating partway up the screen.

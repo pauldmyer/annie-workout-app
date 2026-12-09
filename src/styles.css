@@ -1240,6 +1240,8 @@ html[data-theme='dark'] .player.is-rest {
   html, body, #root, .app { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; }
   .app:has(.signs-page) > :not(.signs-page) { display: none !important; }
   .app:has(.signs-page)::before { display: none !important; } /* the iPhone status-bar strip (a dark bar on page 1) */
+  /* …and the room the app keeps for it (the status-bar inset), which put page 1 lower than the rest. */
+  .app:has(.signs-page) { padding: 0 !important; }
   .signs-page { max-width: none; margin: 0; padding: 0; background: #fff !important; }
   .signs-bar { display: none !important; }
   .signs { display: block; background: #fff !important; }
