@@ -14,6 +14,8 @@ import { Sheet } from '../ui/Sheet';
 import { NewMoveForm, Picker } from './Picker';
 import { Timeline } from './Publish';
 import { WatchHow } from '../client/Today';
+import { ClaudeNote } from './FromClaude';
+import { isFromClaude } from '../../shared/claude-link';
 
 type Patch = (w: Workout) => void;
 
@@ -76,7 +78,7 @@ export function Editor({ id }: { id: string }) {
 
       <div className="editor-body">
       <main className="editor-main">
-        {originText(w) && <p className="hint origin">{originText(w)}</p>}
+        {isFromClaude(w) && !w.publishedVersion ? <ClaudeNote w={w} byId={byId} /> : originText(w) && <p className="hint origin">{originText(w)}</p>}
         {w.sections.length > 1 && (
           <p className="sets-tools">
             <button className="link tap" onClick={() => setOpenSets(w.sections.map((s) => s.id))} data-testid="expand-all">Expand all</button>
@@ -121,12 +123,17 @@ export function Editor({ id }: { id: string }) {
         <Picker
           open
           swapFor={picker.swap !== undefined ? byId.get(w.sections[picker.si]!.moves[picker.swap]!.exerciseId) : undefined}
+          swapMissing={picker.swap !== undefined && !byId.has(w.sections[picker.si]!.moves[picker.swap]!.exerciseId) ? w.sections[picker.si]!.moves[picker.swap]!.missing ?? 'a move' : undefined}
           already={w.sections[picker.si]!.moves.map((m) => m.exerciseId)}
           sectionName={w.sections[picker.si]!.name}
           onClose={() => setPicker(null)}
           onPick={(ids) => edit((d) => {
             const sec = d.sections[picker.si]!;
-            if (picker.swap !== undefined) sec.moves[picker.swap] = { ...sec.moves[picker.swap]!, exerciseId: ids[0]!, work: undefined, rest: undefined };
+            if (picker.swap !== undefined) {
+              // A move that wasn't found (from Claude's link) keeps the timing the link gave it.
+              const { missing: _was, ...old } = sec.moves[picker.swap]!;
+              sec.moves[picker.swap] = byId.has(old.exerciseId) ? { ...old, exerciseId: ids[0]!, work: undefined, rest: undefined } : { ...old, exerciseId: ids[0]! };
+            }
             else sec.moves.push(...ids.map((exerciseId) => ({ id: uid('mv'), exerciseId })));
           })}
         />
@@ -139,7 +146,8 @@ export function Editor({ id }: { id: string }) {
         const e = byId.get(mv.exerciseId);
         const close = () => setMoveSheet(null);
         return (
-          <Sheet open onClose={close} title={e?.name ?? 'Move'}>
+          <Sheet open onClose={close} title={e?.name ?? (mv.missing ? `Not found: “${mv.missing}”` : 'Move not found')}>
+            {!e && <p className="hint" data-testid="missing-hint">{mv.missing ? 'Claude named a move that isn’t in your exercises.' : 'This move isn’t in your exercises any more.'} Pick one of yours (or make it with + New move), or remove it.</p>}
             {e && hasArt(e.id) && (
               <div className="move-sheet-art">
                 <PoseLoop id={e.id} size={150} />
@@ -152,7 +160,7 @@ export function Editor({ id }: { id: string }) {
             )}
             <MoveInfo e={e} />
             <div className="action-grid">
-              <button className="btn primary" onClick={() => { close(); setPicker({ si: moveSheet.si, swap: moveSheet.mi }); }} data-testid="swap"><Icon name="swap" size={18} /> Swap</button>
+              <button className="btn primary" onClick={() => { close(); setPicker({ si: moveSheet.si, swap: moveSheet.mi }); }} data-testid="swap"><Icon name="swap" size={18} /> {e ? 'Swap' : 'Pick a move'}</button>
               <button className="btn" onClick={() => { close(); setTiming({ si: moveSheet.si, mi: moveSheet.mi }); }}><Icon name="clock" size={18} /> Timing</button>
               <button className="btn" disabled={moveSheet.mi === 0} onClick={() => { edit((d) => swapMoves(d, moveSheet.si, moveSheet.mi, moveSheet.mi - 1)); setMoveSheet({ ...moveSheet, mi: moveSheet.mi - 1 }); }}><Icon name="up" size={18} /> Move up</button>
               <button className="btn" disabled={moveSheet.mi === sec.moves.length - 1} onClick={() => { edit((d) => swapMoves(d, moveSheet.si, moveSheet.mi, moveSheet.mi + 1)); setMoveSheet({ ...moveSheet, mi: moveSheet.mi + 1 }); }}><Icon name="down" size={18} /> Move down</button>
@@ -192,6 +200,7 @@ export function Editor({ id }: { id: string }) {
  */
 export function originText(w: Workout): string {
   if (/^Example:/.test(w.origin)) return w.template ? `Started from the ${TEMPLATES[w.template].title} example` : '';
+  if (isFromClaude(w)) return 'Made from Claude’s link';
   return w.origin;
 }
 
@@ -351,7 +360,8 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
 
 function MoveRow({ m, n, e, w, s, onClick, reorder }: { m: MoveRef; n: number; e?: Exercise; w: Workout; s: Section; onClick: () => void; reorder?: { up?: () => void; down?: () => void } }) {
   const custom = m.work !== undefined || m.rest !== undefined;
-  const name = e?.name ?? 'Unknown move';
+  // Not in the bank (Claude's link named a move she doesn't have): never guessed, she picks.
+  const name = e?.name ?? (m.missing ? `Not found: “${m.missing}”` : 'Move not found');
   if (reorder) {
     return (
       <li>
@@ -369,12 +379,13 @@ function MoveRow({ m, n, e, w, s, onClick, reorder }: { m: MoveRef; n: number; e
   }
   return (
     <li>
-      <button className="move-row" onClick={onClick} data-testid="move-row">
+      <button className={'move-row' + (e ? '' : ' missing')} onClick={onClick} data-testid="move-row">
         <span className="move-n" aria-label={s.stations ? `Station ${n}` : undefined}>{n}</span>
         <MoveThumb e={e} size={44} animate={showArtFor(m, e)} />
         <span className="move-text">
           <strong>{name}</strong>
-          <span className="muted small">{s.stations ? `Station ${n} · ` : ''}{e?.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>
+          {e ? <span className="muted small">{s.stations ? `Station ${n} · ` : ''}{e.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>
+            : <span className="warn-text small">Pick a move</span>}
         </span>
         <Icon name="more" size={20} className="muted" />
       </button>

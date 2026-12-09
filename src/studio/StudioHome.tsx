@@ -10,6 +10,7 @@ import { createWorkout, dayLabel, deleteWorkout, editCopyOf, getState, localDate
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { classLabel } from '../../shared/classes';
+import { PasteFromClaude } from './FromClaude';
 
 // Studio → Build (Luke, Dec 8 2026): this tab is for making workouts. Schedule owns *when*.
 // In the order a trainer reaches for things:
@@ -168,6 +169,8 @@ export function StudioHome() {
         )}
         <a className="btn ghost see-all" href="#/studio/past" data-testid="see-all-past">See all past workouts <Icon name="chevron" size={16} /></a>
       </section>
+
+      <PasteFromClaude />
 
       {tile && (
         <Sheet open onClose={() => setTile(null)} title={tileTitle(tile)}>
