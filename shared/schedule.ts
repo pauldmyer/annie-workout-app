@@ -7,11 +7,12 @@ import type { AppSettings, Audience, ClassGroup } from './types';
 /** What a Schedule card needs from a publication. */
 export interface Scheduled { id: string; date: string; publishedAt: string; status: 'live' | 'unpublished'; audience: Audience }
 
-/** All / the class / one client's own. */
-export type ScheduleFilter = { kind: 'all' } | { kind: 'class' } | { kind: 'client'; clientId: string };
+/** All / every class workout / one class's (Dec 9 2026: classes) / one client's own. */
+export type ScheduleFilter = { kind: 'all' } | { kind: 'class'; classId?: string } | { kind: 'client'; clientId: string };
 export function matchesFilter(p: Scheduled, f: ScheduleFilter): boolean {
   if (f.kind === 'all') return true;
-  if (f.kind === 'class') return p.audience.type === 'class';
+  // One class: workouts sent to it, or to every class (no classIds).
+  if (f.kind === 'class') return p.audience.type === 'class' && (!f.classId || !p.audience.classIds || p.audience.classIds.includes(f.classId));
   return p.audience.type === 'person' && p.audience.clientId === f.clientId;
 }
 

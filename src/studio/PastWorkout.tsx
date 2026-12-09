@@ -23,7 +23,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
   const clients = useStore((s) => s.clients);
   const classes = useStore((s) => s.admin?.settings.classes);
   const [again, setAgain] = useState(againDay !== undefined);
-  const [choice, setChoice] = usePublishChoice(againDay);
+  const [choice, setChoice] = usePublishChoice(againDay, p?.audience);
   const [idemKey] = useState(() => uid('idem'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

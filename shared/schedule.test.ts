@@ -30,6 +30,9 @@ describe('week agenda', () => {
     const cls = p(TODAY), m = p(TODAY, maya), j = p(TODAY, jordan);
     expect(matchesFilter(cls, { kind: 'class' })).toBe(true);
     expect(matchesFilter(m, { kind: 'class' })).toBe(false);
+    // One class: sent to it, or to every class (no classIds); not another class's.
+    const six = p(TODAY, { type: 'class', classIds: ['k6'] }), seven = p(TODAY, { type: 'class', classIds: ['k7'] });
+    expect([six, seven, cls, m].map((x) => matchesFilter(x, { kind: 'class', classId: 'k6' }))).toEqual([true, false, true, false]);
     const day = (f: Parameters<typeof weekAgenda>[3]) => weekAgenda([cls, m, j], TODAY, TODAY, f).find((d) => d.today)!.items;
     expect(day({ kind: 'all' })).toHaveLength(3);
     expect(day({ kind: 'class' })).toEqual([cls]);

@@ -112,7 +112,7 @@ export function StudioHome() {
         {lastClass && (
           <button className="btn copy-last" onClick={() => copyToBuilder(lastClass)} data-testid="copy-last-class">
             <Icon name="copy" size={18} />
-            <span><strong>Copy last class</strong><span className="muted">{lastClass.snapshot.title} · {pubDate(lastClass)}</span></span>
+            <span><strong>Copy last class</strong><span className="muted">{lastClass.snapshot.title} · {pubDate(lastClass)}{classes && classes.length > 1 ? ` · ${who(lastClass)}` : ''}</span></span>
           </button>
         )}
       </section>

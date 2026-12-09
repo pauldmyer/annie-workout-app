@@ -56,3 +56,66 @@ test('two classes: set them up, send a workout to just one, and only its people 
   await expect(page.getByTestId('workout-card').first()).toBeVisible();
   await expect(page.getByText('Seven Only')).toHaveCount(0);
 });
+
+// Everything else classes touch (Luke, Dec 9 2026): Schedule's filters, inviting someone into a class,
+// Send again keeping the class, and a client's Today naming it.
+test('classes: Schedule filters by class, invites join a class, Send again keeps the class', async ({ page }) => {
+  await signInAs(page, 'annie');
+  const settings = await (await page.request.get('/api/settings')).json();
+  expect(settings.settings).toBeTruthy();
+  const r = await page.request.put('/api/settings', { data: { classes: [
+    { id: 'k6', name: '6 am class', time: '06:00', memberIds: ['c_maya', 'c_priya'] },
+    { id: 'k7', name: '7 am class', time: '07:00', memberIds: ['c_jordan'] },
+  ] } });
+  expect(r.ok()).toBe(true);
+
+  // A workout for the 7 am class only, today.
+  const pubs = (await (await page.request.get('/api/publications')).json()) as { id: string; date: string; snapshot: { title: string } }[];
+  const src = pubs.find((p) => p.snapshot.title === 'Lower Back, Triceps & Glutes')!;
+  const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  const sent = await page.request.post(`/api/publications/${src.id}/republish`, { data: { audience: { type: 'class', classIds: ['k7'] }, date: today, idempotencyKey: 'seven-only' } });
+  expect(sent.ok()).toBe(true);
+  const seven = (await sent.json()) as { id: string };
+
+  // Schedule: All classes, then one chip per class.
+  await page.goto('/#/studio/schedule');
+  await page.reload();
+  await page.getByTestId('view-week').click();
+  await expect(page.getByTestId('filter-class')).toHaveText('All classes');
+  await expect(page.getByTestId('filter-one-class')).toHaveText(['6 am class', '7 am class']);
+  const card = page.locator(`[data-pub="${seven.id}"]`);
+  await expect(card).toContainText('7 am class');
+  await page.getByTestId('filter-one-class').filter({ hasText: '6 am class' }).click();
+  await expect(card).toHaveCount(0); // not the 6 am class's
+  await page.getByTestId('filter-one-class').filter({ hasText: '7 am class' }).click();
+  await expect(card).toHaveCount(1);
+  await page.getByTestId('filter-class').click();
+  await expect(card).toHaveCount(1);
+
+  // Send again starts from the same class (7 am only), not every class.
+  await page.goto(`/#/studio/past/${seven.id}`);
+  await page.getByTestId('publish-again').click();
+  const chips = page.getByTestId('class-chip');
+  await expect(chips.filter({ hasText: '7 am class' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(chips.filter({ hasText: '6 am class' })).toHaveAttribute('aria-pressed', 'false');
+
+  // Inviting someone straight into a class.
+  await page.goto('/#/studio/clients');
+  await page.getByPlaceholder('First and last name').fill('Lena Park');
+  await page.getByPlaceholder('name@example.com').fill('lena@example.com');
+  await page.getByTestId('invite-class').filter({ hasText: '7 am class' }).click();
+  await page.getByRole('button', { name: 'Add invite' }).click();
+  await expect(page.getByTestId('client-row').filter({ hasText: 'Lena Park' }).getByTestId('client-classes')).toHaveText('7 am class');
+  const after = await (await page.request.get('/api/settings')).json();
+  const k7 = after.settings.classes.find((k: { id: string }) => k.id === 'k7');
+  expect(k7.memberIds).toHaveLength(2); // Jordan and Lena
+
+  // Removing the 7 am class warns about its workout before saving.
+  await page.getByTestId('jump-classes').click();
+  await page.getByTestId('class-card').filter({ has: page.locator('input[value="7 am class"]') }).getByTestId('class-remove').click();
+  await expect(page.getByTestId('class-orphaned')).toContainText('Lower Back, Triceps & Glutes');
+
+  // Jordan's Today names his class.
+  await switchTo(page, 'jordan');
+  await expect(page.getByTestId('workout-card').first()).toContainText('Today’s 7 am class');
+});

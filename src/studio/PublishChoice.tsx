@@ -17,9 +17,20 @@ export interface Choice { audType: 'class' | 'person'; person: string; date: str
 const classList = (): ClassGroup[] | null => { const k = getState().admin?.settings.classes; return k && k.length > 1 ? k : null; };
 
 /** `date`: a day to start with (Schedule → "+ Schedule" or "Copy to that day"); else the one "+ Schedule" left; else none (pick a day). */
-export function usePublishChoice(date?: string | null) {
+/** `from`: Send again / Copy to that day start from who it went to (the same classes, or the same person). */
+export function usePublishChoice(date?: string | null, from?: Audience) {
   const ahead = PUBLISH_DEFAULTS.daysAhead;
-  return useState<Choice>(() => ({ audType: 'class', person: '', date: (date && date >= localDate() ? date : null) ?? takePublishDay() ?? (ahead === null ? '' : addDays(localDate(), ahead)), note: '', classIds: (getState().admin?.settings.classes ?? []).map((k) => k.id) }));
+  return useState<Choice>(() => {
+    const all = (getState().admin?.settings.classes ?? []).map((k) => k.id);
+    const same = from?.type === 'class' && from.classIds ? from.classIds.filter((id) => all.includes(id)) : [];
+    return {
+      audType: from?.type === 'person' ? 'person' : 'class',
+      person: from?.type === 'person' ? from.clientId : '',
+      date: (date && date >= localDate() ? date : null) ?? takePublishDay() ?? (ahead === null ? '' : addDays(localDate(), ahead)),
+      note: '',
+      classIds: same.length ? same : all,
+    };
+  });
 }
 /** "Send to class" ("Send to 6 am class", "Send to both classes"), "Send to Maya" (first name), "Send to…" before someone's picked. */
 export const sendLabel = (audType: Choice['audType'], personName?: string, classIds?: string[]) => {
