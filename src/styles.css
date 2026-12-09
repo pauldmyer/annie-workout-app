@@ -341,6 +341,17 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 .client { flex: 1; display: flex; flex-direction: column; }
 .client-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem 0.5rem; max-width: 720px; width: 100%; margin: 0 auto; }
 .hello { color: var(--muted); font-size: 0.95rem; }
+/* Light theme: a forest bar across the top, like the header on Annie's workout cards (Luke, Dec 9 2026), on
+   the Studio's top bar (phones) and the client pages' header. The logo switches to its cream-lettered
+   version there. Dark mode keeps its look; the timer has its own screens and is untouched. */
+html:not([data-theme='dark']) .studio-top { background: #1f2b1d; padding-bottom: 0.8rem; }
+html:not([data-theme='dark']) .client-head { background: #1f2b1d; box-shadow: 0 0 0 100vmax #1f2b1d; clip-path: inset(0 -100vmax); padding-bottom: 0.8rem; margin-bottom: 0.6rem; }
+html:not([data-theme='dark']) :is(.studio-top, .client-head) .annie-logo .logo-light { display: none; }
+html:not([data-theme='dark']) :is(.studio-top, .client-head) .annie-logo .logo-dark { display: block; }
+html:not([data-theme='dark']) .studio-top .studio-word { color: #b3ccae; }
+html:not([data-theme='dark']) .client-head .hello { color: #e8efe4; }
+html:not([data-theme='dark']) .client-head .icon-btn { color: #ffffff; }
+html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
 .client-main { max-width: 720px; width: 100%; margin: 0 auto; padding: 0.4rem 1rem 6rem; }
 .client-main > h1 { font-size: 2rem; margin: 0.1rem 0 0.4rem; }
 .wo-card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 1.1rem 1.15rem 1.2rem; box-shadow: var(--shadow); margin-bottom: 0.9rem; }
