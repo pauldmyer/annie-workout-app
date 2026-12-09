@@ -4,7 +4,8 @@ import { z, ZodError } from 'zod';
 import { reviewViewsFor, type ArtReviewView } from '../shared/art-review';
 import { addDays, localDate } from '../shared/dates';
 import { AppSettingsPatch, ArtReview, Audience, Exercise, Id, IsoDate, Workout } from '../shared/schema';
-import type { Client, Invite as InviteDoc, Publication, PublicPublication } from '../shared/types';
+import type { AppSettings as AppSettingsT, Client, Invite as InviteDoc, Publication, PublicPublication } from '../shared/types';
+import { classesFor, seesClassWorkout } from '../shared/classes';
 import { hashToken, hmacCode, newCode, newId, newToken, normalizeEmail, sameHash, SESSION_COOKIE } from './auth';
 import type { Config } from './config';
 import { MemoryRedis } from './db/memory';
@@ -74,6 +75,17 @@ const ProblemBody = z.object({
 
 /** Strip what a client must never receive: the draft id and the idempotency key. */
 const publicView = ({ workoutId: _w, idempotencyKey: _k, source: _s, repeatOf: _r, ...p }: Publication): PublicPublication => p;
+/** A class workout for some classes carries their names, for the client's label ("6 am class"). */
+const named = (p: PublicPublication, classes: AppSettingsT['classes']): PublicPublication => {
+  const to = p.audience.type === 'class' && p.audience.classIds && classes ? classesFor(classes, p.audience) : [];
+  return to.length ? { ...p, classNames: to.map((c) => c.name) } : p;
+};
+/**
+ * A client sees a live workout that's theirs, or a class workout for a class they're in. "Missing" and
+ * "not yours" are the same 404 (a workout for the 7 am class is invisible to the 6 am class).
+ */
+const clientSees = (p: Publication, userId: string, classes: AppSettingsT['classes']) =>
+  p.status === 'live' && (p.audience.type === 'class' ? seesClassWorkout(classes, userId, p.audience) : p.audience.clientId === userId);
 
 export function createApp(deps: Deps) {
   const { redis, email, now, config } = deps;
@@ -422,10 +434,13 @@ export function createApp(deps: Deps) {
     const live = (list: Publication[]) => list.filter((p) => p.status === 'live');
     const byDate = (a: Publication, b: Publication) => a.date.localeCompare(b.date) || a.publishedAt.localeCompare(b.publishedAt);
     // Open decision #13: today's/upcoming class, the N most recent past classes, and your own.
-    const cls = live(await repo.listPublications(keys.classPublications())).sort(byDate);
+    // Only the classes they're in (Settings → Admin → Classes; a trainer sees every class's).
+    const settings = await readSettings(redis, config);
+    const cls = live(await repo.listPublications(keys.classPublications()))
+      .filter((p) => u.role === 'trainer' || seesClassWorkout(settings.classes, u.id, p.audience)).sort(byDate);
     // Class workouts ahead: today's and the next class day's (Today shows "Next class"), and, if
     // Settings → Admin → "Clients can see upcoming workouts" is "This week", the rest of this week.
-    const seeWeek = u.role === 'client' && (await readSettings(redis, config)).clientsSeeUpcoming === 'this-week';
+    const seeWeek = u.role === 'client' && settings.clientsSeeUpcoming === 'this-week';
     const weekEnd = addDays(weekStart(today), 6);
     const nextDay = cls.find((p) => p.date > today)?.date;
     const upcoming = cls.filter((p) => p.date === today || p.date === nextDay || (seeWeek && p.date > today && p.date <= weekEnd));
@@ -435,7 +450,8 @@ export function createApp(deps: Deps) {
     const shown = [...recent, ...upcoming, ...mine];
     // "This week" (only when that setting is on): the caller's own class and personal workouts after today.
     const thisWeek = seeWeek ? [...upcoming, ...mine].filter((p) => p.date > today && p.date <= weekEnd).sort(byDate).map((p) => p.id) : undefined;
-    return c.json({ date: today, viewer: meView(u), class: [...recent, ...upcoming].map(publicView), mine: mine.map(publicView), artReviews: await artReviewsFor(shown), ...(thisWeek ? { thisWeek } : {}) });
+    const view = (p: Publication) => named(publicView(p), settings.classes);
+    return c.json({ date: today, viewer: meView(u), class: [...recent, ...upcoming].map(view), mine: mine.map(view), artReviews: await artReviewsFor(shown), ...(thisWeek ? { thisWeek } : {}) });
   });
 
   /** Clients see live class workouts and their own. "Missing" and "not yours" are the same 404. */
@@ -445,8 +461,8 @@ export function createApp(deps: Deps) {
     const p = id ? await repo.getPublication(id) : null;
     if (!p) return c.json(NOT_FOUND, 404);
     if (u.role === 'trainer') return c.json({ ...p, artReviews: await artReviewsFor([p]) });
-    const visible = p.status === 'live' && (p.audience.type === 'class' || p.audience.clientId === u.id);
-    return visible ? c.json({ ...publicView(p), artReviews: await artReviewsFor([p]) }) : c.json(NOT_FOUND, 404);
+    const { classes } = await readSettings(redis, config);
+    return clientSees(p, u.id, classes) ? c.json({ ...named(publicView(p), classes), artReviews: await artReviewsFor([p]) }) : c.json(NOT_FOUND, 404);
   });
 
   /**
@@ -457,13 +473,20 @@ export function createApp(deps: Deps) {
     const u = me(c);
     const id = Id.safeParse(c.req.param('id')).data;
     const p = id ? await repo.getPublication(id) : null;
-    const visible = !!p && (u.role === 'trainer' || (p.status === 'live' && (p.audience.type === 'class' || p.audience.clientId === u.id)));
+    const visible = !!p && (u.role === 'trainer' || clientSees(p, u.id, (await readSettings(redis, config)).classes));
     if (!visible) return c.json(NOT_FOUND, 404);
     await repo.recordRun(p!.id, u.id);
     return c.json({ ok: true });
   });
 
   // ── Studio (trainer only). Every route below carries trainerOnly explicitly. ──
+
+  /** A class workout must be for classes that exist (Settings → Admin → Classes). */
+  async function unknownClass(audience: Publication['audience']): Promise<string | null> {
+    if (audience.type !== 'class' || !audience.classIds) return null;
+    const { classes } = await readSettings(redis, config);
+    return audience.classIds.every((id) => classes?.some((k) => k.id === id)) ? null : 'That class doesn’t exist any more. Pick the classes again.';
+  }
 
   app.get('/workouts', trainerOnly, async (c) => c.json(await repo.listWorkouts()));
   app.get('/workouts/:id', trainerOnly, async (c) => {
@@ -483,6 +506,8 @@ export function createApp(deps: Deps) {
   });
   app.post('/workouts/:id/publish', trainerOnly, async (c) => {
     const body = PublishBody.parse(await c.req.json());
+    const bad = await unknownClass(body.audience);
+    if (bad) return err(c, 400, bad);
     const r = await publishWorkout(repo, now(), { ...body, workoutId: Id.parse(c.req.param('id')) });
     if (!r.ok) return err(c, r.status, r.error);
     return c.json(r.publication, r.created ? 201 : 200);
@@ -510,6 +535,8 @@ export function createApp(deps: Deps) {
   /** "Publish again" from Past workouts: the same frozen workout, a new audience and day. */
   app.post('/publications/:id/republish', trainerOnly, async (c) => {
     const body = PublishBody.omit({ revision: true }).parse(await c.req.json());
+    const bad = await unknownClass(body.audience);
+    if (bad) return err(c, 400, bad);
     const r = await republish(repo, now(), { ...body, publicationId: Id.parse(c.req.param('id')) });
     if (!r.ok) return err(c, r.status, r.error);
     return c.json(r.publication, r.created ? 201 : 200);
@@ -696,9 +723,12 @@ export function createApp(deps: Deps) {
   });
 
   /** A warm-up or stretches routine logs as its items ("High Knees 20s, …"), not its whole JSON. */
+  // …and the classes as their names and head counts ("6 am class (8)"), not everyone's ids.
   const logValue = (v: unknown) => (v && typeof v === 'object' && 'items' in v && Array.isArray(v.items)
     ? JSON.stringify((v.items as { name: string; seconds: number }[]).map((i) => `${i.name} ${i.seconds}s`).join(', '))
-    : JSON.stringify(v));
+    : Array.isArray(v) && v.every((x) => x && typeof x === 'object' && 'memberIds' in x)
+      ? JSON.stringify((v as { name: string; memberIds: string[] }[]).map((k) => `${k.name} (${k.memberIds.length})`).join(', '))
+      : JSON.stringify(v));
   app.put('/settings', trainerOnly, async (c) => {
     const patch = AppSettingsPatch.parse(await c.req.json());
     const before = await readSettings(redis, config);

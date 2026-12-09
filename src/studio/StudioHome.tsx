@@ -9,6 +9,7 @@ import type { Workout } from '../../shared/types';
 import { createWorkout, dayLabel, deleteWorkout, editCopyOf, getState, localDate, routines, saveWorkout, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
+import { classLabel } from '../../shared/classes';
 
 // Studio → Build (Luke, Dec 8 2026): this tab is for making workouts. Schedule owns *when*.
 // In the order a trainer reaches for things:
@@ -78,7 +79,8 @@ export function StudioHome() {
   const lastClass = [...pubs].filter((p) => p.audience.type === 'class' && p.date <= localDate()).sort((a, b) => b.date.localeCompare(a.date))[0];
   const [tile, setTile] = useState<TemplateId | null>(null);
   const [menu, setMenu] = useState<{ w: Workout; title: string; confirm: boolean } | null>(null);
-  const who = (p: Pub) => (p.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
+  const classes = useStore((s) => s.admin?.settings.classes);
+  const who = (p: Pub) => (p.audience.type === 'class' ? classLabel(classes, p.audience) : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
   const example = tile ? exampleFrom(tile, routines()) : null;
   const rename = () => {
     const title = menu?.title.trim();

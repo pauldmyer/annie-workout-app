@@ -35,3 +35,4 @@ export type ArtVisibility = z.infer<typeof S.ArtVisibility>;
 export type AppSettings = z.infer<typeof S.AppSettings>;
 export type AppSettingsPatch = z.infer<typeof S.AppSettingsPatch>;
 export type ClientAppSettings = z.infer<typeof S.ClientAppSettings>;
+export type ClassGroup = z.infer<typeof S.ClassGroup>;

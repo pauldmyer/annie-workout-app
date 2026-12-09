@@ -11,11 +11,13 @@ import { loadManifest } from '../timer/voice';
 import { clipIdFor, LEAD_IN_ID, withBuiltins, type ClipManifest } from '../timer/voice-clips';
 import { Icon } from '../ui/icons';
 import { hasStations } from '../player/stations';
+import { classLabel } from '../../shared/classes';
 
 export function PublishPage({ id }: { id: string }) {
   const w = useStore((s) => s.workouts.find((x) => x.id === id));
   const bank = useStore((s) => s.bank);
   const clients = useStore((s) => s.clients);
+  const classes = useStore((s) => s.admin?.settings.classes);
   const byId = useMemo(() => new Map(bank.map((e) => [e.id, e])), [bank]);
   const [choice, setChoice] = usePublishChoice();
   const { audType, person, date, note } = choice;
@@ -41,7 +43,7 @@ export function PublishPage({ id }: { id: string }) {
           <span className="done-icon"><Icon name="check" size={28} /></span>
           <h1>Sent</h1>
           <p><strong>{done.snapshot.title}</strong></p>
-          <p className="muted">{done.audience.type === 'class' ? 'Whole class' : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
+          <p className="muted">{done.audience.type === 'class' ? (classes && classes.length > 1 ? classLabel(classes, done.audience) : 'Whole class') : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
           <p className="hint">It now appears in the app under {done.audience.type === 'class' ? 'Today' : '“Just for you”'}. No email or push notification is sent.</p>
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
@@ -77,7 +79,7 @@ export function PublishPage({ id }: { id: string }) {
               setBusy(true); setError('');
               try { setDone(await publish(w.id, audience!, date, idemKey, note.trim() || undefined)); } catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t send it. Try again.'); } finally { setBusy(false); }
             }} data-testid="publish">
-              {busy ? 'Sending…' : <>{sendLabel(audType, personName)}{date ? ` · ${shortDay(date)}` : ''}</>}
+              {busy ? 'Sending…' : <>{sendLabel(audType, personName, choice.classIds)}{date ? ` · ${shortDay(date)}` : ''}</>}
             </button>
             <p className="hint">Changes after you send it won’t affect anyone mid-workout.</p>
           </div>
