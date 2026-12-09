@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 8, 2026:** Printed station signs: a small logo at the top, a much bigger station number, and no dark bar across the first page on an iPhone. Every sign fits one page again, even with a two-line name.
+
 - **Dec 8, 2026:** A workout that starts with the warm-up now opens with **"Starting warm-up in ten seconds."** (in Annie's timer voice) and the screen says "Starting warm-up in". Workouts without a warm-up still say "Starting in ten seconds."
 
 - **Dec 8, 2026:** The app opens in **Light** mode by default. Anyone can choose **Dark** or **Match phone** in Settings → Display. Annie's logo is now at the top of the Studio's screens on her phone and at the top of every printed station sign. **Windshield Wipers** has a moving picture (seen from her feet: the legs swing side to side like a wiper), waiting for Annie on the Pictures page. The Home Screen icon files have new names, so a phone picks up the new icon when the app is added again. Walk-Outs, Front Lunge Twist and Cross Body Toe Touch now say their names in Annie's timer voice.
