@@ -5,6 +5,7 @@ import { addDays } from '../../shared/dates';
 import { TEMPLATES, type TemplateId } from '../../shared/template-defaults';
 import { dayLabel, localDate, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
+import { classLabel } from '../../shared/classes';
 
 // Studio → Build → Past workouts: everything ever published, as a list to reuse from (open one
 // to publish it again or edit a copy). The calendar of what runs when is Studio → Schedule.
@@ -45,7 +46,8 @@ export function PastWorkouts({ pubs }: { pubs: Pub[] }) {
   const [dateFilter, setDateFilter] = useState<(typeof DATE_FILTERS)[number]['id']>('all');
   const [custom, setCustom] = useState({ from: addDays(today, -30), to: today });
   const [all, setAll] = useState(false);
-  const who = (p: Pub) => (p.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
+  const classes = useStore((s) => s.admin?.settings.classes);
+  const who = (p: Pub) => (p.audience.type === 'class' ? classLabel(classes, p.audience) : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
 
   // Search and template filters apply to every view.
   const words = norm(q).split(' ').filter(Boolean);

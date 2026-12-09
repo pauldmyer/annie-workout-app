@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 9, 2026:** Annie can run more than one class (her 6 am and 7 am). On **Clients → Classes** she names each class, gives it a time and ticks who's in it; someone can be in both. When she sends a workout she picks one class or both, so each class can get its own workout. Clients see only their own classes' workouts; someone in no class sees only what's sent just to them. Schedule shows each class's time and flags a class day until every class has a workout. Until she adds classes, everything works as before (one class, everyone in it). The class days are still in Settings → Admin (now called "Class days").
+
 - **Dec 8, 2026:** Printed station signs: the first page now lines up with the rest (on an iPhone its logo and number sat lower).
 
 - **Dec 8, 2026:** Tapping Start begins the 10-second countdown and the "Starting in…" voice straight away. Before, the clock sat on 10 for a couple of seconds and on an iPhone the voice came about 3 seconds late, while the timer got its sounds ready.

@@ -12,6 +12,7 @@ import { Sheet } from '../ui/Sheet';
 import { EmptyState } from '../ui/EmptyState';
 import { templateTitle } from './PastWorkouts';
 import { hasStations } from '../player/stations';
+import { classLabel } from '../../shared/classes';
 
 // Studio → Schedule: what runs on which day. A week agenda (Sunday → Saturday; the default on
 // phones) or a month grid (the default from 960 px), filtered to everything, the class, or one
@@ -33,6 +34,7 @@ export function SchedulePage({ day }: { day?: string }) {
   const pubs = useStore((s) => s.publications);
   const clients = useStore((s) => s.clients);
   const classSchedule = useStore((s) => s.admin?.settings.classSchedule);
+  const classList = useStore((s) => s.admin?.settings.classes);
   const today = localDate();
   const [view, setViewState] = useState<View>(() => (day ? 'week' : loadSaved().view ?? (wide() ? 'month' : 'week')));
   const [filter, setFilterState] = useState<ScheduleFilter>(() => loadSaved().filter ?? { kind: 'all' });
@@ -46,10 +48,11 @@ export function SchedulePage({ day }: { day?: string }) {
   const setFilter = (f: ScheduleFilter) => { setFilterState(f); save({ filter: f }); };
   // A client filter for someone no longer on the roster falls back to everything.
   const activeFilter: ScheduleFilter = filter.kind === 'client' && !clients.some((c) => c.id === filter.clientId) ? { kind: 'all' } : filter;
-  const who = (p: Pub) => (p.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
+  const classes = useStore((s) => s.admin?.settings.classes);
+  const who = (p: Pub) => (p.audience.type === 'class' ? classLabel(classes, p.audience) : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
 
-  const week = useMemo(() => weekAgenda(pubs, anchor, today, activeFilter, classSchedule), [pubs, anchor, today, activeFilter, classSchedule]);
-  const month = useMemo(() => monthAgenda(pubs, anchor, today, activeFilter, classSchedule), [pubs, anchor, today, activeFilter, classSchedule]);
+  const week = useMemo(() => weekAgenda(pubs, anchor, today, activeFilter, classSchedule, classList), [pubs, anchor, today, activeFilter, classSchedule, classList]);
+  const month = useMemo(() => monthAgenda(pubs, anchor, today, activeFilter, classSchedule, classList), [pubs, anchor, today, activeFilter, classSchedule, classList]);
 
   useEffect(() => {
     if (!focus || view !== 'week') return;
@@ -92,7 +95,7 @@ export function SchedulePage({ day }: { day?: string }) {
   };
   const flag = (d: AgendaDay<Pub>) => d.noClassYet && (
     <p className="sched-flag" data-testid="class-flag">
-      <span>{weekday(d.date)}: no class workout yet</span>
+      <span>{weekday(d.date)}: {d.missing.length ? `nothing yet for the ${d.missing.map((k) => k.name).join(' & ')}` : 'no class workout yet'}</span>
       <button type="button" className="btn small" onClick={() => setScheduling(d.date)}><Icon name="plus" size={14} /> Schedule</button>
     </p>
   );
@@ -124,7 +127,7 @@ export function SchedulePage({ day }: { day?: string }) {
         <button className="btn small ghost" onClick={() => setAnchor(view === 'week' ? addDays(anchor, 7) : addMonths(anchor, 1))} aria-label={view === 'week' ? 'Next week' : 'Next month'}><Icon name="chevron" size={16} /></button>
         <h2 className="cal-title" data-testid="cal-title">{view === 'week' ? weekLabel(anchor) : monthLabel(anchor)}</h2>
       </div>
-      {!classSchedule?.days.length && <p className="hint">Tip: set the class days in <a href="#/studio/settings/admin/class">Settings → Class schedule</a>, and days without a class workout are flagged here.</p>}
+      {!classSchedule?.days.length && <p className="hint">Tip: set the class days in <a href="#/studio/settings/admin/class">Settings → Classes</a>, and days without a class workout are flagged here.</p>}
 
       {view === 'week' && week.every((d) => d.items.length === 0) && (
         <EmptyState figure="forearm-plank-hold" title="Nothing scheduled this week." testId="sched-empty">
@@ -137,7 +140,9 @@ export function SchedulePage({ day }: { day?: string }) {
             <li key={d.date} className={'sched-day' + (d.past ? ' past' : '') + (d.today ? ' today' : '') + (d.date === focus ? ' focus' : '') + (dragOver === d.date ? ' drop' : '')} data-testid={`day-${d.date}`} {...dropProps(d.date)}>
               <div className="sched-day-head">
                 <span className="day-head">{d.today ? 'Today · ' : ''}{new Date(d.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
-                {d.classDay && <span className="class-chip">Class{classSchedule?.time ? ` · ${classTime(classSchedule.time)}` : ''}</span>}
+                {d.classDay && (classList && classList.length > 1
+                  ? classList.map((k) => <span key={k.id} className="class-chip">{k.name}{k.time ? ` · ${classTime(k.time)}` : ''}</span>)
+                  : <span className="class-chip">Class{(classList?.[0]?.time ?? classSchedule?.time) ? ` · ${classTime(classList?.[0]?.time ?? classSchedule?.time)}` : ''}</span>)}
               </div>
               {d.items.map((p) => card(p))}
               {flag(d)}
@@ -195,7 +200,7 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
         </p>
         {confirming ? (
           <div className="stack" data-testid="unpublish-confirm">
-            <p><strong>Take it down?</strong> It disappears from {p.audience.type === 'class' ? 'everyone’s' : `${who(p)}’s`} Today.</p>
+            <p><strong>Take it down?</strong> It disappears from {p.audience.type === 'class' ? (['Class', 'All classes'].includes(who(p)) ? 'everyone’s Today' : `Today for the ${who(p)}`) : `${who(p)}’s Today`}.</p>
             <p data-testid="runs-note">{runs === 0 ? 'Nobody has started it yet.' : `${runs} ${runs === 1 ? 'person has' : 'people have'} already started it. Anyone in the middle of it keeps going.`}</p>
             <button className="btn danger" onClick={() => { unpublish(p.id); onClose(); }} data-testid="unpublish-yes">Take it down</button>
             <button className="btn" onClick={() => setConfirming(false)}>Keep it</button>

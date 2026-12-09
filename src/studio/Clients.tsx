@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { dayLabel, inviteClient, localDate, reinvite, useStore, type Invited } from '../store';
 import { Icon } from '../ui/icons';
 import { EmptyState } from '../ui/EmptyState';
+import { ClassesCard } from './ClassesCard';
 
 export function ClientsPage() {
   const clients = useStore((s) => s.clients);
+  const classes = useStore((s) => s.admin?.settings.classes);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState<Invited | null>(null);
@@ -16,7 +18,8 @@ export function ClientsPage() {
   return (
     <div className="page">
       <header className="page-head"><div><p className="kicker">Your studio</p><h1>Clients</h1></div></header>
-      <p className="hint">Your clients join the main class. Class workouts reach all of them; a “One person” workout reaches only that person.</p>
+      <p className="hint">{classes ? 'Class workouts reach the people in the classes you send them to; a “One person” workout reaches only that person.' : 'Your clients join the main class. Class workouts reach all of them; a “One person” workout reaches only that person.'}</p>
+      <button type="button" className="btn ghost small" onClick={() => document.querySelector('[data-testid="settings-classes"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} data-testid="jump-classes"><Icon name="users" size={16} /> {classes ? `Your classes (${classes.length})` : 'Set up your classes'}</button>
       <form className="card invite" onSubmit={async (e) => {
         e.preventDefault(); if (!ok || busy) return;
         setBusy(true); setError(''); setSent(null); setCopied(false);
@@ -43,12 +46,14 @@ export function ClientsPage() {
             <span className="person-text">
               <strong className="person-name" data-testid="client-name">{c.name}</strong>
               <span className="person-email muted">{c.email}</span>
+              {classes && <span className="person-classes muted small" data-testid="client-classes">{classes.filter((k) => k.memberIds.includes(c.id)).map((k) => k.name).join(' · ') || 'In no class'}</span>}
             </span>
             <span className="person-status"><span className={'status ' + c.status} data-testid="client-status">{label[c.status]}{c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span></span>
             {c.status !== 'joined' && <button className="btn small person-action" onClick={() => { setCopied(false); reinvite(c.id).then(setSent).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t re-invite.')); }} data-testid="reinvite">{c.status === 'expired' ? 'Re-invite' : 'New link'}</button>}
           </li>
         ))}
       </ul>
+      <ClassesCard />
     </div>
   );
 }

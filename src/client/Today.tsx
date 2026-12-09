@@ -58,14 +58,14 @@ export function Today() {
             <h2 id="week-h" className="section-title"><Icon name="calendar" size={16} /> This week</h2>
             <ul className="list-card">
               {thisWeek.map((p) => (
-                <li key={p.id}><a className="row-link" href={`#/workout/${p.id}`}><div><strong>{p.snapshot.title}</strong><span className="muted">{dayLabel(p.date)} · {p.audience.type === 'class' ? 'Class' : 'Just for you'} · {fmtLong(p.snapshot.totalSeconds)}</span></div><Icon name="chevron" /></a></li>
+                <li key={p.id}><a className="row-link" href={`#/workout/${p.id}`}><div><strong>{p.snapshot.title}</strong><span className="muted">{dayLabel(p.date)} · {p.audience.type === 'class' ? p.classNames?.join(' & ') || 'Class' : 'Just for you'} · {fmtLong(p.snapshot.totalSeconds)}</span></div><Icon name="chevron" /></a></li>
               ))}
             </ul>
           </section>
         )}
 
         {todayClass.length > 1 && (
-          <section className="block"><h2 className="section-title">Also today</h2>{todayClass.slice(1).map((p) => <WorkoutCard key={p.id} p={p} kicker="Class" />)}</section>
+          <section className="block"><h2 className="section-title">Also today</h2>{todayClass.slice(1).map((p) => <WorkoutCard key={p.id} p={p} kicker={p.classNames?.join(' & ') || 'Class'} />)}</section>
         )}
 
         {recent.length > 0 && (

@@ -12,6 +12,7 @@ import { Timeline } from './Publish';
 import { audienceOf, PublishChoice, readyToSend, sendLabel, shortDay, usePublishChoice } from './PublishChoice';
 import { pubDate } from './PastWorkouts';
 import { hasStations } from '../player/stations';
+import { classLabel } from '../../shared/classes';
 
 /** Past workouts → one workout, read-only, with "Publish again" and "Edit a copy". */
 export function PastWorkout({ id, again: againDay }: { id: string; again?: string }) {
@@ -20,6 +21,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
   // Every time this same workout was published (Publish again keeps the workout and version).
   const siblings = p ? all.filter((x) => (x.workoutId ?? x.id) === (p.workoutId ?? p.id) && x.version === p.version).sort((a, b) => b.date.localeCompare(a.date)) : [];
   const clients = useStore((s) => s.clients);
+  const classes = useStore((s) => s.admin?.settings.classes);
   const [again, setAgain] = useState(againDay !== undefined);
   const [choice, setChoice] = usePublishChoice(againDay);
   const [idemKey] = useState(() => uid('idem'));
@@ -38,7 +40,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
           <span className="done-icon"><Icon name="check" size={28} /></span>
           <h1>Sent again</h1>
           <p><strong>{done.snapshot.title}</strong></p>
-          <p className="muted">{done.audience.type === 'class' ? 'Whole class' : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
+          <p className="muted">{done.audience.type === 'class' ? (classes && classes.length > 1 ? classLabel(classes, done.audience) : 'Whole class') : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
             <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
@@ -64,7 +66,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
             <p className="meta-line"><span><strong>{fmt(s.totalSeconds)}</strong> total · {movesText(s.steps)} · {s.equipment.join(', ')}</span></p>
             <p className="muted small">{s.focus.join(' · ')}{p.status === 'unpublished' ? ' · taken down' : ''}</p>
             <ul className="pub-dates" data-testid="pub-dates">
-              {siblings.map((x) => <li key={x.id}>Sent for <strong>{pubDate(x)}</strong> · {x.audience.type === 'class' ? 'Class' : clients.find((c) => c.id === (x.audience as { clientId: string }).clientId)?.name ?? 'One person'}{x.status === 'unpublished' ? ' (taken down)' : ''}</li>)}
+              {siblings.map((x) => <li key={x.id}>Sent for <strong>{pubDate(x)}</strong> · {x.audience.type === 'class' ? classLabel(classes, x.audience) : clients.find((c) => c.id === (x.audience as { clientId: string }).clientId)?.name ?? 'One person'}{x.status === 'unpublished' ? ' (taken down)' : ''}</li>)}
             </ul>
             <div className="stack">
               <button className="btn primary" onClick={() => setAgain(true)} data-testid="publish-again"><Icon name="calendar" size={18} /> Send again</button>
@@ -100,7 +102,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
             catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t send it. Try again.'); }
             finally { setBusy(false); }
           }}>
-            {busy ? 'Sending…' : <>{sendLabel(choice.audType, personName)}{choice.date ? ` · ${shortDay(choice.date)}` : ''}</>}
+            {busy ? 'Sending…' : <>{sendLabel(choice.audType, personName, choice.classIds)}{choice.date ? ` · ${shortDay(choice.date)}` : ''}</>}
           </button>
           <p className="hint">The same workout exactly as it ran before. To change anything, use Edit a copy.</p>
         </Sheet>

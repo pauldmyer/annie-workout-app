@@ -7,6 +7,7 @@
 
 ## Where things stand (Dec 7 2026, night)
 
+- **Classes (branch `classes`, Dec 9, PR open, not merged):** more than one class (Annie's 6 am and 7 am). Clients → Classes (name, time, people); Preview & send picks one class or several; the server shows clients only their classes' workouts (R7). `shared/classes.ts`, `src/studio/ClassesCard.tsx`; product-spec → Schedule → Classes. Open: a new invitee lands in no class until Annie ticks them (Luke may want a class picker on the invite form).
 - **Production is live for testing** at https://app.annieeatsandexercises.com. `main` is at ca65266 (PR #4 merged: the timer's Back button; PR #3: the Schedule tab; before it PR #2: Settings, the email-to-clients switch, "Annie Exercises" and Annie's icon). The email switch is **off** in production.
   - **GitHub:** `pauldmyer/annie-workout-app`, **public for the build month**, private again before launch (Launch checklist). Luke is a collaborator.
   - **Vercel** (Paul's Hobby account, team "Annie Exercises"): project `annie-workout-app`, production branch `main`. Each branch gets a test version at `https://annie-workout-app-git-<branch>-annie-exercises.vercel.app`. Luke keeps `first-preview` as his iPhone test address. **Vercel Authentication is off** while Luke tests on his phone; it goes back on before launch.

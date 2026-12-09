@@ -360,3 +360,53 @@ describe('Block-item picture reviews (Run, Farmer Carry)', () => {
     expect((await w.annie.get('/api/export')).body.artReviews).toEqual({ 'block-run': review });
   });
 });
+
+describe('R7: classes (Dec 9 2026: a 6 am and a 7 am class)', () => {
+  test('a class workout shows only to members of its classes; others get the same 404; old ones go to every class', async () => {
+    const six = { id: 'cls_six', name: '6 am class', time: '06:00', memberIds: [w.maya.id] };
+    const seven = { id: 'cls_seven', name: '7 am class', time: '07:00', memberIds: [w.jordan.id] };
+    expect((await w.annie.put('/api/settings', { classes: [six, seven] })).status).toBe(200);
+    const today = localDate(w.s.now());
+    const pub = async (audience: Publication['audience'], key: string) =>
+      (await w.annie.post(`/api/workouts/${w.draft.id}/publish`, { audience, date: today, idempotencyKey: key })).body as Publication;
+    const sixOnly = await pub({ type: 'class', classIds: ['cls_six'] }, 'k-six');
+    const both = await pub({ type: 'class', classIds: ['cls_six', 'cls_seven'] }, 'k-both');
+
+    const m = await w.maya.agent.get('/api/today');
+    expect(ids(m.body.class)).toEqual([w.cls.id, sixOnly.id, both.id].sort()); // w.cls: sent before classes, so every class
+    expect(m.body.class.find((p: Publication) => p.id === sixOnly.id).classNames).toEqual(['6 am class']);
+    const j = await w.jordan.agent.get('/api/today');
+    expect(ids(j.body.class)).toEqual([w.cls.id, both.id].sort());
+
+    // Jordan (7 am) can't open the 6 am workout, even by link; it's the same answer as "doesn't exist".
+    const theirs = await w.jordan.agent.get(`/api/publications/${sixOnly.id}`);
+    const missing = await w.jordan.agent.get('/api/publications/pub_doesnotexist');
+    expect(theirs.status).toBe(404);
+    expect(theirs.body).toEqual(missing.body);
+    expect((await w.jordan.agent.post(`/api/publications/${sixOnly.id}/started`)).status).toBe(404);
+    expect((await w.maya.agent.get(`/api/publications/${sixOnly.id}`)).status).toBe(200);
+  });
+
+  test('someone in no class sees only their own workouts; someone in both sees both', async () => {
+    const today = localDate(w.s.now());
+    await w.annie.put('/api/settings', { classes: [
+      { id: 'cls_six', name: '6 am class', time: '06:00', memberIds: [w.maya.id] },
+      { id: 'cls_seven', name: '7 am class', time: '07:00', memberIds: [w.maya.id] },
+    ] });
+    const seven = (await w.annie.post(`/api/workouts/${w.draft.id}/publish`, { audience: { type: 'class', classIds: ['cls_seven'] }, date: today, idempotencyKey: 'k-7' })).body as Publication;
+    const j = await w.jordan.agent.get('/api/today');
+    expect(j.body.class).toEqual([]);
+    expect((await w.jordan.agent.get(`/api/publications/${w.cls.id}`)).status).toBe(404);
+    const m = await w.maya.agent.get('/api/today');
+    expect(ids(m.body.class)).toEqual([w.cls.id, seven.id].sort());
+    expect(ids(m.body.mine)).toEqual([w.mayaPub.id]);
+  });
+
+  test('a workout for a class that doesn’t exist is refused', async () => {
+    await w.annie.put('/api/settings', { classes: [{ id: 'cls_six', name: '6 am class', time: null, memberIds: [] }] });
+    const r = await w.annie.post(`/api/workouts/${w.draft.id}/publish`, { audience: { type: 'class', classIds: ['cls_gone'] }, date: localDate(w.s.now()), idempotencyKey: 'k-x' });
+    expect(r.status).toBe(400);
+    const again = await w.annie.post(`/api/publications/${w.cls.id}/republish`, { audience: { type: 'class', classIds: ['cls_gone'] }, date: localDate(w.s.now()), idempotencyKey: 'k-y' });
+    expect(again.status).toBe(400);
+  });
+});

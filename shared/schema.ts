@@ -288,7 +288,11 @@ export const Step = z.object({
 });
 
 export const Audience = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('class') }),
+  /**
+   * A class workout. `classIds`: the classes it's for (Settings → Admin → Classes; Dec 9 2026). Left
+   * out: every class (and every workout sent before classes existed).
+   */
+  z.object({ type: z.literal('class'), classIds: z.array(Id).min(1).max(12).optional() }),
   z.object({ type: z.literal('person'), clientId: Id }),
 ]);
 
@@ -340,6 +344,8 @@ export const PublicPublication = z.object({
   dateNote: text(80).optional(),
   publishedAt: IsoDateTime,
   status: z.enum(['live', 'unpublished']),
+  /** For a class workout sent to some classes: their names, for the client's label ("6 am class"). */
+  classNames: z.array(z.string()).optional(),
   snapshot: Snapshot,
   /** Set when Annie moved it to another day (Schedule → Move): the day it was first published for. */
   movedFrom: IsoDate.optional(),
@@ -400,6 +406,19 @@ export const ArtVisibility = z.enum(['all-except-changes-requested', 'approved-o
 export const CountdownChoice = z.union([z.literal(3), z.literal(5), z.literal(10)]);
 export const CountdownStyle = z.enum(['beeps', 'voice']);
 
+/** "06:15" */
+export const ClockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+/** One of Annie's classes (Settings → Admin → Classes). */
+export const ClassGroup = z.object({
+  id: Id,
+  /** "6 am class" */
+  name: z.string().trim().min(1).max(40),
+  /** When it starts, for display ("6:00 AM"). */
+  time: ClockTime.nullable(),
+  /** The clients in it (a person can be in more than one class). */
+  memberIds: z.array(Id).max(500),
+});
+
 export const AppSettings = z.object({
   /**
    * The pre-launch safety switch. Off: only trainers get sign-in codes; invites are made and copied
@@ -411,7 +430,14 @@ export const AppSettings = z.object({
    * The days the class meets (0 = Sunday … 6 = Saturday) and an optional time ("06:15"), for display
    * only: Schedule flags class days that have no class workout yet. Empty until a trainer sets it.
    */
-  classSchedule: z.object({ days: z.array(z.number().int().min(0).max(6)).max(7), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable() }),
+  classSchedule: z.object({ days: z.array(z.number().int().min(0).max(6)).max(7), time: ClockTime.nullable() }),
+  /**
+   * Annie's classes (Dec 9 2026: a 6 am and a 7 am class), each with its own name, time and people.
+   * They meet on the class days above. Left out: not set up yet, so there's one class and every
+   * client is in it (as before). Once set, a client sees a class workout only if they're in one of
+   * its classes; a person can be in several, or none (then only their own workouts).
+   */
+  classes: z.array(ClassGroup).max(12).refine((l) => new Set(l.map((c) => c.id)).size === l.length, 'Two classes have the same id.').optional(),
   /** "Clients can see upcoming workouts": off (as before), or their own for the rest of this week. */
   clientsSeeUpcoming: z.enum(['off', 'this-week']),
   /** "Contact Annie" in clients' Settings (shown only while email to clients is on). */

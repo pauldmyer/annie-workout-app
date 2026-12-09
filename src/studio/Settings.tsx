@@ -41,7 +41,7 @@ function Admin({ sub }: { sub?: string }) {
     { id: 'trainers', title: 'Trainers', summary: admin.trainers.map((t) => t.name || t.email).join(', '), page: () => <Trainers /> },
     { id: 'email', title: 'Email to clients', summary: s.emailToClients ? 'On' : 'Off: invites are copied as links', page: () => <EmailSwitch /> },
     { id: 'pictures', title: 'Pictures', summary: s.artVisibility === 'approved-only' ? 'Clients see approved pictures only' : 'Clients see all except “Needs a change”', page: Pictures },
-    { id: 'class', title: 'Class schedule', summary: s.classSchedule.days.length ? s.classSchedule.days.map((d) => DAY_NAMES[d]).join(', ') : 'No class days set', page: () => <ClassSchedule /> },
+    { id: 'class', title: 'Class days', summary: s.classSchedule.days.length ? s.classSchedule.days.map((d) => DAY_NAMES[d]).join(', ') : 'No class days set', page: () => <ClassSchedule /> },
     { id: 'upcoming', title: 'Clients and upcoming workouts', summary: s.clientsSeeUpcoming === 'this-week' ? 'This week' : 'Off', page: Upcoming },
     { id: 'routines', title: 'Warm-up & stretches', summary: `Warm-up ${fmt(blockSeconds(s.warmup))}${s.warmupOnFriday ? '' : ', not on Fridays'} · Stretches ${fmt(blockSeconds(s.stretches))}`, page: () => <Routines /> },
     { id: 'defaults', title: 'Workout defaults', summary: `Work ${s.workoutDefaults.work} s · Rest ${s.workoutDefaults.rest} s · ${s.timerDefaults.countdownSeconds} sec countdown`, page: Defaults },
@@ -221,29 +221,32 @@ function DataAndStatus() {
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/** The days the class meets (and an optional time): Schedule flags class days with no class workout yet. */
+/** The days the classes meet: Schedule flags class days with no class workout yet. */
 function ClassSchedule() {
   const cs = useStore((x) => x.admin!.settings.classSchedule);
+  const classesSet = useStore((x) => !!x.admin!.settings.classes);
   const [error, setError] = useState('');
   const save = (patch: Partial<typeof cs>) => { setError(''); saveSettings({ classSchedule: { ...cs, ...patch } }).catch((e) => setError(message(e, 'Couldn’t save.'))); };
   const toggle = (d: number) => save({ days: cs.days.includes(d) ? cs.days.filter((x) => x !== d) : [...cs.days, d].sort() });
   return (
-    <Section id="admin-class" title="Class schedule" note="The days the class meets. Schedule then flags a class day that has no class workout yet. Nothing is assumed until you pick days; the time is only shown, never used to send anything.">
+    <Section id="admin-class" title="Class days" note={<>The days your classes meet. Schedule then flags a class day that has no class workout yet. Nothing is assumed until you pick days. Name your classes and choose who’s in each on <a href="#/studio/clients">Clients</a>.</>}>
       <div className="filter-row wrap day-chips" role="group" aria-label="Class days">
         {DAYS.map((d, i) => (
           <button key={d} type="button" className={'chip-btn' + (cs.days.includes(i) ? ' on' : '')} aria-pressed={cs.days.includes(i)} onClick={() => toggle(i)} data-testid={`class-day-${i}`}>{d}</button>
         ))}
       </div>
-      <div className="settings-inline">
+      {/* One class (not set up yet): its time here. With classes, each has its own time below. */}
+      {!classesSet && <div className="settings-inline">
         <label className="field"><span>Time (optional)</span>
           <input type="time" value={cs.time ?? ''} onChange={(e) => save({ time: e.target.value || null })} data-testid="class-time" />
         </label>
         {cs.time && <button className="btn" onClick={() => save({ time: null })}>Clear</button>}
-      </div>
+      </div>}
       {error && <p className="warn-text" role="alert">{error}</p>}
     </Section>
   );
 }
+
 
 const blockSeconds = (b: Block) => b.items.reduce((t, i) => t + i.seconds, 0);
 

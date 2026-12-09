@@ -62,6 +62,15 @@ describe('class days', () => {
     expect(weekAgenda([], TODAY, TODAY, { kind: 'all' }).some((d) => d.classDay || d.noClassYet)).toBe(false);
     expect(isClassDay('2026-12-12', schedule)).toBe(false);
   });
+  test('with two classes, a class day is flagged until each class has a workout', () => {
+    const ks = [{ id: 'k6', name: '6 am class', time: '06:00', memberIds: [] }, { id: 'k7', name: '7 am class', time: '07:00', memberIds: [] }];
+    const day = (pubs: Parameters<typeof weekAgenda>[0]) => weekAgenda(pubs, TODAY, TODAY, { kind: 'all' }, schedule, ks).find((d) => d.date === TODAY)!;
+    expect(day([]).noClassYet).toBe(true);
+    const six = day([p(TODAY, { type: 'class', classIds: ['k6'] })]);
+    expect([six.noClassYet, six.missing.map((k) => k.name)]).toEqual([true, ['7 am class']]);
+    expect(day([p(TODAY, { type: 'class', classIds: ['k6', 'k7'] })]).noClassYet).toBe(false);
+    expect(day([p(TODAY, { type: 'class' })]).noClassYet).toBe(false); // no classIds = every class
+  });
   test('class time and the next class', () => {
     expect(classTime('06:15')).toBe('6:15 am');
     expect(classTime('12:00')).toBe('12:00 pm');
