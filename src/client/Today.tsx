@@ -41,7 +41,7 @@ export function Today() {
       <main className="client-main">
         {offline && <p className="offline-note" role="status" data-testid="offline-note">You’re offline. These are the workouts saved on this device; the ones you’ve opened before run without Wi-Fi.</p>}
         {lead ? (
-          <WorkoutCard p={lead} kicker={lead.date === today ? `Today’s class · ${dayLabel(lead.date).replace('Today · ', '')}` : `Next class · ${dayLabel(lead.date)}`} big />
+          <WorkoutCard p={lead} kicker={lead.date === today ? `Today’s ${lead.classNames?.join(' & ') || 'class'} · ${dayLabel(lead.date).replace('Today · ', '')}` : `Next ${lead.classNames?.join(' & ') || 'class'} · ${dayLabel(lead.date)}`} big />
         ) : (
           <div className="card empty-today"><h2 className="serif">No class workout yet</h2><p className="muted">Annie hasn’t sent today’s workout yet. Recent ones are below for travel days.</p></div>
         )}

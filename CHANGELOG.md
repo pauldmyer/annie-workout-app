@@ -4,6 +4,13 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 9, 2026:** More for classes:
+  - **Schedule** can filter by **All classes** or by one class (6 am class, 7 am class).
+  - **Inviting someone** on Clients lets Annie tick their class, so they're in it straight away.
+  - **Send again and Copy to that day** start from who it went to (the same class, or the same person) instead of every class.
+  - **A client's Today** says which class ("Today's 7 am class").
+  - **Removing a class** warns first if upcoming workouts were sent only to it.
+
 - **Dec 9, 2026:** On a laptop, the Studio has the same forest bar across the top as the phone (light mode). Preview & send's "Whole class · 6 people" and "One person · Private" fit on one line, and Schedule's tip points to Settings → Class days.
 
 - **Dec 9, 2026:** On a phone held sideways, the workout's start screen now fits on one screen (two columns: the workout and Start on the left, countdown and sound on the right), so there's no scrolling to reach Start. Same on the class TV.
