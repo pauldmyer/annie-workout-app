@@ -81,3 +81,24 @@ for (const [label, size] of [['upright', { width: 390, height: 844 }], ['on its 
     if (size.width > size.height && size.width >= 740) expect((await page.getByTestId('pl-art').boundingBox())!.height).toBeGreaterThanOrEqual(0.4 * size.height);
   });
 }
+
+// Luke, Dec 9 2026: a phone held sideways had to scroll to reach Start. Now the start screen is two
+// columns there, and everything (Start included) fits without scrolling, on the phone and the class TV.
+for (const [name, size] of [['iPhone SE', { width: 667, height: 375 }], ['iPhone 13', { width: 844, height: 390 }]] as const) {
+  test(`the start screen fits a sideways ${name} without scrolling (phone and TV)`, async ({ page }) => {
+    await signInAs(page, 'maya');
+    const id = await page.getByTestId('workout-card').first().locator('a').first().getAttribute('href').then((h) => h!.split('/').pop()!);
+    await page.setViewportSize(size);
+    for (const path of [`/#/play/${id}`, `/#/tv/${id}`]) {
+      if (path.startsWith('/#/tv/')) await switchTo(page, 'annie');
+      await page.goto(path);
+      const start = page.getByTestId('pl-start');
+      await expect(start).toBeVisible();
+      const box = (await start.boundingBox())!;
+      expect(box.y + box.height, `${path}: Start's bottom`).toBeLessThanOrEqual(size.height);
+      const scrolls = await page.locator('.pl-ready').evaluate((el) => el.scrollHeight > el.clientHeight + 1);
+      expect(scrolls, `${path}: the start screen scrolls`).toBe(false);
+      await expect(page.getByTestId('countdown-3')).toBeInViewport();
+    }
+  });
+}

@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 9, 2026:** On a phone held sideways, the workout's start screen now fits on one screen (two columns: the workout and Start on the left, countdown and sound on the right), so there's no scrolling to reach Start. Same on the class TV.
+
 - **Dec 9, 2026:** In light mode, a forest-green bar now runs across the top of the Studio and the client pages, with Annie's logo in cream, like the header on her workout cards. Dark mode and the timer look the same as before.
 
 - **Dec 9, 2026:** Clients see the rest of this week's workouts by default ("Clients and upcoming workouts" now starts on This week), and only their last 2 class workouts instead of 5.
