@@ -47,10 +47,13 @@ export const TIMER_DEFAULTS = {
     enabled: true,
     /** The timer after the phrase. If this changes, re-render "Starting in … seconds." (tools/render-names.py). */
     countSeconds: 10,
-    /** Room for "Starting in ten seconds." (1.3 s) before the timer starts. */
-    phraseSeconds: 1.8,
-    /** Room for "Starting warm-up in ten seconds." (1.63 s), when the workout opens with its warm-up. */
-    warmupPhraseSeconds: 2.2,
+    /**
+     * Room before the count starts. 0 (Luke, Dec 8 2026): the count starts the moment Start is tapped,
+     * and "Starting in ten seconds." (1.3 s) / "Starting warm-up in ten seconds." (1.63 s) plays over it.
+     * It was 1.8 s and 2.2 s, which held the clock on 10 after the tap.
+     */
+    phraseSeconds: 0,
+    warmupPhraseSeconds: 0,
   },
   /** Show the NEXT move's animation during a rest (under "Up next"). (pending Paul) */
   artDuringRest: true,
