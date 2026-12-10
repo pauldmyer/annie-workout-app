@@ -4,6 +4,11 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 10, 2026:** Three time-savers in the builder:
+  - **Favourite moves:** tap the star on any move (when adding moves, or on Exercises). Favourites come first when you add moves, then **Recent** (the moves from your latest workouts), then everything. Stars are the same on your phone and your laptop.
+  - **Save as my template:** in the builder, **⋯ → Save as my template** keeps a workout's sets, moves, times, warm-up and stretches. It shows on **Build** under **Your templates**: tap it to start a new workout from it. **⋯** on a template renames or deletes it (with Undo). Workouts already made from it never change.
+  - **Duplicate set:** a set's **⋯** now has **Duplicate set** (a copy right after it, with Undo) beside **Delete set**. The Friday Circuit's stations can't be copied.
+
 - **Dec 10, 2026:** Behind the scenes: the automatic tests run on Annie's time zone (Denver), so a test can no longer fail just because it ran across midnight UTC (5 pm in Denver).
 
 - **Dec 9, 2026:** From Luke's iPhone test of Claude's links:
