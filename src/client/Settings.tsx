@@ -276,7 +276,7 @@ function TimerSection() {
 function DisplaySection() {
   const prefs = usePrefs();
   return (
-    <Section id="display" title="Display" note="For the whole app on this device. The timer keeps its own colors.">
+    <Section id="display" title="Display" note="For the whole app on this device. The timer keeps its own colors and size.">
       <Choice<Theme> label="Appearance" value={prefs.theme} onChange={(v) => setPref('theme', v)} testId="settings-theme"
         options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'auto', label: <>Match phone<small>light or dark</small></> }]} />
       <Choice<TextSize> label="Text size" value={prefs.textSize} onChange={(v) => setPref('textSize', v)} testId="settings-text"
