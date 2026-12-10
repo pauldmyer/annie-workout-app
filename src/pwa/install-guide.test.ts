@@ -17,7 +17,7 @@ export const UA = {
 };
 
 describe('Add to Home Screen: the steps match the browser', () => {
-  test('each browser is recognised', () => {
+  test('each browser is recognized', () => {
     expect(installBrowser({ userAgent: UA.iphoneSafari })).toBe('ios-safari');
     expect(installBrowser({ userAgent: UA.iphoneChrome })).toBe('ios-chrome');
     expect(installBrowser({ userAgent: UA.iphoneFirefox })).toBe('ios-other');

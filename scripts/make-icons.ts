@@ -29,8 +29,8 @@ const fill = /fill="(#[0-9a-f]{6})"/i.exec(mark)![1]!;
 const [, , VW, VH] = /viewBox="([^"]+)"/.exec(mark)![1]!.split(/\s+/).map(Number) as [number, number, number, number];
 
 /**
- * The mark centred on a 100×100 square, `w` = its width as a share of the icon. It sits a little
- * above the middle: a triangle's weight is at its base, so centring its box makes it look low.
+ * The mark centered on a 100×100 square, `w` = its width as a share of the icon. It sits a little
+ * above the middle: a triangle's weight is at its base, so centering its box makes it look low.
  */
 export function iconSvg(size: number | null, { w = 0.62, rx = 0 }: { w?: number; rx?: number } = {}) {
   const s = (w * 100) / VW;

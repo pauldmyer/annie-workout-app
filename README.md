@@ -16,7 +16,7 @@ npm run dev
 
 Then open <http://localhost:5173>.
 
-To try it on an iPhone on the same Wi-Fi, use the "Network" address that `npm run dev` prints (for example `http://192.168.1.20:5173`). Audio needs a tap to start, which is iOS behaviour. Over plain `http`, iOS won't grant the screen wake lock. Production runs over HTTPS.
+To try it on an iPhone on the same Wi-Fi, use the "Network" address that `npm run dev` prints (for example `http://192.168.1.20:5173`). Audio needs a tap to start, which is iOS behavior. Over plain `http`, iOS won't grant the screen wake lock. Production runs over HTTPS.
 
 ## Other commands
 

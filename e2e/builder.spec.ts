@@ -59,8 +59,9 @@ test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 secon
   await expect(page.getByTestId('section-0').getByTestId('move-row').nth(1)).toContainText('Reverse-Grip Bent-Over Row');
   await expect(page.getByTestId('total-time')).toHaveText('53:55');
 
-  // A set: no "are you sure?", just Undo.
-  await page.getByTestId('set-delete-0').click();
+  // A set (in its ⋯ menu): no "are you sure?", just Undo.
+  await page.getByTestId('set-menu-0').click();
+  await page.getByTestId('set-delete').click();
   await expect(toast).toContainText('Deleted Set 1');
   await expect(page.locator('.sec-card')).toHaveCount(3);
   await page.getByTestId('undo').click();

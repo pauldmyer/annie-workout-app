@@ -36,6 +36,10 @@ export const keys = {
   workoutVersion: (id: string) => k('workout', id, 'version'),
   workoutPublished: (id: string) => k('workout', id, 'published'),
 
+  /** The trainer's own templates (Build → Your templates): one document each, and the set of ids. */
+  template: (id: string) => k('template', id),
+  templates: () => k('templates'),
+
   // Publications. The document is written once (SET NX) and never again; status lives apart.
   publication: (id: string) => k('pub', id),
   publicationStatus: (id: string) => k('pub', id, 'status'),

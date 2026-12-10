@@ -14,7 +14,7 @@ If you're in a maintainer session with Paul, also follow "Maintainer mode" in `C
 - **Never copy, trace or embed** any outside image, illustration, icon, video frame or anything from Setwise. Pictures are original pose data drawn by our renderer.
 - **Never invent** a move, variant, cue or piece of equipment. Annie's bank entry is the source. If unsure what she teaches, ask (Paul, or Luke).
 - **Never mark a picture approved**, and never write `artReview` into the bank or any stored data. Only Annie approves, in Studio → Exercises → Pictures. New and redrawn pictures are pending automatically.
-- **Never change the style** for one picture: no new colours, line weights, proportions or grid. If a move can't be shown in the style, stop and ask Luke.
+- **Never change the style** for one picture: no new colors, line weights, proportions or grid. If a move can't be shown in the style, stop and ask Luke.
 - Don't touch `public/timer/`, `reference/` or the voice files.
 
 ## Drawing new pictures
@@ -76,7 +76,7 @@ Long sheets also come in parts (`<name>-part1.png`, three exercises each): Read 
 2. Is the motion natural: no sliding feet, popping elbows, or limbs swinging the wrong way? (The "Motion" panel overlays the in-between frames.)
 3. Is the equipment right: the right kind, in the right hand, the grip shown correctly (side-on dumbbell = palms in; end-on = palms forward/back/up/down)?
 4. Does it read at **40 px** and on the **dark timer** field?
-5. Does it look like its neighbours in the same category?
+5. Does it look like its neighbors in the same category?
 
 Fix what's wrong (back to step 4) until you'd be happy for Annie to see it. Use `--size 300` to inspect details. If the style itself seems to be failing (many moves can't be shown clearly), stop and ask Luke.
 
@@ -94,8 +94,8 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 - **Keep hands and dumbbells off the face.** Front-rack and overhead positions: put the hands at the front of the shoulders, or reach forward-up, so the head stays visible.
 - **Straight arms overhead hide the head** from the side. Reach them forward-up (about −45°) unless the move is truly overhead (a press).
 - **Out of reach:** if `art:build` says a hand or foot is out of reach, move the target a unit or two, or lower the hips. Bones never stretch.
-- **A seated or face-on pose turns into a dark blob** (every limb the same colour, overlapping): first try the side view. Russian Twist failed face-on twice (Annie: "terrible") and reads naturally from the side, like Boat Pose, with a caption for the side-to-side part. If it must stay face-on, give the limbs that only support `"light"`, keep the torso tall rather than side-bent, and give the moving hands a clear path with a pass-through middle keyframe.
-- **Captions** sit centred above the figure (a corner if the figure gets in the way) and vanish under 60 px. Use one only when the pose truly can't show the variant.
+- **A seated or face-on pose turns into a dark blob** (every limb the same color, overlapping): first try the side view. Russian Twist failed face-on twice (Annie: "terrible") and reads naturally from the side, like Boat Pose, with a caption for the side-to-side part. If it must stay face-on, give the limbs that only support `"light"`, keep the torso tall rather than side-bent, and give the moving hands a clear path with a pass-through middle keyframe.
+- **Captions** sit centered above the figure (a corner if the figure gets in the way) and vanish under 60 px. Use one only when the pose truly can't show the variant.
 - **A joint dips through the floor "in motion":** a bent arm whose hand passes from behind the shoulder to in front of it flips its elbow; go through a straight-arm keyframe instead. In a plank the hips are only a thigh-length up, so a knee driving under the body needs the hips raised a little in that keyframe.
 - **A hand or foot sliding along the floor:** list it in `straight` so it travels in a line instead of swinging round the hip or shoulder.
 - **A straight-ish limb with a 1–2° bend the wrong way** keeps that wrong side through the motion. Give "straight" arms a slight natural bend (forearm a few degrees forward).
@@ -103,7 +103,7 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 - **"One hand always on the ground"** (shoulder taps, and any move where limbs take turns): put a keyframe with both down between the two lifts and use `"loop": "cycle"`. Going straight from one lifted to the other lifts both halfway in between.
 - **Alternating moves show both turns** (dead bug, gorilla row): four keyframes in a `cycle`, rest → one side → rest → the other side.
 - **Head-on** (looking at the figure from in front of its head, Plank Jacks): front view, torso pointing away (`"torso": -90`, `scale.torso` 0.4), straight arms down to the floor, legs short (`scale` ~0.4–0.5, per keyframe so they stay straight) and `light` so they don't merge with the arms.
-- **Straight legs in a front-view plank or side plank:** work the hip height out from the line feet → shoulder → elbow on the floor (the front view's hip and shoulder corners sit 5.5 and 8 below the centre line), and give each straight leg a 1–2° bend the side that doesn't cave in while it breathes.
+- **Straight legs in a front-view plank or side plank:** work the hip height out from the line feet → shoulder → elbow on the floor (the front view's hip and shoulder corners sit 5.5 and 8 below the center line), and give each straight leg a 1–2° bend the side that doesn't cave in while it breathes.
 - In zsh, pass spec files with a glob (`…/*.json`), not a variable holding several paths.
 
 ## When Annie taps "Needs a change"

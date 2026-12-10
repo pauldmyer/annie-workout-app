@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { RedisLike } from './redis';
 
-// The behaviour every RedisLike driver must have, whatever is behind it. server/db/redis.test.ts
+// The behavior every RedisLike driver must have, whatever is behind it. server/db/redis.test.ts
 // runs it against the memory driver (dev, tests) and the Upstash driver (production).
 // `advance` moves the driver's clock, for expiry.
 

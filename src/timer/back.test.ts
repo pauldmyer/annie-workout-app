@@ -277,7 +277,7 @@ describe('createTimer().back()', () => {
     expect(x.of('halfway')).toEqual([22_500, 52_500]);
   });
 
-  test('reference behaviours still hold after Back: late ticks catch up, skip, +30 only in rests, pause keeps time', () => {
+  test('reference behaviors still hold after Back: late ticks catch up, skip, +30 only in rests, pause keeps time', () => {
     const x = clock([W('A', 5), R(2), W('B', 5), R(2), W('C', 5)]);
     x.m.start(); x.at(8_000); // 1 s into B
     x.m.back(); expect(x.view().index).toBe(0);

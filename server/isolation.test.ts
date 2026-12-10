@@ -102,6 +102,10 @@ describe('R3: a client cookie gets nothing from the Studio', () => {
     ['POST', '/api/clients', { name: 'Eve', email: 'eve@test.example' }],
     ['POST', '/api/invites', { clientId: x.jordan.id }],
     ['GET', '/api/export'],
+    // The trainer's own templates (Dec 2026)
+    ['GET', '/api/templates'],
+    ['PUT', '/api/templates/tpl_x', { id: 'tpl_x', name: 'Hacked', workout: { focus: [], work: 45, rest: 15, sections: [{ id: 's', name: 'Set 1', kind: 'circuit', rounds: 2, moves: [], after: null }], closing: null }, createdAt: '2026-12-07T15:00:00Z', updatedAt: '2026-12-07T15:00:00Z' }],
+    ['DELETE', '/api/templates/tpl_x', {}],
     // Settings → Admin (a client may report a problem since Dec 2026: Settings → App)
     ['GET', '/api/settings'],
     ['PUT', '/api/settings', { emailToClients: true }],

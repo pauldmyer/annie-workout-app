@@ -16,7 +16,7 @@ const steps = compile(friday(), byId);
 const stationWork = (s: ReturnType<typeof compile>) => s.filter((x) => x.kind === 'work' && x.station && !x.block);
 
 describe('Friday Circuit stations', () => {
-  test('a workout with stations is recognised; a 4x2 is not', () => {
+  test('a workout with stations is recognized; a 4x2 is not', () => {
     expect(hasStations(snap)).toBe(true);
     expect(stationCount(snap)).toBe(13);
     const w = blankFrom('4x2');

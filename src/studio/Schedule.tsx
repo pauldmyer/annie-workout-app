@@ -9,6 +9,7 @@ import { blankFrom, TEMPLATE_IDS } from '../../shared/templates';
 import { createWorkout, dayLabel, editCopyOf, getState, routines, localDate, movePublication, setPublishDay, unpublish, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
+import { cantSaveTemplate, SaveTemplateSheet, sourceOf } from './SaveTemplate';
 import { EmptyState } from '../ui/EmptyState';
 import { templateTitle } from './PastWorkouts';
 import { hasStations } from '../player/stations';
@@ -197,7 +198,10 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const dayInput = useRef<HTMLInputElement>(null);
+  const [saveTpl, setSaveTpl] = useState(false);
   if (!p) return null;
+  // Save as template takes this sheet's place (one sheet at a time).
+  if (saveTpl && sourceOf(p)) return <SaveTemplateSheet from={{ ...sourceOf(p)!, title: p.snapshot.title }} onClose={onClose} />;
   const live = p.status === 'live';
   const runs = p.runs ?? 0;
   return (
@@ -219,6 +223,7 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
             <div className="sched-action-grid">
               <a className="btn" href={`#/studio/past/${p.id}`} data-testid="act-preview"><Icon name="eye" size={18} /> Preview</a>
               <a className="btn" href={`#/tv/${p.id}`} data-testid="act-tv"><Icon name="tv" size={18} /> Run on TV</a>
+              <button className="btn" disabled={!!cantSaveTemplate(p)} onClick={() => setSaveTpl(true)} data-testid="act-save-template"><Icon name="copy" size={18} /> Save as template</button>
               {hasStations(p.snapshot) && <a className="btn" href={`#/studio/signs/${p.id}`} data-testid="act-signs"><Icon name="list" size={18} /> Print station signs</a>}
             </div>
             <div className="sched-move">
@@ -234,6 +239,7 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
               </div>
               <p className="hint">{live ? 'Moving keeps it exactly as sent; anyone already running it carries on. No email is sent.' : 'Taken down: copy it to send it again.'}</p>
             </div>
+            {cantSaveTemplate(p) && <p className="hint" data-testid="save-template-why">{cantSaveTemplate(p)}</p>}
             {error && <p className="warn-text" role="alert">{error}</p>}
             <div className="sched-action-grid">
               <button className="btn" onClick={() => { const nid = editCopyOf(p); if (nid) go(`/studio/w/${nid}`); else setError('This one can’t be copied.'); }} data-testid="act-edit"><Icon name="swap" size={18} /> Edit as a new workout</button>

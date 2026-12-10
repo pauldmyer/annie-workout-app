@@ -3,6 +3,7 @@ import { BANK } from '../shared/bank';
 import { compile } from '../shared/compile';
 import { localDate } from '../shared/dates';
 import { CIRCUITS } from '../shared/templates';
+import { draftFrom, templateFrom } from '../shared/builder-tools';
 import type { Publication, Workout } from '../shared/types';
 import { createApp } from './app';
 import { keys, PREFIX } from './db/keys';
@@ -217,6 +218,79 @@ describe('export', () => {
     expect(r.body.publications).toHaveLength(1);
     expect(r.body.clients.map((c: { email: string }) => c.email)).toEqual(['maya@test.example']);
     expect(r.text).not.toMatch(/inviteHash|session|"hash"/);
+  });
+});
+
+describe('my templates (Save as my template)', () => {
+  test('save, list, rename (keeps when it was made), delete, and put back (Undo)', async () => {
+    const t = templateFrom(draft, 'Back day', s.now());
+    const saved = await annie.put(`/api/templates/${t.id}`, t);
+    expect(saved.status).toBe(200);
+    expect(saved.body).toEqual(t);
+    expect((await annie.get('/api/templates')).body).toEqual([t]);
+
+    s.advance(60_000);
+    const renamed = await annie.put(`/api/templates/${t.id}`, { ...t, name: 'Back & biceps', createdAt: '2020-01-01T00:00:00.000Z' });
+    expect(renamed.body.name).toBe('Back & biceps');
+    expect(renamed.body.createdAt).toBe(t.createdAt);
+    expect(renamed.body.updatedAt).toBe(s.now().toISOString());
+
+    expect((await annie.call('DELETE', `/api/templates/${t.id}`)).status).toBe(200);
+    expect((await annie.get('/api/templates')).body).toEqual([]);
+    expect((await annie.put(`/api/templates/${t.id}`, renamed.body)).status).toBe(200);
+    expect((await annie.get('/api/templates')).body.map((x: { name: string }) => x.name)).toEqual(['Back & biceps']);
+  });
+
+  test('the oldest first; a bad one is refused', async () => {
+    const a = templateFrom(draft, 'A', s.now());
+    s.advance(1000);
+    const b = templateFrom(draft, 'B', s.now());
+    await annie.put(`/api/templates/${b.id}`, b);
+    await annie.put(`/api/templates/${a.id}`, a);
+    expect((await annie.get('/api/templates')).body.map((x: { name: string }) => x.name)).toEqual(['A', 'B']);
+    expect((await annie.put(`/api/templates/${a.id}`, { ...a, name: '  ' })).status).toBe(400);
+    expect((await annie.put(`/api/templates/${a.id}`, { ...a, workout: { ...a.workout, sections: [] } })).status).toBe(400);
+    expect((await annie.put('/api/templates/other', a)).status).toBe(400);
+  });
+
+  test('a draft made from one is its own workout: deleting the template leaves it, and what was sent', async () => {
+    const t = templateFrom(draft, 'Back day', s.now());
+    await annie.put(`/api/templates/${t.id}`, t);
+    const d = draftFrom(t, s.now());
+    const made = await annie.put(`/api/workouts/${d.id}`, d);
+    expect(made.status).toBe(200);
+    const sent = await annie.post<Publication>(`/api/workouts/${d.id}/publish`, { audience: { type: 'class' }, date: today(), idempotencyKey: 'from-tpl', revision: made.body.revision });
+    expect(sent.status).toBe(201);
+    await annie.put(`/api/templates/${t.id}`, { ...t, name: 'Renamed', workout: { ...t.workout, sections: t.workout.sections.slice(0, 1) } });
+    await annie.call('DELETE', `/api/templates/${t.id}`);
+    expect((await annie.get(`/api/workouts/${d.id}`)).body.sections).toHaveLength(4);
+    expect((await annie.get(`/api/publications/${sent.body.id}`)).body.snapshot.sections).toHaveLength(4);
+  });
+
+  test('in the backup', async () => {
+    const t = templateFrom(draft, 'Back day', s.now());
+    await annie.put(`/api/templates/${t.id}`, t);
+    expect((await annie.get('/api/export')).body.templates).toEqual([t]);
+  });
+});
+
+describe('favorite moves', () => {
+  test('kept with the move on the server (every device), never in what clients get', async () => {
+    const bank = (await annie.get('/api/exercises')).body as { id: string; favorite?: boolean }[];
+    const curl = bank.find((e) => e.id === 'curl')!;
+    expect(curl.favorite).toBeUndefined();
+    expect((await annie.put('/api/exercises/curl', { ...curl, favorite: true })).status).toBe(200);
+    const other = await signIn(s, TRAINER_EMAIL); // another device
+    expect(((await other.get('/api/exercises')).body as { id: string; favorite?: boolean }[]).find((e) => e.id === 'curl')!.favorite).toBe(true);
+    expect((await annie.get('/api/export')).body.exercises.find((e: { id: string }) => e.id === 'curl').favorite).toBe(true);
+
+    const withCurl = await annie.put(`/api/workouts/${draft.id}`, { ...draft, sections: [{ ...draft.sections[0]!, moves: [{ id: 'm1', exerciseId: 'curl' }] }] });
+    const p = await annie.post<Publication>(`/api/workouts/${draft.id}/publish`, { audience: { type: 'class' }, date: today(), idempotencyKey: 'fav', revision: withCurl.body.revision });
+    expect(JSON.stringify(p.body.snapshot)).not.toContain('favorite');
+    const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
+    const t = await maya.agent.get(`/api/today?date=${today()}`);
+    expect(t.status).toBe(200);
+    expect(t.text).not.toContain('favorite');
   });
 });
 

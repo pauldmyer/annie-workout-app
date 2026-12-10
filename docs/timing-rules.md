@@ -95,7 +95,7 @@ Examples:
 - in the Friday Circuit, Back in the first 3 s of round 2's first station goes to the between-rounds Run
 - Back in the Plank's first 3 s goes to the last core move
 
-Engine semantics (the reference behaviours all hold):
+Engine semantics (the reference behaviors all hold):
 - **From now**, like Skip: the step gets its full length, and its deadline is now plus that length. Late ticks still catch up afterwards.
 - **Paused stays paused:** Back moves the position and keeps the full length for Resume. It never resumes by itself. The 3 s window uses the timer's own position, so while paused a second Back always goes one further back.
 - **+30 is dropped:** an extended rest goes back to its own length once Back moves past it. The extension was only ever held by the step that was running.
@@ -160,7 +160,7 @@ Cue rules (from `voice.js`, unchanged):
 ### Recorded names (`tools/render-names.py`, Dec 2026)
 
 - **Voice:** Supertonic 3 (Hugging Face `Supertone/supertonic-3`, revision in the manifest), style F2, speed 1.03.
-- **Processing:** `render()` and `encode()` loaded from `reference/annie-timer/tools/render-countdown.py`, unchanged: 24 kHz mono 16-bit, trimmed to speech with the same margins and 10 ms ramps, peak-normalised to .68.
+- **Processing:** `render()` and `encode()` loaded from `reference/annie-timer/tools/render-countdown.py`, unchanged: 24 kHz mono 16-bit, trimmed to speech with the same margins and 10 ms ramps, peak-normalized to .68.
 - **Proof before rendering:** a copy of the reference script re-rendered the approved clips with this setup. Same lengths, correlation 1.000000, at most 1–7 sample steps of difference.
 - **The model:** lives outside the repo (`~/.cache/annie-voice/`). Only the WAVs and `public/timer/names/manifest.json` are committed.
 - **Wording:** each exercise has a `spoken` name ("Start goblet squat."). Parentheses are dropped, one wording is picked for " / " names, and "+" is said as "and".

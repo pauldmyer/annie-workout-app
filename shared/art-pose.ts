@@ -59,7 +59,7 @@ export function solveMid(root: Pt, end: Pt, l1: number, l2: number, side: number
 }
 const bendOf = (l: Limb) => { const c = cross(sub(l.end, l.root), sub(l.mid, l.root)); return Math.abs(c) < 1 ? 0 : Math.sign(c); };
 
-/** The figure's ground level for a joint: its centre sits this high when it touches the floor. */
+/** The figure's ground level for a joint: its center sits this high when it touches the floor. */
 export const floorFor = (j: string) => FLOOR_Y - (JOINT_R[j] ?? 3);
 
 function defaultToe(kn: Pt, ft: Pt, facing: number): Pt {
@@ -95,7 +95,7 @@ export function resolveKey(art: ArtData, k: ArtKey, gearAngles: number[]): Skele
       : { ...offsetLimb(leg, back), toe: k.to2 ?? add(leg.toe!, back) };
     return { view: 'side', hip: k.hip, sh: k.sh, hd, arm, arm2, leg, leg2, gearAngles };
   }
-  // Front view: hip and sh are the CENTRES of the pelvis and shoulders.
+  // Front view: hip and sh are the CENTERS of the pelvis and shoulders.
   const u = unit(sub(k.sh, k.hip));
   const left: Pt = mul([u[1], -u[0]], f); // the forest side (viewer's left when facing = 1)
   const shA = add(k.sh, mul(left, FRONT.shoulderHalf)), shB = sub(k.sh, mul(left, FRONT.shoulderHalf));

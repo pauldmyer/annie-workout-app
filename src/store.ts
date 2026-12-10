@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { AppSettings, AppSettingsPatch, ArtReview, Audience, Client, ClientAppSettings, Exercise, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
+import type { AppSettings, AppSettingsPatch, ArtReview, Audience, Client, ClientAppSettings, Exercise, MyTemplate, Publication, PublicPublication, Viewer, Workout } from '../shared/types';
 import { artStatus, clientSeesArt, DEFAULT_ART_VISIBILITY, reviewViewsFor, type ArtReviewView } from '../shared/art-review';
 import { TIMER_DEFAULTS } from '../shared/template-defaults';
 import { hasArt, versionOf } from './ui/art-store';
@@ -53,6 +53,8 @@ export interface State {
   status: 'loading' | 'signed-out' | 'ready' | 'error';
   bank: Exercise[];
   workouts: Workout[];
+  /** Trainer: her own templates (Build → Your templates), oldest first. */
+  templates: MyTemplate[];
   publications: Pub[];
   clients: Client[];
   viewer: Viewer;
@@ -78,7 +80,7 @@ export interface State {
   thisWeek: string[] | null;
 }
 
-const EMPTY: State = { status: 'loading', bank: [], workouts: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false, account: null, app: DEFAULT_APP, admin: null, thisWeek: null };
+const EMPTY: State = { status: 'loading', bank: [], workouts: [], templates: [], publications: [], clients: [], viewer: { role: 'client', clientId: '' }, saving: 'idle', conflict: null, notice: null, artReviews: {}, blockReviews: {}, offline: false, account: null, app: DEFAULT_APP, admin: null, thisWeek: null };
 const accountOf = (me: Me) => ({ id: me.id, email: me.email ?? '', owner: !!me.owner, welcomed: me.welcomed });
 
 let state: State = EMPTY;
@@ -121,16 +123,17 @@ whenSignedOut(() => { void forgetEverything(); if (state.status === 'ready') com
 async function load(me: Me) {
   const viewer: Viewer = me.role === 'trainer' ? { role: 'trainer', name: me.name } : { role: 'client', clientId: me.clientId, name: me.name };
   if (me.role === 'trainer') {
-    const [bank, workouts, publications, clients, blockReviews, admin] = await Promise.all([
+    const [bank, workouts, templates, publications, clients, blockReviews, admin] = await Promise.all([
       api<Exercise[]>('GET', '/api/exercises'),
       api<Workout[]>('GET', '/api/workouts'),
+      api<MyTemplate[]>('GET', '/api/templates'),
       api<Publication[]>('GET', '/api/publications'),
       api<Client[]>('GET', '/api/clients'),
       api<Record<string, ArtReview>>('GET', '/api/art-reviews'),
       api<AdminData>('GET', '/api/settings'),
     ]);
     for (const w of workouts) serverRev.set(w.id, w.revision);
-    commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, publications, clients, blockReviews, account: accountOf(me), app: me.app ?? DEFAULT_APP, admin });
+    commit({ ...EMPTY, status: 'ready', viewer, bank, workouts, templates, publications, clients, blockReviews, account: accountOf(me), app: me.app ?? DEFAULT_APP, admin });
     void rememberUser(me);
   } else {
     const t = await api<SavedToday>('GET', `/api/today?date=${localDate()}`);
@@ -421,6 +424,29 @@ export function saveExercise(e: Exercise) {
   mutate((d) => { const i = d.bank.findIndex((x) => x.id === e.id); if (i >= 0) d.bank[i] = e; else d.bank.push(e); });
   api('PUT', `/api/exercises/${encodeURIComponent(e.id)}`, e).catch((err) => { notify(err); void reload(); });
 }
+/** The star in the picker and in Exercises: kept with the move on the server, so every device agrees. */
+export function setFavorite(e: Exercise, on: boolean) {
+  const { favorite: _was, ...rest } = state.bank.find((x) => x.id === e.id) ?? e;
+  saveExercise(on ? { ...rest, favorite: true } : rest);
+}
+
+// ── Her own templates (builder → ⋯ → Save as my template; Build → Your templates) ──
+
+/** Save a new template, rename one, or put a deleted one back (Undo). Shown at once; the server's copy replaces it. */
+export function saveMyTemplate(t: MyTemplate) {
+  requireTrainer();
+  const put = (d: State, x: MyTemplate) => { const i = d.templates.findIndex((y) => y.id === x.id); if (i >= 0) d.templates[i] = x; else { d.templates.push(x); d.templates.sort((a, b) => a.createdAt.localeCompare(b.createdAt)); } };
+  mutate((d) => put(d, t));
+  api<MyTemplate>('PUT', `/api/templates/${encodeURIComponent(t.id)}`, t)
+    .then((saved) => mutate((d) => { if (d.templates.some((y) => y.id === saved.id)) put(d, saved); }))
+    .catch((err) => { notify(err); void reload(); });
+}
+export function deleteMyTemplate(id: string) {
+  requireTrainer();
+  mutate((d) => { d.templates = d.templates.filter((t) => t.id !== id); });
+  api('DELETE', `/api/templates/${encodeURIComponent(id)}`).catch((err) => { notify(err); void reload(); });
+}
+
 /** Annie's review of a block-item picture (Run, Farmer Carry). Exercise pictures save with the exercise. */
 export function saveArtReview(artId: string, review: ArtReview) {
   requireTrainer();
@@ -579,7 +605,7 @@ export async function uploadExerciseVideo(exerciseId: string, file: File, opts: 
       xhr.upload.onprogress = (e) => { if (e.lengthComputable) opts.onProgress(e.loaded / e.total); };
       xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new ApiError(xhr.status, 'The upload didn’t finish. Try again.')));
       xhr.onerror = () => reject(new ApiError(0, 'No connection. Check your Wi-Fi and try again.'));
-      xhr.onabort = () => reject(new DOMException('Cancelled', 'AbortError'));
+      xhr.onabort = () => reject(new DOMException('Canceled', 'AbortError'));
       opts.signal.addEventListener('abort', () => xhr.abort(), { once: true });
       xhr.send(file);
     });

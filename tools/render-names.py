@@ -1,7 +1,7 @@
 """Render "Start <name>." clips (and "Starting in.") in Annie's approved timer voice.
 
 Same voice and processing as the approved recording: Supertonic 3, voice style F2, speed 1.03,
-24 kHz mono 16-bit, trimmed to speech with the same margins and 10 ms ramps, peak-normalised
+24 kHz mono 16-bit, trimmed to speech with the same margins and 10 ms ramps, peak-normalized
 to .68. The render/encode functions are LOADED from reference/annie-timer/tools/render-countdown.py
 (that file is never changed), and the model is set up exactly as its main() does.
 

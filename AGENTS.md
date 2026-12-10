@@ -19,7 +19,7 @@ Annie's Workout App is for Annie Myer, a personal trainer. She builds a workout 
   - Don't edit, re-encode or "clean up" them.
   - Never fall back to `speechSynthesis` or any browser voice.
   - New spoken names come only from rendering in the same voice (Supertonic 3, style F2) via `reference/annie-timer/tools/render-countdown.py`, followed by a listening check.
-- **Timer semantics:** `src/timer/engine.ts` is a port of the reference `timer()`. Keep these behaviours, and keep the tests in `engine.test.ts` and `reference/annie-timer/tests` green:
+- **Timer semantics:** `src/timer/engine.ts` is a port of the reference `timer()`. Keep these behaviors, and keep the tests in `engine.test.ts` and `reference/annie-timer/tests` green:
   - it is deadline-based and catches up after late ticks
   - pause keeps the remaining time
   - skip starts the next step from "now"
@@ -65,8 +65,9 @@ npm run build
 - Phone first. Every tap target is at least 44 px. Bottom sheets on phones, dialogs at 720 px and up, and a side nav at 960 px and up.
 - **Phone and laptop stay in step (Luke, Dec 9 2026).** Every feature and every look change ships on both in the same change, never one now and the other later:
   - The same features on both. The layout may adapt (side nav vs tab bar, Month vs Week by default, drag with a mouse vs "Move to…"), but nothing exists on only one unless it can't (Home Screen install steps, a phone held sideways).
-  - The same design on both, light and dark: colours, the brand bar, wording. A style change for one width needs its counterpart at the other (`@media (min-width: 960px)`).
-  - Check both before committing: the e2e suite runs every test on the iPhone and the 1440 px laptop projects. Don't skip a project unless the behaviour truly exists on only one, and say why in `test.skip`. `e2e/parity.spec.ts` walks every main screen on both, light and dark.
+  - The same design on both, light and dark: colors, the brand bar, wording. A style change for one width needs its counterpart at the other (`@media (min-width: 960px)`).
+  - Check both before committing: the e2e suite runs every test on the iPhone and the 1440 px laptop projects. Don't skip a project unless the behavior truly exists on only one, and say why in `test.skip`. `e2e/parity.spec.ts` walks every main screen on both, light and dark.
   - Look at both: screenshot the changed screens on a phone (390 px) and a laptop (1440 px) and check them before asking to merge.
+- **American English in the app, code and docs** (Luke, Dec 10 2026): favorite, color, behavior, center, gray, organize, canceled. `shared/spelling.test.ts` fails on common British spellings in `src/`, `shared/`, `server/` and `sw/`. Two exceptions: Annie's own words (names, cues and notes from her materials stay as she wrote them; add them to its allow-list) and a key already stored in production (keep the key, change only its labels).
 - Keep Annie's names exactly as written ("Plank Row", "Squat - Curl"). Put alternate names in `aliases`.
 - Commit subject: `Area: what changed for Annie or her clients`.

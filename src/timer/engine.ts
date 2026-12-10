@@ -9,7 +9,7 @@
 // Extensions (Dec 2026): a 3-second countdown option alongside 10 and 5, setCountdown()
 // so a client can change it mid-workout, an opt-in 'halfway' event, and back() (a music
 // player's back button; rules in backTarget() and docs/timing-rules.md → Back). None of them
-// changes the behaviours above; without the halfway option the events are exactly as before.
+// changes the behaviors above; without the halfway option the events are exactly as before.
 
 export interface TimerStep {
   kind: 'work' | 'rest';

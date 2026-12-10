@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import { ArtReview, Exercise, Workout } from '../../shared/schema';
-import type { ArtReview as ArtReviewT, Exercise as ExerciseT, Publication, Workout as WorkoutT } from '../../shared/types';
+import { ArtReview, Exercise, MyTemplate, Workout } from '../../shared/schema';
+import type { ArtReview as ArtReviewT, Exercise as ExerciseT, MyTemplate as MyTemplateT, Publication, Workout as WorkoutT } from '../../shared/types';
 import { MovedDate, PublicationDoc, PublishedMeta, User } from '../records';
 import { keys } from './keys';
 import type { RedisLike, SetOptions } from './redis';
@@ -118,6 +118,24 @@ export class Repo {
   }
   nextVersion(workoutId: string) { return this.redis.incr(keys.workoutVersion(workoutId)); }
   markPublished(workoutId: string, meta: PublishedMeta) { return this.put(keys.workoutPublished(workoutId), meta); }
+
+  // ── The trainer's own templates (Save as my template) ──
+  /** Oldest first, so the tiles on Build stay where they were and a new one goes at the end. */
+  async listTemplates(): Promise<MyTemplateT[]> {
+    const list = await this.docs(MyTemplate, (await this.redis.smembers(keys.templates())).map(keys.template));
+    return list.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  }
+  getTemplate(id: string) { return this.doc(MyTemplate, keys.template(id)); }
+  async putTemplate(t: MyTemplateT) {
+    const parsed = MyTemplate.parse(t);
+    await this.put(keys.template(t.id), parsed);
+    await this.redis.sadd(keys.templates(), [t.id]);
+    return parsed;
+  }
+  async deleteTemplate(id: string) {
+    await this.redis.del([keys.template(id)]);
+    await this.redis.srem(keys.templates(), [id]);
+  }
 
   // ── Publications ──
   /**

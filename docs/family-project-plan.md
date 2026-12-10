@@ -28,7 +28,7 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 | `exercise-pictures` | **Exists** | Draws or redraws a move's moving picture in the house style; leaves it pending for Annie | `npm run art:*`, `docs/art-style.md` |
 | `exercise-voice` | To write (recipe 8 today) | Renders a move's spoken name (or any new spoken line) in Annie's timer voice, the listening check on Voice check, updates the manifest | `tools/render-names.py`, Voice check page, `scripts/check-voice.mjs` |
 | `new-exercise` | To write | "I added / add an exercise": finds or creates it, completes the description in Annie's words, then runs `exercise-pictures` and `exercise-voice`, one plan, one "yes" | the two above, `npm run link` (an exercise link), `ship-a-change` |
-| `design-workout` | To write | "Describe a workout": asks template, focus, equipment, length, who and when; suggests moves and order from her bank; "build it" makes an Open in app link (§7) she opens and sends | `npm run link` (checks the moves, prints the `compile()` total, the link and the code) |
+| `design-workout` | To write | "Describe a workout": asks template (the four built-in ones or **her own**, saved with Save as template), focus, equipment, length, who and when; suggests moves and order from her bank, leaning on her favorite and recent moves; "build it" makes an Open in app link (§7) she opens and sends | `npm run link` (checks the moves, prints the `compile()` total, the link and the code); her templates and favorites from a backup (`templates`, `exercises[].favorite`) |
 | `sweep` | To write | Finds everything missing or broken (pictures, voices, videos, "Needs a change", empty class days, storage) and offers to fix | `art:missing`, Voice check, `/api/videos/usage`, `/api/health` |
 | `fix-it` | To write (recipe 1) | Bug reports: logs → reproduce → smallest fix → phone and laptop proof | Vercel logs, "Report a problem" text |
 | `change-a-default` | To write (recipe 3) | Template defaults and settings | `shared/template-defaults.ts` |
@@ -111,6 +111,7 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 - CI: `check` plus `e2e` on 4 machines (about 6 min). The rule on `main` that checks must pass, and auto-merge.
 - Phone and laptop parity check (`e2e/parity.spec.ts`).
 - **Open in app links** (§7): `npm run link -- <file.json>`, `#/studio/from-claude/<code>`, Studio → Build → Paste from Claude.
+- **Her own templates and favorite moves** (Dec 10 2026): Save as template (the builder, a past workout, or a Schedule entry) and Build → Your templates; the star on a move. Both are on the server and in Download a backup (`templates`, `exercises[].favorite`), so Claude can read them from her backup or her signed-in browser.
 
 ## 7. "Open in app" links (built Dec 9 2026)
 
@@ -142,7 +143,8 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
-- **Dec 10 2026:** Tests run on Denver time (`playwright.config.ts` → TZ; `e2e/clock.spec.ts`), so `ship-a-change` won't hit a 5 pm midnight-UTC failure. Builder second pass (recent and favourite moves, Save as my template, duplicate a set) comes before the skills, so `design-workout` can start from her templates.
+- **Dec 10 2026:** Builder second pass built: favorite moves (a star, kept with the move: `exercises[].favorite`), Recent in the picker (worked out from her workouts, never stored), **Save as template** (from the builder, a past workout or a Schedule entry; Build → Your templates; trainer-only `/api/templates`; in backups as `templates`). Duplicate set was built and then dropped (Luke's iPhone test: her formats have a fixed number of sets). American English everywhere (AGENTS.md → Conventions, `shared/spelling.test.ts`): skills and their words should say "favorite", "color", "center". `design-workout` can start from her own templates and lean on her favorites, read from a backup (§2, §5). The "Open in app" link format is unchanged: a link still describes the whole workout, never "start from template X" (§7).
+- **Dec 10 2026:** Tests run on Denver time (`playwright.config.ts` → TZ; `e2e/clock.spec.ts`), so `ship-a-change` won't hit a 5 pm midnight-UTC failure. Builder second pass (recent and favorite moves, Save as my template, duplicate a set) comes before the skills, so `design-workout` can start from her templates.
 - **Dec 9 2026:** Moves added outside Annie's spreadsheet are allowed by the bank check when their `source` says where they came from and they carry a flag (`shared/bank.test.ts`); spreadsheet moves still must match it exactly. `new-exercise` and `import-bank` should keep setting both (§2). A move still to pick from a link opens its set and has a button in the note (§7).
 
 - **Dec 9 2026:** "Open in app" links built (§7): `npm run link`, `#/studio/from-claude/<code>`, Paste from Claude on Build. A link opens in the phone's default browser, not only Safari (§7 corrected). `design-workout` and `new-exercise` use `npm run link` (§2); listed in §5.

@@ -65,7 +65,7 @@ test('one solid main button per Studio screen; information cards and set headers
   expect(await page.getByTestId('timing-0').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgb(31, 43, 29)');
 });
 
-test('labels are quiet and status colours mean something', async ({ page }) => {
+test('labels are quiet and status colors mean something', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.goto('/#/studio/clients');
   const status = (who: string) => page.getByTestId('client-row').filter({ hasText: who }).getByTestId('client-status');

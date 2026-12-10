@@ -167,7 +167,7 @@ describe('captions', () => {
       expect(b, art.exerciseId).toBeLessThanOrEqual(GRID.w);
     }
   });
-  test('sit centred above the figure when it never gets in the way (Luke, Dec 7 2026)', () => {
+  test('sit centered above the figure when it never gets in the way (Luke, Dec 7 2026)', () => {
     const art = ART.get('kettlebell-high-pull')!;
     const spot = captionSpot(art);
     expect(spot).toMatchObject({ mid: true, clear: true, y: 9 });
@@ -175,7 +175,7 @@ describe('captions', () => {
     expect(Math.abs(spot.x - (Math.min(...xs) + Math.max(...xs)) / 2)).toBeLessThan(8);
     expect(svgFor(art, keyPose(art, 0))).toContain('text-anchor="middle"');
   });
-  test('fall back to a clear corner when the figure reaches the top centre (Arnold Press, arms overhead)', () => {
+  test('fall back to a clear corner when the figure reaches the top center (Arnold Press, arms overhead)', () => {
     expect(captionSpot(ART.get('arnold-press')!)).toMatchObject({ mid: false, clear: true });
   });
   test('are left out of small pictures and cropped thumbnails, where they would be a speck (Dec 7 2026)', () => {

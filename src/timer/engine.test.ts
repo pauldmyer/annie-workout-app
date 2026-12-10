@@ -22,7 +22,7 @@ const fresh = (work = 5, rest = 2, rounds = 1, countdown = 10) => {
   return { m, at(v: number) { t = v; return m.tick(); }, view: () => m.view() };
 };
 
-describe('engine (reference behaviour)', () => {
+describe('engine (reference behavior)', () => {
   test('counts from ten once per second; interval end hands over to rest', () => {
     const x = fresh(12, 2);
     x.m.start();

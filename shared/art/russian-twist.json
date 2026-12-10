@@ -25,7 +25,7 @@
   "caption": "twist side to side",
   "keys": [
     {
-      "label": "Centre",
+      "label": "Center",
       "sh": [36.61, 82.8],
       "hip": [52, 102.5],
       "el": [48.74, 89.79],
@@ -51,7 +51,7 @@
       }
     },
     {
-      "label": "Centre",
+      "label": "Center",
       "sh": [36.61, 82.8],
       "hip": [52, 102.5],
       "el": [48.74, 89.79],
