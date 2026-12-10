@@ -199,6 +199,22 @@ test.describe('a trainer', () => {
     await page.getByTestId('trainer-add').click();
     await expect(rows).toHaveCount(2);
     expect(await sentTo(page, 'helper@example.org')).toBe(0);
+    // Rename a trainer, owners included (Luke, Dec 10 2026): only the name changes, nothing is sent.
+    await rows.filter({ hasText: 'helper@example.org' }).getByTestId('trainer-rename').click();
+    await page.getByTestId('trainer-rename-name').fill('Paul');
+    await page.getByTestId('trainer-rename-save').click();
+    await expect(rows.filter({ hasText: 'helper@example.org' })).toContainText('Paul');
+    expect(await sentTo(page, 'helper@example.org')).toBe(0);
+    const mine = rows.filter({ hasText: 'You' });
+    const myName = (await mine.locator('strong').textContent())!;
+    await mine.getByTestId('trainer-rename').click();
+    await page.getByTestId('trainer-rename-name').fill('Annie Myer');
+    await page.getByTestId('trainer-rename-save').click();
+    await expect(mine).toContainText('Annie Myer');
+    await mine.getByTestId('trainer-rename').click();
+    await page.getByTestId('trainer-rename-name').fill(myName);
+    await page.getByTestId('trainer-rename-save').click();
+    await expect(mine).toContainText(myName);
     await rows.filter({ hasText: 'helper@example.org' }).getByTestId('trainer-remove').click();
     await page.getByTestId('trainer-remove-confirm').click();
     await expect(rows).toHaveCount(1);

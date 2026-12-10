@@ -540,6 +540,13 @@ export async function addTrainer(email: string, name?: string) {
   const clients = await api<Client[]>('GET', '/api/clients');
   mutate((d) => { d.clients = clients; });
 }
+/** Fix a trainer's name (anyone with Studio access, owners included). Renaming yourself updates you too. */
+export async function renameTrainer(id: string, name: string, you = false) {
+  requireTrainer();
+  await api('PUT', `/api/trainers/${encodeURIComponent(id)}`, { name });
+  await refreshAdmin();
+  if (you) applyMe(await api<Me>('GET', '/api/me'));
+}
 export async function removeTrainer(id: string) {
   requireTrainer();
   await api('DELETE', `/api/trainers/${encodeURIComponent(id)}`);

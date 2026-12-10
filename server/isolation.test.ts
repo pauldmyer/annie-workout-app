@@ -113,6 +113,7 @@ describe('R3: a client cookie gets nothing from the Studio', () => {
     ['POST', '/api/trainers', { email: 'eve@test.example' }],
     ['POST', '/api/trainers', { email: 'jordan@test.example' }],
     ['DELETE', `/api/trainers/${x.maya.id}`, {}],
+    ['PUT', `/api/trainers/${x.maya.id}`, { name: 'Hacked' }],
     ['POST', '/api/settings/test-email', {}],
     // Dev tools don't exist on this server at all.
     ['POST', '/api/dev/seed', {}],

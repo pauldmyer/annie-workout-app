@@ -778,6 +778,19 @@ export function createApp(deps: Deps) {
   });
 
   /**
+   * Rename a trainer (Luke, Dec 10 2026: Paul's owner account was created as "Annie"). Any trainer can
+   * fix any trainer's name, owners included; nothing else about them changes and nothing is sent.
+   */
+  app.put('/trainers/:id', trainerOnly, async (c) => {
+    const { name } = NameBody.parse(await c.req.json());
+    const u = await repo.getUser(Id.parse(c.req.param('id')));
+    if (!u || u.role !== 'trainer') return c.json(NOT_FOUND, 404);
+    await repo.putUser({ ...u, name });
+    console.info(`[trainers] ${me(c).name} renamed trainer ${u.id}`);
+    return c.json(trainerView({ ...u, name }, me(c)));
+  });
+
+  /**
    * Take away Studio access. Owners (TRAINER_EMAILS) can't be removed here, nobody removes themselves,
    * and the last trainer stays. Someone who was a client before goes back to being one; anyone else
    * is removed. Either way their sessions end.

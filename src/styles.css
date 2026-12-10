@@ -887,6 +887,10 @@ html[data-text-size]:has(.player) { font-size: 100%; }
 .settings-admin-title { margin: 0.5rem 0 0.6rem; }
 .settings-trainers { margin-bottom: 0.8rem; }
 .settings-trainers .client-row { min-height: 56px; }
+/* The name and email keep their room; Owner, You, Rename and Remove wrap under them together on a phone. */
+.trainer-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.settings-trainers .move-text { flex: 1 1 12rem; }
+.settings-trainers .move-text .muted { overflow-wrap: anywhere; }
 .settings-add-trainer .field { margin-bottom: 0.5rem; }
 .settings-status { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.35rem 0.75rem; font-size: 0.9rem; margin: 0.9rem 0; }
 .settings-status dt { color: var(--muted); font-weight: 600; }
