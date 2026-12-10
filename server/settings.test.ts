@@ -204,6 +204,25 @@ describe('trainers', () => {
     expect(s.outbox.sent.length).toBe(before);
   });
 
+  test('any trainer renames any trainer, an owner included; only the name changes and nothing is sent', async () => {
+    const annieId = (await annie.get('/api/me')).body.id;
+    await annie.post('/api/trainers', { email: 'paul@test.example' });
+    const paul = await signIn(s, 'paul@test.example');
+    const before = s.outbox.sent.length;
+    // An owner created as "Annie" gets fixed by another trainer (Luke, Dec 10 2026).
+    const r = await paul.put(`/api/trainers/${annieId}`, { name: '  Annie Myer ' });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ id: annieId, name: 'Annie Myer', email: TRAINER_EMAIL, owner: true, you: false });
+    expect((await annie.get('/api/me')).body).toMatchObject({ name: 'Annie Myer', email: TRAINER_EMAIL, role: 'trainer' });
+    expect((await annie.get('/api/workouts')).status).toBe(200); // still signed in
+    expect(s.outbox.sent.length).toBe(before);
+    expect((await paul.put(`/api/trainers/${annieId}`, { name: '   ' })).status).toBe(400);
+    // Not a trainer (or no one): the same 404.
+    const { id: mayaId } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    expect((await annie.put(`/api/trainers/${mayaId}`, { name: 'X' })).status).toBe(404);
+    expect((await annie.put('/api/trainers/u_nobody', { name: 'X' })).status).toBe(404);
+  });
+
   test('a client given trainer access goes back to being a client when it is removed', async () => {
     const { agent: maya, id } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
     expect((await annie.post('/api/trainers', { email: 'maya@test.example' })).status).toBe(201);

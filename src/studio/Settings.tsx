@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Choice, isSection, Section, SettingsList, SettingsSections, Toggle } from '../client/Settings';
-import { addTrainer, refreshAdmin, removeTrainer, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
+import { addTrainer, refreshAdmin, removeTrainer, renameTrainer, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
 import { CLOSING_PLANK_AND_STRETCH } from '../../shared/template-defaults';
 import type { AppSettingsPatch, ArtVisibility, Block } from '../../shared/types';
 import { fmt } from '../../shared/compile';
@@ -108,6 +108,8 @@ function Trainers() {
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [removing, setRemoving] = useState<{ id: string; email: string } | null>(null);
+  const [renaming, setRenaming] = useState<{ id: string; email: string; you: boolean } | null>(null);
+  const [newName, setNewName] = useState('');
   const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   return (
     <Section id="admin-trainers" title="Trainers" note="Everyone here can open the Studio. Owners always have access and can’t be removed here; Paul looks after that list.">
@@ -115,9 +117,12 @@ function Trainers() {
         {trainers.map((t) => (
           <li key={t.id} className="client-row" data-testid="trainer-row">
             <span className="move-text"><strong>{t.name}</strong><span className="muted small">{t.email}</span></span>
-            {t.owner && <span className="status joined">Owner</span>}
-            {t.you && <span className="status">You</span>}
-            {!t.owner && !t.you && <button className="btn small danger" onClick={() => setRemoving(t)} data-testid="trainer-remove">Remove</button>}
+            <span className="trainer-actions">
+              {t.owner && <span className="status joined">Owner</span>}
+              {t.you && <span className="status">You</span>}
+              <button className="btn small" onClick={() => { setRenaming({ id: t.id, email: t.email, you: t.you }); setNewName(t.name); setError(''); }} data-testid="trainer-rename">Rename</button>
+              {!t.owner && !t.you && <button className="btn small danger" onClick={() => setRemoving(t)} data-testid="trainer-remove">Remove</button>}
+            </span>
           </li>
         ))}
       </ul>
@@ -134,6 +139,23 @@ function Trainers() {
       </form>
       {note && <p className="hint" role="status">{note}</p>}
       {error && <p className="warn-text" role="alert">{error}</p>}
+      {renaming && (
+        <Sheet open onClose={() => setRenaming(null)} title="Rename trainer">
+          <form className="form" onSubmit={async (e) => {
+            e.preventDefault(); const n = newName.trim(); if (!n || busy) return;
+            setBusy(true); setError('');
+            try { await renameTrainer(renaming.id, n, renaming.you); setRenaming(null); setNote(`Saved. ${renaming.email} is now ${n}.`); } catch (err) { setError(message(err, 'Couldn’t save the name.')); } finally { setBusy(false); }
+          }}>
+            <label className="field"><span>Name</span><input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={120} autoFocus data-testid="trainer-rename-name" /></label>
+            <p className="hint">For {renaming.email}. Only the name changes: their email and access stay the same, and nothing is sent.</p>
+            {error && <p className="warn-text" role="alert">{error}</p>}
+            <div className="form-actions">
+              <button type="button" className="btn ghost" onClick={() => setRenaming(null)}>Cancel</button>
+              <button className="btn primary" disabled={!newName.trim() || busy} data-testid="trainer-rename-save">Save</button>
+            </div>
+          </form>
+        </Sheet>
+      )}
       {removing && (
         <Sheet open onClose={() => setRemoving(null)} title="Remove trainer access?">
           <p><strong>{removing.email}</strong> will no longer open the Studio, and is signed out everywhere. Your workouts stay as they are.</p>
