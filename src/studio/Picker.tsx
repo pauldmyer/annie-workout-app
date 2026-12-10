@@ -101,7 +101,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
     >
       <div className="search">
         <Icon name="search" size={18} />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your moves, muscles, equipment" aria-label="Search exercises" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search moves, muscles, equipment" aria-label="Search exercises" />
         {q && <button className="icon-btn subtle" aria-label="Clear search" onClick={() => setQ('')}><Icon name="x" size={16} /></button>}
       </div>
       <div className="filter-row" role="group" aria-label="Category">

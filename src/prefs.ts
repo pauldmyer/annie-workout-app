@@ -47,7 +47,8 @@ function read<T>(key: string): T | undefined {
 
 const countdownOf = (v: unknown): CountdownSeconds | null => (v === 10 || v === 5 || v === 3 ? v : null);
 const styleOf = (v: unknown): CountdownStyle | null => (v === 'beeps' || v === 'voice' ? v : null);
-const sizeOf = (v: unknown): TextSize => (v === 'large' || v === 'largest' ? v : 'normal');
+/** Large unless this device chose Normal or Largest (Luke, Dec 10 2026: Large by default, easier to read). */
+const sizeOf = (v: unknown): TextSize => (v === 'normal' || v === 'largest' ? v : 'large');
 /** Light unless this device chose Dark or Match phone (Luke, Dec 8 2026: light by default). */
 const themeOf = (v: unknown): Theme => (v === 'auto' || v === 'dark' ? v : 'light');
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
@@ -65,7 +66,7 @@ function load(): DevicePrefs {
   };
 }
 
-let prefs: DevicePrefs = typeof localStorage === 'undefined' ? { sound: true, countdown: null, countdownStyle: null, halfway: true, motion: true, keepAwake: true, textSize: 'normal', theme: 'light' } : load();
+let prefs: DevicePrefs = typeof localStorage === 'undefined' ? { sound: true, countdown: null, countdownStyle: null, halfway: true, motion: true, keepAwake: true, textSize: 'large', theme: 'light' } : load();
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 

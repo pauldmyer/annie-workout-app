@@ -250,7 +250,9 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 .class-list { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.75rem; }
 .class-card { border: 1px solid var(--line); border-radius: 12px; padding: 0.75rem; display: grid; gap: 0.5rem; }
 .class-card .field.grow { flex: 1 1 12rem; }
-.class-members { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.1rem 0.75rem; }
+.class-card > *, .class-card .field { min-width: 0; }
+.class-card .field input { width: 100%; }
+.class-members { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: 0.1rem 0.75rem; }
 .class-members legend { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; padding: 0; }
 .class-members .check { min-height: 44px; }
 .class-pick { margin-top: 0.25rem; }
@@ -271,7 +273,7 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 .search { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.6rem; border-radius: 12px; background: var(--sage-soft); color: var(--muted); margin-bottom: 0.6rem; }
-.search input { flex: 1; border: 0; background: transparent; min-height: 46px; font-size: 16px; color: var(--ink); outline: none; }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; min-height: 46px; font-size: max(16px, 1rem); color: var(--ink); outline: none; }
 .pick-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .pick-list li + li { border-top: 1px solid var(--line); }
 .pick-row.on { background: var(--sage-soft); }
@@ -287,9 +289,9 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 .form { display: flex; flex-direction: column; gap: 0.75rem; }
 .field { display: flex; flex-direction: column; gap: 0.3rem; border: 0; padding: 0; margin: 0 0 0.6rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .field legend { padding: 0; margin-bottom: 0.3rem; }
-.field input, .field select, .field textarea { min-height: 46px; border: 1px solid var(--line-2); border-radius: 11px; padding: 0.5rem 0.7rem; font-size: 16px; font-weight: 400; color: var(--ink); background: var(--paper); }
+.field input, .field select, .field textarea { min-height: 46px; border: 1px solid var(--line-2); border-radius: 11px; padding: 0.5rem 0.7rem; font-size: max(16px, 1rem); font-weight: 400; color: var(--ink); background: var(--paper); }
 .field input[aria-invalid='true'] { border-color: var(--warn); }
-.field-pair { display: grid; grid-template-columns: 1fr; gap: 0 0.6rem; }
+.field-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 0.6rem; }
 .form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 
 /* ── Publish ── */
@@ -393,7 +395,9 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 .pl-icon.off { color: var(--warn); }
 .pl-where { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .pl-title { font-family: var(--serif); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.pl-sub { font-size: 0.82rem; font-weight: 650; color: var(--forest-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pl-sub { font-size: 0.82rem; font-weight: 650; color: var(--forest-3); max-width: 100%; line-height: 1.25; }
+/* "Set 1 of 4 · Round 1 of 2": at a large text size it wraps between the parts, never inside one. */
+.pl-sub > span { white-space: nowrap; }
 .pl-progress { height: 4px; background: var(--line); margin: 0 1rem; border-radius: 2px; overflow: hidden; }
 .pl-progress span { display: block; height: 100%; background: var(--forest-3); transition: width 0.3s linear; }
 .pl-stage { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1.2rem; padding: 1rem 1.25rem; }
@@ -535,7 +539,7 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 /* ── Wider screens ── */
 @media (min-width: 720px) {
   .circuit-grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); overflow: visible; }
-  .field-pair { grid-template-columns: 1fr 1fr; }
+  .field-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sheet-backdrop { align-items: center; padding: 1rem; }
   .sheet { max-width: 560px; border-radius: 20px; max-height: 86dvh; }
   .sheet.wide { max-width: 760px; }
@@ -549,7 +553,7 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
   .studio-word { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); padding-bottom: 0.15rem; }
   .nav-item { flex-direction: row; gap: 0.6rem; font-size: 0.95rem; padding: 0.6rem 0.75rem; border-radius: 10px; }
   .nav-item.on { background: var(--sage-soft); }
-  .publish-grid { grid-template-columns: 440px 1fr; align-items: start; }
+  .publish-grid { grid-template-columns: 27.5rem 1fr; align-items: start; }
   /* "Whole class · 6 people" / "One person · Private" on one line each (Luke, Dec 9 2026). */
   .publish-side .seg.two button span, .publish-side .seg.two button small { white-space: nowrap; }
   .publish-side { position: sticky; top: calc(70px + var(--safe-top)); }
@@ -633,14 +637,14 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 .pic-missing { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .pic-missing span { font-size: 0.9rem; }
 .art-review .chip-btn { min-height: 44px; }
-.art-card .review-note { width: 100%; margin-top: 0.4rem; min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0.4rem 0.6rem; font-size: 16px; }
+.art-card .review-note { width: 100%; margin-top: 0.4rem; min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0.4rem 0.6rem; font-size: max(16px, 1rem); }
 .review-state { font-size: 0.8rem; font-weight: 650; }
 .review-state.approved { color: var(--forest-3); }
 .review-state.changes-requested { color: var(--warn); }
 .review-state.pending { color: var(--muted); }
 .review-note-label { display: grid; gap: 0.15rem; margin-top: 0.5rem; }
 .cardio-pick { flex-basis: 100%; display: flex; align-items: center; gap: 0.5rem; }
-.cardio-pick select { min-height: 44px; flex: 1; min-width: 0; max-width: 100%; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.5rem; font-size: 16px; background: var(--paper); }
+.cardio-pick select { min-height: 44px; flex: 1; min-width: 0; max-width: 100%; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.5rem; font-size: max(16px, 1rem); background: var(--paper); }
 
 /* ── Move animations in the timer: above the name on a phone, in the info column elsewhere ── */
 .pl-art { height: clamp(84px, 15vh, 136px); aspect-ratio: 120 / 112; margin: 0 auto 0.4rem; }
@@ -828,6 +832,7 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 
 /* ── Text size (Settings → Display, saved on this device: src/prefs.ts). Every size is in rem, so the
    whole app follows, the timer included; the timer's middle scrolls before its controls move. ── */
+/* Large is the default (Luke, Dec 10 2026: easier for Annie to read); Normal is the old size. */
 html[data-text-size='large'] { font-size: 112.5%; }
 html[data-text-size='largest'] { font-size: 125%; }
 
@@ -852,7 +857,8 @@ html[data-text-size='largest'] { font-size: 125%; }
 .settings-card .card-title { font-size: 1.25rem; font-weight: 400; margin: 0.1rem 0 0.4rem; }
 .settings-card > .field, .settings-inline .field { margin: 0; }
 .settings-inline { display: flex; align-items: flex-end; gap: 0.6rem; flex-wrap: wrap; margin: 0.3rem 0 0.6rem; }
-.settings-inline .field { flex: 1 1 14rem; }
+.settings-inline .field { flex: 1 1 min(14rem, 100%); min-width: 0; }
+.settings-inline .field input { width: 100%; }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; min-height: 52px; padding: 0.4rem 0; border-top: 1px solid var(--line); }
 .settings-row > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; overflow-wrap: anywhere; }
 .settings-row > .hint { flex-basis: 100%; margin: 0; }
@@ -886,7 +892,7 @@ html[data-text-size='largest'] { font-size: 125%; }
 /* Clients: an invite's link to copy (shown always; the only way to send it while email is off). */
 .invite-note p { margin: 0.4rem 0; }
 .invite-link { display: flex; gap: 0.5rem; align-items: center; }
-.invite-link input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.6rem; font-size: 16px; background: var(--paper); color: var(--ink); }
+.invite-link input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 0.6rem; font-size: max(16px, 1rem); background: var(--paper); color: var(--ink); }
 .invite-link .btn { min-height: 44px; }
 .settings .btn.small, .invite-note .btn.small, .client-row .btn.small[data-testid='reinvite'] { min-height: 44px; }
 
@@ -900,7 +906,7 @@ html[data-text-size='largest'] { font-size: 125%; }
 .schedule .page-head { align-items: center; flex-wrap: wrap; }
 .sched-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.4rem 0 0.2rem; }
 .sched-filters .chip-btn { min-height: 44px; }
-.chip-select { min-height: 44px; border: 1px solid var(--line-2); border-radius: 999px; padding: 0 0.8rem; font-size: 16px; background: var(--paper); color: var(--ink); max-width: 14rem; }
+.chip-select { min-height: 44px; border: 1px solid var(--line-2); border-radius: 999px; padding: 0 0.8rem; font-size: max(16px, 1rem); background: var(--paper); color: var(--ink); max-width: 14rem; }
 .chip-select.on { background: var(--forest); color: var(--on-primary); border-color: var(--forest); }
 .schedule .cal-nav .btn { min-width: 44px; }
 .sched-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
@@ -920,7 +926,7 @@ html[data-text-size='largest'] { font-size: 125%; }
 .sched-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
 .sched-meta .aud-chip { align-self: center; }
 .sched-card.compact { min-height: 0; padding: 0.15rem 0.35rem; border-radius: 6px; }
-.sched-card.compact strong { font-size: 0.72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.sched-card.compact strong { font-size: 0.72rem; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
 .sched-flag { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0; padding: 0.4rem 0.55rem; border-radius: 10px; background: var(--warn-soft); color: var(--warn-ink); font-size: 0.85rem; font-weight: 600; }
 .sched-flag .btn { min-height: 44px; }
 .sched-add { justify-self: start; display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; padding: 0 0.6rem; border: 1px dashed var(--line-2); border-radius: 10px; background: transparent; color: var(--forest-3); font-weight: 600; font-size: 0.85rem; }
@@ -1322,7 +1328,7 @@ html[data-theme='dark'] .player.is-rest {
 .facts.claude-extras dt { color: var(--muted); }
 .facts.claude-extras dd { margin: 0; }
 .paste-claude { display: flex; flex-direction: column; gap: 0.25rem; }
-.paste-claude textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; word-break: break-all; }
+.paste-claude textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: max(16px, 1rem); word-break: break-all; }
 .paste-claude .btn { align-self: flex-start; min-height: 44px; }
 @media (min-width: 960px) {
   .paste-claude { flex-direction: row; align-items: flex-end; gap: 0.75rem; }

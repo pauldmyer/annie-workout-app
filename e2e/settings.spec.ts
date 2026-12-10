@@ -60,7 +60,12 @@ test.describe('a client', () => {
   test('text size: the whole app, kept on this device; the timer’s controls stay on screen', async ({ page }) => {
     await signInAs(page, 'maya');
     await openSettings(page, 'display');
+    // Large unless this device chose otherwise (Luke, Dec 10 2026: easier to read).
+    await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+    await page.getByTestId('settings-text-normal').click();
     const base = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    await page.getByTestId('settings-text-large').click();
+    expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeCloseTo(base * 1.125, 1);
     await page.getByTestId('settings-text-largest').click();
     await expect(page.locator('html')).toHaveAttribute('data-text-size', 'largest');
     expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeCloseTo(base * 1.25, 1);

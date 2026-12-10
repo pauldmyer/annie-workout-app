@@ -7,7 +7,8 @@
 
 ## Where things stand (Dec 10 2026)
 
-- **Builder second pass (branch `builder-second-pass`, PR open, not merged; Luke says "merge"):**
+- **Large text by default (branch `bigger-text`, PR open, not merged; Luke says "merge"):** every device starts at **Large** (112.5%) unless it chose Normal or Largest in Settings → Display (`src/prefs.ts` → `sizeOf`). Luke, Dec 10: Annie finds the screens hard to read. Reviewed every main screen at 390 px and 1440 px, light and dark; fixed what Large cut off: month titles wrap to two lines, Preview & send's left column grows with the text (`27.5rem`), text boxes grow with it (`max(16px, 1rem)`), the timer's "Set · Round" line wraps between its parts, a shorter picker search hint. At 320 px (an iPhone SE, or an iPhone set to Display Zoom → Larger Text) Large pushed Build, Exercises, Past workouts and Clients 10–60 px wider than the screen: the search box and the invite and class fields now shrink to fit. iPhone's own Larger Text (Dynamic Type) doesn't change the app, so the sizes don't stack.
+- **Builder second pass (merged Dec 10, PR #31):**
   - **Favorite moves:** a star on every move in the picker and on Exercises (`Exercise.favorite`, on the server, in backups).
   - **Recent:** the picker opens with Favorites, then Recent (12 moves from her latest drafts and sent workouts; `shared/builder-tools.ts` → `recentMoves`), then every move.
   - **Save as template:** a visible button in the builder's summary strip, on a past workout and in a Schedule entry's actions; one naming sheet (`src/studio/SaveTemplate.tsx`), then "Saved. Find it on Build → Your templates" with Open Build. Build → **Your templates** starts a new draft from it; ⋯ renames or deletes it with Undo (`MyTemplate`, trainer-only `/api/templates`, `templates` in `/api/export`).
