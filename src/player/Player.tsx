@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { fmt, fmtLong, movesText, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
 import { markStarted, useClientArt, usePublication, useStore, type Pub } from '../store';
@@ -146,7 +146,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
         <button className="pl-icon" onClick={exit} aria-label="Close timer"><Icon name="x" size={22} /></button>
         <div className="pl-where" aria-live="polite">
           <span className="pl-title">{pub.snapshot.title}</span>
-          {!ready && !done && <span className="pl-sub" data-testid="where">{where}</span>}
+          {!ready && !done && <span className="pl-sub" data-testid="where">{where.split(' · ').map((part, i) => <Fragment key={i}>{i > 0 && ' · '}<span>{part}</span></Fragment>)}</span>}
         </div>
         <button className="pl-pill" onClick={() => setSettings(true)} aria-label={`Countdown: ${t.countdown} seconds, ${t.style === 'beeps' ? 'beeps' : 'spoken count'}. Change`} data-testid="countdown-settings">
           {t.countdown}s · {t.style === 'beeps' ? 'Beeps' : 'Count'}

@@ -63,5 +63,5 @@ test('Settings → Display → Appearance: Light (the default, even on a phone i
   await page.getByTestId('settings-theme-dark').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByTestId('settings-back').click();
-  await expect(page.getByTestId('settings-link-display')).toContainText('Dark · Normal text');
+  await expect(page.getByTestId('settings-link-display')).toContainText('Dark · Large text');
 });

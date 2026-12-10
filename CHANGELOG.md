@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 10, 2026:** Bigger text by default, so the app is easier to read on a laptop and a phone. Every device now starts at **Large**; anyone can still pick Normal or Largest in **Settings → Display**. At the bigger size, workout names in Schedule's month view wrap onto a second line instead of being cut off, and the timer's "Set 1 of 4 · Round 1 of 2" line no longer gets cut off on a phone.
+
 - **Dec 10, 2026:** Two time-savers in the builder:
   - **Favorite moves:** tap the star on any move (when adding moves, or on Exercises). Favorites come first when you add moves, then **Recent** (the moves from your latest workouts), then everything. Stars are the same on your phone and your laptop.
   - **Save as template:** a **Save as template** button in the builder (next to Work/Rest), on a past workout, and on a workout in Schedule. It keeps the workout's sets, moves, times, warm-up and stretches, and says where to find it: **Build → Your templates**. Tap a template there to start a new workout from it; **⋯** renames or deletes it (with Undo). Workouts already made from it never change.

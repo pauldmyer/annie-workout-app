@@ -430,7 +430,7 @@ export function setFavorite(e: Exercise, on: boolean) {
   saveExercise(on ? { ...rest, favorite: true } : rest);
 }
 
-// ── Her own templates (builder → ⋯ → Save as my template; Build → Your templates) ──
+// ── Her own templates (Save as template in the builder, on a past workout or in Schedule; Build → Your templates) ──
 
 /** Save a new template, rename one, or put a deleted one back (Undo). Shown at once; the server's copy replaces it. */
 export function saveMyTemplate(t: MyTemplate) {

@@ -124,7 +124,7 @@ export function StudioHome() {
           ))}
         </div>
         <h3 className="section-title my-templates-h" id="mine-h">Your templates</h3>
-        {mine.length === 0 ? <p className="hint" data-testid="no-my-templates">In the builder, ⋯ → Save as my template keeps a workout’s sets and timing here, to start from again.</p> : (
+        {mine.length === 0 ? <p className="hint" data-testid="no-my-templates">In the builder, tap Save as template to keep a workout’s sets and timing here, to start from again.</p> : (
           <div className="tile-grid" aria-labelledby="mine-h" data-testid="my-templates">
             {mine.map((t) => (
               <div key={t.id} className="tile-wrap">
