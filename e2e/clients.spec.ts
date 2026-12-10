@@ -13,7 +13,9 @@ test.describe('iPhone SE', () => {
     await signInAs(page, 'annie');
     await page.goto('/#/studio/clients');
     const rows = page.getByTestId('client-row');
-    await expect(rows).toHaveCount(7);
+    await expect(rows).toHaveCount(8); // 7 clients, then Annie as a trainer (Luke, Dec 10 2026)
+    await expect(rows.last()).toContainText('Trainer');
+    await expect(rows.last().getByTestId('reinvite')).toHaveCount(0);
     const lineHeight = await rows.first().getByTestId('client-name').evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || el.getBoundingClientRect().height);
     for (const row of await rows.all()) {
       const name = (await row.getByTestId('client-name').boundingBox())!;
