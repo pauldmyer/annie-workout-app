@@ -1127,7 +1127,12 @@ kbd { font: inherit; font-size: 0.85em; font-weight: 650; padding: 0.05rem 0.35r
 .detail-sec h2 small { color: var(--forest-3); font-weight: 650; }
 
 .chip-btn { color: var(--ink); }
-.chip-btn:hover { border-color: var(--forest-3); }
+/* A chip is clearly on (sage fill and forest ring) or clearly off. Hover is only a faint tint, and only
+   where there's a real pointer: an iPhone keeps :hover on the last chip tapped, so a forest outline there
+   made a chip just tapped off look half-chosen (Luke, Dec 9 2026). */
+@media (hover: hover) and (pointer: fine) {
+  .chip-btn:not(.on):hover { background: var(--mist); }
+}
 .chip-btn.on, .chip-select.on { background: var(--sage-3); color: var(--forest); border-color: var(--forest-3); box-shadow: inset 0 0 0 1px var(--forest-3); font-weight: 650; }
 .chip-btn.on.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
 .chip-btn.accent { border-color: var(--forest-3); }
@@ -1305,3 +1310,28 @@ html[data-theme='dark'] .player.is-rest {
   .sign-cue { margin: 0 auto; max-width: 6.5in; font-size: 1.2rem; }
   .sign-next { margin: 0.15in 0 0; }
 }
+
+/* ── "Open in app" links from Claude (src/studio/FromClaude.tsx) ── */
+.claude-note { margin: 0 0 0.9rem; padding: 0.75rem 0.95rem; border-radius: 12px; background: var(--info-soft); border-left: 4px solid var(--info); color: var(--ink); font-size: 0.92rem; line-height: 1.45; }
+.claude-note p { margin: 0.15rem 0; }
+.claude-note .warn-text { color: var(--warn-ink); font-weight: 600; }
+.move-row.missing { background: var(--warn-soft); }
+.move-row.missing strong { color: var(--warn-ink); }
+.move-row.missing .warn-text { color: var(--warn-ink); }
+.facts.claude-extras { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.4rem 0.75rem; font-size: 0.9rem; margin: 0.25rem 0 0.9rem; }
+.facts.claude-extras dt { color: var(--muted); }
+.facts.claude-extras dd { margin: 0; }
+.paste-claude { display: flex; flex-direction: column; gap: 0.25rem; }
+.paste-claude textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; word-break: break-all; }
+.paste-claude .btn { align-self: flex-start; min-height: 44px; }
+@media (min-width: 960px) {
+  .paste-claude { flex-direction: row; align-items: flex-end; gap: 0.75rem; }
+  .paste-claude .field { flex: 1; margin-bottom: 0; }
+  .paste-claude .btn { align-self: flex-end; min-height: 46px; }
+}
+.thumb.missing { background: var(--warn-soft); color: var(--warn-ink); border: 1px dashed var(--warn-line); font-weight: 700; font-size: 1.05rem; }
+.sec-to-pick { display: block; color: var(--warn); font-size: 0.85rem; font-weight: 650; }
+.claude-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; margin: 0.3rem 0; }
+.claude-missing p { margin: 0; }
+.btn.claude-pick { min-height: 44px; border-color: var(--warn-line); color: var(--warn-ink); background: var(--paper); white-space: normal; text-align: left; }
+.field textarea.grow-text { min-height: 46px; overflow: hidden; resize: none; line-height: 1.4; padding-top: 0.65rem; padding-bottom: 0.65rem; }

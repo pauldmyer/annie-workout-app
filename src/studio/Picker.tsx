@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, EQUIPMENT, GROUPS, searchBank } from '../../shared/bank';
 import { uid } from '../../shared/templates';
 import type { Category, Equipment, Exercise, Group } from '../../shared/types';
@@ -7,12 +7,14 @@ import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { VideoUpload } from './VideoUpload';
+import type { LinkExercise } from '../../shared/claude-link';
 
 // Interaction model borrowed from Setwise's ExercisePicker: tap moves to select them,
 // numbered in tap order, one "Add N" button; swap mode is single-tap; search falls
 // through to "Create “…”" inline. Bank content is Annie's only.
 
-export function Picker({ open, onClose, onPick, swapFor, already, sectionName }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; already: string[]; sectionName: string }) {
+/** `swapMissing`: picking for a move Claude's link named that isn't in the bank (its name, shown, never searched for her). */
+export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, sectionName }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; swapMissing?: string; already: string[]; sectionName: string }) {
   const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
   const [q, setQ] = useState('');
   // Swap opens on the swapped move's category; search still looks through everything.
@@ -20,7 +22,7 @@ export function Picker({ open, onClose, onPick, swapFor, already, sectionName }:
   const [equip, setEquip] = useState<Equipment | 'all'>('all');
   const [picked, setPicked] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
-  const swapping = !!swapFor;
+  const swapping = !!swapFor || swapMissing !== undefined;
 
   const results = useMemo(() => {
     // A search looks through everything; the suggested group only frames browsing (as in Setwise).
@@ -50,7 +52,7 @@ export function Picker({ open, onClose, onPick, swapFor, already, sectionName }:
       open={open}
       onClose={onClose}
       wide
-      title={swapping ? `Swap ${swapFor!.name}` : `Add to ${sectionName}`}
+      title={swapFor ? `Swap ${swapFor.name}` : swapping ? `Pick a move for “${swapMissing}”` : `Add to ${sectionName}`}
       footer={!swapping && picked.length > 0 ? (
         <div className="picker-foot">
           <div className="picked-strip" aria-label="Selected, in order">
@@ -108,16 +110,23 @@ export function Picker({ open, onClose, onPick, swapFor, already, sectionName }:
   );
 }
 
-export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: { initialName?: string; onSaved: (e: Exercise) => void; onCancel: () => void; existing?: Exercise }) {
-  const [name, setName] = useState(existing?.name ?? initialName);
-  const [groups, setGroups] = useState<Group[]>(existing?.groups ?? []);
-  const [category, setCategory] = useState<Category | undefined>(existing?.category);
-  const [equipment, setEquipment] = useState<Equipment[]>(existing?.equipment ?? ['Dumbbells']);
-  const [cue, setCue] = useState(existing?.cue ?? '');
-  const [aliases, setAliases] = useState(existing?.aliases.join(', ') ?? '');
-  const [easier, setEasier] = useState(existing?.easier ?? '');
-  const [harder, setHarder] = useState(existing?.harder ?? '');
-  const [demo, setDemo] = useState(existing?.demoUrl ?? '');
+/**
+ * `prefill`: a new move from Claude's "Open in app" link, in Annie's words. Nothing is saved until she
+ * taps Save; fields the form doesn't show (sides, muscles…) are listed and saved with it. `same`: a
+ * move she already has by that name (pointed out, never merged).
+ */
+export function NewMoveForm({ initialName = '', onSaved, onCancel, existing, prefill, same }: { initialName?: string; onSaved: (e: Exercise) => void; onCancel: () => void; existing?: Exercise; prefill?: LinkExercise; same?: Exercise }) {
+  const start = existing ?? prefill;
+  const [name, setName] = useState(start?.name ?? initialName);
+  const [groups, setGroups] = useState<Group[]>(start?.groups ?? []);
+  const [category, setCategory] = useState<Category | undefined>(start?.category);
+  // Claude's move without equipment starts with none ticked: she says what it needs.
+  const [equipment, setEquipment] = useState<Equipment[]>(start?.equipment ?? (prefill ? [] : ['Dumbbells']));
+  const [cue, setCue] = useState(start?.cue ?? '');
+  const [aliases, setAliases] = useState(start?.aliases?.join(', ') ?? '');
+  const [easier, setEasier] = useState(start?.easier ?? '');
+  const [harder, setHarder] = useState(start?.harder ?? '');
+  const [demo, setDemo] = useState(start?.demoUrl ?? '');
   const [toBank, setToBank] = useState(true);
   // The live copy (a video upload updates it while this form is open).
   const liveExisting = useStore((s) => (existing ? s.bank.find((x) => x.id === existing.id) : undefined));
@@ -128,20 +137,29 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
     <form className="form" onSubmit={(ev) => {
       ev.preventDefault();
       if (!ok) return;
+      const fromLink = prefill && !existing ? {
+        equipmentEither: prefill.equipmentEither, primaryMuscle: prefill.primaryMuscle, secondaryMuscles: prefill.secondaryMuscles,
+        sides: prefill.sides, switchNote: prefill.switchNote, spoken: prefill.spoken,
+      } : {};
       const e: Exercise = {
-        ...existing, ...(liveExisting ? { video: liveExisting.video } : {}), id: existing?.id ?? uid('ex'), name: name.trim(), aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean), groups, category, focus: existing?.focus ?? groups.join(' + '), equipment,
+        ...existing, ...(liveExisting ? { video: liveExisting.video } : {}), id: existing?.id ?? uid('ex'), name: name.trim(), aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean), groups, category, focus: existing?.focus ?? prefill?.focus ?? groups.join(' + '), equipment,
         cue: cue.trim(), easier: easier.trim() || undefined, harder: harder.trim() || undefined, demoUrl: demo.trim() || undefined,
-        source: existing?.source ?? 'Added by Annie in the app', custom: existing ? existing.custom : true, oneOff: existing ? existing.oneOff : !toBank, artReview: existing?.artReview, sides: existing?.sides, switchNote: existing?.switchNote,
+        source: existing?.source ?? (prefill ? 'Written with Claude, checked and saved by Annie in the app' : 'Added by Annie in the app'), custom: existing ? existing.custom : true, oneOff: existing ? existing.oneOff : prefill ? false : !toBank, artReview: existing?.artReview, sides: existing?.sides, switchNote: existing?.switchNote,
+        ...fromLink,
       };
+      // Leave out what isn't set (the server stores exactly this).
+      for (const k of Object.keys(e) as (keyof Exercise)[]) if (e[k] === undefined) delete e[k];
       saveExercise(e);
       onSaved(e);
     }}>
+      {prefill && !existing && <p className="claude-note small" data-testid="claude-exercise-note"><strong>From Claude: check this move.</strong> Change anything you like. Nothing is saved until you tap Save.</p>}
+      {same && !existing && <p className="warn-text small" data-testid="claude-same">You already have “{same.name}” in your exercises. Saving makes a second move; close this to keep just the one.</p>}
       <label className="field"><span>Name (what you call it)</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plank Row" autoFocus /></label>
       <label className="field"><span>Other names people search for</span><input value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="e.g. Renegade Row" /></label>
       <fieldset className="field"><legend>Category</legend><div className="filter-row wrap" role="radiogroup" aria-label="Category">{CATEGORIES.map((c) => <button type="button" role="radio" aria-checked={category === c} key={c} className={'chip-btn' + (category === c ? ' on' : '')} onClick={() => setCategory(c)}>{c}</button>)}</div></fieldset>
-      <fieldset className="field"><legend>Muscle groups</legend><div className="filter-row wrap">{GROUPS.map((g) => <button type="button" key={g} className={'chip-btn' + (groups.includes(g) ? ' on' : '')} onClick={() => setGroups(toggle(groups, g))}>{g}</button>)}</div></fieldset>
-      <fieldset className="field"><legend>Equipment</legend><div className="filter-row wrap">{EQUIPMENT.map((g) => <button type="button" key={g} className={'chip-btn' + (equipment.includes(g) ? ' on' : '')} onClick={() => setEquipment(toggle(equipment, g))}>{g}</button>)}</div></fieldset>
-      <label className="field"><span>Coaching cue (one line)</span><input value={cue} onChange={(e) => setCue(e.target.value)} placeholder="e.g. Plank on the dumbbells, row without rocking." /></label>
+      <fieldset className="field"><legend>Muscle groups</legend><div className="filter-row wrap" role="group" aria-label="Muscle groups">{GROUPS.map((g) => <button type="button" key={g} aria-pressed={groups.includes(g)} className={'chip-btn' + (groups.includes(g) ? ' on' : '')} onClick={() => setGroups(toggle(groups, g))}>{g}</button>)}</div></fieldset>
+      <fieldset className="field"><legend>Equipment</legend><div className="filter-row wrap" role="group" aria-label="Equipment">{EQUIPMENT.map((g) => <button type="button" key={g} aria-pressed={equipment.includes(g)} className={'chip-btn' + (equipment.includes(g) ? ' on' : '')} onClick={() => setEquipment(toggle(equipment, g))}>{g}</button>)}</div></fieldset>
+      <label className="field"><span>Coaching cue (one line)</span><GrowingText value={cue} onChange={setCue} placeholder="e.g. Plank on the dumbbells, row without rocking." testId="cue" /></label>
       <div className="field-pair">
         <label className="field"><span>Easier (optional)</span><input value={easier} onChange={(e) => setEasier(e.target.value)} /></label>
         <label className="field"><span>Harder (optional)</span><input value={harder} onChange={(e) => setHarder(e.target.value)} /></label>
@@ -150,11 +168,49 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing }: {
       {existing && !existing.oneOff
         ? <VideoUpload exercise={liveExisting ?? existing} />
         : <p className="hint">Save the move first, then you can add your own form video from your phone.</p>}
-      {!existing && <label className="check"><input type="checkbox" checked={toBank} onChange={(e) => setToBank(e.target.checked)} /> Save to my exercise bank</label>}
+      {prefill && !existing && <ClaudeExtras p={prefill} />}
+      {!existing && !prefill && <label className="check"><input type="checkbox" checked={toBank} onChange={(e) => setToBank(e.target.checked)} /> Save to my exercise bank</label>}
       <div className="form-actions">
         <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-        <button className="btn primary" disabled={!ok}>{existing ? 'Save' : 'Add move'}</button>
+        <button className="btn primary" disabled={!ok} data-testid="new-move-save">{existing || prefill ? 'Save' : 'Add move'}</button>
       </div>
     </form>
+  );
+}
+
+/** What Claude's move says that the form has no field for: saved with it as written. */
+function ClaudeExtras({ p }: { p: LinkExercise }) {
+  const SIDES = { alternating: 'Alternating', 'switch-each-round': 'Switch sides each round', 'switch-midway': 'Switch sides halfway' } as const;
+  const rows: [string, string][] = [];
+  if (p.focus) rows.push(['Label under the name', p.focus]);
+  if (p.primaryMuscle || p.secondaryMuscles?.length) rows.push(['Muscles', [p.primaryMuscle, ...(p.secondaryMuscles ?? [])].filter(Boolean).join(', ')]);
+  if (p.equipmentEither) rows.push(['Equipment', 'Any one of those ticked']);
+  if (p.sides) rows.push(['Sides', SIDES[p.sides] + (p.switchNote ? ` (${p.switchNote})` : '')]);
+  else if (p.switchNote) rows.push(['Sides', p.switchNote]);
+  if (p.spoken) rows.push(['The timer says', `Start ${p.spoken}.`]);
+  if (!rows.length) return null;
+  return (
+    <dl className="facts claude-extras" data-testid="claude-extras">
+      {rows.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
+    </dl>
+  );
+}
+
+/**
+ * One line of text that wraps instead of being cut off (the coaching cue): grows to fit, and Return
+ * finishes rather than adding a line, so it stays one line of text, as before.
+ */
+function GrowingText({ value, onChange, placeholder, testId }: { value: string; onChange: (v: string) => void; placeholder?: string; testId?: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [value]);
+  return (
+    <textarea ref={ref} rows={1} className="grow-text" value={value} placeholder={placeholder} enterKeyHint="done" data-testid={testId}
+      onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, ' '))}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
   );
 }

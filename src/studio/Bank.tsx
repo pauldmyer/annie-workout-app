@@ -7,6 +7,7 @@ import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { NewMoveForm } from './Picker';
+import type { LinkExercise } from '../../shared/claude-link';
 
 /** "Biceps · Dumbbells": the category, the main muscle unless it only repeats the category, and the equipment. */
 export function bankLine(e: Exercise): string {
@@ -14,13 +15,16 @@ export function bankLine(e: Exercise): string {
   return parts.filter((x, i) => parts.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i).join(' · ');
 }
 
-export function BankPage() {
+/** `fromClaude`: an "Open in app" link for a new exercise (src/studio/FromClaude.tsx) opens the new-move form filled in. */
+export function BankPage({ fromClaude }: { fromClaude?: { prefill: LinkExercise; same?: Exercise } } = {}) {
   const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<Category | 'all'>('all');
   const [open, setOpen] = useState<Exercise | null>(null);
   const [editing, setEditing] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(!!fromClaude);
+  // Saved or closed: back to the plain Exercises address, so reopening the page doesn't reopen the form.
+  const doneCreating = () => { setCreating(false); if (fromClaude) location.replace('#/studio/exercises'); };
   const list = searchBank(bank.filter((e) => q.trim() || group === 'all' || e.category === group), q);
   const missingCue = bank.filter((e) => !e.cue).length;
   return (
@@ -90,8 +94,8 @@ export function BankPage() {
         </Sheet>
       )}
       {creating && (
-        <Sheet open onClose={() => setCreating(false)} title="New move">
-          <NewMoveForm onCancel={() => setCreating(false)} onSaved={() => setCreating(false)} />
+        <Sheet open onClose={doneCreating} title={fromClaude ? 'New move from Claude' : 'New move'}>
+          <NewMoveForm prefill={fromClaude?.prefill} same={fromClaude?.same} onCancel={doneCreating} onSaved={doneCreating} />
         </Sheet>
       )}
     </div>

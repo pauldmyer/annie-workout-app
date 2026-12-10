@@ -157,7 +157,9 @@ const GLYPH: Partial<Record<Group, string>> = { Legs: 'L', Glutes: 'G', Back: 'B
  * List thumbnail: the move's picture where one exists (and `show` allows it), else a calm
  * muscle-group monogram. `animate`: moves while on screen (within the list budget).
  */
-export function MoveThumb({ e, size = 44, animate, show = true }: { e?: Pick<Exercise, 'id' | 'groups' | 'name'>; size?: number; animate?: boolean; show?: boolean }) {
+/** `missing`: a move Claude's link named that isn't in the bank (a "?" tile until one is picked). */
+export function MoveThumb({ e, size = 44, animate, show = true, missing }: { e?: Pick<Exercise, 'id' | 'groups' | 'name'>; size?: number; animate?: boolean; show?: boolean; missing?: boolean }) {
+  if (missing) return <span className="thumb missing" style={{ width: size, height: size }} aria-hidden="true" data-testid="missing-thumb">?</span>;
   if (e && show && hasArt(e.id)) {
     return <span className="thumb art" style={{ width: size, height: size }} data-testid="move-art">{animate ? <PoseLoop id={e.id} size={size} budget crop /> : <PoseArt id={e.id} size={size} crop />}</span>;
   }

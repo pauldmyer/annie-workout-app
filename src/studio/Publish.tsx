@@ -12,6 +12,8 @@ import { clipIdFor, LEAD_IN_ID, withBuiltins, type ClipManifest } from '../timer
 import { Icon } from '../ui/icons';
 import { hasStations } from '../player/stations';
 import { classLabel } from '../../shared/classes';
+import { missingMoves } from '../../shared/claude-link';
+import { clearSendPlan, sendPlanFor } from './FromClaude';
 
 export function PublishPage({ id }: { id: string }) {
   const w = useStore((s) => s.workouts.find((x) => x.id === id));
@@ -19,7 +21,9 @@ export function PublishPage({ id }: { id: string }) {
   const clients = useStore((s) => s.clients);
   const classes = useStore((s) => s.admin?.settings.classes);
   const byId = useMemo(() => new Map(bank.map((e) => [e.id, e])), [bank]);
-  const [choice, setChoice] = usePublishChoice();
+  // A workout from Claude's link starts with the class (or person) and day it asked for; she can change both.
+  const [plan] = useState(() => sendPlanFor(id));
+  const [choice, setChoice] = usePublishChoice(plan?.date, plan?.audience);
   const { audType, person, date, note } = choice;
   // One key per visit to this page: a double tap or a retry publishes once.
   const [idemKey] = useState(() => uid('idem'));
@@ -35,6 +39,7 @@ export function PublishPage({ id }: { id: string }) {
   const manifest = useClipManifest();
   const work = [...new Map(steps.filter((s) => s.kind === 'work').map((s) => [s.exerciseId ?? s.name, s])).values()];
   const unnamed = work.filter((s) => !clipIdFor(s, manifest)).map((s) => s.name);
+  const missing = missingMoves(w, byId);
 
   if (done) {
     return (
@@ -75,9 +80,14 @@ export function PublishPage({ id }: { id: string }) {
           <div className="card">
             <PublishChoice c={choice} set={setChoice} title={w.title} workoutId={w.id} />
             {error && <p className="warn-text" role="alert">{error}</p>}
-            <button className="btn primary block-btn big" disabled={!readyToSend(choice) || busy} onClick={async () => {
+            {missing.length > 0 && (
+              <p className="warn-text" role="alert" data-testid="publish-missing">
+                {missing.length === 1 ? `“${missing[0]!.name}” isn’t in your exercises.` : `${missing.length} moves aren’t in your exercises.`} <a href={`#/studio/w/${w.id}`}>Pick {missing.length === 1 ? 'a move' : 'moves'} for {missing.length === 1 ? 'it' : 'them'}</a> before you send.
+              </p>
+            )}
+            <button className="btn primary block-btn big" disabled={!readyToSend(choice) || busy || missing.length > 0} onClick={async () => {
               setBusy(true); setError('');
-              try { setDone(await publish(w.id, audience!, date, idemKey, note.trim() || undefined)); } catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t send it. Try again.'); } finally { setBusy(false); }
+              try { const p = await publish(w.id, audience!, date, idemKey, note.trim() || undefined); clearSendPlan(w.id); setDone(p); } catch (e) { setError(e instanceof Error ? e.message : 'Couldn’t send it. Try again.'); } finally { setBusy(false); }
             }} data-testid="publish">
               {busy ? 'Sending…' : <>{sendLabel(audType, personName, choice.classIds)}{date ? ` · ${shortDay(date)}` : ''}</>}
             </button>

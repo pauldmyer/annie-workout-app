@@ -68,7 +68,7 @@ export function SignIn() {
             <p className="hint">New here? Use the email address Annie invited.</p>
           </form>
         ) : (
-          <CodeStep email={email.trim()} testCode={sent.testCode} onBack={() => setSent(null)} onDone={() => go('/')} resend={() => requestCode(email.trim())} />
+          <CodeStep email={email.trim()} testCode={sent.testCode} onBack={() => setSent(null)} onDone={() => { if (!location.hash.startsWith('#/studio/from-claude/')) go('/'); }} resend={() => requestCode(email.trim())} />
         )}
       </div>
     </main>

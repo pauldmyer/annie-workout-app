@@ -36,6 +36,9 @@ Say it in your own words. Here's what Claude will do, and what you check.
 8. **"An exercise says just 'Start' instead of its name."**
    That exercise has no recorded name yet, usually because Annie added it in the app. Tell Claude: *"record voice for new exercises."* Claude records it in the same voice and gives you a page to listen. Annie or Luke says yes, then you ship it.
 
+9. **"Build Thursday's class"** (or **"add an exercise"**) once the family project is set up.
+   Claude makes a link (and a short code). Open the link on the laptop, or on a phone paste the code in **Build → Paste from Claude**. The workout opens as a draft with the class and day already chosen; check it and tap **Send**. A move marked **Not found** isn't one of Annie's: tap it and pick one. A new exercise opens in the new-move form; check it and tap **Save**. Nothing goes out until you tap.
+
 ## Check the trial on your phone
 - Open the trial link. If Vercel asks you to sign in, use your Vercel account. Trial links are private to you.
 - Trial versions use made-up people (Maya, Jordan…), never Annie's real clients.

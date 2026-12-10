@@ -6,9 +6,12 @@ import { compile, total } from './compile';
 import { CATEGORIES, Exercise } from './schema';
 import { CIRCUITS } from './templates';
 
-// Annie's bank = exactly the 121 exercises in her spreadsheet + Kettlebell High Pull (card only).
+// Annie's bank = exactly the 121 exercises in her spreadsheet + Kettlebell High Pull (card only)
+// + Paul's 3 warm-up moves (Dec 8 2026). Moves from outside the sheet say so in `source` and carry a flag.
 // The "By Category" counts from her sheet are pinned here (the sheet itself is git-ignored).
 const BY_CATEGORY = { Squat: 8, Lunge: 8, Hinge: 6, Glutes: 7, Chest: 7, Shoulders: 7, Back: 12, Biceps: 9, Triceps: 11, Combo: 10, Core: 31, Cardio: 5 };
+/** How a spreadsheet move's `source` names it (alone, or after the cards it's also on). */
+const SPREADSHEET = "Annie's Exercise Library (spreadsheet)";
 const SHEET = fileURLToPath(new URL('../private/source/Annie Exercise Library_1.xlsx', import.meta.url));
 
 describe("Annie's bank", () => {
@@ -29,7 +32,17 @@ describe("Annie's bank", () => {
   test.skipIf(!existsSync(SHEET))('names match the spreadsheet exactly (runs where the private file exists)', async () => {
     const { readSheet } = await import('../scripts/import-bank');
     const { rows } = await readSheet(SHEET);
-    expect(BANK.map((e) => e.name).sort()).toEqual([...rows.map((r) => r.exercise), 'Kettlebell High Pull'].sort());
+    const sheetNames = rows.map((r) => r.exercise);
+    // Every move whose source is the spreadsheet: exactly the sheet's rows, both ways, names as written.
+    const fromSheet = BANK.filter((e) => e.source.includes(SPREADSHEET));
+    expect(fromSheet.map((e) => e.name).sort()).toEqual([...sheetNames].sort());
+    // Moves added outside it (Kettlebell High Pull from a card, Paul's Dec 8 warm-up moves) say where
+    // they came from, carry a flag for Annie, and aren't a spreadsheet row under another source.
+    for (const e of BANK.filter((x) => !x.source.includes(SPREADSHEET))) {
+      expect(e.source, e.id).toBeTruthy();
+      expect(e.flag, e.id).toBeTruthy();
+      expect(sheetNames, e.id).not.toContain(e.name);
+    }
   });
 
   test('every entry is valid, ids are unique, each has a category and a spoken name', () => {

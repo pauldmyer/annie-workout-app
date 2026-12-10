@@ -18,6 +18,7 @@
     "check:voice": "node scripts/check-voice.mjs",
     "check": "npm run check:voice && npm run typecheck && npm test && npm run build",
     "import-bank": "vite-node scripts/import-bank.ts --",
+    "link": "vite-node scripts/link.ts --",
     "art:review": "vite-node scripts/art/review.ts --",
     "art:pose": "vite-node scripts/art/pose-cli.ts --",
     "art:build": "vite-node scripts/art/build.ts --",
