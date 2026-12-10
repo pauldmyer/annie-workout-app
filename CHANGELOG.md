@@ -4,6 +4,10 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 10, 2026:** From Luke's test of Rename trainer:
+  - Typing in a pop-up box (like **Rename trainer**) keeps every letter. Before, the box lost the cursor after each letter, so each one needed another tap.
+  - **Trainers now appear on Clients**, marked **Trainer**, and can be ticked into a class in **Classes**. They still see every workout, and they're managed in Settings → Admin → Trainers.
+
 - **Dec 10, 2026:** **Settings → Admin → Trainers** has a **Rename** button on each trainer, owners included, so any trainer can fix a name (Paul's account had been created as "Annie"). Only the name changes; nothing is sent.
 - **Dec 10, 2026:** In **Settings → Display → Appearance**, "Match phone" is now called **Match device settings** (it follows the light or dark setting of whatever device you're on, laptop included).
 

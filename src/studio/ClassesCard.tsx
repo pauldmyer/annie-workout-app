@@ -21,7 +21,7 @@ export function ClassesCard() {
   // Until Annie edits, this follows what's saved (an invite can add someone to a class meanwhile), so
   // saving never undoes a change made elsewhere. Her edits are kept until she saves or discards them.
   const [firstId] = useState(() => uid('cls'));
-  const fresh = (): ClassGroup[] => structuredClone(saved) ?? [{ id: firstId, name: 'Class', time: oneTime, memberIds: clients.map((c) => c.id) }];
+  const fresh = (): ClassGroup[] => structuredClone(saved) ?? [{ id: firstId, name: 'Class', time: oneTime, memberIds: clients.filter((c) => !c.trainer).map((c) => c.id) }];
   const [edits, setEdits] = useState<ClassGroup[] | null>(null);
   const draft = edits ?? fresh();
   const setDraft = (f: (d: ClassGroup[]) => ClassGroup[]) => setEdits((e) => f(e ?? fresh()));
@@ -36,7 +36,8 @@ export function ClassesCard() {
     saveSettings({ classes: draft.map((k) => ({ ...k, name: k.name.trim() })) }).then(() => { setEdits(null); setState('saved'); }, (e) => { setState('error'); setError(message(e, 'Couldn’t save.')); });
   };
   if (!loaded) return null;
-  const noClass = clients.filter((c) => !draft.some((k) => k.memberIds.includes(c.id)));
+  // Trainers see every workout anyway, so only clients are flagged as in no class.
+  const noClass = clients.filter((c) => !c.trainer && !draft.some((k) => k.memberIds.includes(c.id)));
   // Removing a class: upcoming workouts sent only to removed classes would reach nobody. Say so before Save.
   const kept = new Set(draft.map((k) => k.id));
   const orphaned = saved ? pubs.filter((p) => p.status === 'live' && p.date >= localDate() && p.audience.type === 'class' && p.audience.classIds && p.audience.classIds.every((id) => !kept.has(id))) : [];
@@ -52,11 +53,11 @@ export function ClassesCard() {
             </div>
             <fieldset className="class-members">
               <legend>{k.memberIds.length === 1 ? '1 person' : `${k.memberIds.length} people`}</legend>
-              {clients.length === 0 && <p className="muted small">No clients yet. Add them under Clients.</p>}
+              {clients.every((c) => c.trainer) && <p className="muted small">No clients yet. Add them under Clients.</p>}
               {clients.map((c) => (
                 <label key={c.id} className="check">
                   <input type="checkbox" checked={k.memberIds.includes(c.id)} onChange={() => toggle(i, c.id)} data-testid="class-member" />
-                  <span>{c.name}{c.status === 'invited' ? ' (invited)' : ''}</span>
+                  <span>{c.name}{c.trainer ? ' (trainer)' : c.status === 'invited' ? ' (invited)' : ''}</span>
                 </label>
               ))}
             </fieldset>

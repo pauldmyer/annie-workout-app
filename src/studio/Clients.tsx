@@ -54,7 +54,7 @@ export function ClientsPage() {
         {error && <p className="warn-text" role="alert">{error}</p>}
         {sent && <InviteNote invited={sent} copied={copied} onCopy={() => setCopied(true)} />}
       </form>
-      {clients.length === 0 && (
+      {clients.every((c) => c.trainer) && (
         <EmptyState figure="jumping-jacks" title="No clients yet." testId="clients-empty">
           <p>Invite someone above: they get a link to join, and see your class workouts on Today.</p>
         </EmptyState>
@@ -68,7 +68,7 @@ export function ClientsPage() {
               <span className="person-email muted">{c.email}</span>
               {classes && <span className="person-classes muted small" data-testid="client-classes">{classes.filter((k) => k.memberIds.includes(c.id)).map((k) => k.name).join(' · ') || 'In no class'}</span>}
             </span>
-            <span className="person-status"><span className={'status ' + c.status} data-testid="client-status">{label[c.status]}{c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span></span>
+            <span className="person-status"><span className={'status ' + (c.trainer ? 'joined' : c.status)} data-testid="client-status">{c.trainer ? 'Trainer' : label[c.status]}{!c.trainer && c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span></span>
             {c.status !== 'joined' && <button className="btn small person-action" onClick={() => { setCopied(false); reinvite(c.id).then(setSent).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t re-invite.')); }} data-testid="reinvite">{c.status === 'expired' ? 'Re-invite' : 'New link'}</button>}
           </li>
         ))}

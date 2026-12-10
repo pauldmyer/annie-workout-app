@@ -223,11 +223,27 @@ describe('trainers', () => {
     expect((await annie.put('/api/trainers/u_nobody', { name: 'X' })).status).toBe(404);
   });
 
+  test('trainers are listed with the clients and can be put in a class; they still can’t be re-invited', async () => {
+    const paulId = (await annie.post('/api/trainers', { email: 'paul@test.example', name: 'Paul' })).body.id;
+    const { id: mayaId } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    const list = (await annie.get('/api/clients')).body as { id: string; trainer?: boolean; status: string }[];
+    expect(list.find((c) => c.id === mayaId)?.trainer).toBeUndefined();
+    expect(list.find((c) => c.id === paulId)).toMatchObject({ trainer: true, status: 'joined' });
+    expect(list.filter((c) => c.trainer)).toHaveLength(2); // Annie and Paul
+    const put = await annie.put('/api/settings', { classes: [{ id: 'cls_a', name: '6 am class', time: '06:00', memberIds: [mayaId, paulId] }] });
+    expect(put.status).toBe(200);
+    expect(put.body.classes[0].memberIds).toEqual([mayaId, paulId]);
+    expect((await annie.post('/api/invites', { clientId: paulId })).status).toBe(404); // trainers aren't invited
+    // The backup's client list stays clients only.
+    expect((await annie.get('/api/export')).body.clients.map((c: { id: string }) => c.id)).toEqual([mayaId]);
+  });
+
   test('a client given trainer access goes back to being a client when it is removed', async () => {
     const { agent: maya, id } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
     expect((await annie.post('/api/trainers', { email: 'maya@test.example' })).status).toBe(201);
     expect((await maya.get('/api/workouts')).status).toBe(200); // same session, now a trainer
-    expect((await annie.get('/api/clients')).body.map((c: { id: string }) => c.id)).not.toContain(id);
+    // Still listed with the clients, now as a trainer (Luke, Dec 10 2026), so a class can keep them.
+    expect((await annie.get('/api/clients')).body.find((c: { id: string }) => c.id === id)).toMatchObject({ trainer: true });
 
     await annie.del(`/api/trainers/${id}`);
     expect((await maya.get('/api/me')).status).toBe(401); // signed out everywhere
@@ -325,7 +341,7 @@ describe('my account', () => {
     expect((await maya.post('/api/me/delete', {})).status).toBe(400); // must confirm
     expect((await maya.post('/api/me/delete', { confirm: true })).status).toBe(200);
     expect((await maya.get('/api/me')).status).toBe(401);
-    expect((await annie.get('/api/clients')).body).toEqual([]);
+    expect((await annie.get('/api/clients')).body.filter((c: { trainer?: boolean }) => !c.trainer)).toEqual([]); // only Annie, a trainer, is left
     expect(await s.redis.smembers(keys.personPublications(id))).toEqual([]);
     const before = s.outbox.sent.length;
     await s.agent().post('/api/auth/code', { email: 'maya@test.example' });
