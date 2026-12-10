@@ -4,6 +4,11 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 10, 2026:** From Luke's iPhone check at the Largest text size:
+  - The **timer** (its start screen, the workout and the class TV) now stays the same size whatever the text size setting, as it was at Normal. Only the rest of the app gets bigger.
+  - **Schedule** on a phone: the dates (Dec 6 – Dec 12) sit on their own line above the arrows and Today, instead of dropping to a line of their own on the right, and **One client…** matches the size of the chips beside it.
+  - **Classes** on an iPhone: a class's **Time** box no longer runs past the edge of its card.
+
 - **Dec 10, 2026:** Bigger text by default, so the app is easier to read on a laptop and a phone. Every device now starts at **Large**; anyone can still pick Normal or Largest in **Settings → Display**. At the bigger size, workout names in Schedule's month view wrap onto a second line instead of being cut off, and the timer's "Set 1 of 4 · Round 1 of 2" line no longer gets cut off on a phone.
 
 - **Dec 10, 2026:** Two time-savers in the builder:

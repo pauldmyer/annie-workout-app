@@ -57,7 +57,7 @@ test.describe('a client', () => {
     await expect(page.locator('.detail-moves .pose-loop[data-moving]')).toHaveCount(0);
   });
 
-  test('text size: the whole app, kept on this device; the timer’s controls stay on screen', async ({ page }) => {
+  test('text size: the whole app except the timer, kept on this device', async ({ page }) => {
     await signInAs(page, 'maya');
     await openSettings(page, 'display');
     // Large unless this device chose otherwise (Luke, Dec 10 2026: easier to read).
@@ -72,12 +72,21 @@ test.describe('a client', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-text-size', 'largest');
 
+    // The timer keeps one size whatever the setting (Luke, Dec 10 2026): its start screen and the workout
+    // are exactly as at Normal, and the rest of the app is big again once it closes.
+    const rootSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
     await page.clock.install();
     await page.goto('/#/today');
     await page.getByTestId('start').first().click();
+    await expect(page.getByTestId('pl-start')).toBeVisible();
+    expect(await rootSize()).toBeCloseTo(base, 1);
     await page.getByTestId('pl-start').click();
+    expect(await rootSize()).toBeCloseTo(base, 1);
     for (const id of ['back', 'toggle', 'skip', 'add-rest']) await expect(page.getByTestId(id)).toBeInViewport();
     await expect(page.getByTestId('clock')).toBeInViewport();
+    await page.goto('/#/today');
+    await expect(page.getByTestId('workout-card').first()).toBeVisible();
+    expect(await rootSize()).toBeCloseTo(base * 1.25, 1);
   });
 
   test('change email: a code to the new address, then sign in with it', async ({ page }) => {

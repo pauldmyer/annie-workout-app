@@ -791,6 +791,8 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 .cal-nav { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin: 0.6rem 0; }
 .cal-nav .btn { min-height: 44px; }
 .cal-title { margin: 0 0 0 auto; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; color: var(--forest); }
+/* Phone: the dates on their own line, then the arrows and Today, so a bigger text size never strands the dates on a line of their own. */
+@media (max-width: 959.98px) { .cal-title { order: -1; flex-basis: 100%; margin: 0; } }
 .week-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .week-day { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem; display: grid; gap: 0.35rem; align-content: start; min-height: 3rem; }
 .week-day.today, .month-day.today { box-shadow: inset 0 0 0 2px var(--forest-3); }
@@ -831,10 +833,19 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 [data-testid="offline-studio"] .row-link { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 
 /* ── Text size (Settings → Display, saved on this device: src/prefs.ts). Every size is in rem, so the
-   whole app follows, the timer included; the timer's middle scrolls before its controls move. ── */
+   whole app follows. The timer (start screen, workout, class TV) keeps one size whatever the setting
+   (Luke, Dec 10 2026: it's fine as it is). ── */
 /* Large is the default (Luke, Dec 10 2026: easier for Annie to read); Normal is the old size. */
 html[data-text-size='large'] { font-size: 112.5%; }
 html[data-text-size='largest'] { font-size: 125%; }
+html[data-text-size]:has(.player) { font-size: 100%; }
+
+/* iPhone (Safari) draws date and time boxes at a minimum width of its own, wider than a narrow card, so a
+   class's Time ran past its border (Luke, Dec 10 2026). Plain boxes there fit the space they're given. */
+@supports (-webkit-touch-callout: none) {
+  input[type='date'], input[type='time'] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+  input[type='date']::-webkit-date-and-time-value, input[type='time']::-webkit-date-and-time-value { text-align: left; }
+}
 
 /* ── The client app's tab bar: Today and Settings ── */
 .client-nav { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: center; gap: 0.5rem; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); margin-top: auto; }
@@ -906,7 +917,7 @@ html[data-text-size='largest'] { font-size: 125%; }
 .schedule .page-head { align-items: center; flex-wrap: wrap; }
 .sched-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.4rem 0 0.2rem; }
 .sched-filters .chip-btn { min-height: 44px; }
-.chip-select { min-height: 44px; border: 1px solid var(--line-2); border-radius: 999px; padding: 0 0.8rem; font-size: max(16px, 1rem); background: var(--paper); color: var(--ink); max-width: 14rem; }
+.chip-select { min-height: 44px; border: 1px solid var(--line-2); border-radius: 999px; padding: 0 0.8rem; font-size: max(16px, 0.8rem); background: var(--paper); color: var(--ink); max-width: 14rem; }
 .chip-select.on { background: var(--forest); color: var(--on-primary); border-color: var(--forest); }
 .schedule .cal-nav .btn { min-width: 44px; }
 .sched-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }

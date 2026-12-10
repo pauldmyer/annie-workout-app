@@ -24,6 +24,12 @@ test('two classes: set them up, send a workout to just one, and only its people 
   await cards.nth(1).getByTestId('class-name').fill('7 am class');
   await cards.nth(1).getByTestId('class-time-each').fill('07:00');
   await cards.nth(1).getByLabel('Jordan Ellis').check();
+  // Each Time box stays inside its card (an iPhone drew it past the border; Luke, Dec 10 2026).
+  for (const card of await cards.all()) {
+    const outer = (await card.boundingBox())!;
+    const time = (await card.getByTestId('class-time-each').boundingBox())!;
+    expect(time.x + time.width).toBeLessThanOrEqual(outer.x + outer.width);
+  }
   await page.getByTestId('classes-save').click();
   await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
   await expect(page.getByTestId('classes-not-set')).toHaveCount(0);
