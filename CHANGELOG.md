@@ -8,7 +8,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
   - **Favorite moves:** tap the star on any move (when adding moves, or on Exercises). Favorites come first when you add moves, then **Recent** (the moves from your latest workouts), then everything. Stars are the same on your phone and your laptop.
   - **Save as template:** a **Save as template** button in the builder (next to Work/Rest), on a past workout, and on a workout in Schedule. It keeps the workout's sets, moves, times, warm-up and stretches, and says where to find it: **Build → Your templates**. Tap a template there to start a new workout from it; **⋯** renames or deletes it (with Undo). Workouts already made from it never change.
   - A set's delete button moved into its **⋯** menu (**Delete set**, still with Undo).
-  - Spelling: the app now uses American English everywhere ("Favorites", "color", "center").
+  - Spelling: the app now uses American English everywhere ("Favorites", "color", "center"). Russian Twist's picture labels changed with it, so that picture is waiting for a new OK in Exercises → Pictures.
 
 - **Dec 10, 2026:** Behind the scenes: the automatic tests run on Annie's time zone (Denver), so a test can no longer fail just because it ran across midnight UTC (5 pm in Denver).
 

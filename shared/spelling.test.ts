@@ -15,12 +15,9 @@ import { describe, expect, test } from 'vitest';
 /** Annie's own words with a British spelling, kept as she wrote them (none so far, Dec 10 2026). */
 const ANNIE_WORDS: string[] = [];
 
-/** Not spelling choices: a web standard's name, and stored values that would change if renamed. */
+/** Not spelling choices: a web standard's name. */
 const KEPT = [
   'aria-labelledby', // the HTML attribute is spelled this way
-  // Russian Twist's keyframe labels: the picture's version is a hash of its keyframes, so renaming
-  // them would send Annie's review of it back to "pending" (shared/art-version.ts).
-  '"label": "Centre"',
 ];
 
 const BRITISH: RegExp[] = [
