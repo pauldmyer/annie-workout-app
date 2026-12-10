@@ -37,7 +37,7 @@ export function BankPage({ fromClaude }: { fromClaude?: { prefill: LinkExercise;
         <span><span className="info-kicker">Pictures</span><span className="muted">{bank.filter((e) => hasArt(e.id)).length} moves have a picture{bank.some((e) => !hasArt(e.id)) ? ` · ${bank.filter((e) => !hasArt(e.id)).length} still need one` : ''} · review each one</span></span>
         <Icon name="chevron" />
       </a>
-      <p className="hint">{bank.length} of your moves{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}. Star your favourites to find them first when you add moves.</p>
+      <p className="hint">{bank.length} of your moves{missingCue ? ` · ${missingCue} still need a coaching cue` : ''}. Star your favorites to find them first when you add moves.</p>
       <div className="search">
         <Icon name="search" size={18} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, alias, muscle, equipment" aria-label="Search exercises" />

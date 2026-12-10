@@ -397,7 +397,7 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 .pl-progress { height: 4px; background: var(--line); margin: 0 1rem; border-radius: 2px; overflow: hidden; }
 .pl-progress span { display: block; height: 100%; background: var(--forest-3); transition: width 0.3s linear; }
 .pl-stage { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1.2rem; padding: 1rem 1.25rem; }
-/* Centred when it fits, scrolls from the top when it doesn't (justify-content: center would cut the top off). */
+/* Centered when it fits, scrolls from the top when it doesn't (justify-content: center would cut the top off). */
 .pl-stage > :first-child { margin-top: auto; }
 .pl-stage > :last-child { margin-bottom: auto; }
 /* However long the text gets, the top bar and the controls stay on screen: only the middle gives way. */
@@ -471,7 +471,7 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
   .pl-ready .pl-fine { font-size: 0.75rem; }
 }
 
-/* Phone, tablet and laptop use the TV's colours (Dec 2026): a forest field during work and a
+/* Phone, tablet and laptop use the TV's colors (Dec 2026): a forest field during work and a
    pale sage field during rest. Sizes and layout stay their own; the thumb controls stay bold. */
 .player.solo { background: var(--forest); color: #f4f7f1; }
 .player.solo.is-rest:not(.is-ready):not(.is-done) { background: #d9e6d3; color: var(--forest); }
@@ -710,8 +710,8 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 }
 @media (orientation: landscape) and (max-height: 520px) { .pl-art { height: clamp(80px, 24vh, 120px); } }
 .player.tv .pl-art { margin: 0 0 1vh; height: clamp(160px, 32vh, 420px); }
-/* "Run on TV" opened on a phone (Dec 2026). Upright: the TV's colours with the phone's stacked
-   layout, centred, so nothing runs off the right edge. On its side: sized by the screen's height
+/* "Run on TV" opened on a phone (Dec 2026). Upright: the TV's colors with the phone's stacked
+   layout, centered, so nothing runs off the right edge. On its side: sized by the screen's height
    too, so the name, cue and "Next" stay above the controls. TVs and laptops are unchanged. */
 @media (max-aspect-ratio: 1/1) {
   .player.tv .pl-stage { flex-direction: column; align-items: stretch; gap: 1rem; padding: 1rem 1.25rem; }
@@ -1114,7 +1114,7 @@ kbd { font: inherit; font-size: 0.85em; font-weight: 650; padding: 0.05rem 0.35r
        forest accent bar; set headers are a forest title on sage-soft.
    15. Two pill styles only: "tappable" (.chip-btn: outlined, a sage fill and forest ring when on) and
        "label" (.chip, .tag, .status, .class-chip, .flag: quiet, rounded, sentence case), with status
-       colours that mean something (joined/live = ok, invited = info, expired/taken down = warn).
+       colors that mean something (joined/live = ok, invited = info, expired/taken down = warn).
    18. Workout cards: the title and the day bigger; time, equipment and tags on one quieter line. */
 .sec-head { background: var(--sage-soft); color: var(--forest); border-bottom: 1px solid var(--line); }
 .sec-name input { color: var(--forest); }
@@ -1336,8 +1336,8 @@ html[data-theme='dark'] .player.is-rest {
 .btn.claude-pick { min-height: 44px; border-color: var(--warn-line); color: var(--warn-ink); background: var(--paper); white-space: normal; text-align: left; }
 .field textarea.grow-text { min-height: 46px; overflow: hidden; resize: none; line-height: 1.4; padding-top: 0.65rem; padding-bottom: 0.65rem; }
 
-/* ── Builder second pass (Dec 10 2026): favourites and recent in the picker, your templates on Build,
-      the builder's ⋯ menu and each set's ⋯ menu. Same on phone and laptop. ── */
+/* ── Builder second pass (Dec 10 2026): favorites and recent in the picker, your templates on Build,
+      Save as template and each set's ⋯ menu. Same on phone and laptop. ── */
 .pick-item { display: flex; align-items: center; }
 .pick-item > .pick-row { flex: 1; min-width: 0; }
 .star-btn { color: var(--subtle); margin-right: 0.3rem; }
@@ -1352,6 +1352,3 @@ html[data-theme='dark'] .player.is-rest {
 .tile-title.mine { font-size: 1.15rem; overflow-wrap: anywhere; }
 .menu-list { display: flex; flex-direction: column; gap: 0.5rem; }
 .menu-list .btn { justify-content: flex-start; }
-.menu-why { margin: -0.2rem 0 0.2rem; }
-.editor-cta .cta-more { border: 1px solid var(--line-2); width: 50px; height: 50px; }
-@media (min-width: 960px) { .editor-cta .cta-more { width: 44px; height: 44px; } }

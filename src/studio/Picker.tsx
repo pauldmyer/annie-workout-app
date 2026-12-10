@@ -2,7 +2,7 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, EQUIPMENT, GROUPS, searchBank } from '../../shared/bank';
 import { uid } from '../../shared/templates';
 import type { Category, Equipment, Exercise, Group } from '../../shared/types';
-import { saveExercise, setFavourite, useStore } from '../store';
+import { saveExercise, setFavorite, useStore } from '../store';
 import { recentMoves } from '../../shared/builder-tools';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
@@ -15,14 +15,14 @@ import type { LinkExercise } from '../../shared/claude-link';
 // through to "Create “…”" inline. Bank content is Annie's only.
 
 /**
- * The star on a move (picker and Exercises): a favourite shows at the top of the picker. Kept on the
+ * The star on a move (picker and Exercises): a favorite shows at the top of the picker. Kept on the
  * server with the move, so it's the same on her phone and laptop.
  */
 export function FavStar({ e }: { e: Exercise }) {
-  const on = !!e.favourite;
+  const on = !!e.favorite;
   return (
-    <button type="button" className={'icon-btn star-btn' + (on ? ' on' : '')} aria-pressed={on} aria-label={`Favourite: ${e.name}`}
-      onClick={() => setFavourite(e, !on)} data-testid="fav-star">
+    <button type="button" className={'icon-btn star-btn' + (on ? ' on' : '')} aria-pressed={on} aria-label={`Favorite: ${e.name}`}
+      onClick={() => setFavorite(e, !on)} data-testid="fav-star">
       <Icon name="star" size={22} fill={on ? 'currentColor' : 'none'} />
     </button>
   );
@@ -32,7 +32,7 @@ export function FavStar({ e }: { e: Exercise }) {
  * `swapMissing`: picking for a move Claude's link named that isn't in the bank (its name, shown, never searched for her).
  * `workoutId`: the workout being built (Recent leaves its own moves out: they're already in front of her).
  *
- * Browsing (no search): Favourites, then Recent (Dec 10 2026), then every move. The category and
+ * Browsing (no search): Favorites, then Recent (Dec 10 2026), then every move. The category and
  * equipment chips narrow all three; a search looks through everything, in one list.
  */
 export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, sectionName, workoutId }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; swapMissing?: string; already: string[]; sectionName: string; workoutId?: string }) {
@@ -54,13 +54,13 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
   }, [bank, q, group, equip]);
   const browsing = !q.trim();
   const fits = (e: Exercise) => (group === 'all' || e.category === group) && (equip === 'all' || e.equipment.includes(equip));
-  const favourites = browsing ? bank.filter((e) => e.favourite && fits(e)).sort((a, b) => a.name.localeCompare(b.name)) : [];
-  const anyFavourite = bank.some((e) => e.favourite);
+  const favorites = browsing ? bank.filter((e) => e.favorite && fits(e)).sort((a, b) => a.name.localeCompare(b.name)) : [];
+  const anyFavorite = bank.some((e) => e.favorite);
   const recent = useMemo(() => {
     if (!browsing) return [];
     const ok = new Map(bank.map((e) => [e.id, e]));
-    // A favourite is already just above, so Recent shows other moves.
-    return recentMoves(workouts, sent, (id) => { const e = ok.get(id); return !!e && !e.favourite && fits(e); }, { exclude: workoutId }).map((id) => ok.get(id)!);
+    // A favorite is already just above, so Recent shows other moves.
+    return recentMoves(workouts, sent, (id) => { const e = ok.get(id); return !!e && !e.favorite && fits(e); }, { exclude: workoutId }).map((id) => ok.get(id)!);
   }, [bank, workouts, sent, workoutId, browsing, group, equip]);
 
   const choose = (e: Exercise) => {
@@ -115,14 +115,14 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
       </div>
       {!swapping && <p className="hint">Tap moves to select them — they’re added in the order you tap.</p>}
       {swapping && group !== 'all' && !q && <p className="hint">Showing {group} moves. Search looks through everything.</p>}
-      {browsing && (favourites.length > 0 || !anyFavourite) && (
+      {browsing && (favorites.length > 0 || !anyFavorite) && (
         <>
-          <h3 className="pick-head" id="pick-fav-h">Favourites</h3>
-          {favourites.length ? (
-            <ul className="pick-list" aria-labelledby="pick-fav-h" data-testid="pick-favourites">
-              {favourites.map((e) => <PickRow key={e.id} e={e} testId="pick-fav" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+          <h3 className="pick-head" id="pick-fav-h">Favorites</h3>
+          {favorites.length ? (
+            <ul className="pick-list" aria-labelledby="pick-fav-h" data-testid="pick-favorites">
+              {favorites.map((e) => <PickRow key={e.id} e={e} testId="pick-fav" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
             </ul>
-          ) : <p className="hint" data-testid="no-favourites">Tap the <Icon name="star" size={14} /> on a move to keep it here, at the top.</p>}
+          ) : <p className="hint" data-testid="no-favorites">Tap the <Icon name="star" size={14} /> on a move to keep it here, at the top.</p>}
         </>
       )}
       {recent.length > 0 && (
@@ -133,7 +133,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
           </ul>
         </>
       )}
-      {browsing && (favourites.length > 0 || recent.length > 0 || !anyFavourite) && <h3 className="pick-head">{group === 'all' ? 'All moves' : `All ${group} moves`}</h3>}
+      {browsing && (favorites.length > 0 || recent.length > 0 || !anyFavorite) && <h3 className="pick-head">{group === 'all' ? 'All moves' : `All ${group} moves`}</h3>}
       <ul className="pick-list" data-testid="pick-all">
         {results.map((e) => <PickRow key={e.id} e={e} testId="pick-row" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
         {results.length === 0 && (
@@ -144,7 +144,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
   );
 }
 
-/** One move in the picker: tap to pick it (numbered in tap order), and its star. The same move can be in Favourites or Recent and in the full list: picking it in one picks it in all. */
+/** One move in the picker: tap to pick it (numbered in tap order), and its star. The same move can be in Favorites or Recent and in the full list: picking it in one picks it in all. */
 function PickRow({ e, testId, order, swapping, swapFor, already, onChoose }: { e: Exercise; testId: string; order: number; swapping: boolean; swapFor?: Exercise; already: string[]; onChoose: (e: Exercise) => void }) {
   const isIn = already.includes(e.id) && e.id !== swapFor?.id;
   return (

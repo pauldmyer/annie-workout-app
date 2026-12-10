@@ -2,7 +2,7 @@ import { useReducedMotion } from './Art';
 
 /**
  * The timer's picture for Cardio (Luke, Dec 8 2026): Annie calls a different cardio move each class,
- * so no one exercise is shown, just a heart that beats, with a heartbeat line under it. Same colours as
+ * so no one exercise is shown, just a heart that beats, with a heartbeat line under it. Same colors as
  * the figures (--art-near / --art-far), so it reads on the work and rest screens and on the TV.
  * Still when "Moving pictures" is off or the phone asks for reduced motion.
  */

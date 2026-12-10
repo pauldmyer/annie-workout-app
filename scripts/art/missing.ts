@@ -24,8 +24,8 @@ for (const c of CATEGORIES) {
     console.log(`  ${e.id} · ${e.name} · ${e.equipment.join(e.equipmentEither ? ' / ' : ' + ')}${e.sides ? ' · ' + e.sides : ''}\n      cue: ${e.cue || '(none)'}`);
   }
 }
-const uncategorised = BANK.filter((e) => !e.category && !e.oneOff && !ART.has(e.id));
-for (const e of uncategorised) { total++; console.log(`  (no category) ${e.id} · ${e.name}`); }
+const uncategorized = BANK.filter((e) => !e.category && !e.oneOff && !ART.has(e.id));
+for (const e of uncategorized) { total++; console.log(`  (no category) ${e.id} · ${e.name}`); }
 // Block items: named timer items with their own picture (docs/art-style.md §7a).
 const blocks = ['Run', 'Farmer Carry', 'Plank'].filter((n) => !blockArtId(n));
 if (!only && blocks.length) console.log(`\nTimer items without a picture: ${blocks.join(', ')}`);

@@ -3,7 +3,7 @@ import { LEAD_IN_MS, signInAs, switchTo } from './helpers';
 
 // Dark mode (Dec 2026): Light by default (Luke, Dec 8 2026); Settings → Display → Appearance can choose
 // Dark or Match phone on this device. The status bar strip and the browser's theme-color follow; the timer
-// keeps its own colours. (Contrast in both themes: e2e/a11y.spec.ts.)
+// keeps its own colors. (Contrast in both themes: e2e/a11y.spec.ts.)
 
 const bg = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
 const themeColor = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content');

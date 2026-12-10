@@ -227,7 +227,7 @@ export function formatSheetReport(r: SheetReport, applied: boolean): string {
   sec('Removed from the bank', r.removed.map((x) => `${x.name} [${x.id}]`));
   sec('Cue differs between the card and the sheet (the sheet wins)', r.cueConflicts.map((c) => `${c.name}\n      card:  "${c.card}"\n      sheet: "${c.sheet}"`));
   sec('Missing fields', r.missing.map((m) => `${m.name}: ${m.fields.join(', ')}`));
-  sec('Values the app does not recognise', r.unknown.map((u) => `${u.name} · ${u.field}: "${u.value}"`));
+  sec('Values the app does not recognize', r.unknown.map((u) => `${u.name} · ${u.field}: "${u.value}"`));
   sec('Duplicate names in the sheet', r.duplicates);
   return L.join('\n');
 }

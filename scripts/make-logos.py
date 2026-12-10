@@ -11,7 +11,7 @@ Writes, from the designer's EPS files (vector, unchanged shapes):
   public/brand/annie-mark.svg             the triangle alone, its exact path: the one source for every
                                           app icon (npm run icons, scripts/make-icons.ts)
 
-Colours: the designer's files are CMYK; on screen we use her website's RGB versions of them
+Colors: the designer's files are CMYK; on screen we use her website's RGB versions of them
 (Annie-logo-hrztl-540x150.png on annieeatsandexercises.com): triangle #9fba9d, "Annie" #1e3218,
 "eats and exercises" #597153. Coordinates are rounded to 0.01 of a point (invisible at any size).
 """
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'brand' / 'official'
 OUT = ROOT / 'public' / 'brand'
 
-# The converter's CMYK → RGB guesses (by their first percentage) → the website's colours.
+# The converter's CMYK → RGB guesses (by their first percentage) → the website's colors.
 MARK, INK, SCRIPT = '#9fba9d', '#1e3218', '#597153'
 DARK_INK, DARK_SCRIPT = '#f3efe2', '#b5cbb2'  # dark mode: cream lettering, a lighter sage script
 FILLS = {'60.5': 'mark', '12.3': 'ink', '31.4': 'script'}
@@ -54,8 +54,8 @@ def shapes(eps: Path):
 
 
 def logo_svg(w: float, h: float, paths, dark: bool, title: str) -> str:
-    colour = {'mark': MARK, 'ink': DARK_INK if dark else INK, 'script': DARK_SCRIPT if dark else SCRIPT}
-    body = ''.join(f'<path fill="{colour[r]}" d="{d}"/>' for r, d in paths)
+    color = {'mark': MARK, 'ink': DARK_INK if dark else INK, 'script': DARK_SCRIPT if dark else SCRIPT}
+    body = ''.join(f'<path fill="{color[r]}" d="{d}"/>' for r, d in paths)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" role="img" aria-label="{title}">'
             f'<!-- Annie\'s official logo (brand/official/), made by scripts/make-logos.py -->{body}</svg>\n')
 

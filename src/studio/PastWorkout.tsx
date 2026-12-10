@@ -13,6 +13,7 @@ import { audienceOf, PublishChoice, readyToSend, sendLabel, shortDay, usePublish
 import { pubDate } from './PastWorkouts';
 import { hasStations } from '../player/stations';
 import { classLabel } from '../../shared/classes';
+import { cantSaveTemplate, SaveTemplateSheet, sourceOf } from './SaveTemplate';
 
 /** Past workouts → one workout, read-only, with "Publish again" and "Edit a copy". */
 export function PastWorkout({ id, again: againDay }: { id: string; again?: string }) {
@@ -28,6 +29,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState<Publication | null>(null);
+  const [saveTpl, setSaveTpl] = useState(false);
   if (!p) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><a className="btn" href="#/studio">Back to Build</a></div></main>;
   const s = p.snapshot;
   const audience = audienceOf(choice);
@@ -71,6 +73,8 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
             <div className="stack">
               <button className="btn primary" onClick={() => setAgain(true)} data-testid="publish-again"><Icon name="calendar" size={18} /> Send again</button>
               <button className="btn" onClick={() => { const nid = editCopyOf(p); if (nid) go(`/studio/w/${nid}`); else setError('This one can’t be copied.'); }} data-testid="edit-copy"><Icon name="copy" size={18} /> Edit a copy</button>
+              <button className="btn" disabled={!!cantSaveTemplate(p)} onClick={() => setSaveTpl(true)} data-testid="save-as-template"><Icon name="copy" size={18} /> Save as template</button>
+              {cantSaveTemplate(p) && <p className="hint" data-testid="save-template-why">{cantSaveTemplate(p)}</p>}
               <a className="btn" href={`#/tv/${p.id}`} data-testid="run-on-tv"><Icon name="tv" size={18} /> Run on TV</a>
               {hasStations(s) && <a className="btn" href={`#/studio/signs/${p.id}`} data-testid="print-signs-link"><Icon name="list" size={18} /> Print station signs</a>}
             </div>
@@ -91,6 +95,8 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
         </section>
       </div>
       <StudioFooter />
+
+      {saveTpl && sourceOf(p) && <SaveTemplateSheet from={{ ...sourceOf(p)!, title: s.title }} onClose={() => setSaveTpl(false)} />}
 
       {again && (
         <Sheet open onClose={() => setAgain(false)} title="Send again">

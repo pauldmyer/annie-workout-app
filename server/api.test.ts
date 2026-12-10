@@ -274,23 +274,23 @@ describe('my templates (Save as my template)', () => {
   });
 });
 
-describe('favourite moves', () => {
+describe('favorite moves', () => {
   test('kept with the move on the server (every device), never in what clients get', async () => {
-    const bank = (await annie.get('/api/exercises')).body as { id: string; favourite?: boolean }[];
+    const bank = (await annie.get('/api/exercises')).body as { id: string; favorite?: boolean }[];
     const curl = bank.find((e) => e.id === 'curl')!;
-    expect(curl.favourite).toBeUndefined();
-    expect((await annie.put('/api/exercises/curl', { ...curl, favourite: true })).status).toBe(200);
+    expect(curl.favorite).toBeUndefined();
+    expect((await annie.put('/api/exercises/curl', { ...curl, favorite: true })).status).toBe(200);
     const other = await signIn(s, TRAINER_EMAIL); // another device
-    expect(((await other.get('/api/exercises')).body as { id: string; favourite?: boolean }[]).find((e) => e.id === 'curl')!.favourite).toBe(true);
-    expect((await annie.get('/api/export')).body.exercises.find((e: { id: string }) => e.id === 'curl').favourite).toBe(true);
+    expect(((await other.get('/api/exercises')).body as { id: string; favorite?: boolean }[]).find((e) => e.id === 'curl')!.favorite).toBe(true);
+    expect((await annie.get('/api/export')).body.exercises.find((e: { id: string }) => e.id === 'curl').favorite).toBe(true);
 
     const withCurl = await annie.put(`/api/workouts/${draft.id}`, { ...draft, sections: [{ ...draft.sections[0]!, moves: [{ id: 'm1', exerciseId: 'curl' }] }] });
     const p = await annie.post<Publication>(`/api/workouts/${draft.id}/publish`, { audience: { type: 'class' }, date: today(), idempotencyKey: 'fav', revision: withCurl.body.revision });
-    expect(JSON.stringify(p.body.snapshot)).not.toContain('favourite');
+    expect(JSON.stringify(p.body.snapshot)).not.toContain('favorite');
     const maya = await inviteAndJoin(s, annie, 'Maya Test', 'maya@test.example');
     const t = await maya.agent.get(`/api/today?date=${today()}`);
     expect(t.status).toBe(200);
-    expect(t.text).not.toContain('favourite');
+    expect(t.text).not.toContain('favorite');
   });
 });
 

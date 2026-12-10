@@ -13,11 +13,11 @@ export const BENCH_PAD = 4.5;
 
 /**
  * Bone lengths in grid units. Every picture uses these exactly (±3%), so all figures are the
- * same size. A standing figure: ankle y 105, knee 83, hip 61, shoulder 36, head centre 26.
+ * same size. A standing figure: ankle y 105, knee 83, hip 61, shoulder 36, head center 26.
  */
 export const BONES = {
-  neck: 10, // shoulder point → head centre
-  torso: 25, // hip → shoulder (side view); hip centre → shoulder centre (front view)
+  neck: 10, // shoulder point → head center
+  torso: 25, // hip → shoulder (side view); hip center → shoulder center (front view)
   upperArm: 14,
   forearm: 13,
   thigh: 22,
@@ -26,7 +26,7 @@ export const BONES = {
 } as const;
 export type Bone = keyof typeof BONES;
 
-/** Front view only: shoulder width and hip width (centre to each side). */
+/** Front view only: shoulder width and hip width (center to each side). */
 export const FRONT = { shoulderHalf: 8, hipHalf: 5.5, foot: 3.6, outline: 4 } as const; // face-on, the foot points at you: a short stub
 
 /** Side view: a far limb that mirrors the near one is drawn this far behind it. */
@@ -50,7 +50,7 @@ export const JOINT_DOT_R = 1.15;
 /** Below this size (CSS px) pictures drop the joint dots: at 40 px they'd be sub-pixel specks. */
 export const SMALL_PX = 60;
 
-/** How far each joint's outline reaches from its centre: used for floor contact and the grid check. */
+/** How far each joint's outline reaches from its center: used for floor contact and the grid check. */
 export const JOINT_R: Record<string, number> = {
   hd: HEAD_R, sh: STROKE.torso / 2, hip: STROKE.torso / 2,
   el: STROKE.upperArm / 2, el2: STROKE.upperArm / 2, ha: HAND_R, ha2: HAND_R,
@@ -72,7 +72,7 @@ export const MOTION = {
   fps: 30,
 } as const;
 
-/** Colours are CSS variables, so the timer's dark field can recolour the same picture. */
+/** Colors are CSS variables, so the timer's dark field can recolor the same picture. */
 export const PAINT = {
   near: 'var(--art-near)',
   far: 'var(--art-far)',
@@ -94,7 +94,7 @@ export const PAINT_DARK: Record<Paint, string> = {
   mat: 'rgba(255,255,255,0.1)',
   halo: '#1f2b1d',
 };
-/** The timer's pale rest field: light colours, with the halo matching that field. */
+/** The timer's pale rest field: light colors, with the halo matching that field. */
 export const REST_FIELD = '#d9e6d3';
 
 /** Every size the app draws a picture at (CSS px), for review sheets (`--sizes app`). */
@@ -107,7 +107,7 @@ export const APP_SIZES = [
   { label: 'TV', size: 320, crop: false, field: 'dark' },
 ] as const;
 
-/** The default colour values (the light background used in Studio, See the moves and review sheets). */
+/** The default color values (the light background used in Studio, See the moves and review sheets). */
 export const PAINT_LIGHT: Record<Paint, string> = {
   near: '#1f2b1d', // forest
   far: '#a3bd96', // sage

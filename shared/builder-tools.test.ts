@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { cantDuplicate, copySection, draftFrom, duplicateSet, recentMoves, templateFrom, templateOutline, templateSeconds, undoDuplicate } from './builder-tools';
+import { draftFrom, recentMoves, templateFrom, templateOutline, templateSeconds } from './builder-tools';
 import { compile, total } from './compile';
 import { BANK } from './bank';
-import { MAX_SETS, MyTemplate, Workout } from './schema';
-import { blankFrom, CIRCUITS, exampleFrom, newSection, templateSeconds as builtInSeconds } from './templates';
+import { MyTemplate, Workout } from './schema';
+import { blankFrom, exampleFrom, newSection, templateSeconds as builtInSeconds } from './templates';
 import type { Workout as WorkoutT } from './types';
 
 const byId = new Map(BANK.map((e) => [e.id, e]));
@@ -100,59 +100,5 @@ describe('Save as my template', () => {
     expect(templateOutline(f)).toBe('13 stations · 3 rounds');
     expect(templateOutline(templateFrom(card(), 'x'))).toBe('4 sets · 16 moves');
     expect(templateOutline(templateFrom(blankFrom('blank'), 'x'))).toBe('1 set · 0 moves');
-  });
-});
-
-describe('Duplicate set', () => {
-  test('a copy with new ids right after the original, the numbers kept in order', () => {
-    const w = card();
-    const before = w.sections.map((s) => s.id);
-    const id = duplicateSet(w, 1)!;
-    expect(w.sections.map((s) => s.name)).toEqual(['Set 1', 'Set 2', 'Set 3', 'Set 4', 'Set 5']);
-    expect(w.sections[2]!.id).toBe(id);
-    expect(w.sections[2]!.moves.map((m) => m.exerciseId)).toEqual(w.sections[1]!.moves.map((m) => m.exerciseId));
-    expect(w.sections[2]!.label).toBe(w.sections[1]!.label);
-    const all = ids(w);
-    expect(new Set(all).size).toBe(all.length);
-    expect(Workout.parse(w)).toBeTruthy();
-    undoDuplicate(w, id);
-    expect(w.sections.map((s) => s.id)).toEqual(before);
-    expect(w.sections.map((s) => s.name)).toEqual(['Set 1', 'Set 2', 'Set 3', 'Set 4']);
-  });
-
-  test('adds exactly the set’s time plus what runs between sets', () => {
-    const w = card();
-    const t0 = total(compile(w, byId));
-    const set2 = total(compile({ ...w, warmup: null, closing: null, sections: [w.sections[1]!] }, byId));
-    const between = w.sections[1]!.after!.items.reduce((n, i) => n + i.seconds, 0);
-    duplicateSet(w, 1);
-    expect(total(compile(w, byId))).toBe(t0 + set2 + between);
-  });
-
-  test('duplicating the last set keeps the usual block between them', () => {
-    const w = card();
-    duplicateSet(w, 3);
-    expect(w.sections[3]!.after?.name).toBe(w.sections[2]!.after?.name);
-    expect(w.sections[3]!.after?.id).not.toBe(w.sections[2]!.after?.id);
-    expect(w.sections[4]!.after).toBeNull();
-  });
-
-  test('a set she named herself gets “(copy)”, and the others keep their names', () => {
-    const w = card();
-    w.sections[0]!.name = 'Legs';
-    duplicateSet(w, 0);
-    expect(w.sections.map((s) => s.name)).toEqual(['Legs', 'Legs (copy)', 'Set 2', 'Set 3', 'Set 4']);
-  });
-
-  test('the limits: at most MAX_SETS sets, and one station circuit', () => {
-    const w = card();
-    while (w.sections.length < MAX_SETS) w.sections.push(copySection(w.sections[0]!));
-    expect(cantDuplicate(w, 0)).toMatch(/up to 30 sets/);
-    expect(duplicateSet(w, 0)).toBeNull();
-    expect(w.sections).toHaveLength(MAX_SETS);
-    const f = blankFrom('friday');
-    expect(cantDuplicate(f, 0)).toMatch(/one circuit of stations/);
-    expect(duplicateSet(f, 0)).toBeNull();
-    expect(cantDuplicate(CIRCUITS[0]!.build(), 0)).toBeNull();
   });
 });

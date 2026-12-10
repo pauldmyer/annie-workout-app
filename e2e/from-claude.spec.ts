@@ -202,7 +202,7 @@ test('a move to pick in Set 2 opens Set 2; folded, it says so; the banner button
   await expect(row.getByTestId('missing-thumb')).toHaveText('?');
   await expect(page.getByTestId('set-toggle-2')).toHaveAttribute('aria-expanded', 'false');
 
-  // Folded, the set says a move is waiting, in the warning colour.
+  // Folded, the set says a move is waiting, in the warning color.
   await page.getByTestId('set-toggle-1').click();
   await expect(page.getByTestId('set-to-pick-1')).toHaveText('1 move to pick');
   await expect(page.getByTestId('section-1').getByTestId('missing-thumb')).toHaveText('?');

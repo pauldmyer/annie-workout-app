@@ -32,7 +32,7 @@ export const ArtKey = z.object({
   label: text(40),
   sh: Pt, hip: Pt, el: Pt, ha: Pt, kn: Pt, ft: Pt,
   el2: Pt.optional(), ha2: Pt.optional(), kn2: Pt.optional(), ft2: Pt.optional(),
-  /** Head centre. Default: straight on from the torso. */
+  /** Head center. Default: straight on from the torso. */
   hd: Pt.optional(),
   /** Toe tips. Default: flat on the floor when the ankle is down, otherwise a relaxed ankle. */
   to: Pt.optional(), to2: Pt.optional(),
@@ -157,11 +157,11 @@ export const Exercise = z.object({
   /** "Show this picture in workouts": the default new workouts inherit. Missing = on. */
   showArt: z.boolean().optional(),
   /**
-   * A trainer's favourite (the star in the picker and in Exercises; Dec 2026). Kept with the move on the
+   * A trainer's favorite (the star in the picker and in Exercises; Dec 2026). Kept with the move on the
    * server, so it's the same on every device. The bank is trainer-only and snapshots copy named fields,
-   * so clients never see it. Missing = not a favourite.
+   * so clients never see it. Missing = not a favorite.
    */
-  favourite: z.boolean().optional(),
+  favorite: z.boolean().optional(),
   /** How the voice says the name: "Start <spoken>." e.g. "goblet squat". */
   spoken: text(120).optional(),
   /** Shown as a tag in the bank, e.g. "On a card, not in the spreadsheet". */
@@ -243,7 +243,7 @@ export const Section = z.object({
   unconfirmed: text(300).optional(),
 });
 
-/** A workout can have at most this many sets (Add a set and Duplicate set stop there). */
+/** A workout can have at most this many sets (Add a set stops there). */
 export const MAX_SETS = 30;
 
 export const Workout = z.object({

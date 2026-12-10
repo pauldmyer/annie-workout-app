@@ -109,7 +109,7 @@ function armShapes(l: Limb, paint: Paint, halo: boolean): Shape[] {
 const NEAR_JOINTS = new Set(['ha', 'hip', 'sh']);
 
 /**
- * Where a caption goes: centred above the figure (Luke, Dec 7 2026) if the figure never enters that
+ * Where a caption goes: centered above the figure (Luke, Dec 7 2026) if the figure never enters that
  * spot during the loop, else the first clear one of top-left, top-right, then mid-height left and right.
  */
 type CaptionSpot = { x: number; y: number; end: boolean; mid: boolean; clear: boolean };

@@ -103,7 +103,7 @@ export function parseJson(text: string, file: string): RawExercise[] {
   });
 }
 
-// ── Normalising Annie's words onto the app's lists ───────────────────────────
+// ── Normalizing Annie's words onto the app's lists ───────────────────────────
 
 const GROUP_WORDS: [RegExp, Group][] = [
   [/quad|hamstring|calf|calves|leg|lower body/i, 'Legs'], [/glute|hip/i, 'Glutes'], [/back|lat|trap|rhomboid|posterior chain/i, 'Back'],
@@ -138,7 +138,7 @@ const slug = (s: string) => normName(s).replace(/ /g, '-').slice(0, 60) || 'move
  */
 export function mergeIntoBank(bank: Exercise[], raws: RawExercise[], files: string[], skippedFiles: ImportReport['skippedFiles'] = []): { imported: ImportedBank; report: ImportReport } {
   const report: ImportReport = { files, skippedFiles, found: raws.length, added: [], merged: [], duplicates: [], conflicts: [], missing: [], unknown: [] };
-  const index = new Map<string, string>(); // normalised name/alias → exercise id
+  const index = new Map<string, string>(); // normalized name/alias → exercise id
   const byId = new Map(bank.map((e) => [e.id, e]));
   for (const e of bank) for (const n of [e.name, ...e.aliases]) index.set(normName(n), e.id);
 
@@ -246,7 +246,7 @@ export function formatReport(r: ImportReport, applied: boolean): string {
   sec('Conflicts: kept the bank value, please check', r.conflicts.map((c) => `${c.name} · ${c.field}: bank "${c.bank}" vs imported "${c.imported}" (${c.file})`));
   sec('Duplicates in the import (merged)', r.duplicates.map((d) => `${d.name} in ${d.files.join(', ')}`));
   sec('Missing fields (Annie to fill in the app)', r.missing.map((m) => `${m.name}: ${m.fields.join(', ')} (${m.file})`));
-  sec('Words the app does not recognise (dropped)', r.unknown.map((u) => `${u.name} · ${u.field}: "${u.value}" (${u.file})`));
+  sec('Words the app does not recognize (dropped)', r.unknown.map((u) => `${u.name} · ${u.field}: "${u.value}" (${u.file})`));
   sec('Skipped files', r.skippedFiles.map((s) => `${s.file}: ${s.reason}`));
   return lines.join('\n');
 }

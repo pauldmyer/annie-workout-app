@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { pickRow, signInAs } from './helpers';
 
 // The builder's second pass (Luke, Dec 10 2026), on the iPhone and the laptop alike:
-//   favourites and recent moves in the picker · Save as my template · Duplicate set.
+//   favorites and recent moves in the picker · Save as template (builder, past workout, Schedule).
 // docs/acceptance-tests.md → S22–S24.
 
 const noSideways = async (page: Page) =>
@@ -11,7 +11,7 @@ const noSideways = async (page: Page) =>
 /** A row on Exercises by Annie's exact name (its star sits beside it). */
 const bankItem = (page: Page, name: string) => page.locator('.pick-item').filter({ has: page.getByTestId('bank-row').locator('strong').getByText(name, { exact: true }) });
 
-test('favourites: starred in Exercises or the picker, kept on the server, first in the picker', async ({ page }) => {
+test('favorites: starred in Exercises or the picker, kept on the server, first in the picker', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.goto('/#/studio/exercises');
   await page.getByLabel('Search exercises').fill('goblet squat');
@@ -20,7 +20,7 @@ test('favourites: starred in Exercises or the picker, kept on the server, first 
   await goblet.getByTestId('fav-star').click();
   await expect(goblet.getByTestId('fav-star')).toHaveAttribute('aria-pressed', 'true');
   // On the server, with the move: a reload (or another device) still has it.
-  await expect.poll(async () => ((await (await page.request.get('/api/exercises')).json()) as { id: string; favourite?: boolean }[]).find((e) => e.id === 'goblet-squat')?.favourite).toBe(true);
+  await expect.poll(async () => ((await (await page.request.get('/api/exercises')).json()) as { id: string; favorite?: boolean }[]).find((e) => e.id === 'goblet-squat')?.favorite).toBe(true);
   await page.reload();
   await page.getByLabel('Search exercises').fill('goblet squat');
   await expect(bankItem(page, 'Goblet Squat').getByTestId('fav-star')).toHaveAttribute('aria-pressed', 'true');
@@ -29,12 +29,12 @@ test('favourites: starred in Exercises or the picker, kept on the server, first 
   await page.getByTestId('template-blank').click();
   await page.getByTestId('add-0').click();
   const dialog = page.getByRole('dialog', { name: 'Add to Set 1' });
-  const favs = dialog.getByTestId('pick-favourites');
+  const favs = dialog.getByTestId('pick-favorites');
   await expect(favs.getByTestId('pick-fav')).toHaveText([/Goblet Squat/]);
-  await expect(dialog.locator('.pick-head')).toHaveText(['Favourites', 'Recent', 'All moves']);
+  await expect(dialog.locator('.pick-head')).toHaveText(['Favorites', 'Recent', 'All moves']);
   await noSideways(page);
 
-  // Star one in the picker's full list: it joins Favourites (in name order).
+  // Star one in the picker's full list: it joins Favorites (in name order).
   await pickRow(dialog, 'Deadlift').locator('..').getByTestId('fav-star').click();
   await expect(favs.getByTestId('pick-fav').locator('strong')).toHaveText(['Deadlift', 'Goblet Squat']);
 
@@ -48,7 +48,7 @@ test('favourites: starred in Exercises or the picker, kept on the server, first 
 
   // A search covers everything, in one list.
   await dialog.getByLabel('Search exercises').fill('goblet');
-  await expect(dialog.getByTestId('pick-favourites')).toBeHidden();
+  await expect(dialog.getByTestId('pick-favorites')).toBeHidden();
   await expect(dialog.getByTestId('pick-recent')).toBeHidden();
   await expect(dialog.getByTestId('pick-row').first()).toContainText('Goblet Squat');
   await dialog.getByLabel('Search exercises').fill('');
@@ -56,10 +56,10 @@ test('favourites: starred in Exercises or the picker, kept on the server, first 
   await page.getByTestId('add-picked').click();
   await expect(page.getByTestId('section-0').getByTestId('move-row').locator('strong')).toHaveText(['Goblet Squat', 'Arnold Press', 'Deadlift']);
 
-  // Un-star: it leaves Favourites.
+  // Un-star: it leaves Favorites.
   await page.getByTestId('add-0').click();
-  await page.getByTestId('pick-favourites').locator('.pick-item').filter({ hasText: 'Deadlift' }).getByTestId('fav-star').click();
-  await expect(page.getByTestId('pick-favourites').getByTestId('pick-fav').locator('strong')).toHaveText(['Goblet Squat']);
+  await page.getByTestId('pick-favorites').locator('.pick-item').filter({ hasText: 'Deadlift' }).getByTestId('fav-star').click();
+  await expect(page.getByTestId('pick-favorites').getByTestId('pick-fav').locator('strong')).toHaveText(['Goblet Squat']);
 });
 
 test('recent: the moves from her latest workouts, newest first, worked out from her drafts', async ({ page }) => {
@@ -67,7 +67,7 @@ test('recent: the moves from her latest workouts, newest first, worked out from 
   await page.getByTestId('template-blank').click();
   await page.getByTestId('add-0').click();
   let dialog = page.getByRole('dialog', { name: 'Add to Set 1' });
-  // Seeded sent workouts already give her a Recent list (about 12, never her favourites).
+  // Seeded sent workouts already give her a Recent list (about 12, never her favorites).
   await expect(dialog.getByTestId('pick-recent-row')).toHaveCount(12);
   for (const n of ['Wall Sit', 'Bird Dog', 'Russian Twist']) await pickRow(dialog, n).click();
   await page.getByTestId('add-picked').click();
@@ -89,20 +89,26 @@ test('recent: the moves from her latest workouts, newest first, worked out from 
   await expect(page.getByTestId('section-0').getByTestId('move-row')).toHaveText([/Wall Sit/]);
 });
 
-test('Save as my template: the structure on Build, a new draft each time, rename, delete with Undo', async ({ page }) => {
+/** The shared naming sheet: check the default name, name it, save, and see where it went. */
+async function nameAndSave(page: Page, defaultName: string, name: string) {
+  await expect(page.getByTestId('template-name')).toHaveValue(defaultName); // the workout's title
+  await page.getByTestId('template-name').fill(name);
+  await page.getByTestId('template-save').click();
+  await expect(page.getByTestId('template-saved')).toHaveText(/Saved\. Find it on Build → Your templates\./);
+}
+
+test('Save as template from the builder: on Build, a new draft each time, rename, delete with Undo', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.getByTestId('template-4x2').click();
   await page.getByTestId('example-4x2').click();
   const totalTime = await page.getByTestId('total-time').textContent();
 
-  await page.getByTestId('editor-menu').click();
+  // A visible button in the summary strip, beside Work/Rest (no ⋯ to find it behind).
+  await expect(page.getByTestId('save-as-template')).toBeVisible();
   await page.getByTestId('save-as-template').click();
-  await expect(page.getByTestId('template-name')).toHaveValue('Back, Biceps & Legs'); // the workout's title
-  await page.getByTestId('template-name').fill('Back day');
-  await page.getByTestId('template-save').click();
-  await expect(page.getByTestId('toast')).toContainText('Saved “Back day” to your templates');
-
-  await page.goto('/#/studio');
+  await nameAndSave(page, 'Back, Biceps & Legs', 'Back day');
+  await page.getByTestId('open-build').click();
+  await expect(page.getByRole('heading', { name: 'Build a workout' })).toBeVisible();
   const tile = page.getByTestId('my-template');
   await expect(tile).toHaveCount(1);
   await expect(tile).toContainText('Back day');
@@ -149,42 +155,31 @@ test('Save as my template: the structure on Build, a new draft each time, rename
   await expect(page.getByTestId('draft-row')).toHaveCount(2);
 });
 
-test('Duplicate set: a copy right after it, opened, numbered in order, with Undo; the limits hold', async ({ page }) => {
+test('Save as template from a past workout', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.getByTestId('template-4x2').click();
-  await page.getByTestId('example-4x2').click();
-  const before = await page.getByTestId('total-time').textContent();
-  const names = () => page.locator('.sec-card').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+  const row = page.getByTestId('recent-row').first();
+  const title = (await row.locator('.row-title').textContent())!;
+  await row.locator('a').click();
+  await page.getByTestId('save-as-template').click();
+  await nameAndSave(page, title, 'From the past');
+  await page.getByTestId('open-build').click();
+  await expect(page.getByTestId('my-template')).toHaveText([/From the past/]);
+  // A copy of what was sent: starting from it gives the same sets.
+  await page.getByTestId('my-template').click();
+  await expect(page.getByLabel('Workout title')).toHaveValue('From the past');
+  await expect(page.locator('.sec-card').first()).toBeVisible();
+});
 
-  await page.getByTestId('set-menu-0').click();
-  await page.getByTestId('set-duplicate').click();
-  await expect(page.getByTestId('toast')).toContainText('Duplicated Set 1');
-  await expect(page.locator('.sec-card')).toHaveCount(5);
-  expect(await names()).toEqual(['Set 1', 'Set 2', 'Set 3', 'Set 4', 'Set 5']);
-  // The copy is open, with the same moves.
-  const copy = page.getByTestId('section-1');
-  await expect(copy.getByTestId('add-1')).toBeVisible();
-  await expect(copy.getByTestId('move-row').locator('strong')).toHaveText(await page.getByTestId('section-0').getByTestId('move-row').locator('strong').allTextContents());
-  await expect(page.getByTestId('total-time')).not.toHaveText(before!);
+test('Save as template from a Schedule entry', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/schedule');
+  await page.getByTestId('view-week').click();
+  const card = page.getByTestId('sched-card').first();
+  const title = (await card.locator('strong').first().textContent())!.trim();
+  await card.click();
+  await page.getByTestId('act-save-template').click();
+  await nameAndSave(page, title, 'From the schedule');
   await noSideways(page);
-
-  await page.getByTestId('undo').click();
-  await expect(page.locator('.sec-card')).toHaveCount(4);
-  expect(await names()).toEqual(['Set 1', 'Set 2', 'Set 3', 'Set 4']);
-  await expect(page.getByTestId('total-time')).toHaveText(before!);
-
-  // Delete lives in the same menu, still with Undo.
-  await page.getByTestId('set-menu-0').click();
-  await page.getByTestId('set-delete').click();
-  await expect(page.locator('.sec-card')).toHaveCount(3);
-  await page.getByTestId('undo').click();
-  await expect(page.locator('.sec-card')).toHaveCount(4);
-
-  // The Friday Circuit has one circuit of stations: it can't be copied.
-  await page.goto('/#/studio');
-  await page.getByTestId('template-friday').click();
-  await page.getByTestId('set-menu-0').click();
-  await expect(page.getByTestId('set-duplicate')).toBeDisabled();
-  await expect(page.getByTestId('set-duplicate-why')).toHaveText('A workout has one circuit of stations, so this one can’t be copied.');
-  await expect(page.getByTestId('set-delete')).toHaveCount(0); // its only set
+  await page.getByTestId('open-build').click();
+  await expect(page.getByTestId('my-template')).toHaveText([/From the schedule/]);
 });

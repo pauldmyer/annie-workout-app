@@ -36,7 +36,7 @@ const P: Record<string, string> = {
   mail: 'M3.5 6h17v12h-17zM4 6.5l8 6 8-6',
   restart: 'M5 12a7 7 0 1 0 2-5M5 4v4h4',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
-  /** A favourite move (filled when it is one: pass fill="currentColor"). */
+  /** A favorite move (filled when it is one: pass fill="currentColor"). */
   star: 'M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z',
   /** Saved on this device (Settings → Offline). */
   download: 'M12 4v11M7 10.5l5 4.5 5-4.5M5 20h14',

@@ -425,9 +425,9 @@ export function saveExercise(e: Exercise) {
   api('PUT', `/api/exercises/${encodeURIComponent(e.id)}`, e).catch((err) => { notify(err); void reload(); });
 }
 /** The star in the picker and in Exercises: kept with the move on the server, so every device agrees. */
-export function setFavourite(e: Exercise, on: boolean) {
-  const { favourite: _was, ...rest } = state.bank.find((x) => x.id === e.id) ?? e;
-  saveExercise(on ? { ...rest, favourite: true } : rest);
+export function setFavorite(e: Exercise, on: boolean) {
+  const { favorite: _was, ...rest } = state.bank.find((x) => x.id === e.id) ?? e;
+  saveExercise(on ? { ...rest, favorite: true } : rest);
 }
 
 // ── Her own templates (builder → ⋯ → Save as my template; Build → Your templates) ──
@@ -605,7 +605,7 @@ export async function uploadExerciseVideo(exerciseId: string, file: File, opts: 
       xhr.upload.onprogress = (e) => { if (e.lengthComputable) opts.onProgress(e.loaded / e.total); };
       xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new ApiError(xhr.status, 'The upload didn’t finish. Try again.')));
       xhr.onerror = () => reject(new ApiError(0, 'No connection. Check your Wi-Fi and try again.'));
-      xhr.onabort = () => reject(new DOMException('Cancelled', 'AbortError'));
+      xhr.onabort = () => reject(new DOMException('Canceled', 'AbortError'));
       opts.signal.addEventListener('abort', () => xhr.abort(), { once: true });
       xhr.send(file);
     });
