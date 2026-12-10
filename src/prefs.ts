@@ -49,7 +49,7 @@ const countdownOf = (v: unknown): CountdownSeconds | null => (v === 10 || v === 
 const styleOf = (v: unknown): CountdownStyle | null => (v === 'beeps' || v === 'voice' ? v : null);
 /** Large unless this device chose Normal or Largest (Luke, Dec 10 2026: Large by default, easier to read). */
 const sizeOf = (v: unknown): TextSize => (v === 'normal' || v === 'largest' ? v : 'large');
-/** Light unless this device chose Dark or Match phone (Luke, Dec 8 2026: light by default). */
+/** Light unless this device chose Dark or Match device settings (Luke, Dec 8 2026: light by default). */
 const themeOf = (v: unknown): Theme => (v === 'auto' || v === 'dark' ? v : 'light');
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
 
@@ -93,7 +93,7 @@ export function applyTextSize() {
 
 const THEME_COLOR = { light: '#1f2b1d', dark: '#0b110a' } as const;
 const darkQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
-/** The theme in use now: the device's choice, or the phone's setting when it's Match phone. */
+/** The theme in use now: the device's choice, or the phone's setting when it's Match device settings. */
 export const resolvedTheme = (): 'light' | 'dark' => (prefs.theme === 'auto' ? (darkQuery?.matches ? 'dark' : 'light') : prefs.theme);
 
 export function applyTheme() {
@@ -102,5 +102,5 @@ export function applyTheme() {
   document.documentElement.dataset.theme = t;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[t]);
 }
-// Match phone: follow the phone when it switches (at sunset, say), without a reload.
+// Match device settings: follow the phone when it switches (at sunset, say), without a reload.
 darkQuery?.addEventListener?.('change', () => { if (prefs.theme === 'auto') { applyTheme(); listeners.forEach((l) => l()); } });

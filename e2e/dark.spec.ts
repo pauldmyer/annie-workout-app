@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { LEAD_IN_MS, signInAs, switchTo } from './helpers';
 
 // Dark mode (Dec 2026): Light by default (Luke, Dec 8 2026); Settings → Display → Appearance can choose
-// Dark or Match phone on this device. The status bar strip and the browser's theme-color follow; the timer
+// Dark or Match device settings on this device. The status bar strip and the browser's theme-color follow; the timer
 // keeps its own colors. (Contrast in both themes: e2e/a11y.spec.ts.)
 
 const bg = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -43,7 +43,7 @@ test('Dark: every main screen is dark; the timer keeps its look', async ({ page 
   expect(await page.getByTestId('move').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(31, 43, 29)');
 });
 
-test('Settings → Display → Appearance: Light (the default, even on a phone in dark mode), Dark or Match phone', async ({ page }) => {
+test('Settings → Display → Appearance: Light (the default, even on a phone in dark mode), Dark or Match device settings', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await signInAs(page, 'maya');
   await page.goto('/#/settings/display');
@@ -56,7 +56,7 @@ test('Settings → Display → Appearance: Light (the default, even on a phone i
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark'); // kept on this device
   await page.getByTestId('settings-theme-light').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.getByTestId('settings-theme-auto').click(); // Match phone
+  await page.getByTestId('settings-theme-auto').click(); // Match device settings
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ colorScheme: 'light' }); // the phone switches at sunrise: Automatic follows, no reload
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

@@ -5,6 +5,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 ## Not live yet (being built)
 
 - **Dec 10, 2026:** **Settings → Admin → Trainers** has a **Rename** button on each trainer, owners included, so any trainer can fix a name (Paul's account had been created as "Annie"). Only the name changes; nothing is sent.
+- **Dec 10, 2026:** In **Settings → Display → Appearance**, "Match phone" is now called **Match device settings** (it follows the light or dark setting of whatever device you're on, laptop included).
 
 - **Dec 10, 2026:** From Luke's iPhone check at the Largest text size:
   - The **timer** (its start screen, the workout and the class TV) now stays the same size whatever the text size setting, as it was at Normal. Only the rest of the app gets bigger.
