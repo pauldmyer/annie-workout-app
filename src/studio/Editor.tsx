@@ -4,7 +4,9 @@ import { StudioFooter } from './StudioFrame';
 import { compile, equipmentOf, equipmentText, fmt, movesText, showArtFor, timingFor, total } from '../../shared/compile';
 import { betweenRounds, classTransition, defaultWarmup, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, BlockItem, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
-import { getState, routines, saveWorkout, useStore } from '../store';
+import { deleteMyTemplate, getState, routines, saveMyTemplate, saveWorkout, useStore } from '../store';
+import { cantDuplicate, duplicateSet, templateFrom, undoDuplicate } from '../../shared/builder-tools';
+import { MAX_SETS } from '../../shared/schema';
 import { RoutineItems } from './RoutineItems';
 import { Toast, useToast } from '../ui/Toast';
 import { STRETCHES, TEMPLATES } from '../../shared/template-defaults';
@@ -30,6 +32,10 @@ export function Editor({ id }: { id: string }) {
   const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean; warmup?: boolean } | null>(null);
   const [howSheet, setHowSheet] = useState<number | null>(null);
   const [editExercise, setEditExercise] = useState<string | null>(null);
+  /** The builder's ⋯ menu; `name` while saving as her template. */
+  const [menu, setMenu] = useState<{ name?: string } | null>(null);
+  /** A set's ⋯ menu (Duplicate set, Delete set). */
+  const [setSheet, setSetSheet] = useState<number | null>(null);
   const [openSets, setOpenSets] = useOpenSets(id, stored, byId);
   const [toast, setToast] = useToast();
   /** Edits the workout as it is now (for Undo, which runs after other edits may have happened). */
@@ -53,8 +59,8 @@ export function Editor({ id }: { id: string }) {
 
   return (
     <div className="editor">
-      {/* The title gets the whole bar (two lines if it needs them). The main button sits in the bar on a
-          laptop, and in a bar of its own at the bottom of a phone, within thumb reach. */}
+      {/* The title gets the whole bar (two lines if it needs them). The main button (and the ⋯ beside it)
+          sits in the bar on a laptop, and in a bar of its own at the bottom of a phone, within thumb reach. */}
       <div className="editor-top">
         <header className="editor-bar">
           <button className="icon-btn" onClick={() => go('/studio')} aria-label="Back to Build"><Icon name="back" /></button>
@@ -65,6 +71,8 @@ export function Editor({ id }: { id: string }) {
         </header>
         <div className="editor-cta" data-testid="editor-cta">
           <span className="cta-total tnum"><strong>{fmt(secs)}</strong> total</span>
+          {/* The builder's ⋯ (Save as my template) sits by the main button, so the title keeps the whole bar. */}
+          <button className="icon-btn cta-more" onClick={() => setMenu({})} aria-label="More for this workout" data-testid="editor-menu"><Icon name="more" size={22} /></button>
           <button className="btn primary" disabled={empty} onClick={() => go(`/studio/w/${w.id}/publish`)} data-testid="preview-publish">Preview &amp; send</button>
         </div>
       </div>
@@ -101,16 +109,14 @@ export function Editor({ id }: { id: string }) {
             onTiming={() => setTiming({ si })}
             onHow={() => setHowSheet(si)}
             onBetween={() => setBlockSheet({ si, between: true })}
-            onRemove={w.sections.length > 1 ? () => {
-              edit((d) => { d.sections.splice(si, 1); });
-              setToast({ text: `Deleted ${s.name}`, undo: () => editNow((d) => { d.sections.splice(Math.min(si, d.sections.length), 0, s); }) });
-            } : undefined}
+            onMenu={() => setSetSheet(si)}
             then={si < w.sections.length - 1
               ? <BlockRow block={s.after} fallback={`Rest ${s.rest ?? w.rest}s, then ${w.sections[si + 1]!.name}`} onEdit={() => setBlockSheet({ si })} inner />
               : null}
           />
         ))}
-        <button className="btn ghost wide-btn" onClick={() => { const sec = newSection(w.sections.length); edit((d) => { d.sections.push(sec); }); setOpenSets([...openSets, sec.id]); }} data-testid="add-section"><Icon name="plus" size={18} /> Add a set</button>
+        <button className="btn ghost wide-btn" disabled={w.sections.length >= MAX_SETS} onClick={() => { const sec = newSection(w.sections.length); edit((d) => { d.sections.push(sec); }); setOpenSets([...openSets, sec.id]); }} data-testid="add-section"><Icon name="plus" size={18} /> Add a set</button>
+        {w.sections.length >= MAX_SETS && <p className="hint">A workout can have up to {MAX_SETS} sets.</p>}
         <BlockRow block={w.closing} fallback="No closing block" closing onEdit={() => setBlockSheet({})} />
         <StudioFooter />
       </main>
@@ -128,6 +134,7 @@ export function Editor({ id }: { id: string }) {
           swapMissing={picker.swap !== undefined && !byId.has(w.sections[picker.si]!.moves[picker.swap]!.exerciseId) ? w.sections[picker.si]!.moves[picker.swap]!.missing ?? 'a move' : undefined}
           already={w.sections[picker.si]!.moves.map((m) => m.exerciseId)}
           sectionName={w.sections[picker.si]!.name}
+          workoutId={w.id}
           onClose={() => setPicker(null)}
           onPick={(ids) => edit((d) => {
             const sec = d.sections[picker.si]!;
@@ -190,6 +197,67 @@ export function Editor({ id }: { id: string }) {
           const b = [d.warmup, d.closing, ...d.sections.flatMap((x) => [x.after, x.betweenRounds])].find((x) => x?.id === blockId);
           b?.items.splice(at, 0, item);
         }) })} />}
+      {menu && (
+        <Sheet open onClose={() => setMenu(null)} title={menu.name === undefined ? 'This workout' : 'Save as my template'}>
+          {menu.name === undefined ? (
+            <div className="menu-list">
+              <button className="btn tall" onClick={() => setMenu({ name: w.title })} data-testid="save-as-template">
+                <Icon name="copy" size={18} />
+                <span><strong>Save as my template</strong><span className="muted">Start new workouts from this one, on Build</span></span>
+              </button>
+            </div>
+          ) : (
+            <form className="form" onSubmit={(ev) => {
+              ev.preventDefault();
+              const name = menu.name?.trim();
+              if (!name) return;
+              const t = templateFrom(w, name);
+              saveMyTemplate(t);
+              setMenu(null);
+              setToast({ text: `Saved “${name}” to your templates`, undo: () => deleteMyTemplate(t.id) });
+            }}>
+              <label className="field"><span>Name</span>
+                <input value={menu.name} onChange={(e) => setMenu({ name: e.target.value })} maxLength={80} autoFocus data-testid="template-name" />
+              </label>
+              <p className="hint">Saves the sets, moves, times, warm-up and stretches, not the day or who it goes to. It shows on Build under “Your templates”. Changing this workout later doesn’t change the template.</p>
+              <div className="form-actions">
+                <button type="button" className="btn ghost" onClick={() => setMenu({})}>Cancel</button>
+                <button className="btn primary" disabled={!menu.name?.trim()} data-testid="template-save">Save template</button>
+              </div>
+            </form>
+          )}
+        </Sheet>
+      )}
+
+      {setSheet !== null && w.sections[setSheet] && (() => {
+        const si = setSheet;
+        const s = w.sections[si]!;
+        const why = cantDuplicate(w, si);
+        const close = () => setSetSheet(null);
+        return (
+          <Sheet open onClose={close} title={s.name}>
+            <div className="menu-list">
+              <button className="btn" disabled={!!why} onClick={() => {
+                const made: { id: string | null } = { id: null };
+                edit((d) => { made.id = duplicateSet(d, si); });
+                close();
+                const id = made.id;
+                if (!id) return;
+                setOpenSets([...openSets, id]);
+                setToast({ text: `Duplicated ${s.name}`, undo: () => editNow((d) => undoDuplicate(d, id)) });
+              }} data-testid="set-duplicate"><Icon name="copy" size={18} /> Duplicate set</button>
+              {why && <p className="hint menu-why" data-testid="set-duplicate-why">{why}</p>}
+              {w.sections.length > 1 && (
+                <button className="btn danger" onClick={() => {
+                  edit((d) => { d.sections.splice(si, 1); });
+                  close();
+                  setToast({ text: `Deleted ${s.name}`, undo: () => editNow((d) => { d.sections.splice(Math.min(si, d.sections.length), 0, s); }) });
+                }} data-testid="set-delete"><Icon name="trash" size={18} /> Delete set</button>
+              )}
+            </div>
+          </Sheet>
+        );
+      })()}
       <Toast toast={toast} onDone={() => setToast(null)} />
       {howSheet !== null && w.sections[howSheet] && <HowSheet s={w.sections[howSheet]!} onClose={() => setHowSheet(null)} set={(fn) => edit((d) => fn(d.sections[howSheet]!))} />}
     </div>
@@ -288,7 +356,7 @@ function howShort(s: Section): string {
 
 const THUMBS = 6;
 
-function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onMove, onTiming, onHow, onBetween, onRemove, then }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; open: boolean; onToggle: () => void; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void; onHow: () => void; onBetween: () => void; onRemove?: () => void; then: React.ReactNode }) {
+function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onMove, onTiming, onHow, onBetween, onMenu, then }: { s: Section; si: number; w: Workout; byId: Map<string, Exercise>; seconds: number; open: boolean; onToggle: () => void; edit: (fn: Patch) => void; onAdd: () => void; onMove: (mi: number) => void; onTiming: () => void; onHow: () => void; onBetween: () => void; onMenu: () => void; then: React.ReactNode }) {
   const set = (fn: (sec: Section) => void) => edit((d) => fn(d.sections[si]!));
   const overridden = s.work !== undefined || s.rest !== undefined || !!s.roundTiming?.length;
   const unit = s.stations ? 'station' : 'move';
@@ -326,7 +394,7 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
         </div>
         <span className="sec-time">{s.moves.length ? fmt(seconds) : '—'}</span>
         <button className="icon-btn subtle" onClick={onToggle} aria-expanded={true} aria-label={`Collapse ${s.name}`} data-testid={`set-toggle-${si}`}><Icon name="up" size={18} /></button>
-        {onRemove && <button className="icon-btn subtle" aria-label={`Delete ${s.name}`} onClick={onRemove} data-testid={`set-delete-${si}`}><Icon name="trash" size={18} /></button>}
+        <button className="icon-btn subtle" aria-label={`More for ${s.name}`} onClick={onMenu} data-testid={`set-menu-${si}`}><Icon name="more" size={20} /></button>
       </div>
       <div className="sec-controls">
         <button className="how-runs" onClick={onHow} data-testid={`how-${si}`}>

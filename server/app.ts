@@ -3,7 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z, ZodError } from 'zod';
 import { reviewViewsFor, type ArtReviewView } from '../shared/art-review';
 import { addDays, localDate } from '../shared/dates';
-import { AppSettingsPatch, ArtReview, Audience, Exercise, Id, IsoDate, Workout } from '../shared/schema';
+import { AppSettingsPatch, ArtReview, Audience, Exercise, Id, IsoDate, MyTemplate, Workout } from '../shared/schema';
 import type { AppSettings as AppSettingsT, Client, Invite as InviteDoc, Publication, PublicPublication } from '../shared/types';
 import { classesFor, seesClassWorkout } from '../shared/classes';
 import { hashToken, hmacCode, newCode, newId, newToken, normalizeEmail, sameHash, SESSION_COOKIE } from './auth';
@@ -558,6 +558,26 @@ export function createApp(deps: Deps) {
     return c.json(e);
   });
 
+  /**
+   * The trainer's own templates (builder → ⋯ → Save as my template; Build → Your templates). Create, or
+   * rename (the same id again): the server keeps the first createdAt and stamps updatedAt. Delete's Undo
+   * puts the same template back. A template is never linked to a draft: starting from one copies it.
+   */
+  app.get('/templates', trainerOnly, async (c) => c.json(await repo.listTemplates()));
+  app.put('/templates/:id', trainerOnly, async (c) => {
+    const t = MyTemplate.parse(await c.req.json());
+    if (t.id !== c.req.param('id')) return err(c, 400, 'Id mismatch');
+    const before = await repo.getTemplate(t.id);
+    const at = now().toISOString();
+    return c.json(await repo.putTemplate({ ...t, createdAt: before?.createdAt ?? t.createdAt ?? at, updatedAt: at }));
+  });
+  app.delete('/templates/:id', trainerOnly, async (c) => {
+    const id = Id.safeParse(c.req.param('id')).data;
+    if (!id) return c.json(NOT_FOUND, 404);
+    await repo.deleteTemplate(id);
+    return c.json({ ok: true });
+  });
+
   /** Annie's reviews of block-item pictures (exercise pictures keep theirs on the exercise). */
   app.get('/art-reviews', trainerOnly, async (c) => c.json(await repo.listArtReviews()));
   app.put('/art-reviews/:artId', trainerOnly, async (c) => {
@@ -811,6 +831,8 @@ export function createApp(deps: Deps) {
       exercises: await repo.listExercises(),
       artReviews: await repo.listArtReviews(),
       workouts: await repo.listWorkouts(),
+      // Since Dec 2026 (Save as my template). Older backups don't have it.
+      templates: await repo.listTemplates(),
       publications: await repo.listPublications(keys.publications()),
       clients: (await roster()).map(clientView),
       // Since Settings (Dec 2026). Older backups don't have these; reading one keeps the defaults.

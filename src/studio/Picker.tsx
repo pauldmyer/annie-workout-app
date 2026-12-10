@@ -2,7 +2,8 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, EQUIPMENT, GROUPS, searchBank } from '../../shared/bank';
 import { uid } from '../../shared/templates';
 import type { Category, Equipment, Exercise, Group } from '../../shared/types';
-import { saveExercise, useStore } from '../store';
+import { saveExercise, setFavourite, useStore } from '../store';
+import { recentMoves } from '../../shared/builder-tools';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
@@ -13,9 +14,31 @@ import type { LinkExercise } from '../../shared/claude-link';
 // numbered in tap order, one "Add N" button; swap mode is single-tap; search falls
 // through to "Create “…”" inline. Bank content is Annie's only.
 
-/** `swapMissing`: picking for a move Claude's link named that isn't in the bank (its name, shown, never searched for her). */
-export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, sectionName }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; swapMissing?: string; already: string[]; sectionName: string }) {
+/**
+ * The star on a move (picker and Exercises): a favourite shows at the top of the picker. Kept on the
+ * server with the move, so it's the same on her phone and laptop.
+ */
+export function FavStar({ e }: { e: Exercise }) {
+  const on = !!e.favourite;
+  return (
+    <button type="button" className={'icon-btn star-btn' + (on ? ' on' : '')} aria-pressed={on} aria-label={`Favourite: ${e.name}`}
+      onClick={() => setFavourite(e, !on)} data-testid="fav-star">
+      <Icon name="star" size={22} fill={on ? 'currentColor' : 'none'} />
+    </button>
+  );
+}
+
+/**
+ * `swapMissing`: picking for a move Claude's link named that isn't in the bank (its name, shown, never searched for her).
+ * `workoutId`: the workout being built (Recent leaves its own moves out: they're already in front of her).
+ *
+ * Browsing (no search): Favourites, then Recent (Dec 10 2026), then every move. The category and
+ * equipment chips narrow all three; a search looks through everything, in one list.
+ */
+export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, sectionName, workoutId }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; swapMissing?: string; already: string[]; sectionName: string; workoutId?: string }) {
   const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
+  const workouts = useStore((s) => s.workouts);
+  const sent = useStore((s) => s.publications);
   const [q, setQ] = useState('');
   // Swap opens on the swapped move's category; search still looks through everything.
   const [group, setGroup] = useState<Category | 'all'>(swapFor?.category ?? 'all');
@@ -29,6 +52,16 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
     const scoped = bank.filter((e) => (q.trim() || group === 'all' || e.category === group) && (equip === 'all' || e.equipment.includes(equip)));
     return searchBank(scoped, q);
   }, [bank, q, group, equip]);
+  const browsing = !q.trim();
+  const fits = (e: Exercise) => (group === 'all' || e.category === group) && (equip === 'all' || e.equipment.includes(equip));
+  const favourites = browsing ? bank.filter((e) => e.favourite && fits(e)).sort((a, b) => a.name.localeCompare(b.name)) : [];
+  const anyFavourite = bank.some((e) => e.favourite);
+  const recent = useMemo(() => {
+    if (!browsing) return [];
+    const ok = new Map(bank.map((e) => [e.id, e]));
+    // A favourite is already just above, so Recent shows other moves.
+    return recentMoves(workouts, sent, (id) => { const e = ok.get(id); return !!e && !e.favourite && fits(e); }, { exclude: workoutId }).map((id) => ok.get(id)!);
+  }, [bank, workouts, sent, workoutId, browsing, group, equip]);
 
   const choose = (e: Exercise) => {
     if (swapping) { onPick([e.id]); onClose(); return; }
@@ -82,31 +115,53 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
       </div>
       {!swapping && <p className="hint">Tap moves to select them — they’re added in the order you tap.</p>}
       {swapping && group !== 'all' && !q && <p className="hint">Showing {group} moves. Search looks through everything.</p>}
-      <ul className="pick-list">
-        {results.map((e) => {
-          const order = picked.indexOf(e.id);
-          const isIn = already.includes(e.id) && e.id !== swapFor?.id;
-          return (
-            <li key={e.id}>
-              <button className={'pick-row' + (order >= 0 ? ' on' : '')} onClick={() => choose(e)} aria-pressed={swapping ? undefined : order >= 0} data-testid="pick-row">
-                <MoveThumb e={e} size={40} />
-                <span className="move-text">
-                  <strong>{e.name}</strong>
-                  <span className="muted small">{e.focus}{e.aliases.length ? ` · aka ${e.aliases.join(', ')}` : ''}</span>
-                </span>
-                {isIn && <span className="tag">In set</span>}
-                {e.id === swapFor?.id && <span className="tag">Current</span>}
-                {e.custom && <span className="tag">Yours</span>}
-                {!swapping && <span className={'order-dot' + (order >= 0 ? ' on' : '')} aria-hidden="true">{order >= 0 ? order + 1 : ''}</span>}
-              </button>
-            </li>
-          );
-        })}
+      {browsing && (favourites.length > 0 || !anyFavourite) && (
+        <>
+          <h3 className="pick-head" id="pick-fav-h">Favourites</h3>
+          {favourites.length ? (
+            <ul className="pick-list" aria-labelledby="pick-fav-h" data-testid="pick-favourites">
+              {favourites.map((e) => <PickRow key={e.id} e={e} testId="pick-fav" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+            </ul>
+          ) : <p className="hint" data-testid="no-favourites">Tap the <Icon name="star" size={14} /> on a move to keep it here, at the top.</p>}
+        </>
+      )}
+      {recent.length > 0 && (
+        <>
+          <h3 className="pick-head" id="pick-recent-h">Recent</h3>
+          <ul className="pick-list" aria-labelledby="pick-recent-h" data-testid="pick-recent">
+            {recent.map((e) => <PickRow key={e.id} e={e} testId="pick-recent-row" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+          </ul>
+        </>
+      )}
+      {browsing && (favourites.length > 0 || recent.length > 0 || !anyFavourite) && <h3 className="pick-head">{group === 'all' ? 'All moves' : `All ${group} moves`}</h3>}
+      <ul className="pick-list" data-testid="pick-all">
+        {results.map((e) => <PickRow key={e.id} e={e} testId="pick-row" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
         {results.length === 0 && (
           <li className="empty-row">No moves match. <button className="link" onClick={() => setCreating(true)}>Create “{q.trim() || 'a new move'}”</button></li>
         )}
       </ul>
     </Sheet>
+  );
+}
+
+/** One move in the picker: tap to pick it (numbered in tap order), and its star. The same move can be in Favourites or Recent and in the full list: picking it in one picks it in all. */
+function PickRow({ e, testId, order, swapping, swapFor, already, onChoose }: { e: Exercise; testId: string; order: number; swapping: boolean; swapFor?: Exercise; already: string[]; onChoose: (e: Exercise) => void }) {
+  const isIn = already.includes(e.id) && e.id !== swapFor?.id;
+  return (
+    <li className="pick-item">
+      <button className={'pick-row' + (order >= 0 ? ' on' : '')} onClick={() => onChoose(e)} aria-pressed={swapping ? undefined : order >= 0} data-testid={testId}>
+        <MoveThumb e={e} size={40} />
+        <span className="move-text">
+          <strong>{e.name}</strong>
+          <span className="muted small">{e.focus}{e.aliases.length ? ` · aka ${e.aliases.join(', ')}` : ''}</span>
+        </span>
+        {isIn && <span className="tag">In set</span>}
+        {e.id === swapFor?.id && <span className="tag">Current</span>}
+        {e.custom && <span className="tag">Yours</span>}
+        {!swapping && <span className={'order-dot' + (order >= 0 ? ' on' : '')} aria-hidden="true">{order >= 0 ? order + 1 : ''}</span>}
+      </button>
+      <FavStar e={e} />
+    </li>
   );
 }
 

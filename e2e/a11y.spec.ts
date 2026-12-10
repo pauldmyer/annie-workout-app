@@ -53,6 +53,31 @@ for (const scheme of ['light', 'dark'] as const) {
       await contrast(page, 'Schedule actions');
     });
 
+    test('builder second pass: favourites and recent, the menus, your templates', async ({ page }) => {
+      await signInAs(page, 'annie');
+      await page.getByTestId('template-4x2').click();
+      await page.getByTestId('example-4x2').click();
+      await page.getByTestId('add-0').click();
+      await page.getByTestId('pick-row').first().locator('..').getByTestId('fav-star').click(); // one starred, one not
+      await expect(page.getByTestId('pick-favourites')).toBeVisible();
+      await contrast(page, 'picker: Favourites and Recent');
+      await page.keyboard.press('Escape');
+      await page.getByTestId('set-menu-0').click();
+      await contrast(page, 'set menu');
+      await page.keyboard.press('Escape');
+      await page.getByTestId('editor-menu').click();
+      await page.getByTestId('save-as-template').click();
+      await contrast(page, 'Save as my template');
+      await page.getByTestId('template-save').click();
+      await page.goto('/#/studio');
+      await expect(page.getByTestId('my-template')).toBeVisible();
+      await contrast(page, 'Build: your templates');
+      await page.getByTestId('my-template-menu').click();
+      await contrast(page, 'your template menu');
+      await page.goto('/#/studio/exercises');
+      await contrast(page, 'Exercises with stars');
+    });
+
     test('client screens and the timer', async ({ page }) => {
       await page.clock.install();
       await signInAs(page, 'maya');

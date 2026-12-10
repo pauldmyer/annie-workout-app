@@ -1335,3 +1335,23 @@ html[data-theme='dark'] .player.is-rest {
 .claude-missing p { margin: 0; }
 .btn.claude-pick { min-height: 44px; border-color: var(--warn-line); color: var(--warn-ink); background: var(--paper); white-space: normal; text-align: left; }
 .field textarea.grow-text { min-height: 46px; overflow: hidden; resize: none; line-height: 1.4; padding-top: 0.65rem; padding-bottom: 0.65rem; }
+
+/* ── Builder second pass (Dec 10 2026): favourites and recent in the picker, your templates on Build,
+      the builder's ⋯ menu and each set's ⋯ menu. Same on phone and laptop. ── */
+.pick-item { display: flex; align-items: center; }
+.pick-item > .pick-row { flex: 1; min-width: 0; }
+.star-btn { color: var(--subtle); margin-right: 0.3rem; }
+.star-btn.on { color: var(--forest-3); }
+.star-btn:hover { background: var(--sage-soft); }
+.pick-head { font-size: 0.85rem; font-weight: 700; color: var(--forest-3); margin: 0.9rem 0 0.35rem; }
+.pick-head:first-of-type { margin-top: 0.4rem; }
+.my-templates-h { margin-top: 1rem; }
+.tile-wrap { position: relative; display: flex; }
+.tile-wrap > .tile { flex: 1; min-width: 0; padding-right: 2.6rem; }
+.tile-wrap > .tile-more { position: absolute; top: 0.25rem; right: 0.25rem; }
+.tile-title.mine { font-size: 1.15rem; overflow-wrap: anywhere; }
+.menu-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.menu-list .btn { justify-content: flex-start; }
+.menu-why { margin: -0.2rem 0 0.2rem; }
+.editor-cta .cta-more { border: 1px solid var(--line-2); width: 50px; height: 50px; }
+@media (min-width: 960px) { .editor-cta .cta-more { width: 44px; height: 44px; } }

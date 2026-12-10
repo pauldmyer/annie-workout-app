@@ -156,6 +156,12 @@ export const Exercise = z.object({
   oneOff: z.boolean().optional(),
   /** "Show this picture in workouts": the default new workouts inherit. Missing = on. */
   showArt: z.boolean().optional(),
+  /**
+   * A trainer's favourite (the star in the picker and in Exercises; Dec 2026). Kept with the move on the
+   * server, so it's the same on every device. The bank is trainer-only and snapshots copy named fields,
+   * so clients never see it. Missing = not a favourite.
+   */
+  favourite: z.boolean().optional(),
   /** How the voice says the name: "Start <spoken>." e.g. "goblet squat". */
   spoken: text(120).optional(),
   /** Shown as a tag in the bank, e.g. "On a card, not in the spreadsheet". */
@@ -237,6 +243,9 @@ export const Section = z.object({
   unconfirmed: text(300).optional(),
 });
 
+/** A workout can have at most this many sets (Add a set and Duplicate set stop there). */
+export const MAX_SETS = 30;
+
 export const Workout = z.object({
   id: Id,
   title: text(200),
@@ -247,7 +256,7 @@ export const Workout = z.object({
   rest: Seconds,
   /** Runs first, right after the "Get ready" lead-in (Dec 8 2026). Missing (older workouts) = none. */
   warmup: Block.nullable().optional(),
-  sections: z.array(Section).max(30),
+  sections: z.array(Section).max(MAX_SETS),
   closing: Block.nullable(),
   /** Where this draft started. */
   origin: text(300),
@@ -261,6 +270,31 @@ export const Workout = z.object({
   template: TemplateId.optional(),
   /** Compare-and-set counter for draft saves. Each accepted save adds one. */
   revision: z.number().int().min(0),
+});
+
+/**
+ * The trainer's own template (builder → ⋯ → Save as my template; Build → Your templates; Dec 2026).
+ * The workout's structure only: its sets and moves, times, warm-up and stretches. Never a day or who
+ * it goes to (a workout holds neither), and no draft state. Starting from it makes a new draft with new
+ * ids, so changing or deleting a template never touches a draft or a sent workout made from it.
+ */
+export const MyTemplate = z.object({
+  id: Id,
+  /** Shown on its tile, and the new draft's title. Defaults to the workout's title. */
+  name: z.string().trim().min(1).max(120),
+  workout: z.object({
+    kicker: text(120).optional(),
+    focus: z.array(Group).max(10),
+    work: Seconds,
+    rest: Seconds,
+    warmup: Block.nullable().optional(),
+    sections: z.array(Section).min(1).max(MAX_SETS),
+    closing: Block.nullable(),
+    /** The built-in template it was built from (Past workouts filter by it), if any. */
+    template: TemplateId.optional(),
+  }),
+  createdAt: IsoDateTime,
+  updatedAt: IsoDateTime,
 });
 
 /** One second-by-second step of the compiled timer program. */

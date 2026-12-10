@@ -5,8 +5,10 @@ import { FRIDAY_CIRCUIT, TEMPLATES } from '../../shared/template-defaults';
 import { PastWorkouts, pastGroups, pubDate, pubMatches, templateTitle } from './PastWorkouts';
 import { blankFrom, exampleFrom, templateSeconds } from '../../shared/templates';
 import type { TemplateId } from '../../shared/template-defaults';
-import type { Workout } from '../../shared/types';
-import { createWorkout, dayLabel, deleteWorkout, editCopyOf, getState, localDate, routines, saveWorkout, useStore, type Pub } from '../store';
+import type { MyTemplate, Workout } from '../../shared/types';
+import { createWorkout, dayLabel, deleteMyTemplate, deleteWorkout, editCopyOf, getState, localDate, routines, saveMyTemplate, saveWorkout, useStore, type Pub } from '../store';
+import { draftFrom, templateOutline, templateSeconds as mySeconds } from '../../shared/builder-tools';
+import { Toast, useToast } from '../ui/Toast';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { classLabel } from '../../shared/classes';
@@ -14,7 +16,8 @@ import { PasteFromClaude } from './FromClaude';
 
 // Studio → Build (Luke, Dec 8 2026): this tab is for making workouts. Schedule owns *when*.
 // In the order a trainer reaches for things:
-//   Start from a template (four tiles) · Copy last class · In progress (drafts) · Reuse a past workout.
+//   Start from a template (four tiles, then Your templates) · Copy last class · In progress (drafts) ·
+//   Reuse a past workout.
 // Every past workout, with filters, is one tap further: #/studio/past.
 
 function start(w: Workout) {
@@ -80,6 +83,16 @@ export function StudioHome() {
   const lastClass = [...pubs].filter((p) => p.audience.type === 'class' && p.date <= localDate()).sort((a, b) => b.date.localeCompare(a.date))[0];
   const [tile, setTile] = useState<TemplateId | null>(null);
   const [menu, setMenu] = useState<{ w: Workout; title: string; confirm: boolean } | null>(null);
+  const mine = useStore((s) => s.templates);
+  const bank = useStore((s) => s.bank);
+  const byId = new Map(bank.map((e) => [e.id, e]));
+  const [tplMenu, setTplMenu] = useState<{ t: MyTemplate; name: string } | null>(null);
+  const [toast, setToast] = useToast();
+  const renameTemplate = () => {
+    const name = tplMenu?.name.trim();
+    if (tplMenu && name && name !== tplMenu.t.name) saveMyTemplate({ ...tplMenu.t, name });
+    setTplMenu(null);
+  };
   const classes = useStore((s) => s.admin?.settings.classes);
   const who = (p: Pub) => (p.audience.type === 'class' ? classLabel(classes, p.audience) : clients.find((c) => c.id === (p.audience as { clientId: string }).clientId)?.name ?? 'One person');
   const example = tile ? exampleFrom(tile, routines()) : null;
@@ -110,6 +123,21 @@ export function StudioHome() {
             </button>
           ))}
         </div>
+        <h3 className="section-title my-templates-h" id="mine-h">Your templates</h3>
+        {mine.length === 0 ? <p className="hint" data-testid="no-my-templates">In the builder, ⋯ → Save as my template keeps a workout’s sets and timing here, to start from again.</p> : (
+          <div className="tile-grid" aria-labelledby="mine-h" data-testid="my-templates">
+            {mine.map((t) => (
+              <div key={t.id} className="tile-wrap">
+                <button className="tile" onClick={() => { const id = createWorkout(draftFrom(t)); go(`/studio/w/${id}`); }} data-testid="my-template">
+                  <span className="tile-title mine">{t.name}</span>
+                  {mySeconds(t, byId) > 0 && <span className="tile-time"><Icon name="clock" size={14} /> {fmtLong(mySeconds(t, byId))}</span>}
+                  <span className="tile-outline">{templateOutline(t)}</span>
+                </button>
+                <button className="icon-btn subtle tile-more" aria-label={`More for “${t.name}”`} onClick={() => setTplMenu({ t, name: t.name })} data-testid="my-template-menu"><Icon name="more" size={20} /></button>
+              </div>
+            ))}
+          </div>
+        )}
         {lastClass && (
           <button className="btn copy-last" onClick={() => copyToBuilder(lastClass)} data-testid="copy-last-class">
             <Icon name="copy" size={18} />
@@ -187,6 +215,28 @@ export function StudioHome() {
           </div>
         </Sheet>
       )}
+
+      {tplMenu && (
+        <Sheet open onClose={() => setTplMenu(null)} title="Your template">
+          <form onSubmit={(e) => { e.preventDefault(); renameTemplate(); }}>
+            <label className="field"><span>Name</span>
+              <input value={tplMenu.name} onChange={(e) => setTplMenu({ ...tplMenu, name: e.target.value })} maxLength={80} data-testid="my-template-rename" />
+            </label>
+            <button className="btn primary full" type="submit" disabled={!tplMenu.name.trim()} data-testid="my-template-rename-save">Save name</button>
+          </form>
+          <p className="hint">Workouts you already made from it stay as they are.</p>
+          <div className="stack">
+            <button className="btn danger" onClick={() => {
+              const t = tplMenu.t;
+              deleteMyTemplate(t.id);
+              setTplMenu(null);
+              setToast({ text: `Deleted “${t.name}”`, undo: () => saveMyTemplate(t) });
+            }} data-testid="my-template-delete"><Icon name="trash" size={18} /> Delete template</button>
+          </div>
+        </Sheet>
+      )}
+
+      <Toast toast={toast} onDone={() => setToast(null)} />
 
       {menu && (
         <Sheet open onClose={() => setMenu(null)} title={menu.confirm ? 'Delete this draft?' : 'This draft'}>
