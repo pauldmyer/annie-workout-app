@@ -92,7 +92,11 @@ test('recent: the moves from her latest workouts, newest first, worked out from 
 /** The shared naming sheet: check the default name, name it, save, and see where it went. */
 async function nameAndSave(page: Page, defaultName: string, name: string) {
   await expect(page.getByTestId('template-name')).toHaveValue(defaultName); // the workout's title
-  await page.getByTestId('template-name').fill(name);
+  // Typed a letter at a time: every letter stays in the box (the sheet used to take the focus back).
+  await page.getByTestId('template-name').fill('');
+  await page.getByTestId('template-name').pressSequentially(name, { delay: 10 });
+  await expect(page.getByTestId('template-name')).toHaveValue(name);
+  await expect(page.getByTestId('template-name')).toBeFocused();
   await page.getByTestId('template-save').click();
   await expect(page.getByTestId('template-saved')).toHaveText(/Saved\. Find it on Build → Your templates\./);
 }
