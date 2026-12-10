@@ -14,19 +14,19 @@ Every exercise picture in Annie's app follows this page. It's the single source 
 
 - The grid is **120 wide × 112 tall**. x grows to the right, y grows **down**.
 - The **floor line** is drawn just below y = 108 (its top edge, `FLOOR_Y`). A joint touches the floor when its outline reaches y 108.
-- Keep the figure roughly centred (hips around x 45–65). Everything, including equipment, must stay inside the grid.
+- Keep the figure roughly centered (hips around x 45–65). Everything, including equipment, must stay inside the grid.
 - Joint names, side view:
 
 | Joint | Name | Joint | Name |
 | --- | --- | --- | --- |
-| head centre | `hd` (optional) | hip | `hip` |
+| head center | `hd` (optional) | hip | `hip` |
 | shoulder | `sh` | knee | `kn` / `kn2` |
 | elbow | `el` / `el2` | ankle | `ft` / `ft2` |
 | hand | `ha` / `ha2` | toe tip | `to` / `to2` (optional) |
 
 - No suffix means the **near** (forest) limb. Suffix `2` means the **far** (sage) limb.
-- **The colour rule everywhere: dark = the working side.** From the side, the working side is drawn nearest the viewer, so near = dark and far = sage. Face-on, see §4.
-- In the **front view**, `sh` and `hip` are the centres of the shoulders and pelvis. The renderer adds the shoulder width (±8) and hip width (±5.5) itself, as a slim tapered torso.
+- **The color rule everywhere: dark = the working side.** From the side, the working side is drawn nearest the viewer, so near = dark and far = sage. Face-on, see §4.
+- In the **front view**, `sh` and `hip` are the centers of the shoulders and pelvis. The renderer adds the shoulder width (±8) and hip width (±5.5) itself, as a slim tapered torso.
 
 ## 2. Proportions
 
@@ -35,17 +35,17 @@ Every figure is the same size. Bones must match these lengths within **±3%** in
 | Bone | Length | Bone | Length |
 | --- | --- | --- | --- |
 | torso (hip → shoulder) | 25 | thigh (hip → knee) | 22 |
-| neck (shoulder → head centre) | 10 | shin (knee → ankle) | 22 |
+| neck (shoulder → head center) | 10 | shin (knee → ankle) | 22 |
 | upper arm | 14 | foot (ankle → toe) | 7 |
 | forearm | 13 | head radius | 6.5 |
 
-- **Standing reference figure:** ankle y 104.5, knee ≈ 82.5, hip ≈ 60.5, shoulder ≈ 35.5, head centre ≈ 25.5. Arms straight overhead reach about y 9.
-- **On the floor:** a joint's centre sits at `108 − its radius`. Ankle 104.5, toe 105.25, hand 105, knee 104, hip/shoulder 102.5, head 101.5.
+- **Standing reference figure:** ankle y 104.5, knee ≈ 82.5, hip ≈ 60.5, shoulder ≈ 35.5, head center ≈ 25.5. Arms straight overhead reach about y 9.
+- **On the floor:** a joint's center sits at `108 − its radius`. Ankle 104.5, toe 105.25, hand 105, knee 104, hip/shoulder 102.5, head 101.5.
 - **Foreshortening** (a limb pointing at the viewer) is avoided. If a move truly needs it, set `foreshorten` (e.g. `{ "torso": 0.6 }`), explain why in `reviewNotes`, and the checks use the shorter length.
 
-## 3. Colours and line weights
+## 3. Colors and line weights
 
-| Part | Colour (CSS variable) | Light background | Timer, work (dark field) |
+| Part | Color (CSS variable) | Light background | Timer, work (dark field) |
 | --- | --- | --- | --- |
 | Near-side limbs, torso, head | `--art-near` | forest `#1f2b1d` | `#f4f7f1` |
 | Far-side limbs | `--art-far` | sage `#a3bd96` | sage |
@@ -56,7 +56,7 @@ Every figure is the same size. Bones must match these lengths within **±3%** in
 | Halo and joint dots | `--art-halo` | the background | the background |
 
 - **Line weights:** torso 11, thigh 8, shin 7, upper arm 6.5, forearm 5.5, foot 5.5, hand circle r 3, head r 6.5, floor 2.4. All ends and joins are round. Limbs taper from thick (upper bone) to thin (lower bone).
-- **Halo:** near-side limbs and all equipment get a 1.6-unit outline in the background colour, so they read in front of the body. Far-side limbs have no halo.
+- **Halo:** near-side limbs and all equipment get a 1.6-unit outline in the background color, so they read in front of the body. Far-side limbs have no halo.
 - **Joint dots:** small light dots (r 1.15) on the near shoulder, elbow, hip and knee. They give the friendly, jointed-figure look and make each bend easy to read. **Below 60 px** (`SMALL_PX`: list thumbnails) the dots are left out, because they'd be sub-pixel specks.
 - The figure has no face, hair or clothes. It's friendly and gender-neutral.
 - **Layers, back to front:** floor and props → far-side equipment → far leg → far arm → torso and head → near leg → near arm → joint dots → near-side equipment → caption. (Face-on, the sage limbs come after the torso, beside it.)
@@ -87,7 +87,7 @@ Look at the 40 px and the dark-timer versions of every new picture before anyone
 - **Side view (the default).** The figure faces right (`facing: 1`). Use `-1` only when the move travels left, which should be rare.
 - **Front view**, for moves a side view can't show: movement out to the side, or a side-lying body. For example: lateral raise, lateral lunge, jumping jacks, fire hydrant (seen from behind, drawn the same way), side plank, skaters, wood chops, plank jacks, windshield wipers.
 - In the front view, `facing: 1` puts the forest limbs on the viewer's left. If the far limbs are left out, they mirror the near ones across the body's midline.
-- **Front-view colours follow "dark = the working side":**
+- **Front-view colors follow "dark = the working side":**
   - both sides do the same thing (`sides: "both"`: jumping jacks, lateral raise, plank jacks): **both sides forest**, each with its halo and joint dots
   - one side does the work (`sides: "one"` or `"alternating"`: side plank, fire hydrant, lateral lunge, single-arm moves): the working side forest, the other sage
 - **Face-on drawing:** a slim tapered torso (outline 4). Both sides' limbs hang *beside* it, never behind: the working side forest, the other side sage with its own halo (or both forest, above). A limb that really passes behind the body or head (rare: a curtsy's leg, hands behind the head) is listed in `behind`: it loses its joint dots, and an arm behind the head gives the head a halo so the two don't merge.
@@ -105,7 +105,7 @@ Look at the 40 px and the dark-timer versions of every new picture before anyone
 - **How the motion works** (`shared/art-pose.ts`): between keyframes the app turns **angles**, not points. The torso turns about whichever end stays put (the hips in a squat, the shoulders in a bridge). A hand or foot in the same place in both keyframes stays exactly there. Every other hand or foot swings around its shoulder or hip, and the elbow or knee is solved (two-bone IK), so bones never stretch. Nothing passes through the floor.
 - Consecutive keyframes may not turn a bone more than 150°. Add a middle keyframe instead.
 
-- **`light`** (`["leg", "leg2"]`): limbs that only hold the body still while others work are drawn light (sage) and behind the body, so the working limbs read: dark = the working side. No picture uses it now (a face-on Russian Twist tried it and still didn't read, so it's drawn from the side); keep it to moves where a clutter of same-coloured limbs hides the movement.
+- **`light`** (`["leg", "leg2"]`): limbs that only hold the body still while others work are drawn light (sage) and behind the body, so the working limbs read: dark = the working side. No picture uses it now (a face-on Russian Twist tried it and still didn't read, so it's drawn from the side); keep it to moves where a clutter of same-colored limbs hides the movement.
 - **`straight`** (`["ft"]`, `["ha", "ha2"]`): those hands or feet move in a straight line between keyframes (a foot sliding along the floor) instead of swinging round the hip or shoulder.
 
 ## 6. Equipment
@@ -123,7 +123,7 @@ Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in ever
 - `angle` can be one number or one per keyframe, always written between −180 and 180. **Between keyframes equipment turns with whatever holds it:** its angle is interpolated relative to the holding forearm (or the torso, for gear resting on the body), the short way round, so a dumbbell stays fixed in the hand, as long as each keyframe holds it the same way round: keep the angle to the forearm the same in every keyframe (a dumbbell flipped end for end looks identical as a still but spins half a turn in the fist in motion; the checks fail a turn over 150° in the hand). `offset` nudges by at most 3 units. `along` (hand-held only, at most 6) slides the item along the forearm: one dumbbell held by one end in both hands hangs along the forearms (`"along": 5.5`). A far-side item (`ha2`) is drawn behind the body from the side, beside it face-on.
 - **Props** (fixed in the scene): `mat` (`x1`–`x2`, a soft strip on the floor), `bench` (`x1`–`x2`, pad top at y 85, optional `incline`), `wall` (`x`).
 - **Equipment must match Annie's list.** Every item she lists must be shown. "A / B" (either works) needs at least one. Bodyweight needs nothing.
-- **Grip is shown by how the dumbbell reads:** side-on = neutral grip, end-on = palms forward/back/up/down. This is how Curl vs Hammer Curl and Bent-Over Row vs Reverse-Grip Bent-Over Row differ. When that isn't enough, add a tiny `caption` (at most 24 characters, e.g. "palms up"). It's drawn centred above the figure if the figure never enters that spot during the loop (Luke, Dec 2026), else in the first clear one of four corner spots (top-left, top-right, mid-left, mid-right). It's left out below 60 px and in the cropped list thumbnails (40 and 72 px), which sit beside the move's name; a caption with no clear spot fails the checks. Use it sparingly.
+- **Grip is shown by how the dumbbell reads:** side-on = neutral grip, end-on = palms forward/back/up/down. This is how Curl vs Hammer Curl and Bent-Over Row vs Reverse-Grip Bent-Over Row differ. When that isn't enough, add a tiny `caption` (at most 24 characters, e.g. "palms up"). It's drawn centered above the figure if the figure never enters that spot during the loop (Luke, Dec 2026), else in the first clear one of four corner spots (top-left, top-right, mid-left, mid-right). It's left out below 60 px and in the cropped list thumbnails (40 and 72 px), which sit beside the move's name; a caption with no clear spot fails the checks. Use it sparingly.
 
 ## 7. Sides
 
@@ -154,7 +154,7 @@ Equipment is drawn once (`shared/art-shapes.ts`) and attached to a joint in ever
 - Don't trace, copy or "reference closely" any outside drawing, photo, video or icon. Don't use anything from Setwise.
 - Don't add a move, cue, variant or piece of equipment Annie didn't write. If unsure what Annie teaches, ask.
 - Don't draw the easier or harder version.
-- Don't add faces, hair, clothes, shadows, gradients, text labels (except a rare `caption`) or new colours.
+- Don't add faces, hair, clothes, shadows, gradients, text labels (except a rare `caption`) or new colors.
 - Don't change bone lengths, line weights or the grid for one picture.
 - Don't draw knees or elbows bending backwards, knees caving in (front view), or anything through the floor.
 - Don't let equipment float: always attach it to a hand, the hips or the shoulders.

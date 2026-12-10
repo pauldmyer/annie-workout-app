@@ -4,10 +4,11 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
-- **Dec 10, 2026:** Three time-savers in the builder:
-  - **Favourite moves:** tap the star on any move (when adding moves, or on Exercises). Favourites come first when you add moves, then **Recent** (the moves from your latest workouts), then everything. Stars are the same on your phone and your laptop.
-  - **Save as my template:** in the builder, **⋯ → Save as my template** keeps a workout's sets, moves, times, warm-up and stretches. It shows on **Build** under **Your templates**: tap it to start a new workout from it. **⋯** on a template renames or deletes it (with Undo). Workouts already made from it never change.
-  - **Duplicate set:** a set's **⋯** now has **Duplicate set** (a copy right after it, with Undo) beside **Delete set**. The Friday Circuit's stations can't be copied.
+- **Dec 10, 2026:** Two time-savers in the builder:
+  - **Favorite moves:** tap the star on any move (when adding moves, or on Exercises). Favorites come first when you add moves, then **Recent** (the moves from your latest workouts), then everything. Stars are the same on your phone and your laptop.
+  - **Save as template:** a **Save as template** button in the builder (next to Work/Rest), on a past workout, and on a workout in Schedule. It keeps the workout's sets, moves, times, warm-up and stretches, and says where to find it: **Build → Your templates**. Tap a template there to start a new workout from it; **⋯** renames or deletes it (with Undo). Workouts already made from it never change.
+  - A set's delete button moved into its **⋯** menu (**Delete set**, still with Undo).
+  - Spelling: the app now uses American English everywhere ("Favorites", "color", "center").
 
 - **Dec 10, 2026:** Behind the scenes: the automatic tests run on Annie's time zone (Denver), so a test can no longer fail just because it ran across midnight UTC (5 pm in Denver).
 
@@ -96,7 +97,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
   - **Clients** on a small phone: names and emails on their own lines, the status underneath, the button on the right.
   - **Settings** is a short list (Account, Timer, Display, Offline, App, Admin); each opens its own page.
   - **Dark mode:** the app follows the phone's light or dark setting (or pick Light or Dark in Settings → Display). The timer looks the same as ever.
-  - All the grey text is darker and a little larger, easy to read in both modes; the dark green fill is kept for each screen's main button; Annie's triangle mark is on the sign-in screen.
+  - All the gray text is darker and a little larger, easy to read in both modes; the dark green fill is kept for each screen's main button; Annie's triangle mark is on the sign-in screen.
   - The first time a trainer opens the Studio, a short welcome: building a workout, sending it, and getting the timer on the class TV (AirPlay or a laptop on HDMI). It sends nothing, shows once, and is in Settings → App → Welcome tour.
 
 - **Dec 7, 2026:** The timer has a **Back** button (Back · Pause · Skip · +30 Rest), on the phone, a laptop and the class TV (← on the keyboard). It works like a music player's back button. Tap it partway through an exercise and that exercise starts again from the top. Tap it in the first few seconds (or twice) and you go back to the exercise before, passing over the rest. During a rest, it takes you back to the exercise you just did. It says the exercise's name as usual, and nothing from where you were plays late. When paused, it stays paused. After "All done!", **Back to the last exercise** runs the last one again.
@@ -118,7 +119,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 - **Dec 7, 2026:** Test versions (never the live app) show the sign-in code on the sign-in screen: "Test version: your code is …", for the made-up example.com people only.
 
-- **Dec 7, 2026:** A picture's little note ("elbows high, wide", "hands wide"…) now sits centred above the figure instead of in a corner, everywhere pictures show. Arnold Press keeps its note in the corner, because the arms go overhead. The small list pictures leave the note out, since it would be a speck there.
+- **Dec 7, 2026:** A picture's little note ("elbows high, wide", "hands wide"…) now sits centered above the figure instead of in a corner, everywhere pictures show. Arnold Press keeps its note in the corner, because the arms go overhead. The small list pictures leave the note out, since it would be a speck there.
 
 - **Dec 7, 2026:** "Run on TV" now fits a phone. Upright, the class timer stacks the clock, picture and move like the phone timer instead of running off the right edge; on its side, the picture gets its own column beside the name, about as big as when the phone is upright, and the name, cue and "Next" stay above the buttons (the phone timer too), even on the smallest iPhone SE. The class TV itself looks the same.
 

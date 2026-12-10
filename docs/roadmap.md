@@ -10,7 +10,7 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
 - **What:** improve the start → end figures:
   - more keyframes where a move needs them (a lunge's step, a row's pull), not just start and end
   - clearer joints and equipment (dumbbell, kettlebell, bench, mat)
-  - one written style guide, `docs/art-style.md`: grid, proportions, colours, line weights, camera angle and how equipment is drawn
+  - one written style guide, `docs/art-style.md`: grid, proportions, colors, line weights, camera angle and how equipment is drawn
 - **Who sees them:** while we build, every picture except "Needs a change"; **at launch the setting switches to approved-only**, so no picture reaches clients until Annie marks it "That's my version" (HANDOFF.md → Launch checklist).
 - **Then (done Dec 5–6 2026):** every exercise was drawn in the final style, and Luke's "Needs a change" notes were redrawn. Next: Annie's own review. The 14 stretches have names now but no cues; ask Annie how she teaches each before drawing them.
 
