@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 10, 2026:** Behind the scenes: the automatic tests run on Annie's time zone (Denver), so a test can no longer fail just because it ran across midnight UTC (5 pm in Denver).
+
 - **Dec 9, 2026:** From Luke's iPhone test of Claude's links:
   - A move still to pick can't hide: its set opens by itself, a folded set says "1 move to pick", the move shows a "?" tile, and the note at the top has a **Pick a move for "…"** button that goes straight to it.
   - The **coaching cue** box on the new-move form (from a link or **+ New move**) grows to show the whole cue instead of cutting it off.

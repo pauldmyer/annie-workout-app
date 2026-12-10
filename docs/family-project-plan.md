@@ -142,6 +142,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 10 2026:** Tests run on Denver time (`playwright.config.ts` → TZ; `e2e/clock.spec.ts`), so `ship-a-change` won't hit a 5 pm midnight-UTC failure. Builder second pass (recent and favourite moves, Save as my template, duplicate a set) comes before the skills, so `design-workout` can start from her templates.
 - **Dec 9 2026:** Moves added outside Annie's spreadsheet are allowed by the bank check when their `source` says where they came from and they carry a flag (`shared/bank.test.ts`); spreadsheet moves still must match it exactly. `new-exercise` and `import-bank` should keep setting both (§2). A move still to pick from a link opens its set and has a button in the note (§7).
 
 - **Dec 9 2026:** "Open in app" links built (§7): `npm run link`, `#/studio/from-claude/<code>`, Paste from Claude on Build. A link opens in the phone's default browser, not only Safari (§7 corrected). `design-workout` and `new-exercise` use `npm run link` (§2); listed in §5.
