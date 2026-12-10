@@ -32,14 +32,19 @@ export function Sheet({ open, onClose, title, children, footer, wide, back }: { 
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const inset = useKeyboardInset(open);
+  // The latest onClose, without re-running the effect below. Callers pass a new onClose on every render,
+  // and re-running it moved the focus back to the panel after each letter typed in a box inside the sheet
+  // (Luke, Dec 10 2026: Rename trainer took one letter per click). Focus moves in once, when it opens.
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
-    panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    if (!panel.current?.contains(document.activeElement)) panel.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); };
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); prev?.focus?.(); };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return createPortal(
     <div className="sheet-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

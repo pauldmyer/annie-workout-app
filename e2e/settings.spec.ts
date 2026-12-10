@@ -201,7 +201,13 @@ test.describe('a trainer', () => {
     expect(await sentTo(page, 'helper@example.org')).toBe(0);
     // Rename a trainer, owners included (Luke, Dec 10 2026): only the name changes, nothing is sent.
     await rows.filter({ hasText: 'helper@example.org' }).getByTestId('trainer-rename').click();
-    await page.getByTestId('trainer-rename-name').fill('Paul');
+    // Typed a letter at a time, as a person does: every letter lands in the box (Luke, Dec 10 2026: the
+    // box lost the cursor after each letter, because the sheet took the focus back on every redraw).
+    await expect(page.getByTestId('trainer-rename-name')).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.type('Paul', { delay: 30 });
+    await expect(page.getByTestId('trainer-rename-name')).toHaveValue('Paul');
+    await expect(page.getByTestId('trainer-rename-name')).toBeFocused();
     await page.getByTestId('trainer-rename-save').click();
     await expect(rows.filter({ hasText: 'helper@example.org' })).toContainText('Paul');
     expect(await sentTo(page, 'helper@example.org')).toBe(0);

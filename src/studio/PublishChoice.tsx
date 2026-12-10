@@ -69,7 +69,7 @@ export function PublishChoice({ c, set, title, workoutId }: { c: Choice; set: (c
   // Already a class workout that day for one of these classes?
   const overlaps = (a: Audience) => a.type === 'class' && (!list || !a.classIds || a.classIds.some((id) => c.classIds.includes(id)));
   const sameDay = pubs.find((p) => p.status === 'live' && overlaps(p.audience) && p.date === c.date && p.workoutId !== workoutId);
-  const inClasses = list ? new Set(picked.flatMap((k) => k.memberIds)).size : joined.length;
+  const inClasses = list ? new Set(picked.flatMap((k) => k.memberIds)).size : joined.filter((x) => !x.trainer).length;
   const up = (patch: Partial<Choice>) => set({ ...c, ...patch });
   return (
     <>

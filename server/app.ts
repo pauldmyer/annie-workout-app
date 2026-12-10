@@ -595,6 +595,7 @@ export function createApp(deps: Deps) {
     status: u.joinedAt ? 'joined' : u.inviteExpiresAt && Date.parse(u.inviteExpiresAt) > now().getTime() ? 'invited' : 'expired',
     inviteExpires: u.joinedAt ? undefined : u.inviteExpiresAt,
     inMainClass: u.inMainClass,
+    ...(u.role === 'trainer' ? { trainer: true } : {}),
   });
   const roster = async () => (await repo.listUsers()).filter((u) => u.role === 'client').sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name));
 
@@ -623,7 +624,13 @@ export function createApp(deps: Deps) {
     return { user: next, inviteUrl, emailed };
   }
 
-  app.get('/clients', trainerOnly, async (c) => c.json((await roster()).map(clientView)));
+  /**
+   * Annie's people: the clients, then the trainers (Luke, Dec 10 2026: trainers appear with the clients
+   * and can be put in a class). Trainers still see every workout; invites and removal stay with clients
+   * here and with Settings → Admin → Trainers for trainers. The backup's `clients` stays clients only.
+   */
+  const people = async () => [...(await roster()), ...(await trainers()).filter((u) => u.joinedAt).sort((a, b) => a.name.localeCompare(b.name))];
+  app.get('/clients', trainerOnly, async (c) => c.json((await people()).map(clientView)));
   /** Add someone to the roster and send their invite (a real send in production: Luke approves first). */
   app.post('/clients', trainerOnly, async (c) => {
     const body = NewClientBody.parse(await c.req.json());

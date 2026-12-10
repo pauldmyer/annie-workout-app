@@ -409,6 +409,8 @@ export const Client = z.object({
   /** Invite expiry, ISO date, for invited/expired. */
   inviteExpires: z.string().optional(),
   inMainClass: z.boolean(),
+  /** A trainer, listed with the clients so they can be put in a class (Luke, Dec 10 2026). Managed in Settings → Admin → Trainers. */
+  trainer: z.boolean().optional(),
 });
 
 /** One-use, tied to one email, expires after 7 days. Stored under the hash of its token. */
