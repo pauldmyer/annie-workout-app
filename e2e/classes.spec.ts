@@ -8,6 +8,9 @@ test('two classes: set them up, send a workout to just one, and only its people 
   await page.goto('/#/studio/clients'); // Classes are set up on the Clients page
   await page.getByTestId('jump-classes').click();
   await expect(page.getByTestId('settings-classes')).toBeInViewport();
+  // This test is about "Only their own class" (Everyone sees every class is the default since Dec 10 2026).
+  await page.getByTestId('class-workouts-their-classes').click();
+  await expect(page.getByTestId('class-workouts-their-classes')).toHaveAttribute('aria-checked', 'true');
 
   // Not set up yet: one class with everyone in it.
   await expect(page.getByTestId('classes-not-set')).toBeVisible();
@@ -69,7 +72,7 @@ test('classes: Schedule filters by class, invites join a class, Send again keeps
   await signInAs(page, 'annie');
   const settings = await (await page.request.get('/api/settings')).json();
   expect(settings.settings).toBeTruthy();
-  const r = await page.request.put('/api/settings', { data: { classes: [
+  const r = await page.request.put('/api/settings', { data: { classWorkouts: 'their-classes', classes: [
     { id: 'k6', name: '6 am class', time: '06:00', memberIds: ['c_maya', 'c_priya'] },
     { id: 'k7', name: '7 am class', time: '07:00', memberIds: ['c_jordan'] },
   ] } });
@@ -123,5 +126,54 @@ test('classes: Schedule filters by class, invites join a class, Send again keeps
 
   // Jordan's Today names his class.
   await switchTo(page, 'jordan');
-  await expect(page.getByTestId('workout-card').first()).toContainText('Today’s 7 am class');
+  await expect(page.getByTestId('workout-card').filter({ hasText: 'Today’s 7 am class' })).toContainText('Lower Back, Triceps & Glutes');
+});
+
+// Everyone sees every class (the default; Luke, Dec 10 2026): no one is put in a class. The Studio asks
+// only for each class's name and time; every client's Today shows both classes' workouts, labeled, in
+// class order. Switching to "Only their own class" brings the people boxes back.
+test('Everyone sees every class: no people to tick; Today shows both classes in class order', async ({ page }) => {
+  await signInAs(page, 'annie');
+  const r = await page.request.put('/api/settings', { data: { classes: [
+    { id: 'k7', name: '7 am class', time: '07:00', memberIds: [] },
+    { id: 'k6', name: '6 am class', time: '06:00', memberIds: [] },
+  ] } });
+  expect(r.ok()).toBe(true);
+  const pubs = (await (await page.request.get('/api/publications')).json()) as { id: string; snapshot: { title: string } }[];
+  const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  const send = async (title: string, classIds: string[], key: string) => {
+    const src = pubs.find((p) => p.snapshot.title === title)!;
+    expect((await page.request.post(`/api/publications/${src.id}/republish`, { data: { audience: { type: 'class', classIds }, date: today, idempotencyKey: key } })).ok()).toBe(true);
+  };
+  await send('Lower Back, Triceps & Glutes', ['k7'], 'e-seven'); // sent first, but its class is later
+  await send('Back, Biceps & Legs', ['k6'], 'e-six');
+
+  // Studio: the switch is on Everyone; each class has a name and time, and no people boxes.
+  await page.goto('/#/studio/clients');
+  await page.reload();
+  await page.getByTestId('jump-classes').click();
+  await expect(page.getByTestId('class-workouts-everyone')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('class-card')).toHaveCount(2);
+  await expect(page.getByTestId('class-member')).toHaveCount(0);
+  await expect(page.getByTestId('client-classes')).toHaveCount(0);
+  await expect(page.getByTestId('invite-class')).toHaveCount(0);
+
+  // Jordan, in no class, sees both: the 6 am class's first, then the 7 am class's.
+  await switchTo(page, 'jordan');
+  const cards = page.getByTestId('workout-card');
+  await expect(cards.filter({ hasText: 'Today’s 6 am class' })).toContainText('Back, Biceps & Legs');
+  await expect(cards.filter({ hasText: 'Today’s 7 am class' })).toContainText('Lower Back, Triceps & Glutes');
+  const six = (await cards.filter({ hasText: 'Today’s 6 am class' }).boundingBox())!;
+  const seven = (await cards.filter({ hasText: 'Today’s 7 am class' }).boundingBox())!;
+  expect(six.y).toBeLessThan(seven.y);
+
+  // Back to "Only their own class": the people boxes return, and Jordan (in no class) sees neither.
+  await switchTo(page, 'annie');
+  await page.goto('/#/studio/clients');
+  await page.getByTestId('jump-classes').click();
+  await page.getByTestId('class-workouts-their-classes').click();
+  await expect(page.getByTestId('class-member').first()).toBeVisible();
+  await switchTo(page, 'jordan');
+  await expect(page.getByTestId('workout-card').filter({ hasText: 'Today’s 6 am class' })).toHaveCount(0);
+  await expect(page.getByTestId('workout-card').filter({ hasText: 'Today’s 7 am class' })).toHaveCount(0);
 });

@@ -62,6 +62,7 @@ export function PublishChoice({ c, set, title, workoutId }: { c: Choice; set: (c
   const joined = clients.filter((x) => x.status !== 'expired');
   const personName = clients.find((x) => x.id === c.person)?.name;
   const classes = useStore((s) => s.admin?.settings.classes);
+  const forEveryone = useStore((s) => s.admin?.settings.classWorkouts !== 'their-classes');
   const list = classes && classes.length > 1 ? classes : null;
   const picked = list ? list.filter((k) => c.classIds.includes(k.id)) : [];
   const classWho = list ? (picked.length ? classLabel(list, { type: 'class', classIds: picked.map((k) => k.id) }) : 'no class yet') : 'Whole class';
@@ -69,7 +70,8 @@ export function PublishChoice({ c, set, title, workoutId }: { c: Choice; set: (c
   // Already a class workout that day for one of these classes?
   const overlaps = (a: Audience) => a.type === 'class' && (!list || !a.classIds || a.classIds.some((id) => c.classIds.includes(id)));
   const sameDay = pubs.find((p) => p.status === 'live' && overlaps(p.audience) && p.date === c.date && p.workoutId !== workoutId);
-  const inClasses = list ? new Set(picked.flatMap((k) => k.memberIds)).size : joined.filter((x) => !x.trainer).length;
+  // How many will see it: everyone (all clients) unless "Only their own class" is on, then the people in the classes picked.
+  const inClasses = list && !forEveryone ? new Set(picked.flatMap((k) => k.memberIds)).size : joined.filter((x) => !x.trainer).length;
   const up = (patch: Partial<Choice>) => set({ ...c, ...patch });
   return (
     <>

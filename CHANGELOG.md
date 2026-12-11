@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 10, 2026:** **Everyone sees every class.** Clients now see every class's workouts on Today, each labeled with its class ("Today's 6 am class", "Today's 7 am class") and listed in class order, and go to whichever they like. Annie no longer ticks who's in each class: Clients → Classes just names each class and its time. Workouts sent to one person stay theirs alone. To go back to assigning people, Clients → Classes → **Class workouts** → **Only their own class** (the people ticked before are kept).
+
 - **Dec 10, 2026:** From Luke's test of Rename trainer:
   - Typing in a pop-up box (like **Rename trainer**) keeps every letter. Before, the box lost the cursor after each letter, so each one needed another tap.
   - **Trainers now appear on Clients**, marked **Trainer**, and can be ticked into a class in **Classes**. They still see every workout, and they're managed in Settings → Admin → Trainers.

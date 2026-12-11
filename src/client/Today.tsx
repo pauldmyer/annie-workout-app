@@ -24,7 +24,8 @@ export function Today() {
   const live = all.filter((p) => p.status === 'live');
   const cls = live.filter((p) => p.audience.type === 'class');
   const mine = live.filter((p) => p.audience.type === 'person');
-  const todayClass = cls.filter((p) => p.date === today).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  // Today's class workouts in class order (6 am, then 7 am; no time last), the newest first within a class.
+  const todayClass = cls.filter((p) => p.date === today).sort((a, b) => (a.classTime ?? '99:99').localeCompare(b.classTime ?? '99:99') || b.publishedAt.localeCompare(a.publishedAt));
   const upcoming = cls.filter((p) => p.date > today).sort((a, b) => a.date.localeCompare(b.date));
   const recent = cls.filter((p) => p.date < today).sort((a, b) => b.date.localeCompare(a.date)); // the server sends the most recent few (config.recentClassWorkouts)
   const lead = todayClass[0] ?? upcoming[0];
@@ -65,7 +66,7 @@ export function Today() {
         )}
 
         {todayClass.length > 1 && (
-          <section className="block"><h2 className="section-title">Also today</h2>{todayClass.slice(1).map((p) => <WorkoutCard key={p.id} p={p} kicker={p.classNames?.join(' & ') || 'Class'} />)}</section>
+          <section className="block"><h2 className="section-title">Also today</h2>{todayClass.slice(1).map((p) => <WorkoutCard key={p.id} p={p} kicker={`Today’s ${p.classNames?.join(' & ') || 'class'}`} />)}</section>
         )}
 
         {recent.length > 0 && (
