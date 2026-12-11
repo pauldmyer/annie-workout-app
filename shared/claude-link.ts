@@ -43,6 +43,9 @@ const LinkMove = z.object({
   work: Seconds.optional(),
   rest: Seconds.optional(),
   showArt: z.boolean().optional(),
+  /** An "or" choice ("Bike or Run"): a second move from her bank, by id or exact name. */
+  or: z.object({ exerciseId: Id.optional(), name: z.string().trim().min(1).max(120).optional() }).strict()
+    .refine((m) => !!(m.exerciseId || m.name), 'An "or" choice needs its exerciseId or its name').optional(),
 }).strict().refine((m) => !!(m.exerciseId || m.name), 'Each move needs its exerciseId or its name');
 
 /** One set. Left out: what the template's set of the same number has (or a fresh set). */
@@ -294,7 +297,10 @@ export function buildDraft(lw: LinkWorkout, bank: readonly Exercise[], opts: { r
     if (ls.betweenRounds !== undefined) s.betweenRounds = ls.betweenRounds && block(ls.betweenRounds, `Between rounds of ${name}`);
     s.moves = ls.moves.map((m, mi) => {
       const e = findMove(bank, m);
-      const ref = { id: uid('mv'), exerciseId: e?.id ?? MISSING_MOVE, ...(m.work !== undefined ? { work: m.work } : {}), ...(m.rest !== undefined ? { rest: m.rest } : {}), ...(m.showArt !== undefined ? { showArt: m.showArt } : {}) };
+      // An "or" choice that isn't one of her moves is left out (said in the notes), never guessed.
+      const or = m.or ? findMove(bank, m.or) : undefined;
+      if (m.or && !or) notes.push(`“${m.or.name ?? m.or.exerciseId}” (an “or” choice in ${name}) isn’t one of her moves, so it was left out.`);
+      const ref = { id: uid('mv'), exerciseId: e?.id ?? MISSING_MOVE, ...(or && or.id !== e?.id ? { or: or.id } : {}), ...(m.work !== undefined ? { work: m.work } : {}), ...(m.rest !== undefined ? { rest: m.rest } : {}), ...(m.showArt !== undefined ? { showArt: m.showArt } : {}) };
       if (e) return ref;
       const asked = m.name ?? m.exerciseId!;
       notFound.push({ set: i, setName: name, position: mi + 1, name: asked });

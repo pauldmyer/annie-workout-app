@@ -115,6 +115,24 @@ describe('publishing (S9, S10)', () => {
     expect((await annie.get<Publication[]>('/api/publications')).body.filter((p) => p.workoutId === draft.id)).toHaveLength(0);
   });
 
+  test('an "or" move: sent with both choices in the snapshot; an "or" choice that isn\'t in the bank is refused', async () => {
+    const ok = structuredClone(draft);
+    ok.sections[0]!.moves[0] = { ...ok.sections[0]!.moves[0]!, or: 'goblet-squat' };
+    await annie.put<Workout>(`/api/workouts/${draft.id}`, ok);
+    const r = await publish('k-or');
+    expect(r.status).toBe(201);
+    const m = (r.body as unknown as Publication).snapshot.sections[0]!.moves[0]!;
+    expect(m.name).toMatch(/ or Goblet Squat$/);
+    expect(m.or?.exerciseId).toBe('goblet-squat');
+    expect((r.body as unknown as Publication).snapshot.steps.find((st) => st.orExerciseId)?.orExerciseId).toBe('goblet-squat');
+    const bad = structuredClone(ok);
+    bad.sections[0]!.moves[0]!.or = 'no-such-move';
+    await annie.put<Workout>(`/api/workouts/${draft.id}`, { ...bad, revision: (await annie.get<Workout>(`/api/workouts/${draft.id}`)).body.revision });
+    const refused = await publish('k-or-bad', { revision: (await annie.get<Workout>(`/api/workouts/${draft.id}`)).body.revision });
+    expect(refused.status).toBe(400);
+    expect((refused.body as unknown as { error: string }).error).toMatch(/“or” choice/);
+  });
+
   test('a stale preview is refused', async () => {
     const r = await publish('k1', { revision: 0 });
     expect(r.status).toBe(409);

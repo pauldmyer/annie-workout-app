@@ -87,12 +87,14 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
     seq.forEach(([mi, round], k) => {
       const mv = s.moves[mi]!;
       const e = byId.get(mv.exerciseId);
+      const or = mv.or ? byId.get(mv.or) : undefined;
       const { work, rest } = timingFor(w, s, mi, round);
       const roundLabel = s.roundTiming?.[round - 1]?.label;
       steps.push({
         kind: 'work',
-        name: e?.name ?? 'Unknown move',
-        cue: e?.cue ?? '',
+        name: moveName(mv, byId),
+        cue: or ? [e?.cue, or.cue && `Or ${or.name}: ${or.cue}`].filter(Boolean).join(' ') : e?.cue ?? '',
+        ...(or ? { orExerciseId: or.id } : {}),
         seconds: work,
         section: si,
         sectionName: s.name,
@@ -126,6 +128,13 @@ export function compile(w: Workout, byId: Map<string, Exercise>): Step[] {
   return steps;
 }
 
+/** "Bike or Run": a move's name, with its "or" choice if it has one. */
+export function moveName(mv: { exerciseId: string; or?: string }, byId: Map<string, Exercise>, fallback = 'Unknown move'): string {
+  const a = byId.get(mv.exerciseId)?.name ?? fallback;
+  const b = mv.or ? byId.get(mv.or)?.name : undefined;
+  return b ? `${a} or ${b}` : a;
+}
+
 export const total = (steps: Step[]) => steps.reduce((t, s) => t + s.seconds, 0);
 /** How many different moves a workout has (exercises, block items and stretches; repeats count once): "27 moves". */
 export const moveCount = (steps: Step[]) => new Set(steps.filter((s) => s.kind === 'work').map((s) => s.exerciseId ?? s.name)).size;
@@ -140,9 +149,9 @@ export function sectionSeconds(w: Workout, si: number, byId: Map<string, Exercis
 
 export function equipmentOf(w: Workout, byId: Map<string, Exercise>): Equipment[] {
   const set = new Set<Equipment>();
-  for (const s of w.sections) for (const m of s.moves) {
-    const e = byId.get(m.exerciseId);
-    // "Either works" counts as its first option; "needs both" counts every item.
+  for (const s of w.sections) for (const m of s.moves) for (const id of m.or ? [m.exerciseId, m.or] : [m.exerciseId]) {
+    const e = byId.get(id);
+    // "Either works" counts as its first option; "needs both" counts every item. An "or" choice's too.
     for (const q of e?.equipmentEither ? e.equipment.slice(0, 1) : e?.equipment ?? []) set.add(q);
   }
   const order: Equipment[] = ['Dumbbells', 'Kettlebell', 'Med Ball', 'TRX', 'Bench', 'Battle Rope', 'Jump Rope', 'Bike', 'Mat', 'Wall', 'Bodyweight'];
@@ -176,13 +185,22 @@ export function snapshotOf(w: Workout, byId: Map<string, Exercise>): Publication
         stations: s.stations,
         moves: s.moves.map((m) => {
           const e = byId.get(m.exerciseId);
+          const or = m.or ? byId.get(m.or) : undefined;
+          // An "or" move: what it needs is either choice's ("Up next — weights optional").
+          const equipment = or ? [...new Set([...(e?.equipment ?? []), ...or.equipment])] : e?.equipment ?? [];
           return {
-            name: e?.name ?? '?', cue: e?.cue ?? '', focus: e?.focus ?? '', exerciseId: m.exerciseId, demoUrl: e?.demoUrl, easier: e?.easier, harder: e?.harder,
+            name: moveName(m, byId, '?'), cue: e?.cue ?? '', focus: e?.focus ?? '', exerciseId: m.exerciseId, demoUrl: e?.demoUrl, easier: e?.easier, harder: e?.harder,
             ...(e?.video ? { video: { url: e.video.url, contentType: e.video.contentType } } : {}),
             showArt: showArtFor(m, e),
             ...(e?.groups.length ? { groups: e.groups } : {}),
-            ...(e?.equipment.length ? { equipment: e.equipment } : {}),
-            ...(e?.equipmentEither ? { equipmentEither: true } : {}),
+            ...(equipment.length ? { equipment } : {}),
+            ...(e?.equipmentEither || or ? { equipmentEither: true } : {}),
+            ...(or ? { or: {
+              exerciseId: or.id, name: or.name, cue: or.cue, focus: or.focus, demoUrl: or.demoUrl, easier: or.easier, harder: or.harder,
+              ...(or.video ? { video: { url: or.video.url, contentType: or.video.contentType } } : {}),
+              showArt: showArtFor({}, or),
+              ...(or.groups.length ? { groups: or.groups } : {}),
+            } } : {}),
           };
         }),
       })),

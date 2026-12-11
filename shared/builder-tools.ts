@@ -12,7 +12,7 @@ import type { Block, Exercise, MyTemplate, Section, Workout } from './types';
 export const RECENT_MOVES = 12;
 
 /** The parts of a sent workout Recent reads (a trainer's publication). */
-export interface SentForRecent { publishedAt: string; snapshot: { sections: { moves: { exerciseId: string }[] }[] } }
+export interface SentForRecent { publishedAt: string; snapshot: { sections: { moves: { exerciseId: string; or?: { exerciseId: string } }[] }[] } }
 
 /**
  * The moves used most recently across the trainer's workouts, drafts and sent, newest first. Worked
@@ -24,8 +24,8 @@ export interface SentForRecent { publishedAt: string; snapshot: { sections: { mo
  */
 export function recentMoves(workouts: Pick<Workout, 'id' | 'updatedAt' | 'sections'>[], sent: SentForRecent[], keep: (exerciseId: string) => boolean, opts: { exclude?: string; limit?: number } = {}): string[] {
   const entries = [
-    ...workouts.filter((w) => w.id !== opts.exclude).map((w) => ({ at: w.updatedAt, ids: w.sections.flatMap((s) => s.moves.map((m) => m.exerciseId)) })),
-    ...sent.map((p) => ({ at: p.publishedAt, ids: p.snapshot.sections.flatMap((s) => s.moves.map((m) => m.exerciseId)) })),
+    ...workouts.filter((w) => w.id !== opts.exclude).map((w) => ({ at: w.updatedAt, ids: w.sections.flatMap((s) => s.moves.flatMap((m) => (m.or ? [m.exerciseId, m.or] : [m.exerciseId]))) })),
+    ...sent.map((p) => ({ at: p.publishedAt, ids: p.snapshot.sections.flatMap((s) => s.moves.flatMap((m) => (m.or ? [m.exerciseId, m.or.exerciseId] : [m.exerciseId]))) })),
   ].sort((a, b) => b.at.localeCompare(a.at));
   const out: string[] = [];
   const limit = opts.limit ?? RECENT_MOVES;
