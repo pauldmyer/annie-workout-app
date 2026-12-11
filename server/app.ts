@@ -75,17 +75,23 @@ const ProblemBody = z.object({
 
 /** Strip what a client must never receive: the draft id and the idempotency key. */
 const publicView = ({ workoutId: _w, idempotencyKey: _k, source: _s, repeatOf: _r, ...p }: Publication): PublicPublication => p;
-/** A class workout for some classes carries their names, for the client's label ("6 am class"). */
+/**
+ * A class workout for some classes carries their names, for the client's label ("6 am class"), and
+ * any class workout its classes' earliest time, so the same day's list in class order (Dec 10 2026).
+ */
 const named = (p: PublicPublication, classes: AppSettingsT['classes']): PublicPublication => {
-  const to = p.audience.type === 'class' && p.audience.classIds && classes ? classesFor(classes, p.audience) : [];
-  return to.length ? { ...p, classNames: to.map((c) => c.name) } : p;
+  if (p.audience.type !== 'class' || !classes) return p;
+  const to = classesFor(classes, p.audience);
+  const time = to.map((k) => k.time).filter((t): t is string => !!t).sort()[0];
+  return { ...p, ...(p.audience.classIds && to.length ? { classNames: to.map((c) => c.name) } : {}), ...(time ? { classTime: time } : {}) };
 };
 /**
- * A client sees a live workout that's theirs, or a class workout for a class they're in. "Missing" and
- * "not yours" are the same 404 (a workout for the 7 am class is invisible to the 6 am class).
+ * A client sees a live workout that's theirs, or a class workout: any class's when "Class workouts" is
+ * Everyone (the default), else only for a class they're in. "Missing" and "not yours" are the same 404
+ * (a workout sent to one person is invisible to everyone else, whatever the setting).
  */
-const clientSees = (p: Publication, userId: string, classes: AppSettingsT['classes']) =>
-  p.status === 'live' && (p.audience.type === 'class' ? seesClassWorkout(classes, userId, p.audience) : p.audience.clientId === userId);
+const clientSees = (p: Publication, userId: string, s: Pick<AppSettingsT, 'classes' | 'classWorkouts'>) =>
+  p.status === 'live' && (p.audience.type === 'class' ? seesClassWorkout(s.classes, userId, p.audience, s.classWorkouts === 'everyone') : p.audience.clientId === userId);
 
 export function createApp(deps: Deps) {
   const { redis, email, now, config } = deps;
@@ -437,7 +443,7 @@ export function createApp(deps: Deps) {
     // Only the classes they're in (Settings → Admin → Classes; a trainer sees every class's).
     const settings = await readSettings(redis, config);
     const cls = live(await repo.listPublications(keys.classPublications()))
-      .filter((p) => u.role === 'trainer' || seesClassWorkout(settings.classes, u.id, p.audience)).sort(byDate);
+      .filter((p) => u.role === 'trainer' || seesClassWorkout(settings.classes, u.id, p.audience, settings.classWorkouts === 'everyone')).sort(byDate);
     // Class workouts ahead: today's and the next class day's (Today shows "Next class"), and, if
     // Settings → Admin → "Clients can see upcoming workouts" is "This week", the rest of this week.
     const seeWeek = u.role === 'client' && settings.clientsSeeUpcoming === 'this-week';
@@ -461,8 +467,8 @@ export function createApp(deps: Deps) {
     const p = id ? await repo.getPublication(id) : null;
     if (!p) return c.json(NOT_FOUND, 404);
     if (u.role === 'trainer') return c.json({ ...p, artReviews: await artReviewsFor([p]) });
-    const { classes } = await readSettings(redis, config);
-    return clientSees(p, u.id, classes) ? c.json({ ...named(publicView(p), classes), artReviews: await artReviewsFor([p]) }) : c.json(NOT_FOUND, 404);
+    const settings = await readSettings(redis, config);
+    return clientSees(p, u.id, settings) ? c.json({ ...named(publicView(p), settings.classes), artReviews: await artReviewsFor([p]) }) : c.json(NOT_FOUND, 404);
   });
 
   /**
@@ -473,7 +479,7 @@ export function createApp(deps: Deps) {
     const u = me(c);
     const id = Id.safeParse(c.req.param('id')).data;
     const p = id ? await repo.getPublication(id) : null;
-    const visible = !!p && (u.role === 'trainer' || clientSees(p, u.id, (await readSettings(redis, config)).classes));
+    const visible = !!p && (u.role === 'trainer' || clientSees(p, u.id, await readSettings(redis, config)));
     if (!visible) return c.json(NOT_FOUND, 404);
     await repo.recordRun(p!.id, u.id);
     return c.json({ ok: true });

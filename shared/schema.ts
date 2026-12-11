@@ -385,6 +385,8 @@ export const PublicPublication = z.object({
   status: z.enum(['live', 'unpublished']),
   /** For a class workout sent to some classes: their names, for the client's label ("6 am class"). */
   classNames: z.array(z.string()).optional(),
+  /** For a class workout: the earliest start time of its classes ("06:00"), so the same day's class workouts list in class order. */
+  classTime: z.string().max(5).optional(),
   snapshot: Snapshot,
   /** Set when Annie moved it to another day (Schedule → Move): the day it was first published for. */
   movedFrom: IsoDate.optional(),
@@ -479,6 +481,13 @@ export const AppSettings = z.object({
    * its classes; a person can be in several, or none (then only their own workouts).
    */
   classes: z.array(ClassGroup).max(12).refine((l) => new Set(l.map((c) => c.id)).size === l.length, 'Two classes have the same id.').optional(),
+  /**
+   * Who sees a class workout (Luke, Dec 10 2026; Annie's call, docs/open-decisions.md #19). "everyone"
+   * (the default): every client sees every class's workouts and goes to whichever they like; the
+   * people ticked in each class are kept but not used. "their-classes": only the people in its classes,
+   * as above. Workouts sent to one person stay theirs alone either way.
+   */
+  classWorkouts: z.enum(['everyone', 'their-classes']),
   /** "Clients can see upcoming workouts": off (as before), or their own for the rest of this week. */
   clientsSeeUpcoming: z.enum(['off', 'this-week']),
   /** "Contact Annie" in clients' Settings (shown only while email to clients is on). */

@@ -4,10 +4,13 @@ import type { Audience, ClassGroup } from './types';
 // undefined means not set up yet: one class, and every client is in it (as before classes existed).
 // A class workout's `classIds` are the classes it's for; none means every class.
 
-/** Whether this person sees this class workout (the server's rule, in /today and /publications/:id). */
-export function seesClassWorkout(classes: readonly ClassGroup[] | undefined, userId: string, audience: Audience): boolean {
+/**
+ * Whether this person sees this class workout (the server's rule, in /today and /publications/:id).
+ * `forEveryone` is Settings → "Class workouts: Everyone sees every class" (the default since Dec 10 2026).
+ */
+export function seesClassWorkout(classes: readonly ClassGroup[] | undefined, userId: string, audience: Audience, forEveryone = false): boolean {
   if (audience.type !== 'class') return false;
-  if (!classes) return true;
+  if (forEveryone || !classes) return true;
   const mine = classes.filter((c) => c.memberIds.includes(userId));
   if (!mine.length) return false; // in no class: only their own workouts
   return !audience.classIds || audience.classIds.some((id) => mine.some((c) => c.id === id));

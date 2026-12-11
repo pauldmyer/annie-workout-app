@@ -367,10 +367,39 @@ describe('Block-item picture reviews (Run, Farmer Carry)', () => {
 });
 
 describe('R7: classes (Dec 9 2026: a 6 am and a 7 am class)', () => {
-  test('a class workout shows only to members of its classes; others get the same 404; old ones go to every class', async () => {
+  // "Class workouts: Everyone sees every class" is the default (Luke, Dec 10 2026). Each class has its
+  // people ticked here, and they're ignored: everyone sees both classes; one person's workout stays theirs.
+  test('Everyone (the default): every client sees every class workout, people in no class too; personal ones stay private', async () => {
+    const today = localDate(w.s.now());
+    expect((await w.annie.put('/api/settings', { classes: [
+      { id: 'cls_six', name: '6 am class', time: '06:00', memberIds: [w.maya.id] },
+      { id: 'cls_seven', name: '7 am class', time: '07:00', memberIds: [] },
+    ] })).status).toBe(200);
+    expect((await w.annie.get('/api/settings')).body.settings.classWorkouts).toBe('everyone');
+    const pub = async (audience: Publication['audience'], key: string) =>
+      (await w.annie.post(`/api/workouts/${w.draft.id}/publish`, { audience, date: today, idempotencyKey: key })).body as Publication;
+    const seven = await pub({ type: 'class', classIds: ['cls_seven'] }, 'k-7');
+    const six = await pub({ type: 'class', classIds: ['cls_six'] }, 'k-6');
+    for (const who of [w.maya, w.jordan]) { // Jordan is in no class
+      const t = await who.agent.get('/api/today');
+      expect(ids(t.body.class)).toEqual([w.cls.id, six.id, seven.id].sort());
+      expect((await who.agent.get(`/api/publications/${seven.id}`)).status).toBe(200);
+      expect((await who.agent.post(`/api/publications/${six.id}/started`)).status).toBe(200);
+    }
+    const m = (await w.maya.agent.get('/api/today')).body;
+    expect(m.class.find((p: Publication) => p.id === seven.id)).toMatchObject({ classNames: ['7 am class'], classTime: '07:00' });
+    expect(m.class.find((p: Publication) => p.id === six.id)).toMatchObject({ classNames: ['6 am class'], classTime: '06:00' });
+    // Maya's own workout: still only hers, and the same 404 as "doesn't exist" for anyone else.
+    const theirs = await w.jordan.agent.get(`/api/publications/${w.mayaPub.id}`);
+    expect(theirs.status).toBe(404);
+    expect(theirs.body).toEqual((await w.jordan.agent.get('/api/publications/pub_doesnotexist')).body);
+    expect(ids((await w.jordan.agent.get('/api/today')).body.mine)).not.toContain(w.mayaPub.id);
+  });
+
+  test('Only their own class: a class workout shows only to members of its classes; others get the same 404; old ones go to every class', async () => {
     const six = { id: 'cls_six', name: '6 am class', time: '06:00', memberIds: [w.maya.id] };
     const seven = { id: 'cls_seven', name: '7 am class', time: '07:00', memberIds: [w.jordan.id] };
-    expect((await w.annie.put('/api/settings', { classes: [six, seven] })).status).toBe(200);
+    expect((await w.annie.put('/api/settings', { classes: [six, seven], classWorkouts: 'their-classes' })).status).toBe(200);
     const today = localDate(w.s.now());
     const pub = async (audience: Publication['audience'], key: string) =>
       (await w.annie.post(`/api/workouts/${w.draft.id}/publish`, { audience, date: today, idempotencyKey: key })).body as Publication;
@@ -392,9 +421,9 @@ describe('R7: classes (Dec 9 2026: a 6 am and a 7 am class)', () => {
     expect((await w.maya.agent.get(`/api/publications/${sixOnly.id}`)).status).toBe(200);
   });
 
-  test('someone in no class sees only their own workouts; someone in both sees both', async () => {
+  test('Only their own class: someone in no class sees only their own workouts; someone in both sees both', async () => {
     const today = localDate(w.s.now());
-    await w.annie.put('/api/settings', { classes: [
+    await w.annie.put('/api/settings', { classWorkouts: 'their-classes', classes: [
       { id: 'cls_six', name: '6 am class', time: '06:00', memberIds: [w.maya.id] },
       { id: 'cls_seven', name: '7 am class', time: '07:00', memberIds: [w.maya.id] },
     ] });
