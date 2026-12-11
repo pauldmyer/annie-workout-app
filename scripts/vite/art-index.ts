@@ -18,7 +18,7 @@ const ID = 'virtual:art-index';
 const RESOLVED = '\0' + ID;
 const DEV_PREFIX = '/__art/';
 
-export interface ArtIndexEntry { v: string; url: string; blockItems?: string[]; alt?: string }
+export interface ArtIndexEntry { v: string; url: string; blockItems?: string[] }
 
 function readAll(dir: string, warn: (m: string) => void): { file: string; art: Art }[] {
   return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().flatMap((f) => {
@@ -51,8 +51,7 @@ export function artIndex(): Plugin {
           ? JSON.stringify(`${DEV_PREFIX}${art.exerciseId}.json?v=${v}`)
           : `import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: 'asset', name: `art-${art.exerciseId}.json`, source: JSON.stringify(art) })}`;
         const blocks = art.blockItems?.length ? `, blockItems: ${JSON.stringify(art.blockItems)}` : '';
-        const alt = art.alternate ? `, alt: ${JSON.stringify(art.alternate)}` : '';
-        return `  ${JSON.stringify(art.exerciseId)}: { v: ${JSON.stringify(v)}, url: ${url}${blocks}${alt} }`;
+        return `  ${JSON.stringify(art.exerciseId)}: { v: ${JSON.stringify(v)}, url: ${url}${blocks} }`;
       });
       return `export const ART_INDEX = {\n${rows.join(',\n')}\n};\n`;
     },

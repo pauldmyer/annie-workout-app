@@ -147,8 +147,6 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
     if (e.equipmentEither) { if (!shown.length) out.push(`Annie lists ${e.equipment.join(' / ')}; the picture shows none of them.`); }
     else for (const q of e.equipment) if (!EQUIP[q]?.(art)) out.push(`Annie lists ${q} for this move; the picture doesn't show it.`);
   }
-  if (art.alternate === art.exerciseId) out.push('"alternate" names this picture itself.');
-  if (art.alternate && !art.alternate.startsWith('block-')) out.push('"alternate" is the other choice\'s block- picture (Run, Jump Rope).');
   if (art.caption && !captionSpot(art).clear) out.push(`The caption "${art.caption}" has no clear spot: the figure crosses every corner. Shorten it.`);
   art.gear.forEach((g, i) => {
     if (Array.isArray(g.angle) && g.angle.length !== art.keys.length) out.push(`Gear ${i + 1}: give one angle per keyframe (${art.keys.length}).`);

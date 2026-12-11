@@ -3,7 +3,7 @@ import type { ClientAppSettings, PublicPublication, Step } from '../shared/types
 import { CACHES } from '../sw/routes';
 import { clipIdsFor, clipUrl } from './timer/voice-clips';
 import { loadManifest } from './timer/voice';
-import { altOf, artUrl, blockArtId, hasArt, preloadArt } from './ui/art-store';
+import { artUrl, blockArtId, hasArt, preloadArt } from './ui/art-store';
 
 // What this device keeps for offline, for the ONE person signed in on it:
 //  - in IndexedDB: who they are, their Today (class + "Just for you"), and each workout they
@@ -107,7 +107,7 @@ export async function savedSession(): Promise<{ me: SavedMe; today?: SavedToday;
 }
 
 /** The pictures one workout shows (its moves', and its block items' such as Run). */
-const artIdsOf = (steps: readonly Step[]) => [...new Set(steps.flatMap((s) => (s.kind === 'work' ? [s.exerciseId ?? blockArtId(s.name)] : [])).flatMap((id) => [id, altOf(id)]))].filter(hasArt);
+const artIdsOf = (steps: readonly Step[]) => [...new Set(steps.flatMap((s) => (s.kind === 'work' ? [s.exerciseId ?? blockArtId(s.name)] : [])))].filter(hasArt);
 
 /** The clips and pictures one workout needs (URLs), from its steps. */
 export async function workoutFiles(steps: readonly Step[]): Promise<string[]> {

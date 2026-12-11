@@ -17,8 +17,6 @@ export const hasArt = (exerciseId?: string): exerciseId is string => !!exerciseI
 export const versionOf = (exerciseId: string) => INDEX.get(exerciseId)?.v;
 /** Block items (Run, Farmer Carry, Plank…) show the picture named for them, case-insensitively. */
 export const blockArtId = (itemName?: string) => (itemName ? byBlockItem.get(blockItemKey(itemName)) : undefined);
-/** "Bike or Run": the other choice's picture, played in turn with this one (or beside it in the timer). */
-export const altOf = (exerciseId?: string) => (exerciseId ? INDEX.get(exerciseId)?.alt : undefined);
 /** Where a picture's data file lives (to cache it for offline). */
 export const artUrl = (exerciseId: string) => INDEX.get(exerciseId)?.url;
 

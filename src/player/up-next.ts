@@ -45,14 +45,9 @@ export const visualKey = (v?: Visual) => (!v ? '' : v.kind === 'pose' ? v.id : v
  * The picture for a work step, if any. `ok`: the picture may show (drawn, and allowed for clients);
  * `blockArt`: a block item's picture by name.
  */
-export function visualFor(s: RunStep | undefined, ok: (id?: string) => boolean, blockArt: (name?: string) => string | undefined, alt: (id?: string) => string | undefined = () => undefined): Visual | undefined {
+export function visualFor(s: RunStep | undefined, ok: (id?: string) => boolean, blockArt: (name?: string) => string | undefined): Visual | undefined {
   if (!s || s.kind !== 'work' || s.lead || s.showArt === false) return undefined;
-  if (s.exerciseId) {
-    if (!ok(s.exerciseId)) return undefined;
-    // "Bike or Run": both choices side by side, like "Run or Farmer Carry".
-    const other = alt(s.exerciseId);
-    return other && ok(other) ? { kind: 'pair', ids: [s.exerciseId, other] } : { kind: 'pose', id: s.exerciseId };
-  }
+  if (s.exerciseId) return ok(s.exerciseId) ? { kind: 'pose', id: s.exerciseId } : undefined;
   if (key(s.name) === 'cardio') return { kind: 'heart' };
   const own = blockArt(s.name);
   if (own) return ok(own) ? { kind: 'pose', id: own } : undefined;

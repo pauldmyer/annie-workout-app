@@ -65,10 +65,6 @@ describe('the timer picture', () => {
     const onlyRun = (id?: string) => id === 'block-run';
     expect(visualFor(step({ name: 'Run or Farmer Carry', block: 'Between sets' }), onlyRun, blockArt)).toEqual({ kind: 'pose', id: 'block-run' });
     expect(visualFor(step({ exerciseId: 'other' }), ok, blockArt)).toBeUndefined();
-    // "Bike or Run": the move's picture and its other choice, side by side (or just the move's, if the other may not show).
-    const alt = (id?: string) => (id === 'curl' ? 'block-run' : undefined);
-    expect(visualFor(step({ exerciseId: 'curl' }), ok, blockArt, alt)).toEqual({ kind: 'pair', ids: ['curl', 'block-run'] });
-    expect(visualFor(step({ exerciseId: 'curl' }), (id) => id === 'curl', blockArt, alt)).toEqual({ kind: 'pose', id: 'curl' });
     expect(visualFor(step({ exerciseId: 'curl', showArt: false }), ok, blockArt)).toBeUndefined();
     expect(visualFor(step({ kind: 'rest', name: 'Rest' }), ok, blockArt)).toBeUndefined();
   });

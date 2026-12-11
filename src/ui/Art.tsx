@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePrefs } from '../prefs';
 import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
-import { altOf, hasArt, useArt } from './art-store';
+import { hasArt, useArt } from './art-store';
 import { motionBox, shapesFor, type Shape } from '../../shared/art-shapes';
 import { GRID, MOTION, PAINT, SMALL_PX } from '../../shared/art-style';
 import type { ArtData as Art, Exercise, Group } from '../../shared/types';
@@ -60,20 +60,6 @@ export function PoseArt({ id, frame = 'still', size = 120, title, crop }: { id: 
 
 /** Moving thumbnails crop to the move's whole extent of motion (sampled once), so they never jump. */
 const cropOf = (art: Art) => motionBox(art, Array.from({ length: 24 }, (_, i) => poseAt(art, i / 24)));
-/** Both choices of an "A or B" move in one box, so switching between them never shifts the picture. */
-const unionOf = (a: [number, number, number, number], b: [number, number, number, number]): [number, number, number, number] => {
-  const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]);
-  const w = Math.max(a[0] + a[2], b[0] + b[2]) - x, h = Math.max(a[1] + a[3], b[1] + b[3]) - y;
-  const s = Math.max(w, h);
-  return [x - (s - w) / 2, y - (s - h) / 2, s, s];
-};
-/** An "A or B" move plays each choice for whole loops of about 3 s, in turn. */
-const turnsOf = (art: Art) => Math.max(1, Math.round(3 / loopSeconds(art)));
-function alternating(art: Art, alt: Art, t: number): { art: Art; u: number } {
-  const a = turnsOf(art) * loopSeconds(art), b = turnsOf(alt) * loopSeconds(alt);
-  const x = t % (a + b);
-  return x < a ? { art, u: x / loopSeconds(art) } : { art: alt, u: (x - a) / loopSeconds(alt) };
-}
 
 // ── Reduced motion ──
 const rmQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -148,10 +134,8 @@ function useListSlot(ref: React.RefObject<Element | null>, wanted: boolean): boo
  * The moving picture. `budget` (lists): only animates while on screen and within the list budget,
  * otherwise shows the still frame. Without it (timer, move sheets) it always animates.
  */
-export function PoseLoop({ id, size = 120, budget = false, crop = false, single = false }: { id: string; size?: number; budget?: boolean; crop?: boolean; single?: boolean }) {
+export function PoseLoop({ id, size = 120, budget = false, crop = false }: { id: string; size?: number; budget?: boolean; crop?: boolean }) {
   const art = useArt(id);
-  // "Bike or Run": the other choice plays in turn (not when the timer already shows it alongside: `single`).
-  const alt = useArt(single ? undefined : altOf(id));
   const reduced = useReducedMotion();
   const box = useRef<HTMLSpanElement>(null);
   const slot = useListSlot(box, budget && !!art && !reduced);
@@ -159,12 +143,10 @@ export function PoseLoop({ id, size = 120, budget = false, crop = false, single 
   const now = useClock(moving);
   const style = { width: size, height: crop ? size : (size * GRID.h) / GRID.w };
   if (!art) return hasArt(id) ? <span ref={box} className="pose-loop" style={style} /> : null;
-  const shown = moving && alt ? alternating(art, alt, now / 1000) : { art, u: now / 1000 / loopSeconds(art) };
-  const pose = moving ? poseAt(shown.art, shown.u) : keyPose(art, art.still);
-  const cropBox = crop ? (alt ? unionOf(cropOf(art), cropOf(alt)) : cropOf(art)) : undefined;
+  const pose = moving ? poseAt(art, now / 1000 / loopSeconds(art)) : keyPose(art, art.still);
   return (
     <span ref={box} className="pose-loop" data-moving={moving || undefined} style={style}>
-      <Frame shapes={shapesFor(shown.art, pose, size < SMALL_PX, !crop && size >= SMALL_PX)} size={size} box={cropBox} />
+      <Frame shapes={shapesFor(art, pose, size < SMALL_PX, !crop && size >= SMALL_PX)} size={size} box={crop ? cropOf(art) : undefined} />
     </span>
   );
 }

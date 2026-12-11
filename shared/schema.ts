@@ -117,11 +117,6 @@ export const ArtData = z.object({
   /** Bones drawn shorter because they point at the viewer (foreshortened), as a fraction of normal. */
   foreshorten: z.partialRecord(z.enum(['torso', 'upperArm', 'forearm', 'thigh', 'shin', 'foot']), z.number().min(0.3).max(1)).optional(),
   keys: z.array(ArtKey).min(1).max(4),
-  /**
-   * "A or B" moves (Bike or Run): the other choice's picture (a block- picture), played in turn with this one
-   * (in lists and move sheets), or beside it with "or" between them in the timer.
-   */
-  alternate: Id.optional(),
   /** For Annie and the next artist: sources checked, and anything the picture can't fully show. */
   reviewNotes: z.string().optional(),
   /** Where the body positions were checked (ACE, NASM, ACSM, ExRx…). */
