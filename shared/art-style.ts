@@ -62,6 +62,10 @@ export const JOINT_R: Record<string, number> = {
 export const GEAR = {
   dumbbell: { bar: 11, barW: 2.4, plateW: 4, plateH: 8.2, endR: 4.3, hubR: 1.5 },
   kettlebell: { bellR: 5.4, drop: 8, handleW: 6.4 },
+  // Dec 11 2026: a medicine ball held in both hands; TRX straps and a battle rope run from the hand to a fixed anchor.
+  medball: { r: 6.2, seam: 1.1 },
+  strap: { w: 1.6, handleW: 1.8, handleL: 4.2, anchorR: 1.8 },
+  rope: { w: 2.2, waves: 3, amp: 2.6 },
 } as const;
 
 /** Motion defaults. */

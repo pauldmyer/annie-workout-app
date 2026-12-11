@@ -52,7 +52,7 @@ export function gearAnchor(art: ArtData, s: Skeleton, g: ArtGear): Pt {
   }
   const u = unit(sub(s.sh, s.hip));
   const front: Pt = mul([-u[1], u[0]], art.facing);
-  const r = g.item === 'kettlebell' ? GEAR.kettlebell.bellR : g.show === 'end' ? GEAR.dumbbell.endR : GEAR.dumbbell.plateH / 2;
+  const r = g.item === 'kettlebell' ? GEAR.kettlebell.bellR : g.item === 'medball' ? GEAR.medball.r : g.show === 'end' ? GEAR.dumbbell.endR : GEAR.dumbbell.plateH / 2;
   const out = STROKE.torso / 2 + r - 0.8;
   return add(add(j, mul(g.at === 'hip' ? front : mul(front, -1), out)), off);
 }
@@ -60,6 +60,33 @@ export function gearAnchor(art: ArtData, s: Skeleton, g: ArtGear): Pt {
 /** The equipment library: drawn here once, reused by every picture. Local origin = the hand. */
 export function gearShapes(g: ArtGear, at: Pt, deg: number): Shape[] {
   const t = tf(at, deg);
+  if (g.item === 'medball') {
+    // A ball held in both hands, centered between them (place it with `offset`), with a seam line.
+    const m = GEAR.medball;
+    return [{ k: 'circle', c: at, r: m.r, paint: 'iron' }, { k: 'arc', d: `M${-m.r * 0.72} ${-m.r * 0.3}Q0 ${m.r * 0.55} ${m.r * 0.72} ${-m.r * 0.3}`, paint: 'halo', w: m.seam, t: tf(at, deg) }];
+  }
+  if (g.item === 'trx') {
+    // A strap from the hand up to its anchor, a small handle in the hand, and the anchor point.
+    const s = GEAR.strap;
+    const anchor = (g.anchor as Pt | undefined) ?? [at[0], 8];
+    const u = unit(sub(anchor, at));
+    return [
+      { k: 'line', pts: [at, anchor], paint: 'prop', w: s.w },
+      { k: 'circle', c: anchor, r: s.anchorR, paint: 'prop' },
+      { k: 'rect', x: -s.handleL / 2, y: -s.handleW / 2, w: s.handleL, h: s.handleW, rx: s.handleW / 2, paint: 'iron', t: tf(at, (Math.atan2(u[1], u[0]) * 180) / Math.PI + 90) },
+    ];
+  }
+  if (g.item === 'rope') {
+    // A battle rope from the hand to where it's tied down, in waves.
+    const r = GEAR.rope;
+    const anchor = (g.anchor as Pt | undefined) ?? [at[0] + 40, 104];
+    const d = sub(anchor, at), len = Math.hypot(d[0], d[1]), u = unit(d), n: Pt = [-u[1], u[0]];
+    const pts: Pt[] = Array.from({ length: 25 }, (_, i) => {
+      const f = i / 24, a = Math.sin(f * Math.PI * 2 * r.waves) * r.amp * Math.min(1, f * 4) * Math.min(1, (1 - f) * 4);
+      return add(add(at, mul(u, f * len)), mul(n, a));
+    });
+    return [{ k: 'line', pts, paint: 'iron', w: r.w }];
+  }
   if (g.item === 'dumbbell') {
     const d = GEAR.dumbbell;
     if (g.show === 'end') {
@@ -84,6 +111,8 @@ export function gearShapes(g: ArtGear, at: Pt, deg: number): Shape[] {
 /** How far a piece of equipment reaches from its joint (for the grid check). */
 export function gearReach(g: ArtGear): number {
   if (g.item === 'kettlebell') return GEAR.kettlebell.drop + GEAR.kettlebell.bellR + 0.5;
+  if (g.item === 'medball') return GEAR.medball.r;
+  if (g.item === 'trx' || g.item === 'rope') return GEAR.strap.handleL / 2; // the strap or rope runs to a fixed anchor inside the grid
   return g.show === 'end' ? GEAR.dumbbell.endR : Math.hypot(GEAR.dumbbell.bar / 2 + GEAR.dumbbell.plateW / 2, GEAR.dumbbell.plateH / 2);
 }
 
@@ -194,7 +223,7 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false, caption = !s
   for (const x of gear.filter((x) => !x.behind)) {
     out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
     // The hand closes over the handle (not over an end-on plate, which would hide it).
-    if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end')) out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
+    if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end') && x.g.item !== 'medball') out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
   }
   // A caption sits above the figure (or in a corner) where the figure never reaches; too small to read
   // under SMALL_PX, and left out of cropped thumbnails, which sit beside the move's name anyway.

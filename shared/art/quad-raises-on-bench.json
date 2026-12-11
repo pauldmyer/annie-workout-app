@@ -1,0 +1,60 @@
+{
+  "exerciseId": "quad-raises-on-bench",
+  "label": "Quad Raises on Bench",
+  "note": "Seated tall on the bench edge, hands on the bench behind; straighten one leg up to hip height and lower it slowly.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 2.6,
+  "still": 1,
+  "contacts": [
+    "hip@bench",
+    "ha@bench",
+    "ft2",
+    "to2"
+  ],
+  "props": [
+    {
+      "item": "bench",
+      "x1": 18,
+      "x2": 58
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [38.63, 56.32],
+      "hip": [48, 79.5],
+      "el": [33.33, 69.28],
+      "ha": [36, 82],
+      "kn": [69.75, 82.82],
+      "ft": [66, 104.5],
+      "kn2": [69.79, 82.5],
+      "ft2": [70, 104.5],
+      "contacts": [
+        "hip@bench",
+        "ha@bench",
+        "ft",
+        "to",
+        "ft2",
+        "to2"
+      ]
+    },
+    {
+      "label": "Raised",
+      "sh": [38.63, 56.32],
+      "hip": [48, 79.5],
+      "el": [33.33, 69.28],
+      "ha": [36, 82],
+      "kn": [69.79, 76.44],
+      "ft": [91.67, 74.14],
+      "kn2": [69.79, 82.5],
+      "ft2": [70, 104.5]
+    }
+  ],
+  "reviewNotes": "Claude's best guess from the card (\"Quad Raises on bench\"): a seated leg extension, one leg at a time (switch halfway).",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "Seated leg extension form (ExRx: Seated Leg Extension, bodyweight)"
+  ]
+}

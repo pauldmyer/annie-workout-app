@@ -1,0 +1,53 @@
+{
+  "exerciseId": "trx-tricep-extension",
+  "label": "TRX Tricep Extension",
+  "note": "Facing away from the anchor, the body in a straight line leaning forward, hands on the straps above the head; bend the elbows to lower, then press back to straight arms.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2.6,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "trx",
+      "at": "ha",
+      "anchor": [8, 14]
+    },
+    {
+      "item": "trx",
+      "at": "ha2",
+      "anchor": [8, 14]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Bent",
+      "sh": [69.23, 45.22],
+      "hip": [55.99, 66.42],
+      "el": [82.93, 42.31],
+      "ha": [70.56, 38.29],
+      "kn": [45.66, 85.84],
+      "ft": [34, 104.5]
+    },
+    {
+      "label": "Straight",
+      "sh": [69.23, 45.22],
+      "hip": [55.99, 66.42],
+      "el": [82.93, 42.31],
+      "ha": [95.22, 38.07],
+      "kn": [45.66, 85.84],
+      "ft": [34, 104.5]
+    }
+  ],
+  "reviewNotes": "Claude's best guess: a standing TRX triceps extension, leaning away from the anchor (behind, overhead). Lean more to make it harder.",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "TRX Overhead Triceps Extension (TRX exercise library)"
+  ]
+}

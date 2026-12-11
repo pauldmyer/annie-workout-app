@@ -127,6 +127,12 @@ const EQUIP: Record<string, (a: ArtData) => boolean> = {
   Wall: (a) => a.props.some((p) => p.item === 'wall'),
   Mat: (a) => a.props.some((p) => p.item === 'mat'),
   Bodyweight: () => true,
+  'Med Ball': (a) => a.gear.some((g) => g.item === 'medball'),
+  TRX: (a) => a.gear.some((g) => g.item === 'trx'),
+  'Battle Rope': (a) => a.gear.some((g) => g.item === 'rope'),
+  // No drawing of their own yet: shown by the other choice (Run, Battle Rope) and named in the move.
+  'Jump Rope': () => false,
+  Bike: () => false,
 };
 
 /** Every problem with one picture. Empty = it meets the style guide's automated rules. */
@@ -146,7 +152,10 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
   art.gear.forEach((g, i) => {
     if (Array.isArray(g.angle) && g.angle.length !== art.keys.length) out.push(`Gear ${i + 1}: give one angle per keyframe (${art.keys.length}).`);
     if (g.offset && Math.hypot(g.offset[0], g.offset[1]) > GEAR_OFFSET_MAX) out.push(`Gear ${i + 1}: the ${g.item} is nudged more than ${GEAR_OFFSET_MAX} away from the ${g.at} holding it.`);
-    if (g.item === 'kettlebell' && g.show) out.push(`Gear ${i + 1}: "show" is for dumbbells only.`);
+    if (g.item !== 'dumbbell' && g.show) out.push(`Gear ${i + 1}: "show" is for dumbbells only.`);
+    if ((g.item === 'trx' || g.item === 'rope') && !g.anchor) out.push(`Gear ${i + 1}: a ${g.item === 'trx' ? 'TRX strap' : 'rope'} needs its "anchor" point.`);
+    if (g.anchor && g.item !== 'trx' && g.item !== 'rope') out.push(`Gear ${i + 1}: "anchor" is for a TRX strap or a rope.`);
+    if (g.anchor && (g.anchor[0] < 2 || g.anchor[0] > GRID.w - 2 || g.anchor[1] < 2 || g.anchor[1] > FLOOR_Y)) out.push(`Gear ${i + 1}: the anchor is outside the picture.`);
     const angles = Array.isArray(g.angle) ? g.angle : g.angle === undefined ? [] : [g.angle];
     if (angles.some((x) => x < -180 || x > 180)) out.push(`Gear ${i + 1}: write angles between -180 and 180 (the motion turns the short way round anyway).`);
     if (g.along !== undefined && g.at !== 'ha' && g.at !== 'ha2') out.push(`Gear ${i + 1}: "along" is for equipment held in a hand.`);

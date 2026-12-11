@@ -1,0 +1,89 @@
+{
+  "exerciseId": "curtsy-to-3-tri-kickbacks",
+  "label": "Curtsy to 3 Tri Kickbacks",
+  "note": "Curtsy lunge back and hold low with a slight hinge; kick the dumbbells back three times, then stand. Alternate legs.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 3,
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [
+        -2,
+        0,
+        50
+      ]
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side",
+      "angle": [
+        -2,
+        0,
+        50
+      ]
+    }
+  ],
+  "caption": "curtsy + 3 kickbacks",
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [64.87, 35.76],
+      "hip": [64, 60.74],
+      "el": [64.63, 49.75],
+      "ha": [65.08, 62.75],
+      "kn": [64.38, 82.74],
+      "ft": [62.08, 104.62],
+      "kn2": [66.3, 82.62],
+      "ft2": [64, 104.5]
+    },
+    {
+      "label": "Low",
+      "sh": [62.22, 59.86],
+      "hip": [46.15, 79.01],
+      "el": [51.5, 68.86],
+      "ha": [51.5, 81.86],
+      "kn": [42.33, 100.68],
+      "ft": [20.39, 99.15],
+      "kn2": [67.82, 82.83],
+      "ft2": [64, 104.5],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    },
+    {
+      "label": "Kick",
+      "sh": [62.22, 59.86],
+      "hip": [46.15, 79.01],
+      "el": [51.5, 68.86],
+      "ha": [41.54, 77.22],
+      "kn": [42.33, 100.68],
+      "ft": [20.39, 99.15],
+      "kn2": [67.82, 82.83],
+      "ft2": [64, 104.5],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Claude's best guess. From the side a curtsy lunge looks like a reverse lunge, so the caption carries the curtsy; the near (dark) leg steps back. Alternate legs.",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "ACE Exercise Library: Curtsy Lunge; Triceps Kickback"
+  ]
+}

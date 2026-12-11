@@ -1,0 +1,66 @@
+{
+  "exerciseId": "med-ball-slams",
+  "label": "Med Ball Slams",
+  "note": "Lift the ball overhead, slam it down hard in front of the feet, squat to pick it up and go again.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 1.6,
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "medball",
+      "at": "ha",
+      "offset": [0, -2]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Overhead",
+      "sh": [56, 35.5],
+      "hip": [56, 60.5],
+      "el": [64.03, 24.03],
+      "ha": [70.13, 12.55],
+      "kn": [56, 82.5],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Coming down",
+      "sh": [58.94, 38.42],
+      "hip": [50.39, 61.91],
+      "el": [72.89, 37.2],
+      "ha": [85.45, 33.83],
+      "kn": [57.92, 82.58],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Slam",
+      "sh": [66.43, 58.46],
+      "hip": [44.78, 70.96],
+      "el": [68.86, 72.25],
+      "ha": [72.44, 84.74],
+      "kn": [62.8, 83.58],
+      "ft": [56, 104.5]
+    },
+    {
+      "label": "Back up",
+      "sh": [58.94, 38.42],
+      "hip": [50.39, 61.91],
+      "el": [72.89, 37.2],
+      "ha": [85.45, 33.83],
+      "kn": [57.92, 82.58],
+      "ft": [56, 104.5]
+    }
+  ],
+  "reviewNotes": "Claude's best guess. The card says \"w/ optional Pull-ups\": that's in Harder (pull-ups on the bar between slams), not drawn.",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "ACE Exercise Library: Medicine Ball Slam"
+  ]
+}
