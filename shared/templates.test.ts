@@ -143,8 +143,18 @@ describe('examples from Annie’s cards', () => {
     expect(w.sections.at(-1)!.unconfirmed).toBeUndefined();
     expect(secs(w)).toBe(3295);
   });
-  test('no invented examples for the Friday Circuit or Blank', () => {
-    expect(exampleFrom('friday')).toBeNull();
+  test('Friday example: the 13 station cards of Dec 11 2026, in order, with the template\'s timing', () => {
+    const w = exampleFrom('friday')!;
+    expect(w.title).toBe('Friday Circuit, Dec 11');
+    expect(w.origin).toMatch(/^Example: the Friday Circuit of Dec 11 2026/);
+    const ids = w.sections[0]!.moves.map((m) => m.exerciseId);
+    expect(ids).toHaveLength(13);
+    expect(ids[0]).toBe('trx-tricep-extension');
+    expect(ids.at(-1)).toBe('battle-rope-or-jump-rope');
+    for (const id of ids) expect(byId.has(id), id).toBe(true); // every station is in the bank
+    expect(secs(w)).toBe(3430); // same as the filled template: 57:10 with the warm-up
+  });
+  test('no invented example for Blank', () => {
     expect(exampleFrom('blank')).toBeNull();
   });
   test('the cards themselves stay as printed (2:30 between sets, no closing)', () => {

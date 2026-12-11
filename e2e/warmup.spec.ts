@@ -37,6 +37,7 @@ test('warm-up: in every new workout, editable there; Settings sets the default, 
 
   await page.goto('/#/studio');
   await page.getByTestId('template-friday').click();
+  await page.getByRole('dialog').getByTestId('start-friday').click();
   await expect(page.getByTestId('warmup-block')).toContainText('Warm-up · 3:20');
   await expect(page.getByTestId('warmup-block')).toContainText('7 moves × 0:20 · Break 1:00');
   await expect(page.getByTestId('closing-block')).toContainText('14 stretches × 0:30');
@@ -55,6 +56,7 @@ test('warm-up: in every new workout, editable there; Settings sets the default, 
 test('Friday Circuit: the warm-up by default; "Friday Circuits too" off leaves it out', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.getByTestId('template-friday').click();
+  await page.getByRole('dialog').getByTestId('start-friday').click();
   await expect(page.getByTestId('warmup-block')).toContainText('Warm-up · 3:40');
   await expect(page.getByTestId('closing-block')).toContainText('14 stretches × 0:30');
   await page.goto('/#/studio/settings/admin/routines');
@@ -63,6 +65,7 @@ test('Friday Circuit: the warm-up by default; "Friday Circuits too" off leaves i
   await saved;
   await page.goto('/#/studio');
   await page.getByTestId('template-friday').click();
+  await page.getByRole('dialog').getByTestId('start-friday').click();
   await expect(page.getByTestId('warmup-block')).toContainText('No warm-up');
 });
 

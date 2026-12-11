@@ -88,7 +88,7 @@ describe('every exercise says its name', () => {
   const filled = (w: Workout) => { let n = 0; for (const s of w.sections) if (!s.moves.length) s.moves = Array.from({ length: s.slots ?? 3 }, () => ({ id: `m${n}`, exerciseId: BANK[n++ % BANK.length]!.id })); return w; };
   const workouts: [string, Workout][] = [
     ['4x2', filled(blankFrom('4x2'))], ['3x3', filled(blankFrom('3x3'))], ['Friday Circuit', filled(blankFrom('friday'))],
-    ['4x2 example', exampleFrom('4x2')!], ['3x3 example', exampleFrom('3x3')!], ...CIRCUITS.map((c) => [c.title, c.build()] as [string, Workout]),
+    ['4x2 example', exampleFrom('4x2')!], ['3x3 example', exampleFrom('3x3')!], ['Friday example', exampleFrom('friday')!], ...CIRCUITS.map((c) => [c.title, c.build()] as [string, Workout]),
   ];
 
   test.each(workouts)('%s: every work interval opens with its own name (first, after a rest, after a block, every station and round, after Skip)', (_, w) => {
