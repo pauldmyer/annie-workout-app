@@ -107,7 +107,7 @@ export async function savedSession(): Promise<{ me: SavedMe; today?: SavedToday;
 }
 
 /** The pictures one workout shows (its moves', and its block items' such as Run). */
-const artIdsOf = (steps: readonly Step[]) => [...new Set(steps.flatMap((s) => (s.kind === 'work' ? [s.exerciseId ?? blockArtId(s.name)] : [])))].filter(hasArt);
+const artIdsOf = (steps: readonly Step[]) => [...new Set(steps.flatMap((s) => (s.kind === 'work' ? [s.exerciseId ?? blockArtId(s.name), s.orExerciseId] : [])))].filter(hasArt);
 
 /** The clips and pictures one workout needs (URLs), from its steps. */
 export async function workoutFiles(steps: readonly Step[]): Promise<string[]> {

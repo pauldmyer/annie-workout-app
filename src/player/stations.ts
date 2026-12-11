@@ -27,7 +27,7 @@ export const BOARD_STEP = 'Stations';
 export function boardSteps(steps: readonly Step[]): Step[] {
   return steps.map((s) => {
     if (!isStationWork(s)) return s;
-    const { exerciseId: _e, sideNote: _n, showArt: _a, ...rest } = s;
+    const { exerciseId: _e, orExerciseId: _o, sideNote: _n, showArt: _a, ...rest } = s;
     return { ...rest, name: BOARD_STEP, cue: '' };
   });
 }
@@ -49,9 +49,9 @@ export function fromStation(steps: readonly Step[], start: number): Step[] {
     const mine = personalStation(start, s.station!, s.stations!);
     const src = at.get(`${s.section}:${s.round}:${mine}`);
     if (!src) return s;
-    const { exerciseId, sideNote, showArt, name, cue } = src;
+    const { exerciseId, orExerciseId, sideNote, showArt, name, cue } = src;
     const out: Step = { ...s, name, cue, station: mine };
-    delete out.exerciseId; delete out.sideNote; delete out.showArt;
-    return { ...out, ...(exerciseId ? { exerciseId } : {}), ...(sideNote ? { sideNote } : {}), ...(showArt !== undefined ? { showArt } : {}) };
+    delete out.exerciseId; delete out.orExerciseId; delete out.sideNote; delete out.showArt;
+    return { ...out, ...(exerciseId ? { exerciseId } : {}), ...(orExerciseId ? { orExerciseId } : {}), ...(sideNote ? { sideNote } : {}), ...(showArt !== undefined ? { showArt } : {}) };
   });
 }

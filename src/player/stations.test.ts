@@ -49,6 +49,14 @@ describe('Friday Circuit stations', () => {
     expect(mine.filter((s) => s.block)).toEqual(steps.filter((s) => s.block));
   });
 
+  test('an "or" station keeps its second choice for whoever is at it (and the TV board names no move)', () => {
+    const withOr = steps.map((s) => (s.kind === 'work' && s.station === 7 && !s.block ? { ...s, name: 'Bike or Run', exerciseId: 'bike', orExerciseId: 'run' } : s));
+    const mine = stationWork(fromStation(withOr, 5)).filter((s) => s.station === 7);
+    expect(mine.map((s) => [s.name, s.exerciseId, s.orExerciseId])).toEqual([0, 1, 2].map(() => ['Bike or Run', 'bike', 'run']));
+    expect(stationWork(fromStation(withOr, 5)).filter((s) => s.station !== 7).every((s) => !s.orExerciseId)).toBe(true);
+    expect(boardSteps(withOr).some((s) => s.orExerciseId)).toBe(false);
+  });
+
   test('starting at station 1 is the workout as written', () => {
     expect(fromStation(steps, 1)).toEqual(steps);
   });

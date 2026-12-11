@@ -47,7 +47,11 @@ export const visualKey = (v?: Visual) => (!v ? '' : v.kind === 'pose' ? v.id : v
  */
 export function visualFor(s: RunStep | undefined, ok: (id?: string) => boolean, blockArt: (name?: string) => string | undefined): Visual | undefined {
   if (!s || s.kind !== 'work' || s.lead || s.showArt === false) return undefined;
-  if (s.exerciseId) return ok(s.exerciseId) ? { kind: 'pose', id: s.exerciseId } : undefined;
+  if (s.exerciseId) {
+    // An "or" move ("Bike or Run"): both pictures, side by side (or the one that may show).
+    const ids = [s.exerciseId, s.orExerciseId].filter((id): id is string => !!id && ok(id));
+    return ids.length === 2 ? { kind: 'pair', ids: [ids[0]!, ids[1]!] } : ids.length === 1 ? { kind: 'pose', id: ids[0]! } : undefined;
+  }
   if (key(s.name) === 'cardio') return { kind: 'heart' };
   const own = blockArt(s.name);
   if (own) return ok(own) ? { kind: 'pose', id: own } : undefined;

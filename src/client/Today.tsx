@@ -1,7 +1,7 @@
 import { Brand } from '../App';
 import { fmtLong, KIND_LABEL } from '../../shared/compile';
 import { addDays, dayLabel, localDate, signOut, useClientArt, usePublication, useStore, visiblePublications, type Pub } from '../store';
-import { MoveThumb } from '../ui/Art';
+import { MoveThumb, OrPair } from '../ui/Art';
 import { MoveMedia } from './MoveMedia';
 import { Icon } from '../ui/icons';
 import { InstallHint } from '../pwa/InstallHint';
@@ -128,13 +128,20 @@ export function WorkoutDetail({ id }: { id: string }) {
             <ol className="detail-moves">
               {sec.moves.map((m, k) => (
                 <li key={k}>
-                  <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: m.groups ?? [] }} size={72} animate show={showArt(m.exerciseId)} />
+                  {m.or
+                    ? <OrPair className="detail-or" a={<MoveThumb e={{ id: m.exerciseId, name: m.name, groups: m.groups ?? [] }} size={52} animate show={showArt(m.exerciseId)} />} b={<MoveThumb e={{ id: m.or.exerciseId, name: m.or.name, groups: m.or.groups ?? [] }} size={52} animate show={showArt(m.or.exerciseId)} />} />
+                    : <MoveThumb e={{ id: m.exerciseId, name: m.name, groups: m.groups ?? [] }} size={72} animate show={showArt(m.exerciseId)} />}
                   <div>
                     <strong>{m.name}</strong>
                     <span className="muted small">{m.focus}</span>
                     {m.cue && <p className="small">{m.cue}</p>}
                     {(m.easier || m.harder) && <p className="small muted">{m.easier && `Easier: ${m.easier}. `}{m.harder && `Harder: ${m.harder}.`}</p>}
-                    <MoveMedia name={m.name} demoUrl={m.demoUrl} video={m.video} />
+                    <MoveMedia name={m.or ? m.name.slice(0, m.name.length - m.or.name.length - 4) : m.name} demoUrl={m.demoUrl} video={m.video} />
+                    {m.or && <>
+                      <p className="small" data-testid="or-cue"><strong>Or {m.or.name}:</strong> {m.or.cue}</p>
+                      {(m.or.easier || m.or.harder) && <p className="small muted">{m.or.easier && `Easier: ${m.or.easier}. `}{m.or.harder && `Harder: ${m.or.harder}.`}</p>}
+                      <MoveMedia name={m.or.name} demoUrl={m.or.demoUrl} video={m.or.video} />
+                    </>}
                   </div>
                 </li>
               ))}
