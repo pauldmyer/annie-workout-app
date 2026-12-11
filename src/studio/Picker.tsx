@@ -31,12 +31,13 @@ export function FavStar({ e }: { e: Exercise }) {
 /**
  * `swapMissing`: picking for a move Claude's link named that isn't in the bank (its name, shown, never searched for her).
  * `workoutId`: the workout being built (Recent leaves its own moves out: they're already in front of her).
+ * `orFor`: picking a move's "or" choice ("Bike or …"): one move, any move but that one.
  *
  * Browsing (no search): Favorites, then Recent (Dec 10 2026), then every move. The category and
  * equipment chips narrow all three; a search looks through everything, in one list.
  */
-export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, sectionName, workoutId }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; swapMissing?: string; already: string[]; sectionName: string; workoutId?: string }) {
-  const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
+export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, already, sectionName, workoutId }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; swapMissing?: string; orFor?: Exercise; already: string[]; sectionName: string; workoutId?: string }) {
+  const bank = useStore((s) => s.bank.filter((e) => !e.oneOff && e.id !== orFor?.id));
   const workouts = useStore((s) => s.workouts);
   const sent = useStore((s) => s.publications);
   const [q, setQ] = useState('');
@@ -45,7 +46,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
   const [equip, setEquip] = useState<Equipment | 'all'>('all');
   const [picked, setPicked] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
-  const swapping = !!swapFor || swapMissing !== undefined;
+  const swapping = !!swapFor || swapMissing !== undefined || !!orFor;
 
   const results = useMemo(() => {
     // A search looks through everything; the suggested group only frames browsing (as in Setwise).
@@ -85,7 +86,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
       open={open}
       onClose={onClose}
       wide
-      title={swapFor ? `Swap ${swapFor.name}` : swapping ? `Pick a move for “${swapMissing}”` : `Add to ${sectionName}`}
+      title={swapFor ? `Swap ${swapFor.name}` : orFor ? `${orFor.name} or…` : swapping ? `Pick a move for “${swapMissing}”` : `Add to ${sectionName}`}
       footer={!swapping && picked.length > 0 ? (
         <div className="picker-foot">
           <div className="picked-strip" aria-label="Selected, in order">

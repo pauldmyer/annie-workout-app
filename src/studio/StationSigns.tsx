@@ -1,6 +1,6 @@
 import { useStore } from '../store';
 import { stationSections } from '../player/stations';
-import { PoseArt } from '../ui/Art';
+import { OrPair, PoseArt } from '../ui/Art';
 import { hasArt } from '../ui/art-store';
 import { Icon } from '../ui/icons';
 
@@ -31,9 +31,12 @@ export function StationSigns({ id }: { id: string }) {
             {/* Annie's official logo (light version always: the signs print on white). */}
             <img className="sign-logo" src="/brand/annie-logo-hrztl.svg" width={101} height={28} alt="Annie eats and exercises" data-testid="sign-logo" />
             <span className="sign-n">{i + 1}</span>
-            {m.showArt !== false && hasArt(m.exerciseId) && <span className="sign-art"><PoseArt id={m.exerciseId} size={360} /></span>}
+            {m.or && m.or.showArt !== false && hasArt(m.or.exerciseId) && m.showArt !== false && hasArt(m.exerciseId)
+              ? <span className="sign-art"><OrPair a={<PoseArt id={m.exerciseId} size={240} />} b={<PoseArt id={m.or.exerciseId} size={240} />} /></span>
+              : m.showArt !== false && hasArt(m.exerciseId) && <span className="sign-art"><PoseArt id={m.exerciseId} size={360} /></span>}
             <h2 className="sign-name">{m.name}</h2>
             {m.cue && <p className="sign-cue">{m.cue}</p>}
+            {m.or?.cue && <p className="sign-cue">Or {m.or.name}: {m.or.cue}</p>}
             <p className="sign-next">Next: station {i + 2 > moves.length ? 1 : i + 2} →</p>
           </section>
         ))}
