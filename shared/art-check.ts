@@ -155,7 +155,9 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
     if (g.offset && Math.hypot(g.offset[0], g.offset[1]) > GEAR_OFFSET_MAX) out.push(`Gear ${i + 1}: the ${g.item} is nudged more than ${GEAR_OFFSET_MAX} away from the ${g.at} holding it.`);
     if (g.item !== 'dumbbell' && g.show) out.push(`Gear ${i + 1}: "show" is for dumbbells only.`);
     if ((g.item === 'trx' || g.item === 'rope') && !g.anchor) out.push(`Gear ${i + 1}: a ${g.item === 'trx' ? 'TRX strap' : 'rope'} needs its "anchor" point.`);
-    if (g.anchor && g.item !== 'trx' && g.item !== 'rope') out.push(`Gear ${i + 1}: "anchor" is for a TRX strap or a rope.`);
+    if (g.anchor && g.item !== 'trx' && g.item !== 'rope' && g.item !== 'legext') out.push(`Gear ${i + 1}: "anchor" is for a TRX strap, a rope or a leg-extension lever.`);
+    if (g.item === 'legext' && (!g.anchor || g.at !== 'ft')) out.push(`Gear ${i + 1}: a leg-extension attachment sits on the shins ("at": "ft") and needs its pivot ("anchor").`);
+    if (g.at === 'ft' && g.item !== 'legext') out.push(`Gear ${i + 1}: only the leg-extension pad sits at the foot.`);
     if (g.anchor && (g.anchor[0] < 2 || g.anchor[0] > GRID.w - 2 || g.anchor[1] < 2 || g.anchor[1] > FLOOR_Y)) out.push(`Gear ${i + 1}: the anchor is outside the picture.`);
     const angles = Array.isArray(g.angle) ? g.angle : g.angle === undefined ? [] : [g.angle];
     if (angles.some((x) => x < -180 || x > 180)) out.push(`Gear ${i + 1}: write angles between -180 and 180 (the motion turns the short way round anyway).`);

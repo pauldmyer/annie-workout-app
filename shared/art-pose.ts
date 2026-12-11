@@ -278,8 +278,8 @@ export function blend(art: ArtData, A: Skeleton, B: Skeleton, f: number): Skelet
 }
 
 /** The direction (degrees) that held equipment turns with: the holding forearm, or the torso. */
-export function gearRef(s: Skeleton, at: 'ha' | 'ha2' | 'hip' | 'sh'): number {
-  const [a, b] = at === 'ha' ? [s.arm.mid, s.arm.end] : at === 'ha2' ? [s.arm2.mid, s.arm2.end] : [s.hip, s.sh];
+export function gearRef(s: Skeleton, at: 'ha' | 'ha2' | 'hip' | 'sh' | 'ft'): number {
+  const [a, b] = at === 'ha' ? [s.arm.mid, s.arm.end] : at === 'ha2' ? [s.arm2.mid, s.arm2.end] : at === 'ft' ? [s.leg.mid, s.leg.end] : [s.hip, s.sh];
   return (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
 }
 

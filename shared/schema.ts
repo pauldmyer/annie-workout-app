@@ -50,7 +50,8 @@ export const ArtGear = z.object({
    * Dec 11 2026 (Annie's Friday Circuit cards): `medball` (a ball held in both hands), `trx` (a strap
    * from the hand up to `anchor`) and `rope` (a battle rope from the hand to `anchor` on the floor).
    */
-  item: z.enum(['dumbbell', 'kettlebell', 'medball', 'trx', 'rope', 'jumprope']),
+  /** `legext`: a bench's leg-extension attachment (Paul, Dec 11 2026): a lever from `anchor` (the pivot at the bench end, by the knee) to a roller pad and a weight plate on the shins, at "ft". */
+  item: z.enum(['dumbbell', 'kettlebell', 'medball', 'trx', 'rope', 'jumprope', 'legext']),
   /**
    * Med ball and jump rope, one per keyframe (Dec 11 2026, Luke: "the ball never leaves the hand").
    * Med ball: where the ball lies on its own in that keyframe (slammed onto the floor), or null = in the hands;
@@ -58,10 +59,10 @@ export const ArtGear = z.object({
    * loop (over the head, under the feet); the rope runs from one hand through it to the other.
    */
   points: z.array(z.tuple([z.number(), z.number()]).nullable()).max(4).optional(),
-  /** TRX and rope only: the fixed point the strap or rope runs to (the strap's anchor overhead, where the rope is tied down). */
+  /** TRX, rope and leg extension only: the fixed point the strap or rope runs to, or the lever's pivot (the strap's anchor overhead, where the rope is tied down). */
   anchor: z.tuple([z.number(), z.number()]).optional(),
-  /** The joint holding it: a hand, or "hip"/"sh" for a weight resting on the hips or across the shoulders. */
-  at: z.enum(['ha', 'ha2', 'hip', 'sh']),
+  /** The joint holding it: a hand, "hip"/"sh" for a weight resting on the hips or across the shoulders, or "ft" (the leg-extension pad on the shins). */
+  at: z.enum(['ha', 'ha2', 'hip', 'sh', 'ft']),
   /** Degrees. A number, or one per keyframe. Dumbbell 0 = bar level; kettlebell 0 = hanging straight down. */
   angle: z.union([z.number(), z.array(z.number())]).optional(),
   /** Dumbbell only: "side" shows the whole bar (neutral grip seen from the side); "end" shows a plate face-on. */

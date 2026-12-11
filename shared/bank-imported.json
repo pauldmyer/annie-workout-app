@@ -2880,7 +2880,7 @@
       "id": "quad-raises-on-bench",
       "name": "Quad Raises on Bench",
       "aliases": [
-        "Seated Leg Extension",
+        "Leg Extension",
         "Quad Raises"
       ],
       "groups": [
@@ -2892,10 +2892,9 @@
       ],
       "category": "Squat",
       "primaryMuscle": "Quads",
-      "cue": "Sit tall on the edge of the bench, hands behind you; straighten one leg and lift it to hip height, squeeze the quad, lower slowly. Switch halfway.",
-      "easier": "Lower the leg only partway",
-      "harder": "Both legs together, or a pause at the top",
-      "sides": "switch-midway",
+      "cue": "Sit tall at the end of the bench with your shins behind the pad of the leg-extension attachment (weight on it), hands holding the bench; straighten both knees to lift the pad, squeeze the quads, lower slowly.",
+      "easier": "Less weight, or lift only partway",
+      "harder": "More weight, or a pause at the top",
       "spoken": "quad raises on bench",
       "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
       "flag": "Friday card: Claude's best guess, Annie to check"

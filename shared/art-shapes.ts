@@ -71,6 +71,11 @@ export function gearAnchor(art: ArtData, s: Skeleton, g: ArtGear): Pt {
 function heldAt(art: ArtData, s: Skeleton, g: ArtGear): Pt {
   const off = (g.offset as Pt | undefined) ?? [0, 0];
   const j = jointOf(s, g.at);
+  if (g.at === 'ft') {
+    // The leg-extension pad sits on the front of the shin, just above the ankle.
+    const u = unit(sub(s.leg.end, s.leg.mid)), front: Pt = mul([u[1], -u[0]], art.facing);
+    return add(add(add(j, mul(u, -1.5)), mul(front, GEAR.legext.front)), off);
+  }
   if (g.at === 'ha' || g.at === 'ha2') {
     const fore = g.at === 'ha' ? s.arm : s.arm2;
     return add(add(j, mul(unit(sub(fore.mid, fore.end)), g.along ?? 0)), off);
@@ -85,6 +90,17 @@ function heldAt(art: ArtData, s: Skeleton, g: ArtGear): Pt {
 /** The equipment library: drawn here once, reused by every picture. Local origin = the hand. */
 export function gearShapes(g: ArtGear, at: Pt, deg: number, rope?: { to: Pt; apex: Pt }): Shape[] {
   const t = tf(at, deg);
+  if (g.item === 'legext') {
+    // A bench's leg-extension attachment: a lever from the pivot (anchor) to the pad on the shins, the
+    // roller pad, and a weight plate on the horn behind it.
+    const L = GEAR.legext, pivot = (g.anchor as Pt | undefined) ?? at;
+    return [
+      { k: 'line', pts: [pivot, at], paint: 'prop', w: L.lever },
+      { k: 'circle', c: pivot, r: L.pivotR, paint: 'prop' },
+      { k: 'circle', c: at, r: L.plateR, paint: 'iron' },
+      { k: 'circle', c: at, r: L.rollerR, paint: 'halo' },
+    ];
+  }
   if (g.item === 'jumprope') {
     // A jump rope from one hand, through the far point of its loop (over the head, under the feet), to the other.
     if (!rope) return [];
@@ -144,6 +160,7 @@ export function gearReach(g: ArtGear): number {
   if (g.item === 'kettlebell') return GEAR.kettlebell.drop + GEAR.kettlebell.bellR + 0.5;
   if (g.item === 'medball') return GEAR.medball.r;
   if (g.item === 'jumprope') return 1;
+  if (g.item === 'legext') return GEAR.legext.plateR;
   if (g.item === 'trx' || g.item === 'rope') return GEAR.strap.handleL / 2; // the strap or rope runs to a fixed anchor inside the grid
   return g.show === 'end' ? GEAR.dumbbell.endR : Math.hypot(GEAR.dumbbell.bar / 2 + GEAR.dumbbell.plateW / 2, GEAR.dumbbell.plateH / 2);
 }

@@ -67,6 +67,7 @@ export const GEAR = {
   strap: { w: 1.6, handleW: 1.8, handleL: 4.2, anchorR: 1.8 },
   rope: { w: 2.2, waves: 3, amp: 2.6 },
   jumprope: { w: 1.3 },
+  legext: { lever: 2.4, rollerR: 2.2, plateR: 4.3, pivotR: 1.8, front: 2.6 },
 } as const;
 
 /**
