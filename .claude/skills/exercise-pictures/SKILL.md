@@ -104,7 +104,7 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 - **Alternating moves show both turns** (dead bug, gorilla row): four keyframes in a `cycle`, rest → one side → rest → the other side.
 - **Head-on** (looking at the figure from in front of its head, Plank Jacks): front view, torso pointing away (`"torso": -90`, `scale.torso` 0.4), straight arms down to the floor, legs short (`scale` ~0.4–0.5, per keyframe so they stay straight) and `light` so they don't merge with the arms.
 - **Straight legs in a front-view plank or side plank:** work the hip height out from the line feet → shoulder → elbow on the floor (the front view's hip and shoulder corners sit 5.5 and 8 below the center line), and give each straight leg a 1–2° bend the side that doesn't cave in while it breathes.
-- **"A or B" moves** (Bike or Run): draw A, give it `"alternate": "block-<b>"`, and draw B as a block picture if it doesn't exist yet (`docs/art-style.md` §6). Don't settle for a caption ("or bike"): Luke asked to see both.
+- **"A or B" moves** (Bike or Run): draw each choice as its own move. The builder pairs them ("or"), and the timer shows both pictures side by side.
 - **Equipment that leaves the hands** (a slammed med ball): `points` on the gear, one per keyframe; it lies on the floor in the keyframes that give a spot.
 - In zsh, pass spec files with a glob (`…/*.json`), not a variable holding several paths.
 
