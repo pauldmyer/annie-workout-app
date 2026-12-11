@@ -13,7 +13,8 @@ export const Seconds = z.number().int().min(0).max(3600);
 const text = (max: number) => z.string().max(max);
 
 export const Group = z.enum(['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Chest', 'Shoulders', 'Core', 'Cardio', 'Stretch']);
-export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Bench', 'Mat', 'Bodyweight', 'Wall']);
+// TRX, Med Ball, Bike, Battle Rope and Jump Rope: from Annie's Friday Circuit station cards (Dec 11 2026).
+export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Bench', 'Mat', 'Bodyweight', 'Wall', 'TRX', 'Med Ball', 'Bike', 'Battle Rope', 'Jump Rope']);
 /** Annie's categories, in the order of her spreadsheet's "By Category" sheet. The bank's and picker's main filter. */
 export const CATEGORIES = ['Squat', 'Lunge', 'Hinge', 'Glutes', 'Chest', 'Shoulders', 'Back', 'Biceps', 'Triceps', 'Combo', 'Core', 'Cardio'] as const;
 export const Category = z.enum(CATEGORIES);
@@ -45,7 +46,13 @@ export const ArtKey = z.object({
 }).refine((k) => !!k.el2 === !!k.ha2 && !!k.kn2 === !!k.ft2, 'Give el2 with ha2, and kn2 with ft2');
 /** Equipment held by the figure. It's drawn at the joint it's attached to, every frame. */
 export const ArtGear = z.object({
-  item: z.enum(['dumbbell', 'kettlebell']),
+  /**
+   * Dec 11 2026 (Annie's Friday Circuit cards): `medball` (a ball held in both hands), `trx` (a strap
+   * from the hand up to `anchor`) and `rope` (a battle rope from the hand to `anchor` on the floor).
+   */
+  item: z.enum(['dumbbell', 'kettlebell', 'medball', 'trx', 'rope']),
+  /** TRX and rope only: the fixed point the strap or rope runs to (the strap's anchor overhead, where the rope is tied down). */
+  anchor: z.tuple([z.number(), z.number()]).optional(),
   /** The joint holding it: a hand, or "hip"/"sh" for a weight resting on the hips or across the shoulders. */
   at: z.enum(['ha', 'ha2', 'hip', 'sh']),
   /** Degrees. A number, or one per keyframe. Dumbbell 0 = bar level; kettlebell 0 = hanging straight down. */

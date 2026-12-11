@@ -15,8 +15,8 @@ const SPREADSHEET = "Annie's Exercise Library (spreadsheet)";
 const SHEET = fileURLToPath(new URL('../private/source/Annie Exercise Library_1.xlsx', import.meta.url));
 
 describe("Annie's bank", () => {
-  test('121 from the spreadsheet + Kettlebell High Pull + 3 warm-up moves (Paul, Dec 8 2026), in her categories', () => {
-    expect(BANK).toHaveLength(125);
+  test('121 from the spreadsheet + Kettlebell High Pull + 3 warm-up moves (Paul, Dec 8 2026) + 9 Friday card moves (Dec 11 2026), in her categories', () => {
+    expect(BANK).toHaveLength(134);
     const fromSheet = BANK.filter((e) => !e.flag);
     expect(fromSheet).toHaveLength(121);
     const counts = Object.fromEntries(CATEGORIES.map((c) => [c, fromSheet.filter((e) => e.category === c).length]));
@@ -26,6 +26,15 @@ describe("Annie's bank", () => {
       ['walk-outs', 'Warm-up: Annie to check the cue'],
       ['front-lunge-twist', 'Warm-up: Annie to check the cue'],
       ['cross-body-toe-touch', 'Warm-up: Annie to check the cue'],
+      ['trx-tricep-extension', "Friday card: Claude's best guess, Annie to check"],
+      ['quad-raises-on-bench', "Friday card: Claude's best guess, Annie to check"],
+      ['chest-press-on-bench', "Friday card: Claude's best guess, Annie to check"],
+      ['med-ball-slams', "Friday card: Claude's best guess, Annie to check"],
+      ['bike-or-run', "Friday card: Claude's best guess, Annie to check"],
+      ['squat-3-pulse', "Friday card: Claude's best guess, Annie to check"],
+      ['curtsy-to-3-tri-kickbacks', "Friday card: Claude's best guess, Annie to check"],
+      ['balance-squats', "Friday card: Claude's best guess, Annie to check"],
+      ['battle-rope-or-jump-rope', "Friday card: Claude's best guess, Annie to check"],
     ]);
   });
 

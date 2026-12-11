@@ -145,7 +145,7 @@ export function equipmentOf(w: Workout, byId: Map<string, Exercise>): Equipment[
     // "Either works" counts as its first option; "needs both" counts every item.
     for (const q of e?.equipmentEither ? e.equipment.slice(0, 1) : e?.equipment ?? []) set.add(q);
   }
-  const order: Equipment[] = ['Dumbbells', 'Kettlebell', 'Bench', 'Mat', 'Wall', 'Bodyweight'];
+  const order: Equipment[] = ['Dumbbells', 'Kettlebell', 'Med Ball', 'TRX', 'Bench', 'Battle Rope', 'Jump Rope', 'Bike', 'Mat', 'Wall', 'Bodyweight'];
   return order.filter((q) => set.has(q));
 }
 
