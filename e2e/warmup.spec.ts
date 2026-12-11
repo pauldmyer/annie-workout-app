@@ -2,9 +2,10 @@ import { expect, test } from '@playwright/test';
 import { recordCues, signInAs, switchTo } from './helpers';
 
 // Annie's warm-up (Paul, Dec 8 2026): first in every new workout, editable in the builder, and her
-// default for new workouts in Settings → Admin → Warm-up & stretches. Not on Fridays unless she says so.
+// default for new workouts in Settings → Admin → Warm-up & stretches. On Fridays too (Paul, Dec 11 2026),
+// unless "Friday Circuits too" is switched off.
 
-test('warm-up: in every new workout, editable there; Settings sets the default, Friday only when on', async ({ page }) => {
+test('warm-up: in every new workout, editable there; Settings sets the default, Fridays included', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.getByTestId('template-4x2').click(); await page.getByTestId('start-4x2').click();
   const row = page.getByTestId('warmup-block');
@@ -24,13 +25,13 @@ test('warm-up: in every new workout, editable there; Settings sets the default, 
   await expect(row).toContainText('Warm-up · 3:40');
   const fourByTwo = page.url();
 
-  // Settings: no High Knees from now on, and the warm-up on Fridays too.
+  // Settings: no High Knees from now on (Fridays already have the warm-up).
   await page.goto('/#/studio/settings/admin/routines');
   const wu = page.getByTestId('settings-admin-warmup');
   await expect(wu.getByTestId('warmup-save')).toBeDisabled();
   await wu.getByRole('button', { name: 'Delete High Knees' }).click();
   await expect(wu).toContainText('Warm-up · 3:20');
-  await page.getByTestId('warmup-friday').check();
+  await expect(page.getByTestId('warmup-friday')).toBeChecked(); // the default since Dec 11 2026
   await wu.getByTestId('warmup-save').click();
   await expect(wu).toContainText('Saved. New workouts start with this.');
 
@@ -51,11 +52,18 @@ test('warm-up: in every new workout, editable there; Settings sets the default, 
   await expect(page.getByTestId('warmup-block')).toContainText('Warm-up · 3:40');
 });
 
-test('Friday Circuit: no warm-up by default', async ({ page }) => {
+test('Friday Circuit: the warm-up by default; "Friday Circuits too" off leaves it out', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.getByTestId('template-friday').click();
-  await expect(page.getByTestId('warmup-block')).toContainText('No warm-up');
+  await expect(page.getByTestId('warmup-block')).toContainText('Warm-up · 3:40');
   await expect(page.getByTestId('closing-block')).toContainText('14 stretches × 0:30');
+  await page.goto('/#/studio/settings/admin/routines');
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/settings') && r.request().method() === 'PUT' && r.ok());
+  await page.getByTestId('warmup-friday').uncheck(); // saves straight away
+  await saved;
+  await page.goto('/#/studio');
+  await page.getByTestId('template-friday').click();
+  await expect(page.getByTestId('warmup-block')).toContainText('No warm-up');
 });
 
 test('a workout that opens with the warm-up: "Starting warm-up in ten seconds.", then the first warm-up move', async ({ page }) => {

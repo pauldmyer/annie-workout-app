@@ -11,7 +11,8 @@ import type { Workout } from './types';
 // Dec 6 2026, Paul's doc: between sets 3:45 (run 1:00, break 1:45), 3x3 core 3 moves,
 // Friday break 1:30.
 // Dec 8 2026, Paul: a warm-up (8 moves × 0:20, then a 1:00 break = 3:40) opens the 4x2, 3x3 and
-// Blank; not the Friday Circuit unless Annie turns it on in Settings. Blank ends with the stretches.
+// Blank. Dec 11 2026, Paul: the Friday Circuit starts with the warm-up too (Settings can turn it off).
+// Blank ends with the stretches.
 
 const byId = new Map(BANK.map((e) => [e.id, e]));
 /** Fill every set with as many bank moves as the template builds it for. */
@@ -44,10 +45,14 @@ describe('template totals', () => {
     expect(fmt(3295)).toBe('54:55');
     expect(secs(filled(blankFrom('3x3', { warmup: null })))).toBe(3075);
   });
-  test('Friday Circuit = 2790 s (46:30) before the closing, 3210 s (53:30) with it', () => {
+  test('Friday Circuit = 3010 s (50:10) with the warm-up before the closing, 3430 s (57:10) with it; without the warm-up 3210 s (53:30)', () => {
     const w = filled(blankFrom('friday'));
-    expect(secs(w)).toBe(3210);
-    expect(secs({ ...w, closing: null })).toBe(2790);
+    expect(w.warmup?.items).toHaveLength(9); // the warm-up opens it (Paul, Dec 11 2026)
+    expect(secs(w)).toBe(3430);
+    expect(fmt(3430)).toBe('57:10');
+    expect(secs({ ...w, closing: null })).toBe(3010);
+    expect(secs({ ...w, warmup: null })).toBe(3210); // Settings → "Friday Circuits too" off, or None in the builder
+    expect(blankFrom('friday', { warmupOnFriday: false }).warmup).toBeNull();
   });
   test('Blank starts empty with one set at 45/15', () => {
     const w = blankFrom('blank');

@@ -92,7 +92,7 @@ test('a workout link opens a new draft; a move that isn’t hers is picked by he
   await expect(chips.filter({ hasText: '7 am class' })).toHaveAttribute('aria-pressed', 'true');
   await expect(chips.filter({ hasText: '6 am class' })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('day-tomorrow')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('confirm-line')).toContainText('7 am class will see Thursday legs from Claude on Tomorrow');
+  await expect(page.getByTestId('confirm-line')).toContainText('Everyone will see Thursday legs from Claude, for the 7 am class, on Tomorrow'); // everyone sees every class (the default)
   await expect(page.getByTestId('publish')).toHaveText(/Send to 7 am class/);
   await page.getByTestId('publish').click();
   await expect(page.getByRole('heading', { name: 'Sent' })).toBeVisible();

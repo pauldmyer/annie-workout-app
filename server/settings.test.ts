@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { localDate } from '../shared/dates';
+import { CIRCUITS } from '../shared/templates';
+import { templateFrom } from '../shared/builder-tools';
 import { configFromEnv } from './config';
 import { keys } from './db/keys';
 import { Repo } from './db/repo';
@@ -36,7 +39,7 @@ describe('settings: stored, trainer-only, old data loads', () => {
       workoutDefaults: { work: 45, rest: 15 },
       // The built-in warm-up (8 moves × 0:20, then a 1:00 break), off on Fridays, and the 14 stretches.
       warmup: expect.objectContaining({ name: 'Warm-up', preset: 'warm-up', items: expect.any(Array) }),
-      warmupOnFriday: false,
+      warmupOnFriday: true, // Paul, Dec 11 2026
       stretches: expect.objectContaining({ items: expect.any(Array) }),
       timerDefaults: { countdownSeconds: 3, countdownStyle: 'beeps' },
     });
@@ -392,5 +395,52 @@ describe('the Studio welcome (once per account)', () => {
     expect((await maya.get('/api/me')).body.welcomed).toBeUndefined();
     expect((await maya.post('/api/me/welcomed', {})).status).toBe(403);
     expect((await s.agent().post('/api/me/welcomed', {})).status).toBe(401);
+  });
+});
+
+// Settings → Admin → Data and status → Start fresh (Luke, Dec 11 2026; one-time, before the reveal).
+describe('start fresh', () => {
+  test('clears sent workouts (not her past cards), who started them, drafts and saved templates; keeps everything else', async () => {
+    s = makeServer({ seedPastCards: true });
+    annie = await signIn(s, TRAINER_EMAIL);
+    const { id: mayaId, agent: maya } = await inviteAndJoin(s, annie, 'Maya', 'maya@test.example');
+    const today = localDate(s.now());
+    await annie.put('/api/settings', { classes: [{ id: 'cls_a', name: '6:15 Crew', time: '06:15', memberIds: [] }] });
+    const draft = (await annie.put(`/api/workouts/${CIRCUITS[0]!.key}-1`, { ...CIRCUITS[0]!.build(), id: `${CIRCUITS[0]!.key}-1` })).body;
+    const cls = (await annie.post(`/api/workouts/${draft.id}/publish`, { audience: { type: 'class' }, date: today, idempotencyKey: 'k-c' })).body;
+    const mine = (await annie.post(`/api/publications/${cls.id}/republish`, { audience: { type: 'person', clientId: mayaId }, date: today, idempotencyKey: 'k-m' })).body;
+    expect((await maya.post(`/api/publications/${cls.id}/started`)).status).toBe(200);
+    const tpl = templateFrom(draft, 'Mine', s.now());
+    expect((await annie.put(`/api/templates/${tpl.id}`, tpl)).status).toBe(200);
+    expect((await annie.get('/api/templates')).body).toHaveLength(1);
+    const before = (await annie.get('/api/publications')).body as { id: string }[];
+    const cards = before.filter((p) => p.id.startsWith('pub_card-')).map((p) => p.id).sort();
+    expect(cards).toHaveLength(5);
+    const exercises = (await annie.get('/api/exercises')).body.length;
+
+    // Clients can't, and the typed confirmation is required.
+    expect((await maya.post('/api/admin/start-fresh', { confirm: 'START FRESH' })).status).toBe(403);
+    expect((await annie.post('/api/admin/start-fresh', { confirm: 'yes' })).status).toBe(400);
+
+    const r = await annie.post('/api/admin/start-fresh', { confirm: 'START FRESH' });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ workouts: 2, templates: 1 });
+    expect(r.body.drafts).toBeGreaterThanOrEqual(1);
+    expect(logs.some((l) => l.includes('[admin]') && l.includes('started fresh'))).toBe(true);
+
+    const after = (await annie.get('/api/publications')).body as { id: string }[];
+    expect(after.map((p) => p.id).sort()).toEqual(cards);
+    expect((await annie.get('/api/workouts')).body).toEqual([]);
+    expect((await annie.get('/api/templates')).body).toEqual([]);
+    expect((await annie.get(`/api/publications/${mine.id}`)).status).toBe(404);
+    expect(await s.redis.get(keys.publicationRunCount(cls.id))).toBeNull();
+    // Today: nothing but her past cards (as recent class workouts); Maya's own workout is gone.
+    const t = (await maya.get(`/api/today?date=${today}`)).body;
+    expect(t.mine).toEqual([]);
+    expect(t.class.every((p: { id: string }) => p.id.startsWith('pub_card-'))).toBe(true);
+    // Everything else stays: people, exercises, settings and classes.
+    expect((await annie.get('/api/clients')).body.some((c: { id: string }) => c.id === mayaId)).toBe(true);
+    expect((await annie.get('/api/exercises')).body).toHaveLength(exercises);
+    expect((await annie.get('/api/settings')).body.settings.classes[0].name).toBe('6:15 Crew');
   });
 });

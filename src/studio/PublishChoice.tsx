@@ -72,6 +72,9 @@ export function PublishChoice({ c, set, title, workoutId }: { c: Choice; set: (c
   const sameDay = pubs.find((p) => p.status === 'live' && overlaps(p.audience) && p.date === c.date && p.workoutId !== workoutId);
   // How many will see it: everyone (all clients) unless "Only their own class" is on, then the people in the classes picked.
   const inClasses = list && !forEveryone ? new Set(picked.flatMap((k) => k.memberIds)).size : joined.filter((x) => !x.trainer).length;
+  // With "Everyone sees every class", a class workout reaches everyone; the classes picked are its label.
+  const sees = c.audType === 'class' && list && forEveryone ? 'Everyone' : who;
+  const forClass = c.audType === 'class' && list && forEveryone && picked.length ? <>, for the <strong>{classWho}</strong>,</> : null;
   const up = (patch: Partial<Choice>) => set({ ...c, ...patch });
   return (
     <>
@@ -120,8 +123,8 @@ export function PublishChoice({ c, set, title, workoutId }: { c: Choice; set: (c
       <label className="field"><span>Note to {c.audType === 'class' ? (list && picked.length ? classWho : 'the class') : personName ?? 'them'} (optional)</span><input value={c.note} onChange={(e) => up({ note: e.target.value })} placeholder="e.g. Grab a kettlebell today." /></label>
 
       <p className="confirm-line" data-testid="confirm-line">{c.date
-        ? <><strong>{who}</strong> will see <strong>{title}</strong> on <strong>{dayLabel(c.date)}</strong>.</>
-        : <><strong>{who}</strong> will see <strong>{title}</strong> on the day you pick.</>}</p>
+        ? <><strong>{sees}</strong> will see <strong>{title}</strong>{forClass} on <strong>{dayLabel(c.date)}</strong>.</>
+        : <><strong>{sees}</strong> will see <strong>{title}</strong>{forClass} on the day you pick.</>}</p>
     </>
   );
 }

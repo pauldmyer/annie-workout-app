@@ -21,7 +21,7 @@ export function ClientsPage() {
   return (
     <div className="page">
       <header className="page-head"><div><p className="kicker">Your studio</p><h1>Clients</h1></div></header>
-      <p className="hint">{classes ? 'Class workouts reach the people in the classes you send them to; a “One person” workout reaches only that person.' : 'Your clients join the main class. Class workouts reach all of them; a “One person” workout reaches only that person.'}</p>
+      <p className="hint">{classes ? 'Class workouts reach the people in the classes you send them to; a “One person” workout reaches only that person.' : 'Every client sees every class workout; a “One person” workout reaches only that person.'}</p>
       <button type="button" className="btn ghost small" onClick={() => document.querySelector('[data-testid="settings-classes"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} data-testid="jump-classes"><Icon name="users" size={16} /> {classes ? `Your classes (${classes.length})` : 'Set up your classes'}</button>
       <form className="card invite" onSubmit={async (e) => {
         e.preventDefault(); if (!ok || busy) return;

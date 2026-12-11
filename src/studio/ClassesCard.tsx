@@ -46,7 +46,8 @@ export function ClassesCard() {
     setSwitching(true); setError('');
     saveSettings({ classWorkouts: v }).catch((e) => setError(message(e, 'Couldn’t save.'))).finally(() => setSwitching(false));
   };
-  // Removing a class: upcoming workouts sent only to removed classes would reach nobody. Say so before Save.
+  // Removing a class: upcoming workouts sent only to removed classes would reach nobody with "Only their
+  // own class", or lose their class name with Everyone. Say so before Save.
   const kept = new Set(draft.map((k) => k.id));
   const orphaned = saved ? pubs.filter((p) => p.status === 'live' && p.date >= localDate() && p.audience.type === 'class' && p.audience.classIds && p.audience.classIds.every((id) => !kept.has(id))) : [];
   return (
@@ -84,7 +85,8 @@ export function ClassesCard() {
         {saved && changed && <button className="btn ghost" onClick={() => { setState('idle'); setEdits(null); }}>Discard changes</button>}
       </div>
       {nameless && <p className="warn-text small">Give each class a name.</p>}
-      {orphaned.length > 0 && <p className="warn-text small" role="alert" data-testid="class-orphaned">Saving takes {orphaned.length === 1 ? 'this upcoming workout' : `these ${orphaned.length} upcoming workouts`} off everyone’s Today, because {orphaned.length === 1 ? 'it was' : 'they were'} sent only to a class you’re removing: {orphaned.map((p) => `“${p.snapshot.title}”`).join(', ')}. Send {orphaned.length === 1 ? 'it' : 'them'} to another class from Schedule first if you want to keep {orphaned.length === 1 ? 'it' : 'them'}.</p>}
+      {orphaned.length > 0 && forEveryone && <p className="warn-text small" role="alert" data-testid="class-orphaned">{orphaned.length === 1 ? 'This upcoming workout was' : `These ${orphaned.length} upcoming workouts were`} sent only to a class you’re removing: {orphaned.map((p) => `“${p.snapshot.title}”`).join(', ')}. Everyone still sees {orphaned.length === 1 ? 'it' : 'them'}, just without a class name. To label {orphaned.length === 1 ? 'it' : 'them'}, send {orphaned.length === 1 ? 'it' : 'them'} to another class from Schedule.</p>}
+      {orphaned.length > 0 && !forEveryone && <p className="warn-text small" role="alert" data-testid="class-orphaned">Saving takes {orphaned.length === 1 ? 'this upcoming workout' : `these ${orphaned.length} upcoming workouts`} off everyone’s Today, because {orphaned.length === 1 ? 'it was' : 'they were'} sent only to a class you’re removing: {orphaned.map((p) => `“${p.snapshot.title}”`).join(', ')}. Send {orphaned.length === 1 ? 'it' : 'them'} to another class from Schedule first if you want to keep {orphaned.length === 1 ? 'it' : 'them'}.</p>}
       {state === 'saved' && !changed && <p className="hint" role="status">Saved.</p>}
       {error && <p className="warn-text" role="alert">{error}</p>}
     </Section>

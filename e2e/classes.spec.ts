@@ -157,6 +157,11 @@ test('Everyone sees every class: no people to tick; Today shows both classes in 
   await expect(page.getByTestId('class-member')).toHaveCount(0);
   await expect(page.getByTestId('client-classes')).toHaveCount(0);
   await expect(page.getByTestId('invite-class')).toHaveCount(0);
+  // Removing a class: its workout stays on everyone's Today, just without a class name (not saved here).
+  await page.getByTestId('class-card').filter({ has: page.locator('input[value="7 am class"]') }).getByTestId('class-remove').click();
+  await expect(page.getByTestId('class-orphaned')).toContainText('Everyone still sees it, just without a class name');
+  await page.getByRole('button', { name: 'Discard changes' }).click();
+  await expect(page.getByTestId('class-card')).toHaveCount(2);
 
   // Jordan, in no class, sees both: the 6 am class's first, then the 7 am class's.
   await switchTo(page, 'jordan');

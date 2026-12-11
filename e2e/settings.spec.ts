@@ -298,3 +298,30 @@ test('Settings is a short list; each section opens its own page with a back arro
   await expect(list.first()).toBeVisible();
   await expect(page).toHaveURL(/#\/settings$/);
 });
+
+// Start fresh (Luke, Dec 11 2026; one-time, before the reveal): backup first, then type START FRESH.
+// Her past cards stay; every test workout, draft and saved template goes.
+test('Start fresh: a backup first, then typed; the schedule is empty and her past cards stay', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/settings/admin/data');
+  const go = page.getByTestId('start-fresh-go');
+  await expect(go).toBeDisabled();
+  await expect(page.getByTestId('start-fresh-type')).toBeDisabled();
+  const download = page.waitForEvent('download');
+  await page.getByTestId('start-fresh-backup').click();
+  expect((await download).suggestedFilename()).toMatch(/^annie-workouts-.*\.json$/);
+  await page.getByTestId('start-fresh-type').fill('start');
+  await expect(go).toBeDisabled();
+  await page.getByTestId('start-fresh-type').fill('START FRESH');
+  await go.click();
+  await expect(page.getByTestId('start-fresh').getByRole('status')).toContainText('Done:');
+  await expect(page.getByTestId('start-fresh-type')).toBeDisabled(); // the page reloaded
+  const pubs = (await (await page.request.get('/api/publications')).json()) as { id: string }[];
+  expect(pubs.length).toBeGreaterThan(0);
+  expect(pubs.every((p) => p.id.startsWith('pub_card-'))).toBe(true);
+  expect(await (await page.request.get('/api/workouts')).json()).toEqual([]);
+  await page.goto('/#/studio/schedule');
+  await page.reload();
+  await page.getByTestId('view-week').click();
+  await expect(page.getByTestId('sched-card')).toHaveCount(0); // this week is empty
+});

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signInAs, switchTo } from './helpers';
+import { noWarmup, signInAs, switchTo } from './helpers';
 
 // Build: the four template tiles, their examples, and the Friday Circuit's labels end to end.
 
@@ -7,7 +7,7 @@ test('start each template', async ({ page }) => {
   await signInAs(page, 'annie');
   await expect(page.getByTestId('template-4x2')).toContainText('54 min'); // 53:55 with the warm-up
   await expect(page.getByTestId('template-3x3')).toContainText('55 min'); // 54:55 with the warm-up
-  await expect(page.getByTestId('template-friday')).toContainText('54 min'); // 53:30 with stretches
+  await expect(page.getByTestId('template-friday')).toContainText('57 min'); // 57:10 with the warm-up and stretches (Paul, Dec 11 2026)
   await expect(page.getByTestId('template-4x2')).toContainText('3 sets · 4 moves · 2× + core');
   await expect(page.getByTestId('template-3x3')).toContainText('3 sets · 3 moves · 3× + core');
   await expect(page.getByTestId('template-friday')).toContainText('13 stations · 3 rounds');
@@ -84,6 +84,10 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   await expect(page.getByTestId('section-0').getByTestId('move-row').nth(4)).toContainText('Station 5');
   const nameAt = async (i: number) => (await page.getByTestId('section-0').getByTestId('move-row').nth(i).locator('strong').textContent())!;
   const [fifth, sixth] = [await nameAt(4), await nameAt(5)];
+  await expect(page.getByTestId('total-time')).toHaveText('57:10'); // the warm-up opens it too (Paul, Dec 11 2026)
+  await expect(page.getByTestId('warmup-block')).toContainText('Warm-up');
+  // She can still take it off (or edit it), as on any workout. The rest of this test is about the stations.
+  await noWarmup(page);
   await expect(page.getByTestId('total-time')).toHaveText('53:30');
 
   await page.getByTestId('preview-publish').click();

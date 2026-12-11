@@ -123,7 +123,7 @@ export const WARMUP = {
     { exerciseId: 'squat-jumps', name: 'Squat Jumps' },
   ],
   breakAfter: { name: 'Break', seconds: 60 },
-  onFriday: false,
+  onFriday: true, // Paul, Dec 11 2026: Friday Circuits start with the warm-up too (was off)
 };
 
 /** The 4x2 and 3x3 closing: straight from the last core move into the plank (Paul, Dec 6 2026), then the stretches. */
