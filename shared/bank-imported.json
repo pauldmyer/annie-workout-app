@@ -2850,6 +2850,295 @@
       "source": "Paul: Annie's warm-up (Dec 8 2026), not in the spreadsheet",
       "flag": "Warm-up: Annie to check the cue",
       "spoken": "cross body toe touch"
+    },
+    {
+      "id": "trx-tricep-extension",
+      "name": "TRX Tricep Extension",
+      "aliases": [
+        "TRX Triceps Extension"
+      ],
+      "groups": [
+        "Triceps"
+      ],
+      "focus": "Triceps",
+      "equipment": [
+        "TRX"
+      ],
+      "category": "Triceps",
+      "primaryMuscle": "Triceps",
+      "secondaryMuscles": [
+        "Core"
+      ],
+      "cue": "Face away from the anchor, arms overhead on the handles, lean in; bend at the elbows, then press back to straight arms.",
+      "easier": "Stand more upright (less lean)",
+      "harder": "Walk the feet back for more lean",
+      "spoken": "T R X tricep extension",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "quad-raises-on-bench",
+      "name": "Quad Raises on Bench",
+      "aliases": [
+        "Leg Extension",
+        "Quad Raises"
+      ],
+      "groups": [
+        "Legs"
+      ],
+      "focus": "Quads",
+      "equipment": [
+        "Bench"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "cue": "Sit tall at the end of the bench with your shins behind the pad of the leg-extension attachment (weight on it), hands holding the bench; straighten both knees to lift the pad, squeeze the quads, lower slowly.",
+      "easier": "Less weight, or lift only partway",
+      "harder": "More weight, or a pause at the top",
+      "spoken": "quad raises on bench",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "chest-press-on-bench",
+      "name": "Chest Press on Bench",
+      "aliases": [
+        "Dumbbell Bench Press",
+        "Bench Press"
+      ],
+      "groups": [
+        "Chest",
+        "Triceps"
+      ],
+      "focus": "Chest + triceps",
+      "equipment": [
+        "Dumbbells",
+        "Bench"
+      ],
+      "category": "Chest",
+      "primaryMuscle": "Chest",
+      "secondaryMuscles": [
+        "Triceps",
+        "Shoulders"
+      ],
+      "cue": "Lie on the bench, feet on the floor; press the DBs up over the chest, then lower slowly until the elbows are just below the bench.",
+      "easier": "Lighter DBs, or press from the floor",
+      "harder": "Heavier DBs, or a slow 3-second lower",
+      "spoken": "chest press on bench",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "med-ball-slams",
+      "name": "Med Ball Slams",
+      "aliases": [
+        "Medicine Ball Slams",
+        "Med Ball Slams w/ optional Pull-ups"
+      ],
+      "groups": [
+        "Cardio",
+        "Core",
+        "Shoulders"
+      ],
+      "focus": "Full body · power",
+      "equipment": [
+        "Med Ball"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Full body",
+      "secondaryMuscles": [
+        "Core",
+        "Shoulders"
+      ],
+      "cue": "Lift the ball overhead on your toes, slam it down hard in front of you, squat to pick it up and go again.",
+      "easier": "A lighter ball, slower pace",
+      "harder": "Optional: pull-ups on the bar between slams",
+      "spoken": "med ball slams",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "bike",
+      "name": "Bike",
+      "aliases": [
+        "Stationary Bike",
+        "Spin Bike"
+      ],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Bike"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "The stationary bike: sit tall, hands on the handlebar; steady and hard the whole time.",
+      "easier": "Easier pace or less resistance",
+      "harder": "Faster, or more resistance",
+      "spoken": "bike",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "run",
+      "name": "Run",
+      "aliases": [
+        "Running"
+      ],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "Run: drive the knees, arms swinging; steady and hard the whole time.",
+      "easier": "Easier pace",
+      "harder": "Faster",
+      "spoken": "run",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "squat-3-pulse",
+      "name": "Squat 3 Pulse",
+      "aliases": [
+        "Squat + 3 Pulses",
+        "Squat with 3 Pulses"
+      ],
+      "groups": [
+        "Legs",
+        "Glutes"
+      ],
+      "focus": "Quads + glutes",
+      "equipment": [
+        "Bodyweight",
+        "Dumbbells"
+      ],
+      "equipmentEither": true,
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "cue": "Squat down, pulse 3 times at the bottom, then stand all the way up.",
+      "easier": "Bodyweight, not as deep",
+      "harder": "Hold DBs, stay low through the pulses",
+      "spoken": "squat with three pulses",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "curtsy-to-3-tri-kickbacks",
+      "name": "Curtsy to 3 Tri Kickbacks",
+      "aliases": [
+        "Curtsy to 3 Triceps Kickbacks",
+        "Curtsy Lunge to Triceps Kickback"
+      ],
+      "groups": [
+        "Legs",
+        "Glutes",
+        "Triceps"
+      ],
+      "focus": "Glutes + triceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Combo",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+        "Triceps",
+        "Quads"
+      ],
+      "cue": "Curtsy lunge back, hold low with a slight hinge, do 3 triceps kickbacks, then stand; alternate legs.",
+      "easier": "Bodyweight curtsy, or one kickback",
+      "harder": "Heavier DBs, or a pulse at the bottom",
+      "sides": "alternating",
+      "spoken": "curtsy to three tricep kickbacks",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "balance-squats",
+      "name": "Balance Squats",
+      "aliases": [
+        "Single-Leg Squat"
+      ],
+      "groups": [
+        "Legs",
+        "Glutes",
+        "Core"
+      ],
+      "focus": "Legs · balance",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes",
+        "Core"
+      ],
+      "cue": "Stand on one leg, the other foot just off the floor in front; sit back into a shallow squat, arms forward, and stand tall. Switch halfway.",
+      "easier": "Tap the free foot down, or hold a chair",
+      "harder": "Sit deeper, or hold a DB",
+      "sides": "switch-midway",
+      "spoken": "balance squats",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "battle-rope",
+      "name": "Battle Rope",
+      "aliases": [
+        "Battle Ropes",
+        "Rope Waves"
+      ],
+      "groups": [
+        "Cardio",
+        "Shoulders"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Battle Rope"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "secondaryMuscles": [
+        "Shoulders",
+        "Core"
+      ],
+      "cue": "Half squat, chest up, knees soft; quick alternating waves from the shoulders.",
+      "easier": "Slower waves",
+      "harder": "Bigger, faster waves",
+      "spoken": "battle rope",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "jump-rope",
+      "name": "Jump Rope",
+      "aliases": [
+        "Skipping"
+      ],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Jump Rope"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "Light, quick hops on the balls of the feet, turning the rope from the wrists.",
+      "easier": "Step over the rope",
+      "harder": "Double-unders",
+      "spoken": "jump rope",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
     }
   ],
   "fills": {}

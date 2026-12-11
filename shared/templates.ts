@@ -200,6 +200,13 @@ export function blankFrom(id: TemplateId, r?: Routines): Workout {
 /** A template filled with one of Annie's cards, where an example exists. */
 export function exampleFrom(id: TemplateId, r?: Routines): Workout | null {
   const ex = EXAMPLES[id];
+  if (ex?.stations) {
+    const w = blankFrom(id, r);
+    w.title = ex.title ?? w.title;
+    w.origin = ex.note;
+    w.sections[0]!.moves = ex.stations.map((exerciseId) => ({ id: uid('mv'), exerciseId }));
+    return w;
+  }
   const card = ex && CIRCUITS.find((c) => c.key === ex.card);
   if (!ex || !card) return null;
   const shape = blankFrom(id, r);

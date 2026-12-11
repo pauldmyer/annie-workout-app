@@ -1,0 +1,57 @@
+{
+  "exerciseId": "battle-rope",
+  "label": "Battle Rope",
+  "note": "Battle rope: half squat, chest up, quick alternating waves from the shoulders.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 0.8,
+  "still": 0,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "rope",
+      "at": "ha",
+      "anchor": [112, 104]
+    },
+    {
+      "item": "rope",
+      "at": "ha2",
+      "anchor": [112, 104]
+    }
+  ],
+  "keys": [
+    {
+      "label": "Dark arm up",
+      "sh": [40.42, 45.29],
+      "hip": [33.95, 69.44],
+      "el": [54.2, 42.86],
+      "ha": [65.46, 36.36],
+      "kn": [50.8, 83.58],
+      "ft": [44, 104.5],
+      "el2": [51.14, 54.29],
+      "ha2": [63.36, 58.73]
+    },
+    {
+      "label": "Other arm up",
+      "sh": [40.42, 45.29],
+      "hip": [33.95, 69.44],
+      "el": [51.14, 54.29],
+      "ha": [63.36, 58.73],
+      "kn": [50.8, 83.58],
+      "ft": [44, 104.5],
+      "el2": [54.2, 42.86],
+      "ha2": [65.46, 36.36]
+    }
+  ],
+  "reviewNotes": "Claude's best guess: battle-rope waves, alternating arms. The Friday card's station is Battle Rope or Jump Rope (the builder's \"or\" choice, next change).",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "ACE Exercise Library: Battle Rope Waves"
+  ]
+}

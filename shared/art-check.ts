@@ -127,6 +127,11 @@ const EQUIP: Record<string, (a: ArtData) => boolean> = {
   Wall: (a) => a.props.some((p) => p.item === 'wall'),
   Mat: (a) => a.props.some((p) => p.item === 'mat'),
   Bodyweight: () => true,
+  'Med Ball': (a) => a.gear.some((g) => g.item === 'medball'),
+  TRX: (a) => a.gear.some((g) => g.item === 'trx'),
+  'Battle Rope': (a) => a.gear.some((g) => g.item === 'rope'),
+  'Jump Rope': (a) => a.gear.some((g) => g.item === 'jumprope'),
+  Bike: (a) => a.props.some((p) => p.item === 'bike'),
 };
 
 /** Every problem with one picture. Empty = it meets the style guide's automated rules. */
@@ -146,10 +151,20 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
   art.gear.forEach((g, i) => {
     if (Array.isArray(g.angle) && g.angle.length !== art.keys.length) out.push(`Gear ${i + 1}: give one angle per keyframe (${art.keys.length}).`);
     if (g.offset && Math.hypot(g.offset[0], g.offset[1]) > GEAR_OFFSET_MAX) out.push(`Gear ${i + 1}: the ${g.item} is nudged more than ${GEAR_OFFSET_MAX} away from the ${g.at} holding it.`);
-    if (g.item === 'kettlebell' && g.show) out.push(`Gear ${i + 1}: "show" is for dumbbells only.`);
+    if (g.item !== 'dumbbell' && g.show) out.push(`Gear ${i + 1}: "show" is for dumbbells only.`);
+    if ((g.item === 'trx' || g.item === 'rope') && !g.anchor) out.push(`Gear ${i + 1}: a ${g.item === 'trx' ? 'TRX strap' : 'rope'} needs its "anchor" point.`);
+    if (g.anchor && g.item !== 'trx' && g.item !== 'rope' && g.item !== 'legext') out.push(`Gear ${i + 1}: "anchor" is for a TRX strap, a rope or a leg-extension lever.`);
+    if (g.item === 'legext' && (!g.anchor || g.at !== 'ft')) out.push(`Gear ${i + 1}: a leg-extension attachment sits on the shins ("at": "ft") and needs its pivot ("anchor").`);
+    if (g.at === 'ft' && g.item !== 'legext') out.push(`Gear ${i + 1}: only the leg-extension pad sits at the foot.`);
+    if (g.anchor && (g.anchor[0] < 2 || g.anchor[0] > GRID.w - 2 || g.anchor[1] < 2 || g.anchor[1] > FLOOR_Y)) out.push(`Gear ${i + 1}: the anchor is outside the picture.`);
     const angles = Array.isArray(g.angle) ? g.angle : g.angle === undefined ? [] : [g.angle];
     if (angles.some((x) => x < -180 || x > 180)) out.push(`Gear ${i + 1}: write angles between -180 and 180 (the motion turns the short way round anyway).`);
     if (g.along !== undefined && g.at !== 'ha' && g.at !== 'ha2') out.push(`Gear ${i + 1}: "along" is for equipment held in a hand.`);
+    if (g.points && g.item !== 'medball' && g.item !== 'jumprope') out.push(`Gear ${i + 1}: "points" is for a med ball or a jump rope.`);
+    if (g.points && g.points.length !== art.keys.length) out.push(`Gear ${i + 1}: give one point per keyframe (${art.keys.length}); null where the med ball is in the hands.`);
+    if (g.item === 'jumprope' && (!g.points || g.points.some((p) => !p))) out.push(`Gear ${i + 1}: a jump rope needs the far point of its loop in every keyframe ("points").`);
+    if (g.item === 'jumprope' && g.at !== 'ha' && g.at !== 'ha2') out.push(`Gear ${i + 1}: a jump rope is held in the hands (at "ha").`);
+    for (const p of g.points ?? []) if (p && (p[0] < 2 || p[0] > GRID.w - 2 || p[1] < 2 || p[1] > FLOOR_Y)) out.push(`Gear ${i + 1}: a point is outside the picture.`);
   });
   art.keys.forEach((k, i) => {
     const where = `Keyframe ${i + 1} "${k.label}"`;

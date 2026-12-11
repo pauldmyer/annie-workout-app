@@ -1,0 +1,103 @@
+{
+  "exerciseId": "curtsy-to-3-tri-kickbacks",
+  "label": "Curtsy to 3 Tri Kickbacks",
+  "note": "Seen face-on, like the Curtsy Lunge: the dark leg steps back and across behind the other and the hips drop; holding low, the elbows go back and the dumbbells kick back behind (three times), then stand. Alternate legs.",
+  "view": "front",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 2.6,
+  "still": 2,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "caption": "+ 3 tri kickbacks",
+  "behind": [
+    "leg"
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [60, 35.6],
+      "hip": [60, 60.6],
+      "el": [48.06, 49.03],
+      "ha": [49, 62],
+      "kn": [53.02, 82.55],
+      "ft": [54.5, 104.5],
+      "el2": [71.94, 49.03],
+      "ha2": [71, 62],
+      "kn2": [66.98, 82.55],
+      "ft2": [65.5, 104.5]
+    },
+    {
+      "label": "Curtsy, elbows back",
+      "sh": [61, 48],
+      "hip": [61, 73],
+      "kn": [57.65, 91.58],
+      "ft": [75, 102],
+      "kn2": [77.95, 86.36],
+      "ft2": [65.5, 104.5],
+      "el": [52.17, 53.84],
+      "ha": [52.17, 66.84],
+      "el2": [69.83, 53.84],
+      "ha2": [69.83, 66.84],
+      "contacts": [
+        "ft2",
+        "to2"
+      ],
+      "scale": {
+        "thigh": 0.85,
+        "shin": 0.92,
+        "thigh2": 0.8,
+        "upperArm": 0.42,
+        "upperArm2": 0.42
+      }
+    },
+    {
+      "label": "Kick back",
+      "sh": [61, 48],
+      "hip": [61, 73],
+      "kn": [57.65, 91.58],
+      "ft": [75, 102],
+      "kn2": [77.95, 86.36],
+      "ft2": [65.5, 104.5],
+      "el": [52.17, 53.84],
+      "ha": [51.4, 59.25],
+      "el2": [69.83, 53.84],
+      "ha2": [70.6, 59.25],
+      "contacts": [
+        "ft2",
+        "to2"
+      ],
+      "scale": {
+        "thigh": 0.85,
+        "shin": 0.92,
+        "thigh2": 0.8,
+        "upperArm": 0.42,
+        "upperArm2": 0.42,
+        "forearm": 0.42,
+        "forearm2": 0.42
+      }
+    }
+  ],
+  "reviewNotes": "Claude's best guess, redrawn Dec 11 face-on (Luke: the side view looked like a reverse lunge): the legs are Annie's Curtsy Lunge picture, so the leg crossing behind shows. Seen from the front a kickback is the dumbbells swinging up behind the elbows (end-on, palms in); the picture shows one, and the caption says three.",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "ACE Exercise Library: Curtsy Lunge",
+    "ACE Exercise Library: Triceps Kickback"
+  ]
+}

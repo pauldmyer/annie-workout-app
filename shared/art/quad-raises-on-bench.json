@@ -1,0 +1,56 @@
+{
+  "exerciseId": "quad-raises-on-bench",
+  "label": "Quad Raises on Bench",
+  "note": "Seated at the end of the bench, shins behind the pad of the leg-extension attachment (weight on it), hands holding the bench behind; straighten both knees to lift the pad, then lower slowly.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2.6,
+  "still": 1,
+  "contacts": [
+    "hip@bench",
+    "ha@bench"
+  ],
+  "gear": [
+    {
+      "item": "legext",
+      "at": "ft",
+      "anchor": [70, 79.5],
+      "behind": false
+    }
+  ],
+  "props": [
+    {
+      "item": "bench",
+      "x1": 16,
+      "x2": 66
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [39.45, 56.01],
+      "hip": [48, 79.5],
+      "el": [34.47, 69.09],
+      "ha": [36, 82],
+      "kn": [70, 79.5],
+      "ft": [66.18, 101.17],
+      "to": [73.15, 100.56]
+    },
+    {
+      "label": "Up",
+      "sh": [39.45, 56.01],
+      "hip": [48, 79.5],
+      "el": [34.47, 69.09],
+      "ha": [36, 82],
+      "kn": [70, 79.5],
+      "ft": [91.92, 81.42],
+      "to": [93.73, 74.66]
+    }
+  ],
+  "reviewNotes": "Redrawn Dec 11 from Paul's description: \"an attachment on the bench that you put weights on to do quad raises… connects on the end of the bench\" (a bench leg-extension attachment). Both legs together; the lever pivots by the knee at the bench end, with a weight plate at the pad. The cue's wording is Claude's best guess.",
+  "references": [
+    "Paul (Dec 11 2026): the bench's leg-extension attachment",
+    "ACE Exercise Library: Seated Leg Extension"
+  ]
+}

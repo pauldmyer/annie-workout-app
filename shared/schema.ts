@@ -13,7 +13,8 @@ export const Seconds = z.number().int().min(0).max(3600);
 const text = (max: number) => z.string().max(max);
 
 export const Group = z.enum(['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Chest', 'Shoulders', 'Core', 'Cardio', 'Stretch']);
-export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Bench', 'Mat', 'Bodyweight', 'Wall']);
+// TRX, Med Ball, Bike, Battle Rope and Jump Rope: from Annie's Friday Circuit station cards (Dec 11 2026).
+export const Equipment = z.enum(['Dumbbells', 'Kettlebell', 'Bench', 'Mat', 'Bodyweight', 'Wall', 'TRX', 'Med Ball', 'Bike', 'Battle Rope', 'Jump Rope']);
 /** Annie's categories, in the order of her spreadsheet's "By Category" sheet. The bank's and picker's main filter. */
 export const CATEGORIES = ['Squat', 'Lunge', 'Hinge', 'Glutes', 'Chest', 'Shoulders', 'Back', 'Biceps', 'Triceps', 'Combo', 'Core', 'Cardio'] as const;
 export const Category = z.enum(CATEGORIES);
@@ -45,9 +46,23 @@ export const ArtKey = z.object({
 }).refine((k) => !!k.el2 === !!k.ha2 && !!k.kn2 === !!k.ft2, 'Give el2 with ha2, and kn2 with ft2');
 /** Equipment held by the figure. It's drawn at the joint it's attached to, every frame. */
 export const ArtGear = z.object({
-  item: z.enum(['dumbbell', 'kettlebell']),
-  /** The joint holding it: a hand, or "hip"/"sh" for a weight resting on the hips or across the shoulders. */
-  at: z.enum(['ha', 'ha2', 'hip', 'sh']),
+  /**
+   * Dec 11 2026 (Annie's Friday Circuit cards): `medball` (a ball held in both hands), `trx` (a strap
+   * from the hand up to `anchor`) and `rope` (a battle rope from the hand to `anchor` on the floor).
+   */
+  /** `legext`: a bench's leg-extension attachment (Paul, Dec 11 2026): a lever from `anchor` (the pivot at the bench end, by the knee) to a roller pad and a weight plate on the shins, at "ft". */
+  item: z.enum(['dumbbell', 'kettlebell', 'medball', 'trx', 'rope', 'jumprope', 'legext']),
+  /**
+   * Med ball and jump rope, one per keyframe (Dec 11 2026, Luke: "the ball never leaves the hand").
+   * Med ball: where the ball lies on its own in that keyframe (slammed onto the floor), or null = in the hands;
+   * between keyframes it travels from the hands to that spot and back. Jump rope: the far point of the rope's
+   * loop (over the head, under the feet); the rope runs from one hand through it to the other.
+   */
+  points: z.array(z.tuple([z.number(), z.number()]).nullable()).max(4).optional(),
+  /** TRX, rope and leg extension only: the fixed point the strap or rope runs to, or the lever's pivot (the strap's anchor overhead, where the rope is tied down). */
+  anchor: z.tuple([z.number(), z.number()]).optional(),
+  /** The joint holding it: a hand, "hip"/"sh" for a weight resting on the hips or across the shoulders, or "ft" (the leg-extension pad on the shins). */
+  at: z.enum(['ha', 'ha2', 'hip', 'sh', 'ft']),
   /** Degrees. A number, or one per keyframe. Dumbbell 0 = bar level; kettlebell 0 = hanging straight down. */
   angle: z.union([z.number(), z.array(z.number())]).optional(),
   /** Dumbbell only: "side" shows the whole bar (neutral grip seen from the side); "end" shows a plate face-on. */
@@ -64,6 +79,8 @@ export const ArtProp = z.discriminatedUnion('item', [
   z.object({ item: z.literal('mat'), x1: z.number(), x2: z.number() }),
   z.object({ item: z.literal('bench'), x1: z.number(), x2: z.number(), incline: z.object({ at: z.enum(['left', 'right']), deg: z.number().min(10).max(90), length: z.number().min(10).max(50) }).optional() }),
   z.object({ item: z.literal('wall'), x: z.number() }),
+  /** A stationary bike, side view, facing the way the figure faces; `x` = the crank's center (shared/art-style.ts → BIKE). */
+  z.object({ item: z.literal('bike'), x: z.number(), facing: z.union([z.literal(1), z.literal(-1)]).optional() }),
 ]);
 /**
  * A movement picture: shared/art/<exercise-id>.json. Keyframes are joint positions; the app

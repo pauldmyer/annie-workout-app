@@ -1,0 +1,60 @@
+{
+  "exerciseId": "squat-3-pulse",
+  "label": "Squat 3 Pulse",
+  "note": "Squat down, pulse three times at the bottom, then stand all the way up.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2.6,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "caption": "3 pulses",
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [59.64, 35.53],
+      "hip": [58.77, 60.51],
+      "el": [60.13, 49.52],
+      "ha": [61.04, 62.49],
+      "kn": [58.77, 82.51],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Low",
+      "sh": [60.6, 60.98],
+      "hip": [46.26, 81.46],
+      "el": [74.59, 60.49],
+      "ha": [87.56, 59.58],
+      "kn": [67.99, 84.9],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Pulse up",
+      "sh": [57.93, 53.23],
+      "hip": [45.43, 74.88],
+      "el": [71.92, 52.74],
+      "ha": [84.89, 51.83],
+      "kn": [65.52, 83.83],
+      "ft": [58, 104.5]
+    },
+    {
+      "label": "Low again",
+      "sh": [60.6, 60.98],
+      "hip": [46.26, 81.46],
+      "el": [74.59, 60.49],
+      "ha": [87.56, 59.58],
+      "kn": [67.99, 84.9],
+      "ft": [58, 104.5]
+    }
+  ],
+  "reviewNotes": "Claude's best guess from the card (\"Squat 3 pulse\"): a full squat, pulses at the bottom (the loop shows one; the caption says three), then stand. Drawn bodyweight, arms forward like Squat Pulses.",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "Standard squat form (ACE Exercise Library: squat)"
+  ]
+}

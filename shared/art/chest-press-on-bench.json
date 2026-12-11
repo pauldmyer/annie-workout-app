@@ -1,0 +1,64 @@
+{
+  "exerciseId": "chest-press-on-bench",
+  "label": "Chest Press on Bench",
+  "note": "Lying on the bench, feet on the floor; press the dumbbells straight up over the chest and lower until the elbows are just below the bench.",
+  "view": "side",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 2.4,
+  "still": 1,
+  "contacts": [
+    "sh@bench",
+    "hip@bench",
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "props": [
+    {
+      "item": "bench",
+      "x1": 14,
+      "x2": 66
+    }
+  ],
+  "keys": [
+    {
+      "label": "Lowered",
+      "sh": [31, 79.5],
+      "hip": [56, 79.5],
+      "el": [44.16, 84.29],
+      "ha": [44.16, 71.29],
+      "kn": [77.79, 82.5],
+      "ft": [78, 104.5],
+      "hd": [21, 79.5]
+    },
+    {
+      "label": "Pressed",
+      "sh": [31, 79.5],
+      "hip": [56, 79.5],
+      "el": [31, 65.5],
+      "ha": [31, 52.5],
+      "kn": [77.79, 82.5],
+      "ft": [78, 104.5],
+      "hd": [21, 79.5]
+    }
+  ],
+  "reviewNotes": "Claude's best guess: a dumbbell bench press (Annie's floor press, on a bench). Palms toward the feet, so the dumbbells are end-on.",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "ACE Exercise Library: Dumbbell Chest Press"
+  ]
+}

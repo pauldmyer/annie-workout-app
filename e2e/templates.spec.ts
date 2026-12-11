@@ -13,7 +13,7 @@ test('start each template', async ({ page }) => {
   await expect(page.getByTestId('template-friday')).toContainText('13 stations · 3 rounds');
   await expect(page.getByTestId('template-blank')).toHaveText('CustomYour own sets and timing');
 
-  // A tile with an example asks "example or empty"; the Friday Circuit and Custom have none and start straight away.
+  // A tile with an example asks "example or empty"; Custom has none and starts straight away.
   const open = async (button: string) => {
     await page.goto('/#/studio');
     const [kind, id] = [button.split('-')[0], button.slice(button.indexOf('-') + 1)];
@@ -41,7 +41,7 @@ test('start each template', async ({ page }) => {
   await expect(page.getByTestId('add-3')).toContainText('0 of 3 moves');
   await expect(page.getByTestId('how-label-3')).toHaveText('Circuit · 2× through');
 
-  await open('template-friday');
+  await open('start-friday');
   await expect(page.getByLabel('Workout title')).toHaveValue('Friday Circuit');
   await expect(page.locator('.sec-card')).toHaveCount(1);
   await expect(page.getByTestId('how-label-0')).toHaveText('Circuit · 3 rounds');
@@ -71,11 +71,21 @@ test('start each template', async ({ page }) => {
   await open('example-3x3');
   await expect(page.getByTestId('total-time')).toHaveText('54:55');
   await expect(page.getByTestId('section-3')).not.toContainText('Unconfirmed'); // 3 core moves, like the template
+  // The Friday Circuit of Dec 11 2026: the 13 station cards, in order (Paul's photo).
+  await open('example-friday');
+  await expect(page.getByLabel('Workout title')).toHaveValue('Friday Circuit, Dec 11');
+  await expect(page.locator('.origin')).toHaveText('Started from the Friday Circuit example');
+  await expect(page.getByTestId('add-0')).toContainText('13 of 13 stations');
+  const stations = page.getByTestId('section-0').getByTestId('move-row');
+  await expect(stations.first()).toContainText('TRX Tricep Extension');
+  await expect(stations.last()).toContainText('Battle Rope');
+  await expect(page.getByTestId('total-time')).toHaveText('57:10');
 });
 
 test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview and timer', async ({ page }) => {
   await signInAs(page, 'annie');
   await page.getByTestId('template-friday').click();
+  await page.getByRole('dialog').getByTestId('start-friday').click();
   await page.getByTestId('add-0').click();
   const rows = page.getByRole('dialog').getByTestId('pick-row');
   for (let i = 0; i < 13; i++) await rows.nth(i).click();

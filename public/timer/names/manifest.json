@@ -35,6 +35,20 @@
       "sha256": "d0a3f174d1f40e0416d71cace9faa0624fc7140554a2e664d2e048ddf268e6a4",
       "durationSec": 1.289
     },
+    "balance-squats": {
+      "file": "balance-squats.wav",
+      "phrase": "Start balance squats.",
+      "seed": 51217,
+      "sha256": "020eb92657c1f250a2e8c4030e6f2441b9c638fce582906ec95119778bedec9a",
+      "durationSec": 1.193
+    },
+    "battle-rope": {
+      "file": "battle-rope.wav",
+      "phrase": "Start battle rope.",
+      "seed": 27695,
+      "sha256": "abb8ba9812173bcd9a4bbcf7f00df268a5ddfbe1df5936f07d55befbccb73202",
+      "durationSec": 1.019
+    },
     "bear-plank-hold": {
       "file": "bear-plank-hold.wav",
       "phrase": "Start bear plank hold.",
@@ -62,6 +76,13 @@
       "seed": 68276,
       "sha256": "ba4adc0268d6bab4aecc2d592ccdedb6980d3cb7a8ab48afd6aac9225d432ced",
       "durationSec": 1.141
+    },
+    "bike": {
+      "file": "bike.wav",
+      "phrase": "Start bike.",
+      "seed": 2949,
+      "sha256": "6d324e7b21b6b6e2bfa61a1e43c591d59aee270473e15d0cdcbdac3c5c8a00ef",
+      "durationSec": 1.012
     },
     "bird-dog": {
       "file": "bird-dog.wav",
@@ -226,6 +247,13 @@
       "sha256": "a50f12a11ec548670144c9397369966bd11339fecf831a5471d8c24587936c77",
       "durationSec": 1.014
     },
+    "chest-press-on-bench": {
+      "file": "chest-press-on-bench.wav",
+      "phrase": "Start chest press on bench.",
+      "seed": 50646,
+      "sha256": "2f2da187b1a95c80eaf67cf386cf5187a45d54bf93b83385eaff960da0b8322c",
+      "durationSec": 1.351
+    },
     "close-grip-floor-press": {
       "file": "close-grip-floor-press.wav",
       "phrase": "Start close-grip floor press.",
@@ -260,6 +288,13 @@
       "seed": 5446,
       "sha256": "88e0b7caefc0ac44f3ff079ccf2c28983e82b32807c932f71a68b8c13041048f",
       "durationSec": 0.936
+    },
+    "curtsy-to-3-tri-kickbacks": {
+      "file": "curtsy-to-3-tri-kickbacks.wav",
+      "phrase": "Start curtsy to three tricep kickbacks.",
+      "seed": 79274,
+      "sha256": "4a6ee2fd4a06aed94923f7ef0023989883300476679a3b4c78680615759d889b",
+      "durationSec": 1.962
     },
     "dead-bug": {
       "file": "dead-bug.wav",
@@ -492,6 +527,13 @@
       "sha256": "fb24ba86313add15b778d8edb47aee9d1a3de14a305566c12cfee3f693ab0347",
       "durationSec": 1.06
     },
+    "jump-rope": {
+      "file": "jump-rope.wav",
+      "phrase": "Start jump rope.",
+      "seed": 54128,
+      "sha256": "f389a8010f768e864121368c6847f8ffd70955eac6bf09a07278d06fe1ab8340",
+      "durationSec": 0.979
+    },
     "jumping-jacks": {
       "file": "jumping-jacks.wav",
       "phrase": "Start jumping jacks.",
@@ -583,6 +625,13 @@
       "sha256": "7b3834b10de3e3ae0054a18272f0e912a9c69544d6d31f53033c28ec7be9559a",
       "durationSec": 1.671
     },
+    "med-ball-slams": {
+      "file": "med-ball-slams.wav",
+      "phrase": "Start med ball slams.",
+      "seed": 4527,
+      "sha256": "40526ad9496ee2366a648233fa297cd028b38a0743792ccf90347acf297806de",
+      "durationSec": 1.186
+    },
     "mountain-climbers": {
       "file": "mountain-climbers.wav",
       "phrase": "Start mountain clymers.",
@@ -660,6 +709,13 @@
       "sha256": "f0c9a210d1a1da65def7b7293410f16be47d5fdbc34dcdf82af1023453e8c2e0",
       "durationSec": 1.275
     },
+    "quad-raises-on-bench": {
+      "file": "quad-raises-on-bench.wav",
+      "phrase": "Start quad raises on bench.",
+      "seed": 19255,
+      "sha256": "63df76b1a4d8be8deaf1a75d654c0b307d41682e35c78822e45cabed722c8678",
+      "durationSec": 1.335
+    },
     "reverse-crunch": {
       "file": "reverse-crunch.wav",
       "phrase": "Start reverse crunch.",
@@ -722,6 +778,13 @@
       "seed": 76408,
       "sha256": "cd7ad9946c6c45983acf1f736838fad25c0ff428cff9b0425ce970cd719b8a85",
       "durationSec": 1.408
+    },
+    "run": {
+      "file": "run.wav",
+      "phrase": "Start run.",
+      "seed": 51678,
+      "sha256": "092b89718db6946a7dc9916fbe173d29ea3753857f58cf92f22c4b30c2992f9e",
+      "durationSec": 0.636
     },
     "russian-twist": {
       "file": "russian-twist.wav",
@@ -806,6 +869,13 @@
       "seed": 12053,
       "sha256": "da2c73b0c42d4ec6103e56a2125725017a9c203f5be28cbc17603734398d6de2",
       "durationSec": 1.048
+    },
+    "squat-3-pulse": {
+      "file": "squat-3-pulse.wav",
+      "phrase": "Start squat with three pulses.",
+      "seed": 9241,
+      "sha256": "54aff53ac43c875e04c9bbb1fd8bd5b8961a246d7a823263fbc59795afae0539",
+      "durationSec": 1.374
     },
     "squat-curl": {
       "file": "squat-curl.wav",
@@ -904,6 +974,13 @@
       "seed": 97062,
       "sha256": "cefde96ec2ee902b4299bdd7d11494cb6bd206693c57cf5c1817b23ab708652c",
       "durationSec": 0.932
+    },
+    "trx-tricep-extension": {
+      "file": "trx-tricep-extension.wav",
+      "phrase": "Start T R X tricep extension.",
+      "seed": 84047,
+      "sha256": "1864548e9e9baeadb588d974bf1501a5bca8ac47add79ab3dc30b4ad79994baf",
+      "durationSec": 2.13
     },
     "upright-row": {
       "file": "upright-row.wav",

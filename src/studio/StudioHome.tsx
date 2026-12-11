@@ -206,7 +206,7 @@ export function StudioHome() {
           <div className="stack">
             {example && (
               <button className="btn accent tall" onClick={() => start(example)} data-testid={`example-${tile}`}>
-                <span><strong>Start with an example</strong><span className="muted">Filled in from your card “{example.title}”</span></span>
+                <span><strong>Start with an example</strong><span className="muted">Filled in from your {tile === 'friday' ? 'station cards' : 'card'} “{example.title}”</span></span>
               </button>
             )}
             <button className="btn tall" onClick={() => start(blankFrom(tile, routines()))} data-testid={`start-${tile}`}>

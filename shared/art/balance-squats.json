@@ -1,0 +1,46 @@
+{
+  "exerciseId": "balance-squats",
+  "label": "Balance Squats",
+  "note": "On one leg, the other foot just off the floor in front; sit back into a shallow squat with the arms forward, then stand tall.",
+  "view": "side",
+  "facing": 1,
+  "sides": "one",
+  "tempo": 2.8,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to"
+  ],
+  "keys": [
+    {
+      "label": "Tall",
+      "sh": [57.64, 35.53],
+      "hip": [56.77, 60.51],
+      "el": [71.64, 35.53],
+      "ha": [84.61, 34.62],
+      "kn": [56.77, 82.51],
+      "ft": [56, 104.5],
+      "kn2": [63.57, 81.44],
+      "ft2": [60.5, 103.22]
+    },
+    {
+      "label": "Low",
+      "sh": [57.32, 50.37],
+      "hip": [45.58, 72.44],
+      "el": [71.29, 49.39],
+      "ha": [84.16, 47.58],
+      "kn": [64.24, 84.1],
+      "ft": [56, 104.5],
+      "kn2": [65.01, 82.77],
+      "ft2": [81.86, 96.91]
+    }
+  ],
+  "reviewNotes": "Claude's best guess from the card (\"Balance Squats\"): a single-leg squat, free foot forward (light leg). Switch legs halfway.",
+  "references": [
+    "Annie's Friday Circuit station card (Dec 11 2026)",
+    "Single-leg squat form (ACE Exercise Library: Single-Leg Squat)"
+  ],
+  "light": [
+    "leg2"
+  ]
+}

@@ -115,7 +115,7 @@ export function applyImport(cards: Exercise[], imp: ImportedBank): Exercise[] {
 export const BANK: Exercise[] = applyImport(CARD_BANK, ImportedBank.parse(imported));
 
 export const GROUPS = ['Legs', 'Glutes', 'Back', 'Biceps', 'Triceps', 'Chest', 'Shoulders', 'Core'] as const;
-export const EQUIPMENT = ['Dumbbells', 'Kettlebell', 'Bench', 'Bodyweight', 'Mat', 'Wall'] as const;
+export const EQUIPMENT = ['Dumbbells', 'Kettlebell', 'Bench', 'Bodyweight', 'Mat', 'Wall', 'TRX', 'Med Ball', 'Bike', 'Battle Rope', 'Jump Rope'] as const;
 /** Annie's categories (her spreadsheet's order): the bank's and picker's main filter. */
 export { CATEGORIES } from './schema';
 
