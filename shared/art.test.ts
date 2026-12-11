@@ -27,6 +27,10 @@ describe('picture files', () => {
     else expect(BANK.some((e) => e.id === art.exerciseId)).toBe(true);
   });
 
+  test.each(files.filter((f) => load(f).alternate))('%s: its other choice is a picture of its own', (f) => {
+    expect(files).toContain(`${load(f).alternate}.json`);
+  });
+
   // Bone lengths (±3%), floor/bench/wall contacts, joint ranges (no backwards knees or elbows),
   // inside the grid, gear at the hand, Annie's equipment shown, and the motion in between.
   test.each(files)('%s: passes every style check', (f) => {

@@ -17,7 +17,7 @@ import type { ArtKey } from '../../shared/types';
 import { buildKey, type KeySpec } from './pose';
 
 const ART_DIR = fileURLToPath(new URL('../../shared/art/', import.meta.url));
-const ORDER = ['exerciseId', 'label', 'note', 'view', 'facing', 'sides', 'tempo', 'loop', 'still', 'contacts', 'gear', 'props', 'caption', 'foreshorten', 'behind', 'straight', 'blockItems', 'keys', 'reviewNotes', 'references'];
+const ORDER = ['exerciseId', 'label', 'note', 'view', 'facing', 'sides', 'tempo', 'loop', 'still', 'contacts', 'gear', 'props', 'caption', 'foreshorten', 'behind', 'straight', 'blockItems', 'alternate', 'keys', 'reviewNotes', 'references'];
 
 type Spec = Record<string, unknown> & { exerciseId: string; view?: 'side' | 'front'; facing?: 1 | -1; keys: (KeySpec | ArtKey)[] };
 

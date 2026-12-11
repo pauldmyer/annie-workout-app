@@ -66,7 +66,14 @@ export const GEAR = {
   medball: { r: 6.2, seam: 1.1 },
   strap: { w: 1.6, handleW: 1.8, handleL: 4.2, anchorR: 1.8 },
   rope: { w: 2.2, waves: 3, amp: 2.6 },
+  jumprope: { w: 1.3 },
 } as const;
+
+/**
+ * A stationary bike, side view (Dec 11 2026), relative to its crank's center (x, crankY), for a rider
+ * facing right (mirrored for facing −1): the seat top, the handlebar, the flywheel in front, a floor bar.
+ */
+export const BIKE = { crankY: 92, crankR: 5.5, seat: [-16, 64], seatW: 11, bar: [20, 50], flywheel: [19, 92], flywheelR: 10, base: [-28, 32] } as const;
 
 /** Motion defaults. */
 export const MOTION = {

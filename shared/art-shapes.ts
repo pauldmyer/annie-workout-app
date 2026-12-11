@@ -1,4 +1,4 @@
-import { BENCH_PAD, BENCH_TOP, FLOOR_Y, FRONT, GEAR, GRID, HAND_R, HEAD_R, JOINT_DOT_R, PAINT, STROKE, type Paint } from './art-style';
+import { BENCH_PAD, BENCH_TOP, BIKE, FLOOR_Y, FRONT, GEAR, GRID, HAND_R, HEAD_R, JOINT_DOT_R, PAINT, STROKE, type Paint } from './art-style';
 import { add, jointOf, mul, poseAt, sub, unit, type Limb, type Pt, type Skeleton } from './art-pose';
 import type { ArtData, ArtGear, ArtProp } from './types';
 
@@ -36,6 +36,24 @@ function propShapes(p: ArtProp): Shape[] {
       }
       return out;
     }
+    case 'bike': {
+      // A stationary bike, drawn behind the rider: floor bar, seat post and seat, flywheel, crank hub,
+      // front post and handlebar. Mirrored for a rider facing left.
+      const f = p.facing ?? 1, X = (dx: number) => p.x + dx * f, cy = BIKE.crankY;
+      const seat: Pt = [X(BIKE.seat[0]), BIKE.seat[1]], bar: Pt = [X(BIKE.bar[0]), BIKE.bar[1]], fly: Pt = [X(BIKE.flywheel[0]), BIKE.flywheel[1]];
+      const b0 = X(BIKE.base[0]), b1 = X(BIKE.base[1]);
+      return [
+        { k: 'rect', x: Math.min(b0, b1), y: FLOOR_Y - 3, w: Math.abs(b1 - b0), h: 3, rx: 1.5, paint: 'prop' },
+        { k: 'line', pts: [[X(-20), FLOOR_Y - 2], [seat[0], seat[1] + 2]], paint: 'prop', w: 2.6 },
+        { k: 'line', pts: [[X(-18.5), 84], [p.x, cy], fly], paint: 'prop', w: 2.6 },
+        { k: 'line', pts: [[X(27), FLOOR_Y - 2], [bar[0] - 1.5 * f, bar[1] + 1.5]], paint: 'prop', w: 2.6 },
+        { k: 'circle', c: fly, r: BIKE.flywheelR, paint: 'prop' },
+        { k: 'circle', c: fly, r: 2, paint: 'halo' },
+        { k: 'circle', c: [p.x, cy], r: 2.4, paint: 'prop' },
+        { k: 'rect', x: seat[0] - BIKE.seatW / 2, y: seat[1], w: BIKE.seatW, h: 3, rx: 1.5, paint: 'prop' },
+        { k: 'rect', x: bar[0] - 3.5, y: bar[1] - 1.2, w: 7, h: 2.4, rx: 1.2, paint: 'prop' },
+      ];
+    }
   }
 }
 
@@ -44,6 +62,13 @@ function propShapes(p: ArtProp): Shape[] {
  * front of the hip crease. Across the shoulders ("sh"): resting on the upper back. Plus `offset`.
  */
 export function gearAnchor(art: ArtData, s: Skeleton, g: ArtGear): Pt {
+  const held = heldAt(art, s, g);
+  // A med ball slammed onto the floor: on its spot, or on its way between the hands and the spot.
+  const sp = g.item === 'medball' ? s.gearPoints?.[art.gear.indexOf(g)] : null;
+  return sp ? add(held, mul(sub(sp.p, held), sp.w)) : held;
+}
+
+function heldAt(art: ArtData, s: Skeleton, g: ArtGear): Pt {
   const off = (g.offset as Pt | undefined) ?? [0, 0];
   const j = jointOf(s, g.at);
   if (g.at === 'ha' || g.at === 'ha2') {
@@ -58,8 +83,14 @@ export function gearAnchor(art: ArtData, s: Skeleton, g: ArtGear): Pt {
 }
 
 /** The equipment library: drawn here once, reused by every picture. Local origin = the hand. */
-export function gearShapes(g: ArtGear, at: Pt, deg: number): Shape[] {
+export function gearShapes(g: ArtGear, at: Pt, deg: number, rope?: { to: Pt; apex: Pt }): Shape[] {
   const t = tf(at, deg);
+  if (g.item === 'jumprope') {
+    // A jump rope from one hand, through the far point of its loop (over the head, under the feet), to the other.
+    if (!rope) return [];
+    const mid: Pt = mul(add(at, rope.to), 0.5), c = sub(mul(rope.apex, 2), mid);
+    return [{ k: 'arc', d: `M${r2(at[0])} ${r2(at[1])}Q${r2(c[0])} ${r2(c[1])} ${r2(rope.to[0])} ${r2(rope.to[1])}`, paint: 'iron', w: GEAR.jumprope.w }];
+  }
   if (g.item === 'medball') {
     // A ball held in both hands, centered between them (place it with `offset`), with a seam line.
     const m = GEAR.medball;
@@ -112,6 +143,7 @@ export function gearShapes(g: ArtGear, at: Pt, deg: number): Shape[] {
 export function gearReach(g: ArtGear): number {
   if (g.item === 'kettlebell') return GEAR.kettlebell.drop + GEAR.kettlebell.bellR + 0.5;
   if (g.item === 'medball') return GEAR.medball.r;
+  if (g.item === 'jumprope') return 1;
   if (g.item === 'trx' || g.item === 'rope') return GEAR.strap.handleL / 2; // the strap or rope runs to a fixed anchor inside the grid
   return g.show === 'end' ? GEAR.dumbbell.endR : Math.hypot(GEAR.dumbbell.bar / 2 + GEAR.dumbbell.plateW / 2, GEAR.dumbbell.plateH / 2);
 }
@@ -187,8 +219,12 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false, caption = !s
   const out: Shape[] = [{ k: 'line', pts: [[6, FLOOR_Y + STROKE.floor / 2], [GRID.w - 6, FLOOR_Y + STROKE.floor / 2]], paint: 'floor', w: STROKE.floor }];
   for (const p of art.props) out.push(...propShapes(p));
   // A far-hand item is behind the body from the side; face-on both hands are beside it, so it's drawn in front.
-  const gear = art.gear.map((g, i) => ({ g, at: gearAnchor(art, s, g), deg: s.gearAngles[i] ?? 0, behind: g.behind ?? (s.view === 'side' && !NEAR_JOINTS.has(g.at)) }));
-  for (const x of gear.filter((x) => x.behind)) out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
+  const gear = art.gear.map((g, i) => {
+    const sp = s.gearPoints?.[i];
+    const rope = g.item === 'jumprope' && sp ? { to: g.at === 'ha2' ? s.arm.end : s.arm2.end, apex: sp.p } : undefined;
+    return { g, at: gearAnchor(art, s, g), deg: s.gearAngles[i] ?? 0, rope, behind: g.behind ?? (s.view === 'side' && !NEAR_JOINTS.has(g.at)) };
+  });
+  for (const x of gear.filter((x) => x.behind)) out.push(...withHalo(gearShapes(x.g, x.at, x.deg, x.rope)));
   // Far side (sage), behind the body. Face-on with both sides doing the same thing (jumping jacks),
   // both sides are the working side: drawn in forest, in front, below.
   const twin = s.view === 'front' && art.sides === 'both';
@@ -221,9 +257,9 @@ export function shapesFor(art: ArtData, s: Skeleton, small = false, caption = !s
   const dots = [...(back.has('arm') || light.has('arm') ? [] : [s.arm.root, s.arm.mid]), ...(back.has('leg') || light.has('leg') ? [] : [s.leg.root, s.leg.mid]), ...(twin ? [...(light.has('arm2') ? [] : [s.arm2.root, s.arm2.mid]), ...(light.has('leg2') ? [] : [s.leg2.root, s.leg2.mid])] : [])];
   if (!small) for (const c of dots) out.push({ k: 'circle', c, r: JOINT_DOT_R, paint: 'halo' });
   for (const x of gear.filter((x) => !x.behind)) {
-    out.push(...withHalo(gearShapes(x.g, x.at, x.deg)));
+    out.push(...withHalo(gearShapes(x.g, x.at, x.deg, x.rope)));
     // The hand closes over the handle (not over an end-on plate, which would hide it).
-    if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end') && x.g.item !== 'medball') out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
+    if (x.g.at === 'ha' && !(x.g.item === 'dumbbell' && x.g.show === 'end') && x.g.item !== 'medball' && x.g.item !== 'jumprope') out.push({ k: 'circle', c: x.at, r: HAND_R * 0.85, paint: 'near' });
   }
   // A caption sits above the figure (or in a corner) where the figure never reaches; too small to read
   // under SMALL_PX, and left out of cropped thumbnails, which sit beside the move's name anyway.

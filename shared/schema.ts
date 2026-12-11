@@ -50,7 +50,14 @@ export const ArtGear = z.object({
    * Dec 11 2026 (Annie's Friday Circuit cards): `medball` (a ball held in both hands), `trx` (a strap
    * from the hand up to `anchor`) and `rope` (a battle rope from the hand to `anchor` on the floor).
    */
-  item: z.enum(['dumbbell', 'kettlebell', 'medball', 'trx', 'rope']),
+  item: z.enum(['dumbbell', 'kettlebell', 'medball', 'trx', 'rope', 'jumprope']),
+  /**
+   * Med ball and jump rope, one per keyframe (Dec 11 2026, Luke: "the ball never leaves the hand").
+   * Med ball: where the ball lies on its own in that keyframe (slammed onto the floor), or null = in the hands;
+   * between keyframes it travels from the hands to that spot and back. Jump rope: the far point of the rope's
+   * loop (over the head, under the feet); the rope runs from one hand through it to the other.
+   */
+  points: z.array(z.tuple([z.number(), z.number()]).nullable()).max(4).optional(),
   /** TRX and rope only: the fixed point the strap or rope runs to (the strap's anchor overhead, where the rope is tied down). */
   anchor: z.tuple([z.number(), z.number()]).optional(),
   /** The joint holding it: a hand, or "hip"/"sh" for a weight resting on the hips or across the shoulders. */
@@ -71,6 +78,8 @@ export const ArtProp = z.discriminatedUnion('item', [
   z.object({ item: z.literal('mat'), x1: z.number(), x2: z.number() }),
   z.object({ item: z.literal('bench'), x1: z.number(), x2: z.number(), incline: z.object({ at: z.enum(['left', 'right']), deg: z.number().min(10).max(90), length: z.number().min(10).max(50) }).optional() }),
   z.object({ item: z.literal('wall'), x: z.number() }),
+  /** A stationary bike, side view, facing the way the figure faces; `x` = the crank's center (shared/art-style.ts → BIKE). */
+  z.object({ item: z.literal('bike'), x: z.number(), facing: z.union([z.literal(1), z.literal(-1)]).optional() }),
 ]);
 /**
  * A movement picture: shared/art/<exercise-id>.json. Keyframes are joint positions; the app
@@ -107,6 +116,11 @@ export const ArtData = z.object({
   /** Bones drawn shorter because they point at the viewer (foreshortened), as a fraction of normal. */
   foreshorten: z.partialRecord(z.enum(['torso', 'upperArm', 'forearm', 'thigh', 'shin', 'foot']), z.number().min(0.3).max(1)).optional(),
   keys: z.array(ArtKey).min(1).max(4),
+  /**
+   * "A or B" moves (Bike or Run): the other choice's picture (a block- picture), played in turn with this one
+   * (in lists and move sheets), or beside it with "or" between them in the timer.
+   */
+  alternate: Id.optional(),
   /** For Annie and the next artist: sources checked, and anything the picture can't fully show. */
   reviewNotes: z.string().optional(),
   /** Where the body positions were checked (ACE, NASM, ACSM, ExRx…). */

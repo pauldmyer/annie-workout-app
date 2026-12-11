@@ -23,6 +23,11 @@ export interface Skeleton {
   leg2: Limb;
   /** One angle per gear item, degrees. */
   gearAngles: number[];
+  /**
+   * Per gear item with `points` (a slammed med ball, a jump rope's loop): the spot, and how far the item
+   * is from its holder toward it (1 = there; 0 = in the hand). null = held as usual.
+   */
+  gearPoints?: ({ p: Pt; w: number } | null)[];
 }
 
 // ── Vector helpers ──
@@ -75,6 +80,10 @@ function offsetLimb(l: Limb, o: Pt): Limb {
 function mirrorLimb(l: Limb, origin: Pt, axis: Pt): Limb {
   const m = (p: Pt): Pt => { const v = sub(p, origin); return add(origin, sub(mul(axis, 2 * dot(v, axis)), v)); };
   return { root: m(l.root), mid: m(l.mid), end: m(l.end), toe: l.toe && m(l.toe) };
+}
+
+function gearPointsAt(art: ArtData, i: number): ({ p: Pt; w: number } | null)[] {
+  return art.gear.map((g) => { const p = g.points?.[i] as Pt | null | undefined; return p ? { p, w: 1 } : null; });
 }
 
 function gearAnglesAt(art: ArtData, i: number): number[] {
@@ -147,7 +156,7 @@ function prepare(art: ArtData): Prepared {
   const hit = cache.get(art);
   if (hit) return hit;
   const keys = art.keys.length === 1 ? [art.keys[0]!, breathKey(art, art.keys[0]!)] : art.keys;
-  const skels = keys.map((k, i) => resolveKey(art, k, gearAnglesAt(art, Math.min(i, art.keys.length - 1))));
+  const skels = keys.map((k, i) => ({ ...resolveKey(art, k, gearAnglesAt(art, Math.min(i, art.keys.length - 1))), gearPoints: gearPointsAt(art, Math.min(i, art.keys.length - 1)) }));
   const n = keys.length;
   const seq = art.loop === 'cycle' || n === 2 ? [...Array(n).keys()] : [...Array(n).keys(), ...[...Array(n - 2).keys()].map((i) => n - 2 - i)];
   const stops = seq.map((ki, i) => (keys[ki]!.pass ? -1 : i)).filter((i) => i >= 0);
@@ -255,6 +264,16 @@ export function blend(art: ArtData, A: Skeleton, B: Skeleton, f: number): Skelet
     const relA = a - ra, relB = (B.gearAngles[i] ?? a) - rb;
     return rn + relA + (turn((relA * Math.PI) / 180, (relB * Math.PI) / 180) * 180 / Math.PI) * f;
   });
+  // An item that leaves the hands (a slammed med ball) travels between the hands and its spot.
+  if (A.gearPoints || B.gearPoints) {
+    out.gearPoints = art.gear.map((_, i) => {
+      const a = A.gearPoints?.[i] ?? null, b = B.gearPoints?.[i] ?? null;
+      if (a && b) return { p: lerpPt(a.p, b.p, f), w: lerp(a.w, b.w, f) };
+      if (b) return { p: b.p, w: b.w * f };
+      if (a) return { p: a.p, w: a.w * (1 - f) };
+      return null;
+    });
+  }
   return out;
 }
 

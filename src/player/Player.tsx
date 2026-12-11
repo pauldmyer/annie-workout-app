@@ -5,7 +5,7 @@ import { markStarted, useClientArt, usePublication, useStore, type Pub } from '.
 import { useTimer } from '../timer/useTimer';
 import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
-import { blockArtId } from '../ui/art-store';
+import { altOf, blockArtId } from '../ui/art-store';
 import { MoveThumb, PoseLoop } from '../ui/Art';
 import { BOARD_STEP, boardSteps, fromStation, stationSections } from './stations';
 import { HeartBeat } from '../ui/HeartBeat';
@@ -104,7 +104,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
   // A move's animation shows only if it has a picture, it's switched on for that move (frozen in the
   // snapshot), and Annie hasn't asked for a change to it (useClientArt: the TV is seen by clients too).
   // Block items (Run, Farmer Carry, Plank) show the picture named for them (shared/art-registry.ts → blockArtId).
-  const artOf = (s?: RunStep) => visualFor(s, clientArt, blockArtId);
+  const artOf = (s?: RunStep) => visualFor(s, clientArt, blockArtId, altOf);
   const anyArt = useMemo(() => steps.some((s) => artOf(s)), [steps]); // reserve the space for the whole workout: no layout shift
   const art = lead ? artOf(nextWork) : resting ? (TIMER_DEFAULTS.artDuringRest ? artOf(nextWork) : undefined) : artOf(cur ?? undefined);
   const gear = useMemo(() => gearOf(pub.snapshot), [pub.snapshot]);
@@ -295,7 +295,7 @@ function CountdownSettings({ t }: { t: ReturnType<typeof useTimer> }) {
 function ArtView({ art }: { art?: Visual }) {
   if (!art) return null;
   if (art.kind === 'heart') return <HeartBeat />;
-  if (art.kind === 'pair') return <><PoseLoop id={art.ids[0]} size={180} /><span className="pl-or">or</span><PoseLoop id={art.ids[1]} size={180} /></>;
+  if (art.kind === 'pair') return <><PoseLoop id={art.ids[0]} size={180} single /><span className="pl-or">or</span><PoseLoop id={art.ids[1]} size={180} single /></>;
   return <PoseLoop id={art.id} size={180} />;
 }
 

@@ -130,9 +130,8 @@ const EQUIP: Record<string, (a: ArtData) => boolean> = {
   'Med Ball': (a) => a.gear.some((g) => g.item === 'medball'),
   TRX: (a) => a.gear.some((g) => g.item === 'trx'),
   'Battle Rope': (a) => a.gear.some((g) => g.item === 'rope'),
-  // No drawing of their own yet: shown by the other choice (Run, Battle Rope) and named in the move.
-  'Jump Rope': () => false,
-  Bike: () => false,
+  'Jump Rope': (a) => a.gear.some((g) => g.item === 'jumprope'),
+  Bike: (a) => a.props.some((p) => p.item === 'bike'),
 };
 
 /** Every problem with one picture. Empty = it meets the style guide's automated rules. */
@@ -148,6 +147,8 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
     if (e.equipmentEither) { if (!shown.length) out.push(`Annie lists ${e.equipment.join(' / ')}; the picture shows none of them.`); }
     else for (const q of e.equipment) if (!EQUIP[q]?.(art)) out.push(`Annie lists ${q} for this move; the picture doesn't show it.`);
   }
+  if (art.alternate === art.exerciseId) out.push('"alternate" names this picture itself.');
+  if (art.alternate && !art.alternate.startsWith('block-')) out.push('"alternate" is the other choice\'s block- picture (Run, Jump Rope).');
   if (art.caption && !captionSpot(art).clear) out.push(`The caption "${art.caption}" has no clear spot: the figure crosses every corner. Shorten it.`);
   art.gear.forEach((g, i) => {
     if (Array.isArray(g.angle) && g.angle.length !== art.keys.length) out.push(`Gear ${i + 1}: give one angle per keyframe (${art.keys.length}).`);
@@ -159,6 +160,11 @@ export function checkArt(art: ArtData, bank: Pick<Exercise, 'id' | 'equipment' |
     const angles = Array.isArray(g.angle) ? g.angle : g.angle === undefined ? [] : [g.angle];
     if (angles.some((x) => x < -180 || x > 180)) out.push(`Gear ${i + 1}: write angles between -180 and 180 (the motion turns the short way round anyway).`);
     if (g.along !== undefined && g.at !== 'ha' && g.at !== 'ha2') out.push(`Gear ${i + 1}: "along" is for equipment held in a hand.`);
+    if (g.points && g.item !== 'medball' && g.item !== 'jumprope') out.push(`Gear ${i + 1}: "points" is for a med ball or a jump rope.`);
+    if (g.points && g.points.length !== art.keys.length) out.push(`Gear ${i + 1}: give one point per keyframe (${art.keys.length}); null where the med ball is in the hands.`);
+    if (g.item === 'jumprope' && (!g.points || g.points.some((p) => !p))) out.push(`Gear ${i + 1}: a jump rope needs the far point of its loop in every keyframe ("points").`);
+    if (g.item === 'jumprope' && g.at !== 'ha' && g.at !== 'ha2') out.push(`Gear ${i + 1}: a jump rope is held in the hands (at "ha").`);
+    for (const p of g.points ?? []) if (p && (p[0] < 2 || p[0] > GRID.w - 2 || p[1] < 2 || p[1] > FLOOR_Y)) out.push(`Gear ${i + 1}: a point is outside the picture.`);
   });
   art.keys.forEach((k, i) => {
     const where = `Keyframe ${i + 1} "${k.label}"`;
