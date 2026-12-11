@@ -4,6 +4,11 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 11, 2026:** From a full check of the app:
+  - With **Everyone sees every class**, the Studio's wording now matches: Preview & send says "**Everyone** will see … for the 7 am class", Schedule's **Take it down** says it leaves everyone's Today, removing a class says its workouts stay for everyone (just without a class name), and the Clients page says every client sees every class workout.
+  - **Count or Beeps:** Beeps is confirmed as the countdown for a new device (each client can still pick Count).
+  - Behind the scenes: a Schedule test stopped working once the real date passed Dec 10; the test server's clock now follows a test's pinned day, so pull requests aren't blocked by it.
+
 - **Dec 10, 2026:** **Everyone sees every class.** Clients now see every class's workouts on Today, each labeled with its class ("Today's 6 am class", "Today's 7 am class") and listed in class order, and go to whichever they like. Annie no longer ticks who's in each class: Clients → Classes just names each class and its time. Workouts sent to one person stay theirs alone. To go back to assigning people, Clients → Classes → **Class workouts** → **Only their own class** (the people ticked before are kept).
 
 - **Dec 10, 2026:** From Luke's test of Rename trainer:

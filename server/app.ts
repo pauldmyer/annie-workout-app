@@ -94,7 +94,12 @@ const clientSees = (p: Publication, userId: string, s: Pick<AppSettingsT, 'class
   p.status === 'live' && (p.audience.type === 'class' ? seesClassWorkout(s.classes, userId, p.audience, s.classWorkouts === 'everyone') : p.audience.clientId === userId);
 
 export function createApp(deps: Deps) {
-  const { redis, email, now, config } = deps;
+  const { redis, email, config } = deps;
+  // Development only: a test that pins the browser's day (POST /api/dev/seed { today }) moves the
+  // server's clock to the same day, so "today" and "yesterday" agree on both sides. Without it a test
+  // pinned to Dec 9 broke once the real date passed Dec 10 (Schedule's Undo was refused as "the past").
+  let devShiftMs = 0;
+  const now = () => new Date(deps.now().getTime() + devShiftMs);
   const repo = new Repo(redis);
   const app = new Hono<Env>().basePath('/api');
 
@@ -888,6 +893,9 @@ export function createApp(deps: Deps) {
       const body = DevSeedBody.parse(await c.req.json().catch(() => ({})));
       redis.flushAll();
       ready = null;
+      // Today's date on the server follows the test's pinned day, keeping the real time of day.
+      devShiftMs = 0;
+      if (body.today) { const real = deps.now(); devShiftMs = new Date(`${body.today}T12:00:00`).getTime() - new Date(`${localDate(real)}T12:00:00`).getTime(); }
       await setup();
       await seedDemo(repo, config.trainerEmails, body.today ? new Date(`${body.today}T12:00:00`) : now());
       if (email instanceof MemoryOutbox) email.sent.length = 0;

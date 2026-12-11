@@ -199,6 +199,7 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
   const [error, setError] = useState('');
   const dayInput = useRef<HTMLInputElement>(null);
   const [saveTpl, setSaveTpl] = useState(false);
+  const forEveryone = useStore((s) => s.admin?.settings.classWorkouts !== 'their-classes');
   if (!p) return null;
   // Save as template takes this sheet's place (one sheet at a time).
   if (saveTpl && sourceOf(p)) return <SaveTemplateSheet from={{ ...sourceOf(p)!, title: p.snapshot.title }} onClose={onClose} />;
@@ -213,7 +214,7 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
         </p>
         {confirming ? (
           <div className="stack" data-testid="unpublish-confirm">
-            <p><strong>Take it down?</strong> It disappears from {p.audience.type === 'class' ? (['Class', 'All classes'].includes(who(p)) ? 'everyone’s Today' : `Today for the ${who(p)}`) : `${who(p)}’s Today`}.</p>
+            <p><strong>Take it down?</strong> It disappears from {p.audience.type === 'class' ? (forEveryone || ['Class', 'All classes'].includes(who(p)) ? 'everyone’s Today' : `Today for the ${who(p)}`) : `${who(p)}’s Today`}.</p>
             <p data-testid="runs-note">{runs === 0 ? 'Nobody has started it yet.' : `${runs} ${runs === 1 ? 'person has' : 'people have'} already started it. Anyone in the middle of it keeps going.`}</p>
             <button className="btn danger" onClick={() => { unpublish(p.id); onClose(); }} data-testid="unpublish-yes">Take it down</button>
             <button className="btn" onClick={() => setConfirming(false)}>Keep it</button>
