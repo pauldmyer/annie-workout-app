@@ -1,11 +1,11 @@
 {
   "exerciseId": "curtsy-to-3-tri-kickbacks",
   "label": "Curtsy to 3 Tri Kickbacks",
-  "note": "Curtsy lunge back and hold low with a slight hinge; kick the dumbbells back three times, then stand. Alternate legs.",
-  "view": "side",
+  "note": "Seen face-on, like the Curtsy Lunge: the dark leg steps back and across behind the other and the hips drop; holding low, the elbows go back and the dumbbells kick back behind (three times), then stand. Alternate legs.",
+  "view": "front",
   "facing": 1,
   "sides": "alternating",
-  "tempo": 3,
+  "tempo": 2.6,
   "still": 2,
   "contacts": [
     "ft",
@@ -17,73 +17,87 @@
     {
       "item": "dumbbell",
       "at": "ha",
-      "show": "side",
-      "angle": [
-        -2,
-        0,
-        50
-      ]
+      "show": "end"
     },
     {
       "item": "dumbbell",
       "at": "ha2",
-      "show": "side",
-      "angle": [
-        -2,
-        0,
-        50
-      ]
+      "show": "end"
     }
   ],
-  "caption": "curtsy + 3 kickbacks",
+  "caption": "+ 3 tri kickbacks",
+  "behind": [
+    "leg"
+  ],
   "keys": [
     {
       "label": "Stand",
-      "sh": [64.87, 35.76],
-      "hip": [64, 60.74],
-      "el": [64.63, 49.75],
-      "ha": [65.08, 62.75],
-      "kn": [64.38, 82.74],
-      "ft": [62.08, 104.62],
-      "kn2": [66.3, 82.62],
-      "ft2": [64, 104.5]
+      "sh": [60, 35.6],
+      "hip": [60, 60.6],
+      "el": [48.06, 49.03],
+      "ha": [49, 62],
+      "kn": [53.02, 82.55],
+      "ft": [54.5, 104.5],
+      "el2": [71.94, 49.03],
+      "ha2": [71, 62],
+      "kn2": [66.98, 82.55],
+      "ft2": [65.5, 104.5]
     },
     {
-      "label": "Low",
-      "sh": [62.22, 59.86],
-      "hip": [46.15, 79.01],
-      "el": [51.5, 68.86],
-      "ha": [51.5, 81.86],
-      "kn": [42.33, 100.68],
-      "ft": [20.39, 99.15],
-      "kn2": [67.82, 82.83],
-      "ft2": [64, 104.5],
+      "label": "Curtsy, elbows back",
+      "sh": [61, 48],
+      "hip": [61, 73],
+      "kn": [57.65, 91.58],
+      "ft": [75, 102],
+      "kn2": [77.95, 86.36],
+      "ft2": [65.5, 104.5],
+      "el": [52.17, 53.84],
+      "ha": [52.17, 66.84],
+      "el2": [69.83, 53.84],
+      "ha2": [69.83, 66.84],
       "contacts": [
         "ft2",
-        "to2",
-        "to"
-      ]
+        "to2"
+      ],
+      "scale": {
+        "thigh": 0.85,
+        "shin": 0.92,
+        "thigh2": 0.8,
+        "upperArm": 0.42,
+        "upperArm2": 0.42
+      }
     },
     {
-      "label": "Kick",
-      "sh": [62.22, 59.86],
-      "hip": [46.15, 79.01],
-      "el": [51.5, 68.86],
-      "ha": [41.54, 77.22],
-      "kn": [42.33, 100.68],
-      "ft": [20.39, 99.15],
-      "kn2": [67.82, 82.83],
-      "ft2": [64, 104.5],
+      "label": "Kick back",
+      "sh": [61, 48],
+      "hip": [61, 73],
+      "kn": [57.65, 91.58],
+      "ft": [75, 102],
+      "kn2": [77.95, 86.36],
+      "ft2": [65.5, 104.5],
+      "el": [52.17, 53.84],
+      "ha": [51.4, 59.25],
+      "el2": [69.83, 53.84],
+      "ha2": [70.6, 59.25],
       "contacts": [
         "ft2",
-        "to2",
-        "to"
-      ]
+        "to2"
+      ],
+      "scale": {
+        "thigh": 0.85,
+        "shin": 0.92,
+        "thigh2": 0.8,
+        "upperArm": 0.42,
+        "upperArm2": 0.42,
+        "forearm": 0.42,
+        "forearm2": 0.42
+      }
     }
   ],
-  "reviewNotes": "Claude's best guess. From the side a curtsy lunge looks like a reverse lunge, so the caption carries the curtsy; the near (dark) leg steps back. Alternate legs.",
+  "reviewNotes": "Claude's best guess, redrawn Dec 11 face-on (Luke: the side view looked like a reverse lunge): the legs are Annie's Curtsy Lunge picture, so the leg crossing behind shows. Seen from the front a kickback is the dumbbells swinging up behind the elbows (end-on, palms in); the picture shows one, and the caption says three.",
   "references": [
     "Annie's Friday Circuit station card (Dec 11 2026)",
-    "ACE Exercise Library: Curtsy Lunge; Triceps Kickback"
+    "ACE Exercise Library: Curtsy Lunge",
+    "ACE Exercise Library: Triceps Kickback"
   ]
 }

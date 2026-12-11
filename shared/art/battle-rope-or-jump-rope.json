@@ -1,7 +1,7 @@
 {
   "exerciseId": "battle-rope-or-jump-rope",
   "label": "Battle Rope or Jump Rope",
-  "note": "Battle rope: a half squat, chest up, quick alternating waves. Or a jump rope.",
+  "note": "Battle rope: half squat, chest up, quick alternating waves from the shoulders. Plays in turn with the jump rope.",
   "view": "side",
   "facing": 1,
   "sides": "alternating",
@@ -25,7 +25,7 @@
       "anchor": [112, 104]
     }
   ],
-  "caption": "or jump rope",
+  "alternate": "block-jump-rope",
   "keys": [
     {
       "label": "Dark arm up",
@@ -50,7 +50,7 @@
       "ha2": [65.46, 36.36]
     }
   ],
-  "reviewNotes": "Claude's best guess: battle-rope waves (the jump rope is named in the caption). Alternating arms.",
+  "reviewNotes": "Claude's best guess: battle-rope waves, alternating arms. Dec 11 (Luke: there was no jump rope): plays in turn with the Jump Rope picture (in the timer, the two side by side with \"or\").",
   "references": [
     "Annie's Friday Circuit station card (Dec 11 2026)",
     "ACE Exercise Library: Battle Rope Waves"
