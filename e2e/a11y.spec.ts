@@ -6,7 +6,14 @@ import { LEAD_IN_MS, signInAs } from './helpers';
 // normal text, 3:1 for large), in the light theme and the dark one (the phone's setting, emulated).
 
 async function contrast(page: Page, where: string) {
-  await page.waitForTimeout(250); // fades and the picture clock settle
+  await page.waitForTimeout(250); // the picture clock settles
+  // Every short fade or slide-in (under a second) has finished; loops like the heart and the timer's long
+  // progress don't count. A fixed wait wasn't enough on GitHub's busy machines: a menu measured mid-fade
+  // read as low contrast (Dec 11 2026).
+  await page.waitForFunction(() => document.getAnimations().every((a) => {
+    const t = a.effect?.getComputedTiming();
+    return a.playState !== 'running' || !t || t.iterations === Infinity || Number(t.duration) > 1000;
+  }), undefined, { timeout: 3000 }).catch(() => {});
   const r = await new AxeBuilder({ page }).withRules(['color-contrast']).exclude('.proto-bar').analyze();
   const bad = r.violations.flatMap((v) => v.nodes.map((n) => `${where}: ${n.target.join(' ')} — ${n.any[0]?.message ?? n.failureSummary}`));
   if (process.env.A11Y_REPORT) { for (const b of bad) console.log('A11Y', b); return; } // explore: list them all
