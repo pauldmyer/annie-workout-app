@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 11, 2026:** **A Friday Circuit example.** Tapping **Friday Circuit** on Build now offers **Start with an example**: the circuit from Dec 11 (Paul's photo of the 13 station cards), every station in order, with the usual warm-up, rounds and stretches (57:10). **Nine new moves** are in the exercise bank, each with a moving picture and its name in Annie's timer voice: TRX Tricep Extension, Quad Raises on Bench, Chest Press on Bench, Med Ball Slams, Bike or Run, Squat 3 Pulse, Curtsy to 3 Tri Kickbacks, Balance Squats, and Battle Rope or Jump Rope. Their coaching cues are a best guess for Annie to check (each says so), and the pictures wait for her review in Exercises → Pictures. New equipment for filtering: TRX, Med Ball, Bike, Battle Rope, Jump Rope.
+
 - **Dec 11, 2026:** From Luke and Paul's call:
   - **Friday Circuits start with the warm-up**, like every other workout (Paul). A new Friday Circuit is now 57:10 with the warm-up and stretches. Annie can still edit the warm-up or pick None in the builder, or switch it off for Fridays in Settings → Admin → Warm-up & stretches.
   - **Start fresh** (Settings → Admin → Data and status), a one-time tool before the reveal: after downloading a backup and typing START FRESH, it clears every test workout, draft and saved template, so Annie starts with an empty schedule. Her 5 past cards, clients, exercises, pictures, videos, classes and settings all stay. It comes out again after the reveal.
