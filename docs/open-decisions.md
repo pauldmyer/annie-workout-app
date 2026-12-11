@@ -70,6 +70,7 @@ The bank is now exactly the 121 exercises in "Annie Exercise Library" plus one c
 | 14 | Behavior after an interruption (build plan Q8) | Option A suggested | Pause and offer Resume | P |
 | 15 | Annie's TV setup (build plan Q9) | Unknown: AirPlay, HDMI from a laptop, or the TV's own browser | The TV view works for any of the three. Must be tested on her actual TV. | P/L |
 | 16 | Illustration style and variants | **Updated Dec 2026:** one house style (`docs/art-style.md`): keyframes that move smoothly, side or front view, a shared equipment set. The first six were redrawn in it. | Studio → Exercises → Pictures: Annie marks each "That's my version" / "Needs a change" with a note (saved on the server, tied to the picture's version: a redraw comes back as pending). Who sees what: A6 | A |
+| 19 | **Who sees class workouts** (Luke, Dec 10 2026) | Annie runs a 6 am and a 7 am class; clients may go to either, or both | **Everyone sees every class** by default: every client sees every class's workouts, labeled with the class, and goes to whichever they like; workouts sent to one person stay theirs. Clients → Classes → "Class workouts" switches to **Only their own class** (the Dec 9 setup, people ticked per class), and the people ticked are kept either way | **A** (Paul and Luke until the reveal) |
 | 17 | Default publish day | The monthly schedule lists weekday classes at 6:15 and 7:30 am | **Updated (Dec 7 2026):** none preselected; Today / Tomorrow / pick a date (see P13) | **P (pending)** |
 
 ## Decided for launch (from Luke's brief)
