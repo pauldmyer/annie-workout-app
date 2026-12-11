@@ -163,6 +163,7 @@ Cue rules (from `voice.js`, unchanged):
 - **Processing:** `render()` and `encode()` loaded from `reference/annie-timer/tools/render-countdown.py`, unchanged: 24 kHz mono 16-bit, trimmed to speech with the same margins and 10 ms ramps, peak-normalized to .68.
 - **Proof before rendering:** a copy of the reference script re-rendered the approved clips with this setup. Same lengths, correlation 1.000000, at most 1–7 sample steps of difference.
 - **The model:** lives outside the repo (`~/.cache/annie-voice/`). Only the WAVs and `public/timer/names/manifest.json` are committed.
+- **"Or" moves** (Luke, Dec 11 2026): a move with an "or" choice opens with "Start bike." then "Or run.". Each move has an "Or <name>." clip in the same voice; the app joins the two clips (Annie's samples copied as they are, with 0.18 s between them) and voice.js plays them as that step's one clip. Without the second clip it says just "Start bike.". Timing is the first choice's; the "or" changes nothing about time.
 - **Wording:** each exercise has a `spoken` name ("Start goblet squat."). Parentheses are dropped, one wording is picked for " / " names, and "+" is said as "and".
 - **Seeds:** each phrase has a fixed seed, so a re-render reproduces the same take byte for byte. For another take, set a new `seed` (or `spoken`) in `tools/voice-overrides.json` and run `--only <id>`.
 - **Checks:** `npm run check` checks every file against the manifest's sha256 and pins the manifest's own hash. After an approved re-render, update `NAMES_MANIFEST` in `scripts/check-voice.mjs`.
