@@ -17,7 +17,7 @@ const EXTRA = {
 };
 // "Start <name>." clips (tools/render-names.py). Each file must match its manifest entry, and the
 // manifest itself is pinned: after an approved re-render, update this hash in the same change.
-const NAMES_MANIFEST = '518cf930e83dab0d6297e90246de95ee3b30c952afc4de066d6d53a3740512b4';
+const NAMES_MANIFEST = '2dde523123b63d32d374c129909f0037487f56b96b6e08382d56c5deb07df511';
 const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
 
 let ok = true;

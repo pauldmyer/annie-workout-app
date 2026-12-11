@@ -12,6 +12,7 @@ Only the WAVs and public/timer/names/manifest.json are committed.
     ~/.cache/annie-voice/venv/bin/python tools/render-names.py            # render what's missing
     ~/.cache/annie-voice/venv/bin/python tools/render-names.py --only goblet-squat   # one clip
     ~/.cache/annie-voice/venv/bin/python tools/render-names.py --all      # everything again
+Each move also gets an "Or <name>." clip (id "or-<exercise id>"), for "or" moves ("Bike or Run").
 
 Each phrase has a FIXED seed (derived from its text), so a re-render reproduces the same take.
 To get a different take, or change the wording, edit tools/voice-overrides.json
@@ -105,6 +106,11 @@ def jobs():
             continue
         spoken = overrides.get(e["id"], {}).get("spoken") or e.get("spoken") or e["name"].lower()
         out[e["id"]] = (f"Start {spoken}.", None)
+    # "Or <name>." for every move (Luke, Dec 11 2026): an "or" move says "Start bike." then "Or run."
+    # (the app joins the two clips; src/timer/voice-clips.ts). The three built-in names get one too.
+    for e in bank:
+        spoken = overrides.get(e["id"], {}).get("spoken") or e.get("spoken") or e["name"].lower()
+        out[f"or-{e['id']}"] = (f"Or {spoken}.", None)
     for cid, spoken, names in BLOCK_ITEMS:
         spoken = overrides.get(cid, {}).get("spoken") or spoken
         out[cid] = (f"Start {spoken}.", names)
