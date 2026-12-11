@@ -204,6 +204,27 @@ export class Repo {
     else await this.redis.sadd(keys.personPublications(p.audience.clientId), [member]);
   }
   setPublicationStatus(id: string, status: Status) { return this.redis.set(keys.publicationStatus(id), status); }
+
+  /**
+   * Start fresh before the reveal (Luke, Dec 11 2026): every sent or scheduled workout except Annie's
+   * past cards (`keep`), with who started it, every draft and every saved template. People, exercises,
+   * pictures, videos, settings and classes are untouched. Returns how many of each went.
+   */
+  async startFresh(keep: (p: Publication) => boolean) {
+    const gone = (await this.listPublications(keys.publications())).filter((p) => !keep(p));
+    const ids = new Set(gone.map((p) => p.id));
+    if (gone.length) await this.redis.del(gone.flatMap((p) => [keys.publication(p.id), keys.publicationStatus(p.id), keys.publicationDate(p.id), keys.publicationRuns(p.id), keys.publicationRunCount(p.id)]));
+    const indexes = new Set([keys.publications(), keys.classPublications(), ...gone.flatMap((p) => (p.audience.type === 'person' ? [keys.personPublications(p.audience.clientId)] : []))]);
+    for (const ix of indexes) {
+      const members = (await this.redis.smembers(ix)).filter((m) => ids.has(m.split('|')[1] ?? ''));
+      if (members.length) await this.redis.srem(ix, members);
+    }
+    const drafts = await this.redis.smembers(keys.workouts());
+    for (const id of drafts) await this.deleteWorkout(id);
+    const templates = await this.redis.smembers(keys.templates());
+    for (const id of templates) await this.deleteTemplate(id);
+    return { workouts: gone.length, drafts: drafts.length, templates: templates.length };
+  }
 }
 
 function parseStatus(s: string | null): Status {

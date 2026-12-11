@@ -887,6 +887,12 @@ html[data-text-size]:has(.player) { font-size: 100%; }
 .settings-admin-title { margin: 0.5rem 0 0.6rem; }
 .settings-trainers { margin-bottom: 0.8rem; }
 .settings-trainers .client-row { min-height: 56px; }
+/* Settings → Admin → Data and status → Start fresh (one-time, before the reveal). */
+.start-fresh { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); display: grid; gap: 0.6rem; }
+.start-fresh-steps { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+.start-fresh .btn { justify-self: start; }
+.start-fresh > *, .start-fresh-steps li, .start-fresh-steps .field { min-width: 0; }
+.start-fresh-steps .field input { width: 100%; max-width: 20rem; }
 /* The name and email keep their room; Owner, You, Rename and Remove wrap under them together on a phone. */
 .trainer-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .settings-trainers .move-text { flex: 1 1 12rem; }

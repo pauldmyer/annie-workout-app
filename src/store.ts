@@ -511,6 +511,16 @@ export async function deleteAccount() {
 
 // ── Settings → Admin (trainers) ──
 
+/**
+ * Settings → Admin → Data and status → Start fresh (one-time, before the reveal): clears every sent
+ * or scheduled workout except Annie's past cards, every draft and every saved template, on the server.
+ */
+export async function startFresh(): Promise<{ workouts: number; drafts: number; templates: number }> {
+  requireTrainer();
+  await flushAll();
+  return api('POST', '/api/admin/start-fresh', { confirm: 'START FRESH' });
+}
+
 export async function refreshAdmin() {
   requireTrainer();
   const admin = await api<AdminData>('GET', '/api/settings');

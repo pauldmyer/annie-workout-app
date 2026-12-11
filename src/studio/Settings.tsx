@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Choice, isSection, Section, SettingsList, SettingsSections, Toggle } from '../client/Settings';
-import { addTrainer, refreshAdmin, removeTrainer, renameTrainer, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
+import { addTrainer, refreshAdmin, removeTrainer, renameTrainer, startFresh, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
 import { CLOSING_PLANK_AND_STRETCH } from '../../shared/template-defaults';
 import type { AppSettingsPatch, ArtVisibility, Block } from '../../shared/types';
 import { fmt } from '../../shared/compile';
@@ -237,7 +237,41 @@ function DataAndStatus() {
       </button>
       {sent && <p className="hint" role="status">{sent}</p>}
       {error && <p className="warn-text" role="alert">{error}</p>}
+      <StartFresh />
     </Section>
+  );
+}
+
+/**
+ * One-time, before the reveal (Luke, Dec 11 2026): clear the test workouts so Annie starts with an
+ * empty schedule. Backup first, then type START FRESH. Taken out after the reveal (HANDOFF, launch week).
+ */
+function StartFresh() {
+  const [backedUp, setBackedUp] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState('');
+  const [error, setError] = useState('');
+  const ready = backedUp && typed.trim().toUpperCase() === 'START FRESH' && !busy;
+  return (
+    <div className="start-fresh" data-testid="start-fresh">
+      <h3 className="card-title">Start fresh (before the reveal)</h3>
+      <p className="hint">Clears every workout you’ve sent or scheduled, every draft and every saved template, so Annie starts with an empty schedule. Her 5 past cards stay in Past workouts. Clients, exercises, pictures, videos, classes and settings all stay. This can’t be undone, except from a backup.</p>
+      <ol className="hint start-fresh-steps">
+        <li><a href="/api/export" download onClick={() => setBackedUp(true)} data-testid="start-fresh-backup">Download a backup</a> and keep the file.</li>
+        <li><label className="field"><span>Type START FRESH</span><input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} disabled={!backedUp} data-testid="start-fresh-type" /></label></li>
+      </ol>
+      <button className="btn danger" disabled={!ready} data-testid="start-fresh-go" onClick={async () => {
+        setBusy(true); setError('');
+        try {
+          const r = await startFresh();
+          setDone(`Done: ${r.workouts} sent ${r.workouts === 1 ? 'workout' : 'workouts'}, ${r.drafts} ${r.drafts === 1 ? 'draft' : 'drafts'} and ${r.templates} ${r.templates === 1 ? 'template' : 'templates'} cleared. Reloading…`);
+          setTimeout(() => location.reload(), 1500);
+        } catch (e) { setError(message(e, 'Couldn’t clear them.')); setBusy(false); }
+      }}>{busy ? 'Clearing…' : 'Start fresh'}</button>
+      {done && <p className="hint" role="status">{done}</p>}
+      {error && <p className="warn-text" role="alert">{error}</p>}
+    </div>
   );
 }
 

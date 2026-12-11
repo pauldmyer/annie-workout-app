@@ -543,6 +543,18 @@ export function createApp(deps: Deps) {
     const [runs] = await repo.runCounts([id]);
     return c.json({ ...r.publication, runs });
   });
+  /**
+   * Settings → Admin → Data and status → Start fresh (Luke, Dec 11 2026; one-time, before the reveal,
+   * taken out after it). Clears every sent or scheduled workout except Annie's past cards, every draft
+   * and every saved template. Trainer-only, and only with the typed confirmation.
+   */
+  const StartFreshBody = z.object({ confirm: z.literal('START FRESH') });
+  app.post('/admin/start-fresh', trainerOnly, async (c) => {
+    StartFreshBody.parse(await c.req.json());
+    const r = await repo.startFresh((p) => p.id.startsWith('pub_card-'));
+    console.info(`[admin] ${me(c).name} started fresh: ${r.workouts} sent workouts, ${r.drafts} drafts, ${r.templates} templates cleared`);
+    return c.json(r);
+  });
   /** "Publish again" from Past workouts: the same frozen workout, a new audience and day. */
   app.post('/publications/:id/republish', trainerOnly, async (c) => {
     const body = PublishBody.omit({ revision: true }).parse(await c.req.json());
