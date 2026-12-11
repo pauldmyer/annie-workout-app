@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Section } from '../client/Settings';
+import { Choice, Section } from '../client/Settings';
 import { localDate, saveSettings, useStore } from '../store';
 import { uid } from '../../shared/templates';
 import type { ClassGroup } from '../../shared/types';
@@ -8,15 +8,19 @@ import { Icon } from '../ui/icons';
 const message = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
 /**
- * Clients → Classes (Dec 9 2026: a 6 am and a 7 am class). Each class has a name, a time and
- * its people; a person can be in several. Someone in no class sees only workouts sent just to them.
- * Until it's saved once, there's one class with everyone in it (as before).
+ * Clients → Classes (Dec 9 2026: a 6 am and a 7 am class). Each class has a name and a time.
+ * "Class workouts" (Dec 10 2026) decides who sees them: Everyone (the default; every client sees every
+ * class's workouts and goes to whichever they like) or Only their own class (then each class has its
+ * people; a person can be in several, and someone in no class sees only what's sent just to them).
+ * The people ticked are kept either way, so switching back restores them.
  */
 export function ClassesCard() {
   const loaded = useStore((x) => !!x.admin);
   const pubs = useStore((x) => x.publications);
   const saved = useStore((x) => x.admin?.settings.classes);
   const oneTime = useStore((x) => x.admin?.settings.classSchedule.time ?? null);
+  const forEveryone = useStore((x) => x.admin?.settings.classWorkouts !== 'their-classes');
+  const [switching, setSwitching] = useState(false);
   const clients = useStore((x) => x.clients).filter((c) => c.status !== 'expired');
   // Until Annie edits, this follows what's saved (an invite can add someone to a class meanwhile), so
   // saving never undoes a change made elsewhere. Her edits are kept until she saves or discards them.
@@ -37,13 +41,21 @@ export function ClassesCard() {
   };
   if (!loaded) return null;
   // Trainers see every workout anyway, so only clients are flagged as in no class.
-  const noClass = clients.filter((c) => !c.trainer && !draft.some((k) => k.memberIds.includes(c.id)));
+  const noClass = forEveryone ? [] : clients.filter((c) => !c.trainer && !draft.some((k) => k.memberIds.includes(c.id)));
+  const setWho = (v: 'everyone' | 'their-classes') => {
+    setSwitching(true); setError('');
+    saveSettings({ classWorkouts: v }).catch((e) => setError(message(e, 'Couldn’t save.'))).finally(() => setSwitching(false));
+  };
   // Removing a class: upcoming workouts sent only to removed classes would reach nobody. Say so before Save.
   const kept = new Set(draft.map((k) => k.id));
   const orphaned = saved ? pubs.filter((p) => p.status === 'live' && p.date >= localDate() && p.audience.type === 'class' && p.audience.classIds && p.audience.classIds.every((id) => !kept.has(id))) : [];
   return (
-    <Section id="classes" title="Classes" note="Name each class and tick who’s in it. Someone can be in more than one. Class workouts show only to the people in the classes you send them to; someone in no class sees only what you send just to them.">
-      {!saved && <p className="hint" data-testid="classes-not-set">Right now there’s one class and everyone is in it. Add your classes below, then Save.</p>}
+    <Section id="classes" title="Classes" note={forEveryone
+      ? 'Name each class and its time. Everyone sees every class’s workouts, labeled with the class, and goes to whichever they like. Workouts you send to one person stay theirs alone.'
+      : 'Name each class and tick who’s in it. Someone can be in more than one. Class workouts show only to the people in the classes you send them to; someone in no class sees only what you send just to them.'}>
+      <Choice<'everyone' | 'their-classes'> label="Class workouts" value={forEveryone ? 'everyone' : 'their-classes'} onChange={(v) => { if (!switching) setWho(v); }} testId="class-workouts"
+        options={[{ value: 'everyone', label: 'Everyone sees every class' }, { value: 'their-classes', label: 'Only their own class' }]} />
+      {!saved && !forEveryone && <p className="hint" data-testid="classes-not-set">Right now there’s one class and everyone is in it. Add your classes below, then Save.</p>}
       <ul className="class-list">
         {draft.map((k, i) => (
           <li key={k.id} className="class-card" data-testid="class-card">
@@ -51,7 +63,7 @@ export function ClassesCard() {
               <label className="field grow"><span>Name</span><input value={k.name} onChange={(e) => edit(i, { name: e.target.value })} placeholder="e.g. 6 am class" maxLength={40} data-testid="class-name" /></label>
               <label className="field"><span>Time</span><input type="time" value={k.time ?? ''} onChange={(e) => edit(i, { time: e.target.value || null })} data-testid="class-time-each" /></label>
             </div>
-            <fieldset className="class-members">
+            {!forEveryone && <fieldset className="class-members">
               <legend>{k.memberIds.length === 1 ? '1 person' : `${k.memberIds.length} people`}</legend>
               {clients.every((c) => c.trainer) && <p className="muted small">No clients yet. Add them under Clients.</p>}
               {clients.map((c) => (
@@ -60,7 +72,7 @@ export function ClassesCard() {
                   <span>{c.name}{c.trainer ? ' (trainer)' : c.status === 'invited' ? ' (invited)' : ''}</span>
                 </label>
               ))}
-            </fieldset>
+            </fieldset>}
             {draft.length > 1 && <button className="link tap danger" onClick={() => { setState('idle'); setDraft((d) => d.filter((_, j) => j !== i)); }} data-testid="class-remove">Remove {k.name.trim() || 'this class'}</button>}
           </li>
         ))}

@@ -6,7 +6,8 @@ import { ClassesCard } from './ClassesCard';
 
 export function ClientsPage() {
   const clients = useStore((s) => s.clients);
-  const classes = useStore((s) => s.admin?.settings.classes);
+  // "Class workouts: Only their own class" (Clients → Classes): then each person has classes. Everyone (the default): no one does.
+  const classes = useStore((s) => (s.admin?.settings.classWorkouts === 'their-classes' ? s.admin.settings.classes : undefined));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState<Invited | null>(null);
