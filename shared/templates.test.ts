@@ -150,7 +150,7 @@ describe('examples from Annie’s cards', () => {
     const ids = w.sections[0]!.moves.map((m) => m.exerciseId);
     expect(ids).toHaveLength(13);
     expect(ids[0]).toBe('trx-tricep-extension');
-    expect(ids.at(-1)).toBe('battle-rope-or-jump-rope');
+    expect(ids.at(-1)).toBe('battle-rope');
     for (const id of ids) expect(byId.has(id), id).toBe(true); // every station is in the bank
     expect(secs(w)).toBe(3430); // same as the filled template: 57:10 with the warm-up
   });

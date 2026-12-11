@@ -42,12 +42,12 @@
       "sha256": "020eb92657c1f250a2e8c4030e6f2441b9c638fce582906ec95119778bedec9a",
       "durationSec": 1.193
     },
-    "battle-rope-or-jump-rope": {
-      "file": "battle-rope-or-jump-rope.wav",
-      "phrase": "Start battle rope or jump rope.",
-      "seed": 12811,
-      "sha256": "69d2133820da1b5d845941f07a6345801b5a05cdfcca96c679d20326f63b3d4d",
-      "durationSec": 1.524
+    "battle-rope": {
+      "file": "battle-rope.wav",
+      "phrase": "Start battle rope.",
+      "seed": 27695,
+      "sha256": "abb8ba9812173bcd9a4bbcf7f00df268a5ddfbe1df5936f07d55befbccb73202",
+      "durationSec": 1.019
     },
     "bear-plank-hold": {
       "file": "bear-plank-hold.wav",
@@ -77,12 +77,12 @@
       "sha256": "ba4adc0268d6bab4aecc2d592ccdedb6980d3cb7a8ab48afd6aac9225d432ced",
       "durationSec": 1.141
     },
-    "bike-or-run": {
-      "file": "bike-or-run.wav",
-      "phrase": "Start bike or run.",
-      "seed": 99087,
-      "sha256": "67a830e443470cec3c7d104f390002bff3160d8acf9f001df1d2a76bb7180ad0",
-      "durationSec": 1.013
+    "bike": {
+      "file": "bike.wav",
+      "phrase": "Start bike.",
+      "seed": 2949,
+      "sha256": "6d324e7b21b6b6e2bfa61a1e43c591d59aee270473e15d0cdcbdac3c5c8a00ef",
+      "durationSec": 1.012
     },
     "bird-dog": {
       "file": "bird-dog.wav",
@@ -527,6 +527,13 @@
       "sha256": "fb24ba86313add15b778d8edb47aee9d1a3de14a305566c12cfee3f693ab0347",
       "durationSec": 1.06
     },
+    "jump-rope": {
+      "file": "jump-rope.wav",
+      "phrase": "Start jump rope.",
+      "seed": 54128,
+      "sha256": "f389a8010f768e864121368c6847f8ffd70955eac6bf09a07278d06fe1ab8340",
+      "durationSec": 0.979
+    },
     "jumping-jacks": {
       "file": "jumping-jacks.wav",
       "phrase": "Start jumping jacks.",
@@ -771,6 +778,13 @@
       "seed": 76408,
       "sha256": "cd7ad9946c6c45983acf1f736838fad25c0ff428cff9b0425ce970cd719b8a85",
       "durationSec": 1.408
+    },
+    "run": {
+      "file": "run.wav",
+      "phrase": "Start run.",
+      "seed": 51678,
+      "sha256": "092b89718db6946a7dc9916fbe173d29ea3753857f58cf92f22c4b30c2992f9e",
+      "durationSec": 0.636
     },
     "russian-twist": {
       "file": "russian-twist.wav",

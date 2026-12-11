@@ -217,8 +217,8 @@ export const EXAMPLES: Partial<Record<TemplateId, { card?: string; title?: strin
     title: 'Friday Circuit, Dec 11',
     stations: [
       'trx-tricep-extension', 'quad-raises-on-bench', 'kettlebell-swing', 'chest-press-on-bench', 'med-ball-slams',
-      'glute-bridge-skull-crusher', 'bike-or-run', 'squat-3-pulse', 'full-sit-up-with-weight', 'curtsy-to-3-tri-kickbacks',
-      'balance-squats', '5-push-ups-to-10-mountain-climbers', 'battle-rope-or-jump-rope',
+      'glute-bridge-skull-crusher', 'bike', 'squat-3-pulse', 'full-sit-up-with-weight', 'curtsy-to-3-tri-kickbacks',
+      'balance-squats', '5-push-ups-to-10-mountain-climbers', 'battle-rope',
     ],
     note: 'Example: the Friday Circuit of Dec 11 2026, from Paul’s photo of the 13 station cards.',
   },

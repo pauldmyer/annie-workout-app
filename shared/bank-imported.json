@@ -2958,27 +2958,47 @@
       "flag": "Friday card: Claude's best guess, Annie to check"
     },
     {
-      "id": "bike-or-run",
-      "name": "Bike or Run",
+      "id": "bike",
+      "name": "Bike",
       "aliases": [
-        "Bike",
-        "Run"
+        "Stationary Bike",
+        "Spin Bike"
       ],
       "groups": [
         "Cardio"
       ],
       "focus": "Cardio",
       "equipment": [
-        "Bike",
-        "Bodyweight"
+        "Bike"
       ],
-      "equipmentEither": true,
       "category": "Cardio",
       "primaryMuscle": "Cardio",
-      "cue": "The stationary bike, or a run; steady and hard the whole time.",
+      "cue": "The stationary bike: sit tall, hands on the handlebar; steady and hard the whole time.",
+      "easier": "Easier pace or less resistance",
+      "harder": "Faster, or more resistance",
+      "spoken": "bike",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "run",
+      "name": "Run",
+      "aliases": [
+        "Running"
+      ],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "Run: drive the knees, arms swinging; steady and hard the whole time.",
       "easier": "Easier pace",
-      "harder": "Faster, or more resistance on the bike",
-      "spoken": "bike or run",
+      "harder": "Faster",
+      "spoken": "run",
       "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
       "flag": "Friday card: Claude's best guess, Annie to check"
     },
@@ -3071,11 +3091,11 @@
       "flag": "Friday card: Claude's best guess, Annie to check"
     },
     {
-      "id": "battle-rope-or-jump-rope",
-      "name": "Battle Rope or Jump Rope",
+      "id": "battle-rope",
+      "name": "Battle Rope",
       "aliases": [
-        "Battle Rope",
-        "Jump Rope"
+        "Battle Ropes",
+        "Rope Waves"
       ],
       "groups": [
         "Cardio",
@@ -3083,20 +3103,40 @@
       ],
       "focus": "Cardio",
       "equipment": [
-        "Battle Rope",
-        "Jump Rope"
+        "Battle Rope"
       ],
-      "equipmentEither": true,
       "category": "Cardio",
       "primaryMuscle": "Cardio",
       "secondaryMuscles": [
         "Shoulders",
         "Core"
       ],
-      "cue": "Battle rope: quick alternating waves, knees soft, chest up. Or jump rope: light, quick hops.",
-      "easier": "Slower waves, or step over the rope",
-      "harder": "Bigger, faster waves, or double-unders",
-      "spoken": "battle rope or jump rope",
+      "cue": "Half squat, chest up, knees soft; quick alternating waves from the shoulders.",
+      "easier": "Slower waves",
+      "harder": "Bigger, faster waves",
+      "spoken": "battle rope",
+      "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
+      "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "jump-rope",
+      "name": "Jump Rope",
+      "aliases": [
+        "Skipping"
+      ],
+      "groups": [
+        "Cardio"
+      ],
+      "focus": "Cardio",
+      "equipment": [
+        "Jump Rope"
+      ],
+      "category": "Cardio",
+      "primaryMuscle": "Cardio",
+      "cue": "Light, quick hops on the balls of the feet, turning the rope from the wrists.",
+      "easier": "Step over the rope",
+      "harder": "Double-unders",
+      "spoken": "jump rope",
       "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
       "flag": "Friday card: Claude's best guess, Annie to check"
     }
