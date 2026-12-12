@@ -433,7 +433,7 @@ export function createApp(deps: Deps) {
 
   /** Annie's picture reviews for the moves in these publications only (shared/art-review.ts decides what shows). */
   async function artReviewsFor(pubs: Publication[]) {
-    const ids = pubs.flatMap((p) => p.snapshot.sections.flatMap((s) => s.moves.map((m) => m.exerciseId)));
+    const ids = pubs.flatMap((p) => p.snapshot.sections.flatMap((s) => s.moves.flatMap((m) => (m.or ? [m.exerciseId, m.or.exerciseId] : [m.exerciseId]))));
     const out: Record<string, ArtReviewView> = ids.length ? reviewViewsFor(await repo.listExercises(), ids) : {};
     // Block-item pictures (Run, Farmer Carry) aren't exercises; their status is shared with everyone.
     if (pubs.length) for (const [id, r] of Object.entries(await repo.listArtReviews())) out[id] = { status: r.status, v: r.v };

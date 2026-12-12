@@ -163,12 +163,13 @@ Cue rules (from `voice.js`, unchanged):
 - **Processing:** `render()` and `encode()` loaded from `reference/annie-timer/tools/render-countdown.py`, unchanged: 24 kHz mono 16-bit, trimmed to speech with the same margins and 10 ms ramps, peak-normalized to .68.
 - **Proof before rendering:** a copy of the reference script re-rendered the approved clips with this setup. Same lengths, correlation 1.000000, at most 1–7 sample steps of difference.
 - **The model:** lives outside the repo (`~/.cache/annie-voice/`). Only the WAVs and `public/timer/names/manifest.json` are committed.
+- **"Or" moves** (Luke, Dec 11 2026): a move with an "or" choice opens with "Start bike." then "Or run.". Each move has an "Or <name>." clip in the same voice; the app joins the two clips (Annie's samples copied as they are, with 0.18 s between them) and voice.js plays them as that step's one clip. Without the second clip it says just "Start bike.". Timing is the first choice's; the "or" changes nothing about time.
 - **Wording:** each exercise has a `spoken` name ("Start goblet squat."). Parentheses are dropped, one wording is picked for " / " names, and "+" is said as "and".
 - **Seeds:** each phrase has a fixed seed, so a re-render reproduces the same take byte for byte. For another take, set a new `seed` (or `spoken`) in `tools/voice-overrides.json` and run `--only <id>`.
 - **Checks:** `npm run check` checks every file against the manifest's sha256 and pins the manifest's own hash. After an approved re-render, update `NAMES_MANIFEST` in `scripts/check-voice.mjs`.
 - **Loading:** when the timer opens, it loads only the clips this workout uses (plus "Starting in ten seconds." and the halfway clip), before Start. They're merged into the assets passed to `TimerVoice.create` as `start:<display name>`, so `voice.js` stays byte-identical and Wi-Fi can drop after Start. Each clip's address carries its own hash (`clipUrl`: `/timer/names/<file>?v=<sha256 prefix>`), so a re-rendered clip is a new address. Opening a workout also caches its clips on the device, and the service worker serves them, and the approved voice files, byte for byte: a workout opened once runs offline later (`docs/product-spec.md` → Offline).
 - **Lookup:** by exercise id, so a renamed exercise keeps its clip. "Overhead Triceps Extension" still plays the original "Start overhead triceps extensions."
-- **Listening:** `npm run dev` → `/#/studio/voice-check` (dev only) plays every clip, marks it "Sounds right" or "Re-render", and lists exercises with no clip.
+- **Listening:** Studio → Settings → Admin → **Voice check** (`/#/studio/voice-check`, in every build since Dec 11 2026, so on a preview link too; trainers only) plays every clip, marks it "Sounds right" or "Re-render", and lists exercises with no clip.
 - **A move Annie adds later** opens with "Start." until it's rendered (`docs/roadmap.md` item 6). No live TTS service, ever.
 
 ## Station circuits on the class TV (Dec 8 2026)

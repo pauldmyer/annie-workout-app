@@ -151,6 +151,10 @@ describe('examples from Annie’s cards', () => {
     expect(ids).toHaveLength(13);
     expect(ids[0]).toBe('trx-tricep-extension');
     expect(ids.at(-1)).toBe('battle-rope');
+    // The card's "Bike or Run" and "Battle Rope or Jump Rope" are "or" moves.
+    const ors = w.sections[0]!.moves.filter((m) => m.or).map((m) => [m.exerciseId, m.or]);
+    expect(ors).toEqual([['bike', 'run'], ['battle-rope', 'jump-rope']]);
+    expect(compile(w, byId).filter((s) => s.orExerciseId).map((s) => s.name).slice(0, 2)).toEqual(['Bike or Run', 'Battle Rope or Jump Rope']);
     for (const id of ids) expect(byId.has(id), id).toBe(true); // every station is in the bank
     expect(secs(w)).toBe(3430); // same as the filled template: 57:10 with the warm-up
   });

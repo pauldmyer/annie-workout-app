@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { describe, expect, test } from 'vitest';
 import { BANK } from '../../shared/bank';
-import { BUILTIN_CLIPS, clipIdsFor, clipUrl, LEAD_IN_ID, LEAD_IN_KEY, LEAD_IN_WARMUP_ID, LEAD_IN_WARMUP_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
+import { BUILTIN_CLIPS, clipIdsFor, clipUrl, joinClips, LEAD_IN_ID, LEAD_IN_KEY, LEAD_IN_WARMUP_ID, LEAD_IN_WARMUP_KEY, withBuiltins, workoutAssets, type ClipManifest } from './voice-clips';
 
 // Clips are found by exercise id, so renaming an exercise never silences it. Checked through the
 // approved, unmodified voice.js (same bytes as public/timer/voice.js; this copy loads as CommonJS).
@@ -123,5 +123,34 @@ describe('clip addresses', () => {
     expect(clipUrl({ phrase: 'x', file: 'a.wav' })).toBe('/timer/names/a.wav');
     expect(clipUrl({ phrase: 'Start narrow squats.', builtin: 'start:Narrow Squat' })).toBeUndefined();
     for (const [id, c] of Object.entries(MANIFEST.clips)) if (c.file) expect(clipUrl(c), id).toMatch(/\?v=[0-9a-f]{12}$/);
+  });
+});
+
+describe('"or" moves: "Start bike." then "Or run."', () => {
+  const wav = (id: string) => readFileSync(new URL(`../../public/timer/names/${id}.wav`, import.meta.url)).toString('base64');
+  const bytes = (b64: string) => Buffer.from(b64, 'base64');
+  const dataOf = (b: Buffer) => b.subarray(b.indexOf('data') + 8);
+  test('the two clips are joined as they are, with a short pause, as one 24 kHz WAV', () => {
+    const [a, b] = [bytes(wav('bike')), bytes(wav('or-run'))];
+    const joined = bytes(joinClips(wav('bike'), wav('or-run'))!);
+    expect(joined.subarray(0, 4).toString()).toBe('RIFF');
+    const d = dataOf(joined), gap = Math.round(24000 * 0.18) * 2;
+    expect(d.length).toBe(dataOf(a).length + gap + dataOf(b).length);
+    expect(d.subarray(0, dataOf(a).length).equals(dataOf(a))).toBe(true); // Annie's samples, untouched
+    expect(d.subarray(d.length - dataOf(b).length).equals(dataOf(b))).toBe(true);
+    expect(d.subarray(dataOf(a).length, dataOf(a).length + gap).every((x) => x === 0)).toBe(true);
+  });
+  test('a step with an "or" choice opens with the joined clip; without its second clip, just the first', () => {
+    const files = { bike: wav('bike'), 'or-run': wav('or-run') };
+    const step = { kind: 'work', name: 'Bike or Run', exerciseId: 'bike', orExerciseId: 'run' };
+    expect(clipIdsFor([step], MANIFEST)).toEqual(expect.arrayContaining(['bike', 'or-run']));
+    expect(opening(step, MANIFEST, files)).toBe(joinClips(files.bike, files['or-run']));
+    expect(opening(step, MANIFEST, { bike: files.bike })).toBe(files.bike);
+  });
+  test('every move has its "Or <name>." clip', () => {
+    for (const e of BANK) expect(MANIFEST.clips[`or-${e.id}`]?.phrase, e.id).toMatch(/^Or .+\.$/);
+  });
+  test('not plain 16-bit PCM WAVs: no join (the caller keeps the first clip)', () => {
+    expect(joinClips(btoa('not audio'), wav('or-run'))).toBeUndefined();
   });
 });

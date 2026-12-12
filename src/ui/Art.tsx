@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { usePrefs } from '../prefs';
 import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
 import { hasArt, useArt } from './art-store';
@@ -149,6 +149,11 @@ export function PoseLoop({ id, size = 120, budget = false, crop = false }: { id:
       <Frame shapes={shapesFor(art, pose, size < SMALL_PX, !crop && size >= SMALL_PX)} size={size} box={crop ? cropOf(art) : undefined} />
     </span>
   );
+}
+
+/** An "or" move ("Bike or Run"): its two pictures with "or" between them (Luke, Dec 11 2026). */
+export function OrPair({ a, b, className = '' }: { a: ReactNode; b: ReactNode; className?: string }) {
+  return <span className={'or-pair ' + className} data-testid="or-pair">{a}<span className="or-word">or</span>{b}</span>;
 }
 
 const GLYPH: Partial<Record<Group, string>> = { Legs: 'L', Glutes: 'G', Back: 'B', Biceps: 'Bi', Triceps: 'Tr', Chest: 'C', Shoulders: 'S', Core: 'Co', Cardio: '♥', Stretch: '~' };

@@ -4,12 +4,13 @@ import { loadManifest } from '../timer/voice';
 import { withBuiltins, type ClipManifest } from '../timer/voice-clips';
 import { Icon } from '../ui/icons';
 
-// DEV ONLY (npm run dev): listen to every recorded name before shipping. Marks are kept in this
-// browser only. To re-render one clip: change its seed or wording in tools/voice-overrides.json,
+// Studio → Settings → Admin → Voice check (every build since Dec 11 2026; before, `npm run dev` only):
+// listen to every recorded name before shipping. Marks are kept in this browser only. To re-render one clip: change its seed or wording in tools/voice-overrides.json,
 // run `~/.cache/annie-voice/venv/bin/python tools/render-names.py --only <id>`, listen again,
 // then update the pinned manifest hash in scripts/check-voice.mjs.
 
 type Mark = 'ok' | 'redo';
+type Show = 'all' | 'start' | 'or';
 const KEY = 'voice-check-marks';
 
 export function VoiceCheck() {
@@ -17,8 +18,12 @@ export function VoiceCheck() {
   const [manifest, setManifest] = useState<ClipManifest>(() => withBuiltins(null));
   const [marks, setMarks] = useState<Record<string, Mark>>(() => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } });
   const [playing, setPlaying] = useState<string | null>(null);
+  // "Or <name>." clips (for "or" moves) apart from the "Start <name>." ones, to spot-check either.
+  const [show, setShow] = useState<Show>('all');
   useEffect(() => { void loadManifest().then(setManifest); }, []);
-  const clips = useMemo(() => Object.entries(manifest.clips).sort(([a], [b]) => a.localeCompare(b)), [manifest]);
+  const all = useMemo(() => Object.entries(manifest.clips).sort(([a], [b]) => a.localeCompare(b)), [manifest]);
+  const isOr = (id: string) => id.startsWith('or-');
+  const clips = all.filter(([id]) => show === 'all' || (show === 'or') === isOr(id));
   const missing = bank.filter((e) => !manifest.clips[e.id]);
   const mark = (id: string, m: Mark) => {
     const next = { ...marks, [id]: marks[id] === m ? undefined : m } as Record<string, Mark>;
@@ -38,7 +43,13 @@ export function VoiceCheck() {
   const redo = clips.filter(([id]) => marks[id] === 'redo').map(([id]) => id);
   return (
     <div className="page">
-      <header className="page-head"><div><p className="kicker">Development only</p><h1>Voice check</h1></div></header>
+      <header className="page-head"><div><p className="kicker">Settings · Admin</p><h1>Voice check</h1></div></header>
+      <p className="hint">Every name the timer says, in Annie’s voice. Play each one and mark it; tell Claude which need re-rendering.</p>
+      <div className="chips" role="radiogroup" aria-label="Show">
+        {([['all', `All (${all.length})`], ['start', `“Start …” (${all.filter(([id]) => !isOr(id)).length})`], ['or', `“Or …” (${all.filter(([id]) => isOr(id)).length})`]] as [Show, string][]).map(([v, label]) => (
+          <button key={v} role="radio" aria-checked={show === v} className={'chip-btn small' + (show === v ? ' on' : '')} onClick={() => setShow(v)} data-testid={`voice-show-${v}`}>{label}</button>
+        ))}
+      </div>
       <p className="hint">{clips.length} recorded clips · {clips.filter(([id]) => marks[id] === 'ok').length} marked “Sounds right” · {redo.length} to re-render. Marks stay in this browser.</p>
       {redo.length > 0 && <pre className="report-text" data-testid="redo-command">{`# change the seed (or "spoken") for each in tools/voice-overrides.json, then:\n~/.cache/annie-voice/venv/bin/python tools/render-names.py --only ${redo.join(' ')}`}</pre>}
       <ul className="list-card voice-list" data-testid="voice-clips">

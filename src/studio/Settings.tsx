@@ -46,6 +46,11 @@ function Admin({ sub }: { sub?: string }) {
     { id: 'routines', title: 'Warm-up & stretches', summary: `Warm-up ${fmt(blockSeconds(s.warmup))}${s.warmupOnFriday ? '' : ', not on Fridays'} · Stretches ${fmt(blockSeconds(s.stretches))}`, page: () => <Routines /> },
     { id: 'defaults', title: 'Workout defaults', summary: `Work ${s.workoutDefaults.work} s · Rest ${s.workoutDefaults.rest} s · ${s.timerDefaults.countdownSeconds} sec countdown`, page: Defaults },
     { id: 'video', title: 'Video storage', summary: 'Your form videos', page: () => <VideoStorage /> },
+    { id: 'voice', title: 'Voice check', summary: 'Listen to every name the timer says', page: () => (
+      <Section id="admin-voice" title="Voice check" note="Every name the timer says (“Start goblet squat.”, “Or run.”), in Annie’s voice, to listen to before new ones ship.">
+        <a className="btn primary" href="#/studio/voice-check" data-testid="open-voice-check">Open Voice check</a>
+      </Section>
+    ) },
     { id: 'data', title: 'Data and status', summary: 'Download a backup, the app’s status', page: () => <DataAndStatus /> },
   ];
   const open = pages.find((p) => p.id === sub);

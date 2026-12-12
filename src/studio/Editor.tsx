@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
 import { StudioFooter } from './StudioFrame';
-import { compile, equipmentOf, equipmentText, fmt, movesText, showArtFor, timingFor, total } from '../../shared/compile';
+import { compile, equipmentOf, equipmentText, fmt, moveName, movesText, showArtFor, timingFor, total } from '../../shared/compile';
 import { betweenRounds, classTransition, defaultWarmup, newSection, plainRest, plankAndStretches, stretchesOnly, uid } from '../../shared/templates';
 import type { Block, BlockItem, Exercise, MoveRef, Section, SectionKind, Workout } from '../../shared/types';
 import { getState, routines, saveWorkout, useStore } from '../store';
@@ -10,7 +10,7 @@ import { MAX_SETS } from '../../shared/schema';
 import { RoutineItems } from './RoutineItems';
 import { Toast, useToast } from '../ui/Toast';
 import { STRETCHES, TEMPLATES } from '../../shared/template-defaults';
-import { hasArt, MoveThumb, PoseLoop } from '../ui/Art';
+import { hasArt, MoveThumb, OrPair, PoseLoop } from '../ui/Art';
 import { Icon } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { NewMoveForm, Picker } from './Picker';
@@ -26,7 +26,8 @@ export function Editor({ id }: { id: string }) {
   const saving = useStore((s) => s.saving);
   const bank = useStore((s) => s.bank);
   const byId = useMemo(() => new Map(bank.map((e) => [e.id, e])), [bank]);
-  const [picker, setPicker] = useState<{ si: number; swap?: number } | null>(null);
+  // `or`: picking the "or" choice for that move.
+  const [picker, setPicker] = useState<{ si: number; swap?: number; or?: number } | null>(null);
   const [moveSheet, setMoveSheet] = useState<{ si: number; mi: number } | null>(null);
   const [timing, setTiming] = useState<{ si?: number; mi?: number } | null>(null);
   const [blockSheet, setBlockSheet] = useState<{ si?: number; between?: boolean; warmup?: boolean } | null>(null);
@@ -131,18 +132,21 @@ export function Editor({ id }: { id: string }) {
           open
           swapFor={picker.swap !== undefined ? byId.get(w.sections[picker.si]!.moves[picker.swap]!.exerciseId) : undefined}
           swapMissing={picker.swap !== undefined && !byId.has(w.sections[picker.si]!.moves[picker.swap]!.exerciseId) ? w.sections[picker.si]!.moves[picker.swap]!.missing ?? 'a move' : undefined}
+          orFor={picker.or !== undefined ? byId.get(w.sections[picker.si]!.moves[picker.or]!.exerciseId) : undefined}
           already={w.sections[picker.si]!.moves.map((m) => m.exerciseId)}
           sectionName={w.sections[picker.si]!.name}
           workoutId={w.id}
           onClose={() => setPicker(null)}
-          onPick={(ids) => edit((d) => {
+          onPick={(picks) => edit((d) => {
             const sec = d.sections[picker.si]!;
-            if (picker.swap !== undefined) {
+            const ids = picks.map((p) => p.exerciseId);
+            if (picker.or !== undefined) sec.moves[picker.or]!.or = ids[0]!;
+            else if (picker.swap !== undefined) {
               // A move that wasn't found (from Claude's link) keeps the timing the link gave it.
               const { missing: _was, ...old } = sec.moves[picker.swap]!;
               sec.moves[picker.swap] = byId.has(old.exerciseId) ? { ...old, exerciseId: ids[0]!, work: undefined, rest: undefined } : { ...old, exerciseId: ids[0]! };
             }
-            else sec.moves.push(...ids.map((exerciseId) => ({ id: uid('mv'), exerciseId })));
+            else sec.moves.push(...picks.map((p) => ({ id: uid('mv'), exerciseId: p.exerciseId, ...(p.or ? { or: p.or } : {}) })));
           })}
         />
       )}
@@ -154,11 +158,11 @@ export function Editor({ id }: { id: string }) {
         const e = byId.get(mv.exerciseId);
         const close = () => setMoveSheet(null);
         return (
-          <Sheet open onClose={close} title={e?.name ?? (mv.missing ? `Not found: “${mv.missing}”` : 'Move not found')}>
+          <Sheet open onClose={close} title={e ? moveName(mv, byId) : mv.missing ? `Not found: “${mv.missing}”` : 'Move not found'}>
             {!e && <p className="hint" data-testid="missing-hint">{mv.missing ? 'Claude named a move that isn’t in your exercises.' : 'This move isn’t in your exercises any more.'} Pick one of yours (or make it with + New move), or remove it.</p>}
             {e && hasArt(e.id) && (
               <div className="move-sheet-art">
-                <PoseLoop id={e.id} size={150} />
+                {mv.or && hasArt(mv.or) ? <OrPair a={<PoseLoop id={e.id} size={120} />} b={<PoseLoop id={mv.or} size={120} />} /> : <PoseLoop id={e.id} size={150} />}
                 <label className="switch-row">
                   <input type="checkbox" role="switch" checked={showArtFor(mv, e)} data-testid="show-art"
                     onChange={(ev) => edit((d) => { d.sections[moveSheet.si]!.moves[moveSheet.mi]!.showArt = ev.target.checked; })} />
@@ -169,6 +173,12 @@ export function Editor({ id }: { id: string }) {
             <MoveInfo e={e} />
             <div className="action-grid">
               <button className="btn primary" onClick={() => { close(); setPicker({ si: moveSheet.si, swap: moveSheet.mi }); }} data-testid="swap"><Icon name="swap" size={18} /> {e ? 'Swap' : 'Pick a move'}</button>
+              {e && (mv.or
+                ? <>
+                  <button className="btn" onClick={() => { close(); setPicker({ si: moveSheet.si, or: moveSheet.mi }); }} data-testid="change-or"><Icon name="swap" size={18} /> Change “or {byId.get(mv.or)?.name ?? 'move'}”</button>
+                  <button className="btn" onClick={() => edit((d) => { delete d.sections[moveSheet.si]!.moves[moveSheet.mi]!.or; })} data-testid="remove-or"><Icon name="x" size={18} /> Remove the “or”</button>
+                </>
+                : <button className="btn" onClick={() => { close(); setPicker({ si: moveSheet.si, or: moveSheet.mi }); }} data-testid="add-or"><Icon name="plus" size={18} /> Add an “or” choice</button>)}
               <button className="btn" onClick={() => { close(); setTiming({ si: moveSheet.si, mi: moveSheet.mi }); }}><Icon name="clock" size={18} /> Timing</button>
               <button className="btn" disabled={moveSheet.mi === 0} onClick={() => { edit((d) => swapMoves(d, moveSheet.si, moveSheet.mi, moveSheet.mi - 1)); setMoveSheet({ ...moveSheet, mi: moveSheet.mi - 1 }); }}><Icon name="up" size={18} /> Move up</button>
               <button className="btn" disabled={moveSheet.mi === sec.moves.length - 1} onClick={() => { edit((d) => swapMoves(d, moveSheet.si, moveSheet.mi, moveSheet.mi + 1)); setMoveSheet({ ...moveSheet, mi: moveSheet.mi + 1 }); }}><Icon name="down" size={18} /> Move down</button>
@@ -369,7 +379,7 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
       </div>
       <ol className={'move-list' + (reordering ? ' reordering' : '')}>
         {s.moves.map((m, mi) => (
-          <MoveRow key={m.id} m={m} n={mi + 1} e={byId.get(m.exerciseId)} w={w} s={s} onClick={() => onMove(mi)}
+          <MoveRow key={m.id} m={m} n={mi + 1} e={byId.get(m.exerciseId)} orE={m.or ? byId.get(m.or) : undefined} w={w} s={s} onClick={() => onMove(mi)}
             reorder={reordering ? { up: mi > 0 ? () => edit((d) => swapMoves(d, si, mi, mi - 1)) : undefined, down: mi < s.moves.length - 1 ? () => edit((d) => swapMoves(d, si, mi, mi + 1)) : undefined } : undefined} />
         ))}
       </ol>
@@ -391,16 +401,18 @@ function SectionCard({ s, si, w, byId, seconds, open, onToggle, edit, onAdd, onM
   );
 }
 
-function MoveRow({ m, n, e, w, s, onClick, reorder }: { m: MoveRef; n: number; e?: Exercise; w: Workout; s: Section; onClick: () => void; reorder?: { up?: () => void; down?: () => void } }) {
+function MoveRow({ m, n, e, orE, w, s, onClick, reorder }: { m: MoveRef; n: number; e?: Exercise; orE?: Exercise; w: Workout; s: Section; onClick: () => void; reorder?: { up?: () => void; down?: () => void } }) {
   const custom = m.work !== undefined || m.rest !== undefined;
   // Not in the bank (Claude's link named a move she doesn't have): never guessed, she picks.
-  const name = e?.name ?? (m.missing ? `Not found: “${m.missing}”` : 'Move not found');
+  const name = e ? (orE ? `${e.name} or ${orE.name}` : e.name) : m.missing ? `Not found: “${m.missing}”` : 'Move not found';
+  // An "or" move: both pictures, smaller, with "or" between them.
+  const thumb = (animate?: boolean) => (e && orE ? <OrPair a={<MoveThumb e={e} size={32} animate={animate} />} b={<MoveThumb e={orE} size={32} animate={animate} />} /> : <MoveThumb e={e} missing={!e} size={44} animate={animate} />);
   if (reorder) {
     return (
       <li>
         <div className="move-row" data-testid="move-row">
           <span className="move-n">{n}</span>
-          <MoveThumb e={e} missing={!e} size={44} />
+          {thumb()}
           <span className="move-text"><strong>{name}</strong></span>
           <span className="reorder-arrows">
             <button className="icon-btn" disabled={!reorder.up} onClick={reorder.up} aria-label={`Move ${name} up`} data-testid="move-up"><Icon name="up" size={20} /></button>
@@ -414,7 +426,7 @@ function MoveRow({ m, n, e, w, s, onClick, reorder }: { m: MoveRef; n: number; e
     <li>
       <button className={'move-row' + (e ? '' : ' missing')} onClick={onClick} data-testid="move-row">
         <span className="move-n" aria-label={s.stations ? `Station ${n}` : undefined}>{n}</span>
-        <MoveThumb e={e} missing={!e} size={44} animate={showArtFor(m, e)} />
+        {thumb(showArtFor(m, e))}
         <span className="move-text">
           <strong>{name}</strong>
           {e ? <span className="muted small">{s.stations ? `Station ${n} · ` : ''}{e.focus}{custom ? ` · ${m.work ?? s.work ?? w.work}s / ${m.rest ?? s.rest ?? w.rest}s` : ''}</span>

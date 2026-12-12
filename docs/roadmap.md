@@ -50,7 +50,7 @@ Agreed next steps after the current build. Nothing here is built yet. Each item 
 
 - **When:** once Annie starts adding exercises in the app (each new one says just "Start." until recorded).
 - **What it does:**
-  1. find bank exercises with no clip (the dev Voice check page lists them)
+  1. find bank exercises with no clip (the Voice check page lists them: Settings → Admin → Voice check)
   2. render "Start <name>." with `tools/render-names.py`: the same voice and settings as every other clip (Supertonic 3, F2, speed 1.03, the reference processing)
   3. show the Voice check page for listening
   4. take Annie's or Luke's approval before shipping, then update the pinned manifest hash in `scripts/check-voice.mjs`

@@ -164,6 +164,15 @@ describe('links: a workout becomes a new draft', () => {
     if (dash) expect(findMove(BANK, { name: `  ${dash.name.toUpperCase().replace(' - ', ' – ')} ` })?.id).toBe(dash.id);
   });
 
+  it('an "or" choice: a second move from her bank ("Bike or Run"); one she doesn\'t have is left out and said', () => {
+    const d = buildDraft({ title: 'X', sets: [{ moves: [{ exerciseId: 'bike', or: { name: 'Run' } }, { exerciseId: 'goblet-squat', or: { name: 'Hula Hoop' } }] }] }, BANK);
+    const [a, b] = d.workout.sections[0]!.moves;
+    expect([a!.exerciseId, a!.or]).toEqual(['bike', 'run']);
+    expect(b!.or).toBeUndefined();
+    expect(d.notes.join(' ')).toMatch(/Hula Hoop.*left out/);
+    expect(compile(d.workout, byId).find((st) => st.orExerciseId)?.name).toBe('Bike or Run');
+  });
+
   it('an alias works only when one move has it', () => {
     const withAlias = BANK.find((e) => e.aliases.length && BANK.filter((x) => x.aliases.includes(e.aliases[0]!)).length === 1);
     if (withAlias) expect(findMove(BANK, { name: withAlias.aliases[0] })?.id).toBe(withAlias.id);

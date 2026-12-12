@@ -639,6 +639,958 @@
       "sha256": "8cb6bbbbc5f7a65e8fcd3335a2b24051beba14826e18a192251939ab21dd99f8",
       "durationSec": 1.268
     },
+    "or-21-curls": {
+      "file": "or-21-curls.wav",
+      "phrase": "Or twenty-one curls.",
+      "seed": 23037,
+      "sha256": "89eee3cbc92e64843783d2f08c128471f412c562931b76f3047af3baac7f19a4",
+      "durationSec": 1.124
+    },
+    "or-5-push-ups-to-10-mountain-climbers": {
+      "file": "or-5-push-ups-to-10-mountain-climbers.wav",
+      "phrase": "Or five push-ups to ten mountain clymers.",
+      "seed": 19086,
+      "sha256": "aa1af5364f704aa973ce0b4e5834d239c5c41901a61977e7e76a545fa1cde240",
+      "durationSec": 2.034
+    },
+    "or-alternating-cross-body-curl": {
+      "file": "or-alternating-cross-body-curl.wav",
+      "phrase": "Or alternating cross-body curl.",
+      "seed": 13598,
+      "sha256": "2d7583e77739fd81c157fdd9e5d203a635b194a4f47f11196d7b8f379fe83f10",
+      "durationSec": 1.622
+    },
+    "or-alternating-floor-chest-press": {
+      "file": "or-alternating-floor-chest-press.wav",
+      "phrase": "Or alternating floor chest press.",
+      "seed": 14962,
+      "sha256": "f6272065a3d214198cc1c661e07047863ed2b46fdc97e531ebb37a123d520630",
+      "durationSec": 1.782
+    },
+    "or-arnold-press": {
+      "file": "or-arnold-press.wav",
+      "phrase": "Or arnold press.",
+      "seed": 20321,
+      "sha256": "f3a94ea2c95af6fc586f3bd320a7fd1a6949164194f812e363bc9f0148c62588",
+      "durationSec": 0.969
+    },
+    "or-balance-squats": {
+      "file": "or-balance-squats.wav",
+      "phrase": "Or balance squats.",
+      "seed": 67394,
+      "sha256": "a70615d1f361e062ffb4e9a14a9e28af4091883806cd8c27f4f622b1dfcddcf1",
+      "durationSec": 0.952
+    },
+    "or-battle-rope": {
+      "file": "or-battle-rope.wav",
+      "phrase": "Or battle rope.",
+      "seed": 20254,
+      "sha256": "7f47315a2640cfbc96e81bf7c399df1c95a1c65244456f790dcfcb0d6a3645ac",
+      "durationSec": 0.709
+    },
+    "or-bear-plank-hold": {
+      "file": "or-bear-plank-hold.wav",
+      "phrase": "Or bear plank hold.",
+      "seed": 29211,
+      "sha256": "e9e9c73ea7897cc47791c9d308f0505114b2e835b34330133729ae5022362d73",
+      "durationSec": 1.054
+    },
+    "or-bent-over-reverse-fly": {
+      "file": "or-bent-over-reverse-fly.wav",
+      "phrase": "Or bent-over reverse fly.",
+      "seed": 6415,
+      "sha256": "7290997dedbc934f22f2f9fcfa4abae60bc05778e392f24a080c9bbe75141ff7",
+      "durationSec": 1.439
+    },
+    "or-bent-over-row": {
+      "file": "or-bent-over-row.wav",
+      "phrase": "Or bent-over row.",
+      "seed": 70114,
+      "sha256": "696dfd920cbd3d2fc9535cc0b38d3eda87039da195f772e9f411b22cd684d847",
+      "durationSec": 0.81
+    },
+    "or-bicycle-crunch": {
+      "file": "or-bicycle-crunch.wav",
+      "phrase": "Or bicycle crunch.",
+      "seed": 41283,
+      "sha256": "53df1b0661bd10d1e6f60ac19f48b1f51148ea6470c4d4833f4d94904a78510b",
+      "durationSec": 1.144
+    },
+    "or-bike": {
+      "file": "or-bike.wav",
+      "phrase": "Or bike.",
+      "seed": 91070,
+      "sha256": "a367a865c52a704d196da5a8dea913ca65b1113c7ff2644a8cf928f4ed631280",
+      "durationSec": 0.621
+    },
+    "or-bird-dog": {
+      "file": "or-bird-dog.wav",
+      "phrase": "Or bird dog.",
+      "seed": 81839,
+      "sha256": "d129e827a51b1ad9a13274af9bf843640eb1a71d3f289c406f42364e4deb0f31",
+      "durationSec": 0.792
+    },
+    "or-bird-dog-crunch": {
+      "file": "or-bird-dog-crunch.wav",
+      "phrase": "Or bird dog crunch.",
+      "seed": 69355,
+      "sha256": "e1bfd0e77b766d3e0362f7d7f431ad2be40e45239bd98624ecc3d4b93deb1c28",
+      "durationSec": 0.991
+    },
+    "or-boat-pose-hold": {
+      "file": "or-boat-pose-hold.wav",
+      "phrase": "Or boat pose hold.",
+      "seed": 55971,
+      "sha256": "a344d40845b736a16cff0065e13eb2fade3f54d471d5d746a23e29ccfd063c09",
+      "durationSec": 0.961
+    },
+    "or-bodyweight-squat": {
+      "file": "or-bodyweight-squat.wav",
+      "phrase": "Or bodyweight squat.",
+      "seed": 32833,
+      "sha256": "57305c6d151f8e6d1b5177e6140ded3c21208f873954a0c173c0beaa657f4f2d",
+      "durationSec": 1.08
+    },
+    "or-bulgarian-split-squat": {
+      "file": "or-bulgarian-split-squat.wav",
+      "phrase": "Or bulgarian split squat.",
+      "seed": 1014,
+      "sha256": "7ee9938b6dc90a9f730d71f8279a12554ff32bf0a5445dca9fb7814fafdccfcf",
+      "durationSec": 1.216
+    },
+    "or-burpees": {
+      "file": "or-burpees.wav",
+      "phrase": "Or burpees.",
+      "seed": 23706,
+      "sha256": "f9e973446da0de5517a87d3642d9652ff842ee5ab2903c5715f6ade3769ac832",
+      "durationSec": 0.749
+    },
+    "or-chest-press-on-bench": {
+      "file": "or-chest-press-on-bench.wav",
+      "phrase": "Or chest press on bench.",
+      "seed": 12553,
+      "sha256": "b5c0ce1e9425da5a29e88da8464d97f4aef37945b1db050e1faadde12ab1e2e6",
+      "durationSec": 1.328
+    },
+    "or-close-grip-floor-press": {
+      "file": "or-close-grip-floor-press.wav",
+      "phrase": "Or close-grip floor press.",
+      "seed": 17575,
+      "sha256": "409e0c96d8cbe451ae927a80f513f9106df4e632a925d88c96efe7df6ccff0d5",
+      "durationSec": 1.341
+    },
+    "or-concentration-curl": {
+      "file": "or-concentration-curl.wav",
+      "phrase": "Or concentration curl.",
+      "seed": 30268,
+      "sha256": "329d7279103d1f1f2c9d495c7300928a85775c74a04cfc0f65672faa69d33c2c",
+      "durationSec": 1.298
+    },
+    "or-cross-body-toe-touch": {
+      "file": "or-cross-body-toe-touch.wav",
+      "phrase": "Or cross body toe touch.",
+      "seed": 38701,
+      "sha256": "80555f3a234c4bf3295894cb4c471143ff9da33aa63ae289741d8176f20e68ff",
+      "durationSec": 1.207
+    },
+    "or-curl": {
+      "file": "or-curl.wav",
+      "phrase": "Or curl.",
+      "seed": 9329,
+      "sha256": "60fd4b03f94ab12fe0bca124028f18133f9f9655997b7627bc8ae4d414521b5e",
+      "durationSec": 0.601
+    },
+    "or-curtsy-lunge": {
+      "file": "or-curtsy-lunge.wav",
+      "phrase": "Or curtsy lunge.",
+      "seed": 55711,
+      "sha256": "8d1670a028e5b8042aefb0084c389d03265ff8640128246b338a33a1ff7b348a",
+      "durationSec": 1.022
+    },
+    "or-curtsy-to-3-tri-kickbacks": {
+      "file": "or-curtsy-to-3-tri-kickbacks.wav",
+      "phrase": "Or curtsy to three tricep kickbacks.",
+      "seed": 32475,
+      "sha256": "a4f7252482cc2f846f76f7bdb79c18d41dd09b5a167132e5cab38c713c569bec",
+      "durationSec": 1.786
+    },
+    "or-dead-bug": {
+      "file": "or-dead-bug.wav",
+      "phrase": "Or dead bug.",
+      "seed": 96752,
+      "sha256": "a0d6d598fe355030305bf96dd8881a662200911b29179526e62983cbc19031b4",
+      "durationSec": 0.696
+    },
+    "or-deadlift": {
+      "file": "or-deadlift.wav",
+      "phrase": "Or deadlift.",
+      "seed": 44000,
+      "sha256": "3ee539864429b401d51ace026adac38780326add5d15d09653001854bd1f4d82",
+      "durationSec": 0.927
+    },
+    "or-diamond-close-grip-push-up": {
+      "file": "or-diamond-close-grip-push-up.wav",
+      "phrase": "Or diamond push-up.",
+      "seed": 66789,
+      "sha256": "9c0041b871e6d74902bfe78b6efe2fc411408189a2f0fd613b18c356ebf206e6",
+      "durationSec": 1.091
+    },
+    "or-donkey-kick-glute-kickback": {
+      "file": "or-donkey-kick-glute-kickback.wav",
+      "phrase": "Or donkey kicks.",
+      "seed": 71273,
+      "sha256": "7dec42663af254bea3c16969e7597cd49fc1542163734ca5f304a827b10b7538",
+      "durationSec": 0.944
+    },
+    "or-dumbbell-floor-fly": {
+      "file": "or-dumbbell-floor-fly.wav",
+      "phrase": "Or dumbbell floor chest fly.",
+      "seed": 19905,
+      "sha256": "b55cc8c1ca7aa64452820ae83de6c08ed98dbabceb5684ca302d2c471303c77a",
+      "durationSec": 1.223
+    },
+    "or-dumbbell-floor-press": {
+      "file": "or-dumbbell-floor-press.wav",
+      "phrase": "Or dumbbell floor chest press.",
+      "seed": 48276,
+      "sha256": "9b8bfd4c5cc6426a6f09c44a844fef818bdc0ee92afdb58b7f0cf7c9db2b9c34",
+      "durationSec": 1.507
+    },
+    "or-dumbbell-overhead-press": {
+      "file": "or-dumbbell-overhead-press.wav",
+      "phrase": "Or dumbbell overhead press.",
+      "seed": 15558,
+      "sha256": "c19f460e4f4e936397fbb61decb5c7042d596681dd0ec46420f17e35b00199e1",
+      "durationSec": 1.385
+    },
+    "or-dumbbell-squeeze-press": {
+      "file": "or-dumbbell-squeeze-press.wav",
+      "phrase": "Or dumbbell squeeze press.",
+      "seed": 63949,
+      "sha256": "10424ff31b544020f1dc6ad30f7b949f98d76ad8d7479b050776a0ce11cdbec0",
+      "durationSec": 1.26
+    },
+    "or-fast-feet": {
+      "file": "or-fast-feet.wav",
+      "phrase": "Or fast feet.",
+      "seed": 72450,
+      "sha256": "3869acadac2c9e2d7496cf5aacb67ae25b0e8d7e603134f526ff4e9193acfea8",
+      "durationSec": 0.756
+    },
+    "or-fire-hydrant": {
+      "file": "or-fire-hydrant.wav",
+      "phrase": "Or fire hydrant.",
+      "seed": 54408,
+      "sha256": "45f6d9d4ed594f1371541e6ce8129f550c64b556ca5c5cb7c8f374b0b07ca6fb",
+      "durationSec": 0.927
+    },
+    "or-flutter-kicks": {
+      "file": "or-flutter-kicks.wav",
+      "phrase": "Or flutter kicks.",
+      "seed": 28548,
+      "sha256": "cdfe16dee0d13879d9fad1d347c4afcb752060faba7a4233a2773d1364cfffa1",
+      "durationSec": 1.001
+    },
+    "or-forearm-plank-hold": {
+      "file": "or-forearm-plank-hold.wav",
+      "phrase": "Or forearm plank hold.",
+      "seed": 92757,
+      "sha256": "8021f1efb7eb480005477f96ccb61e43807849b483beb42267c9c0467ae84616",
+      "durationSec": 1.248
+    },
+    "or-forward-lunge": {
+      "file": "or-forward-lunge.wav",
+      "phrase": "Or forward lunge.",
+      "seed": 51355,
+      "sha256": "d82cffc3dbfc5063b6ce1776428fc72430aff0ac277671bb94535818979a323d",
+      "durationSec": 0.887
+    },
+    "or-forward-lunge-straight-arm-cross-raise": {
+      "file": "or-forward-lunge-straight-arm-cross-raise.wav",
+      "phrase": "Or forward lunge and straight-arm cross raise.",
+      "seed": 50336,
+      "sha256": "c561fc69d379b9b66de59cfb0d3880535e4789b79cc78ec49d1fe53dd32133e7",
+      "durationSec": 2.322
+    },
+    "or-frog-pump": {
+      "file": "or-frog-pump.wav",
+      "phrase": "Or frog pump.",
+      "seed": 63871,
+      "sha256": "7c4a82d5dd001f377ed3011152b2fcd69ccc5954d3866275d8d24f2527c8fde3",
+      "durationSec": 0.649
+    },
+    "or-front-lunge-twist": {
+      "file": "or-front-lunge-twist.wav",
+      "phrase": "Or front lunge twist.",
+      "seed": 1154,
+      "sha256": "2e7feaccd6e7c6e5e98d2188e2b6db144090eca88b32af8196d4ded5cfbe9840",
+      "durationSec": 1.166
+    },
+    "or-front-racked-squat": {
+      "file": "or-front-racked-squat.wav",
+      "phrase": "Or front-racked squat.",
+      "seed": 39812,
+      "sha256": "14f175c6302a35d3870aee9adfa0279a327d27683b18de3afa010535d4bae595",
+      "durationSec": 1.058
+    },
+    "or-front-raise": {
+      "file": "or-front-raise.wav",
+      "phrase": "Or front raise.",
+      "seed": 64567,
+      "sha256": "22b8e02f6df3e6bc1662e42755e60f8cdf6121417be6b80be5fda29d101952b2",
+      "durationSec": 0.886
+    },
+    "or-full-sit-up-with-weight": {
+      "file": "or-full-sit-up-with-weight.wav",
+      "phrase": "Or full sit-up.",
+      "seed": 27597,
+      "sha256": "20b78066cdd9d71e2f5ab50dbb75bf7667431aef31d684a06a2eba54d4f626f6",
+      "durationSec": 0.876
+    },
+    "or-glute-bridge-floor-chest-press": {
+      "file": "or-glute-bridge-floor-chest-press.wav",
+      "phrase": "Or glute bridge floor chest press.",
+      "seed": 55598,
+      "sha256": "886225e8d50dc0711baf09a624e30737d65707739a28506a795a5ec7db396807",
+      "durationSec": 1.881
+    },
+    "or-glute-bridge-hip-taps": {
+      "file": "or-glute-bridge-hip-taps.wav",
+      "phrase": "Or glute bridge taps.",
+      "seed": 50689,
+      "sha256": "f29bad7bd9db63bd4caf2e93195773c71d463f90b89080920125836bae8414f2",
+      "durationSec": 1.144
+    },
+    "or-glute-bridge-march": {
+      "file": "or-glute-bridge-march.wav",
+      "phrase": "Or glute bridge march.",
+      "seed": 65413,
+      "sha256": "3d41ad85dce5e10900305e70a2fa7b948d585bd641de7721963ebdc0c3f0ddc7",
+      "durationSec": 1.152
+    },
+    "or-glute-bridge-skull-crusher": {
+      "file": "or-glute-bridge-skull-crusher.wav",
+      "phrase": "Or glute bridge skull crusher.",
+      "seed": 10214,
+      "sha256": "69e66dc83a23718010dd3e77fb7daea400037a283a942065042cc9c645b36f37",
+      "durationSec": 1.281
+    },
+    "or-glute-bridge-straight-arm-pullover": {
+      "file": "or-glute-bridge-straight-arm-pullover.wav",
+      "phrase": "Or glute bridge straight-arm pullover.",
+      "seed": 45509,
+      "sha256": "82ade6acd0a5bfcce8aadd52ee449fdc402c58b31c169cd32725c4c6c622522b",
+      "durationSec": 1.786
+    },
+    "or-goblet-squat": {
+      "file": "or-goblet-squat.wav",
+      "phrase": "Or goblet squat.",
+      "seed": 19528,
+      "sha256": "34d606da5c42fbd87e1238da84a0aee6995e437080becea3b90bbfd38a551ebf",
+      "durationSec": 0.927
+    },
+    "or-good-morning": {
+      "file": "or-good-morning.wav",
+      "phrase": "Or good morning.",
+      "seed": 23177,
+      "sha256": "bf72a59ad031c599e4922370096a2322b126a6ab8ea3e0e6080085019816f536",
+      "durationSec": 0.724
+    },
+    "or-gorilla-row": {
+      "file": "or-gorilla-row.wav",
+      "phrase": "Or gorilla row.",
+      "seed": 37763,
+      "sha256": "ff605d1b78e8b464a941d0502251113aa7956132cb30c38e36ee526bba95b49f",
+      "durationSec": 0.787
+    },
+    "or-hammer-curl": {
+      "file": "or-hammer-curl.wav",
+      "phrase": "Or hammer curl.",
+      "seed": 56241,
+      "sha256": "f6aef4a154e3f8b15e2abe8228e04a7680ca5783e8917cdf452b55394a8892e6",
+      "durationSec": 0.943
+    },
+    "or-heel-taps": {
+      "file": "or-heel-taps.wav",
+      "phrase": "Or heel taps.",
+      "seed": 51337,
+      "sha256": "6704f49279982f8f1984a51fbc77f70718ad80b3dd66b5ed58051a8c7ac0260e",
+      "durationSec": 0.899
+    },
+    "or-high-knees": {
+      "file": "or-high-knees.wav",
+      "phrase": "Or high knees.",
+      "seed": 99781,
+      "sha256": "9342485a1f590a560aadc28735d8a75f44759763ef1438b45e89972dc970bcbe",
+      "durationSec": 0.888
+    },
+    "or-hollow-body-hold": {
+      "file": "or-hollow-body-hold.wav",
+      "phrase": "Or hollow body hold.",
+      "seed": 70339,
+      "sha256": "061b4c6c56e08528a3c8c9cc9f5c916a5e5605f3263d4d671b6c7c5ce6a79162",
+      "durationSec": 1.026
+    },
+    "or-hollow-rock": {
+      "file": "or-hollow-rock.wav",
+      "phrase": "Or hollow rock.",
+      "seed": 47813,
+      "sha256": "64d46a33ce6025b5c371071a864c75a0e63b057867ec1e73ac1c9ceca5c8f216",
+      "durationSec": 1.091
+    },
+    "or-incline-seated-curl": {
+      "file": "or-incline-seated-curl.wav",
+      "phrase": "Or incline curl.",
+      "seed": 92818,
+      "sha256": "f0f0d378a5b580efb0a408d94dcdcec5b41efc200be115d76acb071038e65833",
+      "durationSec": 0.917
+    },
+    "or-jm-press": {
+      "file": "or-jm-press.wav",
+      "phrase": "Or J M press.",
+      "seed": 57310,
+      "sha256": "a0e4a0f8cb83ff5abd33bf94b5a8ad1e83847d5e39322387cf2c398e774ed5b4",
+      "durationSec": 0.994
+    },
+    "or-jump-rope": {
+      "file": "or-jump-rope.wav",
+      "phrase": "Or jump rope.",
+      "seed": 83176,
+      "sha256": "2eb8673bbd5ca3e07c916e5416f2afe00eaa6acafe2e164e9a08320f059a526d",
+      "durationSec": 0.677
+    },
+    "or-jumping-jacks": {
+      "file": "or-jumping-jacks.wav",
+      "phrase": "Or jumping jacks.",
+      "seed": 79315,
+      "sha256": "d74d0516d1e8cdc455992ac8a4604f9580ee5703c3ae7e75a783d9eb51441d31",
+      "durationSec": 0.961
+    },
+    "or-kettlebell-high-pull": {
+      "file": "or-kettlebell-high-pull.wav",
+      "phrase": "Or kettlebell high pull.",
+      "seed": 30836,
+      "sha256": "98a45d6f263fcbadb0028743fb4d0e3087dbeb83d11006bdf78b885bca6da5f4",
+      "durationSec": 1.128
+    },
+    "or-kettlebell-swing": {
+      "file": "or-kettlebell-swing.wav",
+      "phrase": "Or kettlebell swing.",
+      "seed": 20877,
+      "sha256": "c4bcf39ed9ee31052033e2e2cbfb96b273b55527f7a9f1047a9a92998f3648b9",
+      "durationSec": 0.952
+    },
+    "or-knee-ins": {
+      "file": "or-knee-ins.wav",
+      "phrase": "Or knee-ins.",
+      "seed": 49727,
+      "sha256": "7cf014bf9157170b4e2a395ee558b51535210f30a72fe1cbe069b2e00152a9de",
+      "durationSec": 0.856
+    },
+    "or-kneeling-wood-chops": {
+      "file": "or-kneeling-wood-chops.wav",
+      "phrase": "Or kneeling wood chops.",
+      "seed": 37069,
+      "sha256": "2635e8fb4555dbdb6ef62e7a9fa11c53f97c9e3c4ce0367228edb03b956c5836",
+      "durationSec": 1.085
+    },
+    "or-lateral-lunge": {
+      "file": "or-lateral-lunge.wav",
+      "phrase": "Or lateral lunge.",
+      "seed": 37028,
+      "sha256": "2b82cd7e25805bfe0952da8af636cf492cb59d468a4a633cbf043e40045afa03",
+      "durationSec": 0.977
+    },
+    "or-lateral-raise": {
+      "file": "or-lateral-raise.wav",
+      "phrase": "Or lateral raise.",
+      "seed": 38438,
+      "sha256": "61ef7d8a6a9cb478c5f34f1a4e37e0a193c38c98c66158bbe5d28b45a4f6c70c",
+      "durationSec": 1.002
+    },
+    "or-leg-raises": {
+      "file": "or-leg-raises.wav",
+      "phrase": "Or leg raises.",
+      "seed": 39104,
+      "sha256": "22b2d24e022e2a6ac92adf76885b9750d4ce52f76044c951bd56cb7608d91e59",
+      "durationSec": 0.771
+    },
+    "or-lunge-pulse-row-to-triceps-kickback": {
+      "file": "or-lunge-pulse-row-to-triceps-kickback.wav",
+      "phrase": "Or lunge pulse, row to triceps kickback.",
+      "seed": 65282,
+      "sha256": "acfc29bec8c7266200ef9c8bfd5b1facf9f07ba3fb00a8cd1f95393a033c27d8",
+      "durationSec": 2.085
+    },
+    "or-lunge-stance-concentration-curl": {
+      "file": "or-lunge-stance-concentration-curl.wav",
+      "phrase": "Or lunge-stance concentration curl.",
+      "seed": 82929,
+      "sha256": "49e4e0398b98f9dea341c3022c98ba48cf8de89777ef623b76549b67608abbe8",
+      "durationSec": 1.966
+    },
+    "or-lunge-stance-single-arm-row": {
+      "file": "or-lunge-stance-single-arm-row.wav",
+      "phrase": "Or lunge-stance single-arm row.",
+      "seed": 1988,
+      "sha256": "2f98a38476365cc018a47229e5f3b16aeeaf47585cab9e05f03b8b2b736ea3dc",
+      "durationSec": 1.602
+    },
+    "or-med-ball-slams": {
+      "file": "or-med-ball-slams.wav",
+      "phrase": "Or med ball slams.",
+      "seed": 7046,
+      "sha256": "be907e60e87d9f310d3b5e8ecfc8cf090fb95178718e813cf7ce1cd8f227857e",
+      "durationSec": 1.086
+    },
+    "or-mountain-climbers": {
+      "file": "or-mountain-climbers.wav",
+      "phrase": "Or mountain clymers.",
+      "seed": 73311,
+      "sha256": "9cedc9651eea0e171c59320e95f185d64a1cca7dfc6c03ecf30320def11708f8",
+      "durationSec": 1.027
+    },
+    "or-narrow-squat": {
+      "file": "or-narrow-squat.wav",
+      "phrase": "Or narrow squat.",
+      "seed": 92823,
+      "sha256": "63901cf67d3940717ec88b95103ac7e121c912edfc50b6b1816679bd01527d62",
+      "durationSec": 0.908
+    },
+    "or-overhead-press-to-triceps-extension": {
+      "file": "or-overhead-press-to-triceps-extension.wav",
+      "phrase": "Or overhead press to triceps extension.",
+      "seed": 41122,
+      "sha256": "375bec992a87cb12b777f54f87a1ffe9430083868a636f17f6a4fc8bf33acd16",
+      "durationSec": 1.935
+    },
+    "or-overhead-tricep-extensions": {
+      "file": "or-overhead-tricep-extensions.wav",
+      "phrase": "Or overhead triceps extension.",
+      "seed": 84783,
+      "sha256": "cd2b24be11c6b3cf98a8ab9075c185d1f7454e08412666381b7b1e258159ed0f",
+      "durationSec": 1.657
+    },
+    "or-pike-push-up": {
+      "file": "or-pike-push-up.wav",
+      "phrase": "Or pike push-up.",
+      "seed": 47239,
+      "sha256": "5ea2becd0e6d7669d670de4da4832d5db98a54cc9fc8f813ddce53b5bace673a",
+      "durationSec": 1.032
+    },
+    "or-plank-jacks": {
+      "file": "or-plank-jacks.wav",
+      "phrase": "Or plank jacks.",
+      "seed": 45576,
+      "sha256": "d24678c7bab57f68fa70ab18174c98b0e074c847ad362bf5fc55b16ec08f432a",
+      "durationSec": 0.958
+    },
+    "or-plank-row": {
+      "file": "or-plank-row.wav",
+      "phrase": "Or plank row.",
+      "seed": 49934,
+      "sha256": "6a1e4b060ba65ed69167b7c7227357562a675a72f916691931e9efeb2284c8ae",
+      "durationSec": 0.803
+    },
+    "or-plank-shoulder-taps": {
+      "file": "or-plank-shoulder-taps.wav",
+      "phrase": "Or plank shoulder taps.",
+      "seed": 31622,
+      "sha256": "e83483bcb41def22e6db08e7a823abcaed7942f2aad5cc17a39a5bda4e86fe33",
+      "durationSec": 1.371
+    },
+    "or-plank-up-downs": {
+      "file": "or-plank-up-downs.wav",
+      "phrase": "Or plank up-downs.",
+      "seed": 71009,
+      "sha256": "d69a2c341183b3af3ea21a6aecf50c2d244fdceebe6e3842e0c746c2a7e09686",
+      "durationSec": 1.099
+    },
+    "or-prone-cobra": {
+      "file": "or-prone-cobra.wav",
+      "phrase": "Or prone cobra.",
+      "seed": 28224,
+      "sha256": "552ef16128b6ff4bb0dc6571a343003cd5a20c03d8b5a85e68e90516664182cc",
+      "durationSec": 0.763
+    },
+    "or-push-press": {
+      "file": "or-push-press.wav",
+      "phrase": "Or push press.",
+      "seed": 36041,
+      "sha256": "06534003f5c2884d6afdac73e4a94de874f7b8ad59d1a4b0cc0bf8ecbd252b25",
+      "durationSec": 0.903
+    },
+    "or-push-up": {
+      "file": "or-push-up.wav",
+      "phrase": "Or push-up.",
+      "seed": 16803,
+      "sha256": "39702a2e6711867c0be5e4cfaa8e0722d610249f7c25ae34d1d9ed26ca993616",
+      "durationSec": 0.727
+    },
+    "or-push-up-to-superman": {
+      "file": "or-push-up-to-superman.wav",
+      "phrase": "Or push-up to superman.",
+      "seed": 34224,
+      "sha256": "ed79ca2bc273f278ade13c5e621440398af489ad45c4f9f3934ffad71e80bce2",
+      "durationSec": 1.427
+    },
+    "or-quad-raises-on-bench": {
+      "file": "or-quad-raises-on-bench.wav",
+      "phrase": "Or quad raises on bench.",
+      "seed": 17698,
+      "sha256": "a45e5955ecdf45a69cecd63c1c9b52e7dc89d29f3e8bc33a212186f1860e12c6",
+      "durationSec": 1.363
+    },
+    "or-reverse-crunch": {
+      "file": "or-reverse-crunch.wav",
+      "phrase": "Or reverse crunch.",
+      "seed": 19139,
+      "sha256": "05be69448661bf3165552cd6eac29489b36057c2869b314ef930e43108f7755a",
+      "durationSec": 0.972
+    },
+    "or-reverse-grip-bent-over-row": {
+      "file": "or-reverse-grip-bent-over-row.wav",
+      "phrase": "Or reverse-grip bent-over row.",
+      "seed": 92631,
+      "sha256": "d81ffa10c9031d9569824e2a85a8240cef49226535a8b02ae5926c99b538bd49",
+      "durationSec": 1.605
+    },
+    "or-reverse-lunge": {
+      "file": "or-reverse-lunge.wav",
+      "phrase": "Or reverse lunge.",
+      "seed": 47909,
+      "sha256": "301d61bda47a8a00e6a68e5f82873736d3dc228cc783a04dd0755ff3175ec4af",
+      "durationSec": 0.927
+    },
+    "or-reverse-lunge-curl": {
+      "file": "or-reverse-lunge-curl.wav",
+      "phrase": "Or reverse lunge and curl.",
+      "seed": 82370,
+      "sha256": "1e16bffd4e534fd1655070dda013bc7832beee2cb8af397189c8beb0a1f58ea7",
+      "durationSec": 1.238
+    },
+    "or-reverse-lunge-hammer-curl": {
+      "file": "or-reverse-lunge-hammer-curl.wav",
+      "phrase": "Or reverse lunge and hammer curl.",
+      "seed": 87570,
+      "sha256": "e5c9435ce8cb156cfeb865bd6bda760bef8a8687a97ff53401801ccaaa33182b",
+      "durationSec": 1.648
+    },
+    "or-reverse-lunge-to-knee-drive": {
+      "file": "or-reverse-lunge-to-knee-drive.wav",
+      "phrase": "Or reverse lunge to knee drive.",
+      "seed": 75342,
+      "sha256": "ceb9ddcab0774f3e98ebe88524ed171fd36e2e0607a7399dbdee8f1f845ff2e9",
+      "durationSec": 1.448
+    },
+    "or-reverse-to-front-lunge": {
+      "file": "or-reverse-to-front-lunge.wav",
+      "phrase": "Or reverse-to-front lunge.",
+      "seed": 28621,
+      "sha256": "b8a1b4c94c1bec2d04212dc791bc1cc330fcff63e8bbe371ccee6825902acb42",
+      "durationSec": 1.245
+    },
+    "or-rolling-triceps-extension": {
+      "file": "or-rolling-triceps-extension.wav",
+      "phrase": "Or rolling triceps extension.",
+      "seed": 4918,
+      "sha256": "7b3644387ffec05b54c374daa05c695a6d11c8cf9a92b2b6e991d1e262ce6e8c",
+      "durationSec": 1.727
+    },
+    "or-romanian-deadlift": {
+      "file": "or-romanian-deadlift.wav",
+      "phrase": "Or romanian deadlift.",
+      "seed": 12507,
+      "sha256": "9d16939cf899bbc4597fdace857bf6a7cd6e9dfaabce97ee675bc242edb8f300",
+      "durationSec": 1.192
+    },
+    "or-run": {
+      "file": "or-run.wav",
+      "phrase": "Or run.",
+      "seed": 29200,
+      "sha256": "64c6eac6b476102af1eaf566f348d38189c8ce4e6fdaa2f810c8c50cb52537ae",
+      "durationSec": 0.58
+    },
+    "or-russian-twist": {
+      "file": "or-russian-twist.wav",
+      "phrase": "Or russian twist.",
+      "seed": 97431,
+      "sha256": "692103aec646c6acc88ae00df7986479d79bd747a43e2e487e1e170d2e4f90a4",
+      "durationSec": 0.941
+    },
+    "or-scissor-kicks": {
+      "file": "or-scissor-kicks.wav",
+      "phrase": "Or scissor kicks.",
+      "seed": 98741,
+      "sha256": "1b99174cbe23b067260a4ceefb5b6fc01d79022b8a3c19b3f42784e333ea0702",
+      "durationSec": 1.076
+    },
+    "or-side-plank": {
+      "file": "or-side-plank.wav",
+      "phrase": "Or side plank.",
+      "seed": 24993,
+      "sha256": "0aaf44e49be3d491b83b014bbaab80c3026e160c858fdc79b4c9592f4e295c33",
+      "durationSec": 0.968
+    },
+    "or-side-v-ups": {
+      "file": "or-side-v-ups.wav",
+      "phrase": "Or side V-ups.",
+      "seed": 18420,
+      "sha256": "70b10472f94135b0ee3e468672d4f90e17bf05b7bd86bc52ae7423f6264d2e5c",
+      "durationSec": 0.933
+    },
+    "or-single-arm-overhead-triceps-extension": {
+      "file": "or-single-arm-overhead-triceps-extension.wav",
+      "phrase": "Or single-arm overhead triceps extension.",
+      "seed": 42051,
+      "sha256": "fc09893fe205a9ff2e6ba42b42518d512909db15210b48634f70025995f4362e",
+      "durationSec": 2.233
+    },
+    "or-single-arm-row": {
+      "file": "or-single-arm-row.wav",
+      "phrase": "Or single-arm row.",
+      "seed": 63498,
+      "sha256": "2f0f90af2919905dc4abb69330111d369b3019af5c0a5d74a57c98a053448351",
+      "durationSec": 1.213
+    },
+    "or-single-leg-glute-bridge": {
+      "file": "or-single-leg-glute-bridge.wav",
+      "phrase": "Or single-leg glute bridge.",
+      "seed": 20999,
+      "sha256": "53a71c0a909ab64e24ef201cb108529215fb0079a7e63f345f74cf91a238b2c5",
+      "durationSec": 1.311
+    },
+    "or-single-leg-romanian-deadlift": {
+      "file": "or-single-leg-romanian-deadlift.wav",
+      "phrase": "Or single-leg romanian deadlift.",
+      "seed": 35954,
+      "sha256": "d326658dfc779c8491f9812e03b0cb9b08255717cef4c2c58fbff553e085ca13",
+      "durationSec": 1.607
+    },
+    "or-sit-up-to-twist": {
+      "file": "or-sit-up-to-twist.wav",
+      "phrase": "Or sit-up to twist.",
+      "seed": 91555,
+      "sha256": "19c920165580ffef4815b4424e969f1b88b475d7303fa7c57a31d776b67579e6",
+      "durationSec": 1.002
+    },
+    "or-skaters": {
+      "file": "or-skaters.wav",
+      "phrase": "Or skaters.",
+      "seed": 58200,
+      "sha256": "cef99f727eb67db66145e12e130fac4d49dddad32eb76d27bb898f16cf2b2b8b",
+      "durationSec": 0.715
+    },
+    "or-skull-crusher": {
+      "file": "or-skull-crusher.wav",
+      "phrase": "Or skull crusher.",
+      "seed": 5909,
+      "sha256": "75c6a03da4b4c025cc84e40807f4a33b2b9b6f9a125e8ef508147b9d6be339d0",
+      "durationSec": 0.967
+    },
+    "or-split-squat": {
+      "file": "or-split-squat.wav",
+      "phrase": "Or split squat.",
+      "seed": 97989,
+      "sha256": "347b4d866b79f4f6d591e4bb660cf9f8b7afa32c3493a93b2f45341d88ac66fb",
+      "durationSec": 0.885
+    },
+    "or-squat-3-pulse": {
+      "file": "or-squat-3-pulse.wav",
+      "phrase": "Or squat with three pulses.",
+      "seed": 47924,
+      "sha256": "2cbb17fcdd9b624452b5c1dd6822b7d8353b05938ecd7d4f619e3f1348773066",
+      "durationSec": 1.453
+    },
+    "or-squat-curl": {
+      "file": "or-squat-curl.wav",
+      "phrase": "Or squat to curl.",
+      "seed": 36600,
+      "sha256": "b6fb76711c1d47342a05f22fb41a2c8047924f7eb7f8da0ff627e3ff27eaa159",
+      "durationSec": 0.926
+    },
+    "or-squat-jumps": {
+      "file": "or-squat-jumps.wav",
+      "phrase": "Or squat jumps.",
+      "seed": 75323,
+      "sha256": "0131fb225135f71b9f01fd4c95913945170e830b223ee43d57f5a6c17b769f9f",
+      "durationSec": 0.95
+    },
+    "or-squat-pulses": {
+      "file": "or-squat-pulses.wav",
+      "phrase": "Or squat pulses.",
+      "seed": 71869,
+      "sha256": "bcfb66bdda01506c17b6c4708913f946c1e400f0dcfda4c08670c3520d93d4f5",
+      "durationSec": 1.047
+    },
+    "or-straight-arm-opposite-leg-cross-raise": {
+      "file": "or-straight-arm-opposite-leg-cross-raise.wav",
+      "phrase": "Or straight-arm opposite-leg cross raise.",
+      "seed": 203,
+      "sha256": "34122914c576e5c113febfda7b33c94e56ffc2eb518dda6917236d7b1eb25a24",
+      "durationSec": 2.101
+    },
+    "or-sumo-deadlift": {
+      "file": "or-sumo-deadlift.wav",
+      "phrase": "Or sumo deadlift.",
+      "seed": 67532,
+      "sha256": "cbba4381bf59a2d1317b3cfaeb9130e42546e2cfd0a3cc01b427cca520cffcec",
+      "durationSec": 0.927
+    },
+    "or-sumo-squat": {
+      "file": "or-sumo-squat.wav",
+      "phrase": "Or sumo squat.",
+      "seed": 69807,
+      "sha256": "2dad0f85f1ab0cae96404c9463218616db730179fb478f604c3e4cc93895853a",
+      "durationSec": 0.847
+    },
+    "or-superman": {
+      "file": "or-superman.wav",
+      "phrase": "Or superman.",
+      "seed": 37427,
+      "sha256": "b8b57edbee1c47f7372cac0b1835b76f4380873f9c661c6583a7076d615bc15c",
+      "durationSec": 0.58
+    },
+    "or-swimmers": {
+      "file": "or-swimmers.wav",
+      "phrase": "Or swimmers.",
+      "seed": 41962,
+      "sha256": "5efc0e4bc0c58fb682c0669be9b8978a6e369e619b908ae14688a282061b4353",
+      "durationSec": 0.895
+    },
+    "or-tate-press": {
+      "file": "or-tate-press.wav",
+      "phrase": "Or tate press.",
+      "seed": 58152,
+      "sha256": "1fd42ede7a41fc85b8ff178b29532425ed130aed1e1273006e1db0007f5110b0",
+      "durationSec": 0.952
+    },
+    "or-thruster": {
+      "file": "or-thruster.wav",
+      "phrase": "Or squat to press.",
+      "seed": 9772,
+      "sha256": "d9989b92fe040241ab584405b8f1c044adaaf24626105f2a7e96018fc80ba66f",
+      "durationSec": 0.985
+    },
+    "or-toe-touches-toe-tap-crunches": {
+      "file": "or-toe-touches-toe-tap-crunches.wav",
+      "phrase": "Or toe touches.",
+      "seed": 27026,
+      "sha256": "deb8cfef4b9f927273b2f1b8c54173f6a0cb7c666ef8b6ec59af47b205a2d1d1",
+      "durationSec": 0.854
+    },
+    "or-triceps-kickback": {
+      "file": "or-triceps-kickback.wav",
+      "phrase": "Or triceps kickback.",
+      "seed": 13524,
+      "sha256": "1c922b8059f5f55eda3addf11ba66e3f31dd433a25477ebd905b6a7e5ca139e0",
+      "durationSec": 1.123
+    },
+    "or-triceps-push-up": {
+      "file": "or-triceps-push-up.wav",
+      "phrase": "Or triceps push-up.",
+      "seed": 67664,
+      "sha256": "1971d06ee335fb295eaa0e990e85d52b33d49b5e1ab1dda09ebfeb85d17cb005",
+      "durationSec": 1.12
+    },
+    "or-tripods": {
+      "file": "or-tripods.wav",
+      "phrase": "Or tripods.",
+      "seed": 8094,
+      "sha256": "9f45c8ae83d6c292c42d3f529a22296bebcdfa89a991fae048bf6676e71b6605",
+      "durationSec": 0.763
+    },
+    "or-trx-tricep-extension": {
+      "file": "or-trx-tricep-extension.wav",
+      "phrase": "Or T R X tricep extension.",
+      "seed": 13223,
+      "sha256": "2f2b8a28ae6d4a15987eec0115c0a146746bd262e0b035d21f0a7eecce89544a",
+      "durationSec": 1.941
+    },
+    "or-upright-row": {
+      "file": "or-upright-row.wav",
+      "phrase": "Or upright row.",
+      "seed": 32412,
+      "sha256": "d7489a70f08111dac000739036c75ca433730cf66598b92969f7a97d6da6576a",
+      "durationSec": 0.829
+    },
+    "or-v-sit-biceps-hold": {
+      "file": "or-v-sit-biceps-hold.wav",
+      "phrase": "Or V-sit biceps hold.",
+      "seed": 82102,
+      "sha256": "73ec856a32a63a6b09fc2d53eeb59360d37129938eeca3433cc96376d9c0bbf5",
+      "durationSec": 1.236
+    },
+    "or-v-ups": {
+      "file": "or-v-ups.wav",
+      "phrase": "Or V-ups.",
+      "seed": 40152,
+      "sha256": "7748a6f339bc83016ff77a8ea620f42540ea9cafe3e7770a7f31f875aa3b6395",
+      "durationSec": 0.769
+    },
+    "or-walk-outs": {
+      "file": "or-walk-outs.wav",
+      "phrase": "Or walk outs.",
+      "seed": 9930,
+      "sha256": "03f5c3ee4ed5fe27835557f80acb89b6d480cd7e615e7a8699286d6a88cc9611",
+      "durationSec": 0.889
+    },
+    "or-wall-sit": {
+      "file": "or-wall-sit.wav",
+      "phrase": "Or wall sit.",
+      "seed": 37860,
+      "sha256": "81b13fdb46d4c61d9f235aba9105df3cbfd0cc59f8ef579a7af5cf6a2165aff1",
+      "durationSec": 0.648
+    },
+    "or-wall-sit-biceps-hold": {
+      "file": "or-wall-sit-biceps-hold.wav",
+      "phrase": "Or wall-sit biceps hold.",
+      "seed": 29979,
+      "sha256": "ec26e29bc7e0aaaf689ab3a42ad094870d2fb2fa80019eefc391526d2b098051",
+      "durationSec": 1.112
+    },
+    "or-weighted-glute-bridge": {
+      "file": "or-weighted-glute-bridge.wav",
+      "phrase": "Or weighted glute bridge.",
+      "seed": 73346,
+      "sha256": "ee821634c71797451eeb376c556da231feb15d8c6defc54c71f042d87642ada2",
+      "durationSec": 1.107
+    },
+    "or-wide-curl": {
+      "file": "or-wide-curl.wav",
+      "phrase": "Or wide curl.",
+      "seed": 1371,
+      "sha256": "44d69f140fbb4a286ed19fd0465bbc37cbd90713b49a9d3d3a7b35ff4ecd3b51",
+      "durationSec": 0.861
+    },
+    "or-wide-push-up": {
+      "file": "or-wide-push-up.wav",
+      "phrase": "Or wide push-up.",
+      "seed": 68416,
+      "sha256": "b193c238ef70fa676294006bd5f21f81990e6e287b944e4eb9365a7807336671",
+      "durationSec": 0.907
+    },
+    "or-wide-row": {
+      "file": "or-wide-row.wav",
+      "phrase": "Or wide row.",
+      "seed": 34976,
+      "sha256": "13ddc6fe64c28a6c4f91cd212382d80ea2c7ad9b628803d0a425e95ca174639e",
+      "durationSec": 0.625
+    },
+    "or-windshield-wipers": {
+      "file": "or-windshield-wipers.wav",
+      "phrase": "Or windshield wipers.",
+      "seed": 72111,
+      "sha256": "77f8153e47e0d58c78977c3ab03c2af20dd3c76a1242256cf7b30edee94b202e",
+      "durationSec": 1.125
+    },
+    "or-zottman-curl": {
+      "file": "or-zottman-curl.wav",
+      "phrase": "Or zottman curl.",
+      "seed": 54940,
+      "sha256": "991aa9d975acbcf638968033ba5ea847408681e70a2a37d566a155caa50c84a6",
+      "durationSec": 1.033
+    },
     "overhead-press-to-triceps-extension": {
       "file": "overhead-press-to-triceps-extension.wav",
       "phrase": "Start overhead press to triceps extension.",

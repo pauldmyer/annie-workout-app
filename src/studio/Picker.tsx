@@ -31,21 +31,27 @@ export function FavStar({ e }: { e: Exercise }) {
 /**
  * `swapMissing`: picking for a move Claude's link named that isn't in the bank (its name, shown, never searched for her).
  * `workoutId`: the workout being built (Recent leaves its own moves out: they're already in front of her).
+ * `orFor`: picking a move's "or" choice ("Bike or …"): one move, any move but that one.
  *
  * Browsing (no search): Favorites, then Recent (Dec 10 2026), then every move. The category and
  * equipment chips narrow all three; a search looks through everything, in one list.
  */
-export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, sectionName, workoutId }: { open: boolean; onClose: () => void; onPick: (ids: string[]) => void; swapFor?: Exercise; swapMissing?: string; already: string[]; sectionName: string; workoutId?: string }) {
-  const bank = useStore((s) => s.bank.filter((e) => !e.oneOff));
+/** What the picker hands back: a move, with its "or" choice if two were joined in the selected strip. */
+export interface Pick { exerciseId: string; or?: string }
+
+export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, already, sectionName, workoutId }: { open: boolean; onClose: () => void; onPick: (picks: Pick[]) => void; swapFor?: Exercise; swapMissing?: string; orFor?: Exercise; already: string[]; sectionName: string; workoutId?: string }) {
+  const bank = useStore((s) => s.bank.filter((e) => !e.oneOff && e.id !== orFor?.id));
   const workouts = useStore((s) => s.workouts);
   const sent = useStore((s) => s.publications);
   const [q, setQ] = useState('');
   // Swap opens on the swapped move's category; search still looks through everything.
   const [group, setGroup] = useState<Category | 'all'>(swapFor?.category ?? 'all');
   const [equip, setEquip] = useState<Equipment | 'all'>('all');
-  const [picked, setPicked] = useState<string[]>([]);
+  // In tap order. Two neighbors joined with "or" in the selected strip become one "Bike or Run" move (Luke, Dec 11 2026).
+  const [picked, setPicked] = useState<Pick[]>([]);
+  const orderOf = (id: string) => picked.findIndex((p) => p.exerciseId === id || p.or === id);
   const [creating, setCreating] = useState(false);
-  const swapping = !!swapFor || swapMissing !== undefined;
+  const swapping = !!swapFor || swapMissing !== undefined || !!orFor;
 
   const results = useMemo(() => {
     // A search looks through everything; the suggested group only frames browsing (as in Setwise).
@@ -64,8 +70,15 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
   }, [bank, workouts, sent, workoutId, browsing, group, equip]);
 
   const choose = (e: Exercise) => {
-    if (swapping) { onPick([e.id]); onClose(); return; }
-    setPicked((p) => (p.includes(e.id) ? p.filter((x) => x !== e.id) : [...p, e.id]));
+    if (swapping) { onPick([{ exerciseId: e.id }]); onClose(); return; }
+    setPicked((p) => {
+      const at = p.findIndex((x) => x.exerciseId === e.id || x.or === e.id);
+      if (at < 0) return [...p, { exerciseId: e.id }];
+      // Untapping half of an "or" pair leaves the other half picked on its own.
+      const x = p[at]!;
+      const rest = x.or ? [{ exerciseId: x.exerciseId === e.id ? x.or : x.exerciseId }] : [];
+      return [...p.slice(0, at), ...rest, ...p.slice(at + 1)];
+    });
   };
   const byId = new Map(bank.map((e) => [e.id, e]));
 
@@ -74,7 +87,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
       <Sheet open={open} onClose={onClose} title="New move" back={() => setCreating(false)}>
         <NewMoveForm initialName={q} onCancel={() => setCreating(false)} onSaved={(e) => {
           setCreating(false);
-          if (swapping) { onPick([e.id]); onClose(); } else setPicked((p) => [...p, e.id]);
+          if (swapping) { onPick([{ exerciseId: e.id }]); onClose(); } else setPicked((p) => [...p, { exerciseId: e.id }]);
         }} />
       </Sheet>
     );
@@ -85,16 +98,28 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
       open={open}
       onClose={onClose}
       wide
-      title={swapFor ? `Swap ${swapFor.name}` : swapping ? `Pick a move for “${swapMissing}”` : `Add to ${sectionName}`}
+      title={swapFor ? `Swap ${swapFor.name}` : orFor ? `${orFor.name} or…` : swapping ? `Pick a move for “${swapMissing}”` : `Add to ${sectionName}`}
       footer={!swapping && picked.length > 0 ? (
         <div className="picker-foot">
           <div className="picked-strip" aria-label="Selected, in order">
-            {picked.map((id, i) => (
-              <button key={id} className="picked-chip" onClick={() => setPicked((p) => p.filter((x) => x !== id))} aria-label={`Remove ${byId.get(id)?.name}`}>
-                <span className="n">{i + 1}</span>{byId.get(id)?.name}<Icon name="x" size={12} />
-              </button>
-            ))}
+            {picked.map((p, i) => {
+              const a = byId.get(p.exerciseId)?.name, b = p.or ? byId.get(p.or)?.name : undefined;
+              const next = picked[i + 1];
+              return (
+                <Fragment key={p.exerciseId}>
+                  <button className="picked-chip" onClick={() => setPicked((x) => x.filter((_, k) => k !== i))} aria-label={`Remove ${b ? `${a} or ${b}` : a}`} data-testid="picked-chip">
+                    <span className="n">{i + 1}</span>{b ? `${a} or ${b}` : a}<Icon name="x" size={12} />
+                  </button>
+                  {/* Join two neighbors into one "or" move: either one, same time. */}
+                  {!p.or && next && !next.or && (
+                    <button className="picked-or" onClick={() => setPicked((x) => [...x.slice(0, i), { exerciseId: p.exerciseId, or: next.exerciseId }, ...x.slice(i + 2)])}
+                      aria-label={`Make it ${a} or ${byId.get(next.exerciseId)?.name}`} data-testid="join-or">or</button>
+                  )}
+                </Fragment>
+              );
+            })}
           </div>
+          {picked.filter((p) => !p.or).length > 1 && !picked.some((p) => p.or) && <p className="hint small picked-hint">Tap <strong>or</strong> between two to make one move with a choice (“Bike or Run”).</p>}
           <button className="btn primary block-btn" onClick={() => { onPick(picked); onClose(); }} data-testid="add-picked">Add {picked.length} {picked.length === 1 ? 'exercise' : 'exercises'}</button>
         </div>
       ) : undefined}
@@ -120,7 +145,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
           <h3 className="pick-head" id="pick-fav-h">Favorites</h3>
           {favorites.length ? (
             <ul className="pick-list" aria-labelledby="pick-fav-h" data-testid="pick-favorites">
-              {favorites.map((e) => <PickRow key={e.id} e={e} testId="pick-fav" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+              {favorites.map((e) => <PickRow key={e.id} e={e} testId="pick-fav" order={orderOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
             </ul>
           ) : <p className="hint" data-testid="no-favorites">Tap the <Icon name="star" size={14} /> on a move to keep it here, at the top.</p>}
         </>
@@ -129,13 +154,13 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, already, s
         <>
           <h3 className="pick-head" id="pick-recent-h">Recent</h3>
           <ul className="pick-list" aria-labelledby="pick-recent-h" data-testid="pick-recent">
-            {recent.map((e) => <PickRow key={e.id} e={e} testId="pick-recent-row" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+            {recent.map((e) => <PickRow key={e.id} e={e} testId="pick-recent-row" order={orderOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
           </ul>
         </>
       )}
       {browsing && (favorites.length > 0 || recent.length > 0 || !anyFavorite) && <h3 className="pick-head">{group === 'all' ? 'All moves' : `All ${group} moves`}</h3>}
       <ul className="pick-list" data-testid="pick-all">
-        {results.map((e) => <PickRow key={e.id} e={e} testId="pick-row" order={picked.indexOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+        {results.map((e) => <PickRow key={e.id} e={e} testId="pick-row" order={orderOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
         {results.length === 0 && (
           <li className="empty-row">No moves match. <button className="link" onClick={() => setCreating(true)}>Create “{q.trim() || 'a new move'}”</button></li>
         )}

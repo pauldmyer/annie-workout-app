@@ -6,7 +6,7 @@ import { useTimer } from '../timer/useTimer';
 import { LEAD_IN, withLeadIn, workoutOffsets, type RunStep } from '../timer/run-steps';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { blockArtId } from '../ui/art-store';
-import { MoveThumb, PoseLoop } from '../ui/Art';
+import { MoveThumb, OrPair, PoseLoop } from '../ui/Art';
 import { BOARD_STEP, boardSteps, fromStation, stationSections } from './stations';
 import { HeartBeat } from '../ui/HeartBeat';
 import { gearOf, upNextLine, visualFor, visualKey, type Visual } from './up-next';
@@ -60,7 +60,9 @@ function StationPicker({ pub, exitTo, onPick }: { pub: Pub; exitTo: string; onPi
             <li key={i}>
               <button className="station-pick-btn" onClick={() => onPick(i + 1)} data-testid={`start-station-${i + 1}`}>
                 <span className="station-n">{i + 1}</span>
-                <MoveThumb e={{ id: m.exerciseId, groups: m.groups ?? [], name: m.name }} size={44} show={m.showArt !== false && clientArt(m.exerciseId)} />
+                {m.or
+                  ? <OrPair a={<MoveThumb e={{ id: m.exerciseId, groups: m.groups ?? [], name: m.name }} size={32} show={m.showArt !== false && clientArt(m.exerciseId)} />} b={<MoveThumb e={{ id: m.or.exerciseId, groups: m.or.groups ?? [], name: m.or.name }} size={32} show={m.or.showArt !== false && clientArt(m.or.exerciseId)} />} />
+                  : <MoveThumb e={{ id: m.exerciseId, groups: m.groups ?? [], name: m.name }} size={44} show={m.showArt !== false && clientArt(m.exerciseId)} />}
                 <span className="station-name">{m.name}</span>
               </button>
             </li>
@@ -307,7 +309,9 @@ function StationBoard({ moves, ok }: { moves: Pub['snapshot']['sections'][number
       {moves.map((m, i) => (
         <li key={i} className="pl-station">
           <span className="pl-station-n">{i + 1}</span>
-          <span className="pl-station-art" aria-hidden="true">{m.showArt !== false && ok(m.exerciseId) ? <PoseLoop id={m.exerciseId} size={56} /> : null}</span>
+          <span className="pl-station-art" aria-hidden="true">{m.or && m.or.showArt !== false && ok(m.or.exerciseId) && m.showArt !== false && ok(m.exerciseId)
+            ? <OrPair a={<PoseLoop id={m.exerciseId} size={40} />} b={<PoseLoop id={m.or.exerciseId} size={40} />} />
+            : m.showArt !== false && ok(m.exerciseId) ? <PoseLoop id={m.exerciseId} size={56} /> : null}</span>
           <span className="pl-station-name">{m.name}</span>
         </li>
       ))}

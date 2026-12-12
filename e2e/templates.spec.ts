@@ -78,7 +78,9 @@ test('start each template', async ({ page }) => {
   await expect(page.getByTestId('add-0')).toContainText('13 of 13 stations');
   const stations = page.getByTestId('section-0').getByTestId('move-row');
   await expect(stations.first()).toContainText('TRX Tricep Extension');
-  await expect(stations.last()).toContainText('Battle Rope');
+  await expect(stations.last()).toContainText('Battle Rope or Jump Rope');
+  await expect(stations.nth(6)).toContainText('Bike or Run');
+  await expect(stations.nth(6).getByTestId('or-pair')).toBeVisible();
   await expect(page.getByTestId('total-time')).toHaveText('57:10');
 });
 

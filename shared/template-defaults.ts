@@ -200,7 +200,7 @@ export const TEMPLATES: Record<TemplateId, {
  * Filled examples from Annie's cards. Blank has none. The 4x2 and 3x3 use a card from CIRCUITS
  * (shared/templates.ts); the Friday Circuit lists its 13 stations in order.
  */
-export const EXAMPLES: Partial<Record<TemplateId, { card?: string; title?: string; stations?: string[]; note: string }>> = {
+export const EXAMPLES: Partial<Record<TemplateId, { card?: string; title?: string; stations?: (string | [string, string])[]; note: string }>> = {
   '4x2': {
     card: 'c01',
     note: 'Example: card #01 Back, Biceps & Legs. The card says 2:30 rest between sets; this example uses the 4x2 between-set block instead.',
@@ -211,14 +211,14 @@ export const EXAMPLES: Partial<Record<TemplateId, { card?: string; title?: strin
   },
   /**
    * The Friday Circuit from Dec 11 2026: Paul's photo of the 13 station cards, in station order (Luke, Dec 11 2026).
-   * Nine of the moves weren't in the bank; their cues are Claude's best guess for Annie to check.
+   * A pair is an "or" move (the card's "Bike or Run"). Eleven of the moves weren't in the bank; their cues are Claude's best guess for Annie to check.
    */
   friday: {
     title: 'Friday Circuit, Dec 11',
     stations: [
       'trx-tricep-extension', 'quad-raises-on-bench', 'kettlebell-swing', 'chest-press-on-bench', 'med-ball-slams',
-      'glute-bridge-skull-crusher', 'bike', 'squat-3-pulse', 'full-sit-up-with-weight', 'curtsy-to-3-tri-kickbacks',
-      'balance-squats', '5-push-ups-to-10-mountain-climbers', 'battle-rope',
+      'glute-bridge-skull-crusher', ['bike', 'run'], 'squat-3-pulse', 'full-sit-up-with-weight', 'curtsy-to-3-tri-kickbacks',
+      'balance-squats', '5-push-ups-to-10-mountain-climbers', ['battle-rope', 'jump-rope'],
     ],
     note: 'Example: the Friday Circuit of Dec 11 2026, from Paul’s photo of the 13 station cards.',
   },

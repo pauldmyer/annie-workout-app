@@ -198,6 +198,12 @@ export const Exercise = z.object({
 export const MoveRef = z.object({
   id: Id,
   exerciseId: Id,
+  /**
+   * An "or" choice (Luke, Dec 11 2026): a second move from the bank, done instead of the first if a
+   * client prefers ("Bike or Run"). The timer shows both pictures with "or" between them and says
+   * "Start bike. Or run." Same timing as the first.
+   */
+  or: Id.optional(),
   /** Per-move overrides, seconds. */
   work: Seconds.optional(),
   rest: Seconds.optional(),
@@ -326,6 +332,8 @@ export const Step = z.object({
   round: z.number().int().min(1),
   rounds: z.number().int().min(1),
   exerciseId: z.string().optional(),
+  /** An "or" move's second choice ("Bike or Run": the run). `name` and `cue` already say both. */
+  orExerciseId: z.string().optional(),
   /** "Switch sides at 0:22" etc. */
   sideNote: z.string().optional(),
   /** Part of a between-sets / between-rounds / closing block. */
@@ -383,6 +391,19 @@ export const Snapshot = z.object({
       equipmentEither: z.boolean().optional(),
       easier: z.string().optional(),
       harder: z.string().optional(),
+      /** An "or" move: `name` says both ("Bike or Run"); the second choice's own details are here. */
+      or: z.object({
+        exerciseId: z.string(),
+        name: z.string(),
+        cue: z.string(),
+        focus: z.string(),
+        demoUrl: z.string().optional(),
+        video: z.object({ url: z.string(), contentType: z.string() }).optional(),
+        showArt: z.boolean().optional(),
+        groups: z.array(Group).optional(),
+        easier: z.string().optional(),
+        harder: z.string().optional(),
+      }).optional(),
     })),
   })),
   steps: z.array(Step),

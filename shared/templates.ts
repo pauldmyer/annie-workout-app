@@ -204,7 +204,7 @@ export function exampleFrom(id: TemplateId, r?: Routines): Workout | null {
     const w = blankFrom(id, r);
     w.title = ex.title ?? w.title;
     w.origin = ex.note;
-    w.sections[0]!.moves = ex.stations.map((exerciseId) => ({ id: uid('mv'), exerciseId }));
+    w.sections[0]!.moves = ex.stations.map((st) => (typeof st === 'string' ? { id: uid('mv'), exerciseId: st } : { id: uid('mv'), exerciseId: st[0], or: st[1] }));
     return w;
   }
   const card = ex && CIRCUITS.find((c) => c.key === ex.card);

@@ -43,6 +43,8 @@ export async function publishWorkout(repo: Repo, now: Date, input: PublishInput)
   // A move that isn't in the bank (an "Open in app" link named one she doesn't have) is never sent as "?".
   const missing = w.sections.flatMap((s) => s.moves).find((m) => !byId.has(m.exerciseId));
   if (missing) return { ok: false, status: 400, error: `“${missing.missing ?? 'A move'}” isn’t in your exercises. Pick a move for it first.` };
+  // An "or" choice must be in the bank too.
+  if (w.sections.some((s) => s.moves.some((m) => m.or && !byId.has(m.or)))) return { ok: false, status: 400, error: 'An “or” choice isn’t in your exercises any more. Pick another, or remove it.' };
   const snapshot = snapshotOf(w, byId);
   if (!snapshot.steps.length) return { ok: false, status: 400, error: 'Add at least one move before publishing.' };
 
