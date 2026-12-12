@@ -28,6 +28,10 @@ function useKeyboardInset(active: boolean) {
   return inset;
 }
 
+/** A touch screen (a phone or tablet), where putting the cursor in a text box opens the on-screen keyboard. */
+export const isTouch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const typesText = (el: Element) => el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, [contenteditable="true"]');
+
 export function Sheet({ open, onClose, title, children, footer, wide, back }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; back?: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -43,7 +47,10 @@ export function Sheet({ open, onClose, title, children, footer, wide, back }: { 
     if (!panel.current?.contains(document.activeElement)) panel.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); };
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); prev?.focus?.(); };
+    // Back where it was when it closes, except into a text box on a touch screen: an iPhone doesn't move
+    // the cursor onto a tapped button, so "where it was" can be the workout title, and refocusing it
+    // opened the keyboard (Luke, Dec 11 2026: tapping X pulled up the keyboard).
+    return () => { document.removeEventListener('keydown', onKey); if (prev?.isConnected && !(isTouch() && typesText(prev))) prev.focus?.({ preventScroll: true }); };
   }, [open]);
   if (!open) return null;
   return createPortal(
