@@ -75,6 +75,7 @@ The tabs, in order: **Schedule, Workouts, Exercises, Clients, Settings** (a bott
 - Muscle-group and equipment chips filter the list.
 - **Multi-select numbers moves in tap order**, with a strip at the bottom showing the order. A chip removes a move. One button says **Add N exercises**.
 - Swap mode is a single tap and opens on the swapped move's muscle group. Search still looks through everything.
+- On a laptop, Add exercises opens with the cursor in the search box; on a phone it opens on the list (tap the box to search), so the keyboard doesn't cover it. Closing any sheet never puts the cursor back in a text box on a phone.
 - Adding: between two picked moves in the selected strip, an **or** button joins them into one "or" move ("Bike or Run"); untapping half of a pair keeps the other half picked.
 - **Favorites, then Recent, above the full list** (Dec 10 2026), when not searching; the category and equipment chips narrow all three, and a search covers everything in one list. Multi-pick works across them: a move picked in one list shows its number in every list it's in.
   - **Favorites:** the moves with a star, in name order. The star (☆ / ★, 44 px) is on every move in the picker and on Exercises. It's kept on the server with the move (`Exercise.favorite`), so it's the same on every device; trainer only (clients never get the bank, and a snapshot copies named fields only); in backups with the bank. With none yet, one line says how to add one.

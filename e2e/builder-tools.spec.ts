@@ -187,3 +187,33 @@ test('Save as template from a Schedule entry', async ({ page }) => {
   await page.getByTestId('open-build').click();
   await expect(page.getByTestId('my-template')).toHaveText([/From the schedule/]);
 });
+
+// Luke, Dec 11 2026 (iPhone): tapping Swap / Change or X in a move's sheet pulled up the keyboard.
+test('the phone keyboard stays down: the picker doesn\'t jump into search, and closing a sheet never refocuses a text box', async ({ page, isMobile }) => {
+  await signInAs(page, 'annie');
+  const touch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  expect(touch).toBe(!!isMobile);
+  await page.getByTestId('template-friday').click();
+  await page.getByRole('dialog').getByTestId('example-friday').click();
+  const row = page.getByTestId('section-0').getByTestId('move-row').nth(3);
+  await row.click();
+  await page.getByTestId('swap').click();
+  const search = page.getByRole('dialog').getByLabel('Search exercises');
+  await expect(search).toBeVisible();
+  await expect(search).not.toBeFocused();
+  await page.keyboard.press('Escape');
+  // Add exercises: a laptop goes straight to search; a phone waits for a tap on the box.
+  await page.getByTestId('add-0').click();
+  await expect(search).toBeVisible();
+  if (touch) await expect(search).not.toBeFocused(); else await expect(search).toBeFocused();
+  await page.keyboard.press('Escape');
+  // An iPhone doesn't move the cursor onto a tapped button: the title keeps it while the sheet opens (dispatchEvent, no focus).
+  const title = page.getByLabel('Workout title');
+  await title.focus();
+  await row.dispatchEvent('click');
+  await expect(page.getByTestId('swap')).toBeVisible();
+  await page.getByTestId('swap').dispatchEvent('click');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).dispatchEvent('click');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  if (touch) await expect(title).not.toBeFocused(); else await expect(title).toBeFocused();
+});

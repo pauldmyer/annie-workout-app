@@ -6,7 +6,7 @@ import { saveExercise, setFavorite, useStore } from '../store';
 import { recentMoves } from '../../shared/builder-tools';
 import { MoveThumb } from '../ui/Art';
 import { Icon } from '../ui/icons';
-import { Sheet } from '../ui/Sheet';
+import { isTouch, Sheet } from '../ui/Sheet';
 import { VideoUpload } from './VideoUpload';
 import type { LinkExercise } from '../../shared/claude-link';
 
@@ -126,7 +126,8 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
     >
       <div className="search">
         <Icon name="search" size={18} />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search moves, muscles, equipment" aria-label="Search exercises" />
+        {/* Straight into search on a laptop; not on a phone, where it would open the keyboard over the list (Luke, Dec 11 2026). */}
+        <input autoFocus={!isTouch()} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search moves, muscles, equipment" aria-label="Search exercises" />
         {q && <button className="icon-btn subtle" aria-label="Clear search" onClick={() => setQ('')}><Icon name="x" size={16} /></button>}
       </div>
       <div className="filter-row" role="group" aria-label="Category">
