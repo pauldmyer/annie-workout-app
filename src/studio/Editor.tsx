@@ -137,15 +137,16 @@ export function Editor({ id }: { id: string }) {
           sectionName={w.sections[picker.si]!.name}
           workoutId={w.id}
           onClose={() => setPicker(null)}
-          onPick={(ids) => edit((d) => {
+          onPick={(picks) => edit((d) => {
             const sec = d.sections[picker.si]!;
+            const ids = picks.map((p) => p.exerciseId);
             if (picker.or !== undefined) sec.moves[picker.or]!.or = ids[0]!;
             else if (picker.swap !== undefined) {
               // A move that wasn't found (from Claude's link) keeps the timing the link gave it.
               const { missing: _was, ...old } = sec.moves[picker.swap]!;
               sec.moves[picker.swap] = byId.has(old.exerciseId) ? { ...old, exerciseId: ids[0]!, work: undefined, rest: undefined } : { ...old, exerciseId: ids[0]! };
             }
-            else sec.moves.push(...ids.map((exerciseId) => ({ id: uid('mv'), exerciseId })));
+            else sec.moves.push(...picks.map((p) => ({ id: uid('mv'), exerciseId: p.exerciseId, ...(p.or ? { or: p.or } : {}) })));
           })}
         />
       )}

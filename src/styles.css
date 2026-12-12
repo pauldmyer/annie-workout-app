@@ -286,6 +286,10 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 .picker-foot { display: flex; flex-direction: column; gap: 0.5rem; }
 .picked-strip { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }
 .picked-chip { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; border: 1px solid var(--line-2); background: var(--paper); border-radius: 999px; padding: 0.2rem 0.55rem 0.2rem 0.25rem; font-size: 0.8rem; }
+/* Joins two picked neighbors into one "or" move. */
+.picked-or { flex: none; align-self: center; min-height: 44px; min-width: 44px; padding: 0 0.6rem; border-radius: 999px; border: 1px dashed var(--forest-3); background: transparent; color: var(--forest); font-family: var(--serif); font-size: 0.85rem; cursor: pointer; }
+.picked-or:hover { background: var(--sage-soft); }
+.picked-hint { margin: 0; }
 .picked-chip .n { width: 20px; height: 20px; border-radius: 50%; background: var(--forest); color: var(--on-primary); display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; }
 
 /* ── Forms ── */
@@ -765,6 +769,9 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 .voice-row .btn { min-height: 44px; }
 .voice-marks { display: flex; gap: 0.35rem; margin-left: auto; }
 .voice-marks .chip-btn { min-height: 44px; }
+/* Phone: Play and the name on one line, the two marks under them (the name keeps its width). */
+.voice-row .move-text { flex: 1 1 12rem; min-width: 0; }
+@media (max-width: 719px) { .voice-marks { margin-left: 0; width: 100%; } .voice-marks .chip-btn { flex: 1; } }
 
 /* ── See the moves: animation, Annie's video, YouTube inline ── */
 .detail-moves .thumb { flex: none; }

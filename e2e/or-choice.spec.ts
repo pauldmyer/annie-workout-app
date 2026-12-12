@@ -62,3 +62,36 @@ test('an "or" choice: added in the builder, both pictures in the timer and on th
   await expect(move.getByTestId('or-pair')).toBeVisible();
   await expect(move.getByTestId('or-cue')).toContainText('Or Sumo Squat:');
 });
+
+test('an "or" move straight from Add to set: tap "or" between two picked moves', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByTestId('template-blank').click();
+  await page.getByTestId('add-0').click();
+  const d = page.getByRole('dialog');
+  for (const q of ['bike', 'run', 'goblet squat']) {
+    await d.getByLabel('Search exercises').fill(q);
+    await d.getByTestId('pick-row').filter({ has: page.locator('strong').getByText(q === 'goblet squat' ? 'Goblet Squat' : q[0]!.toUpperCase() + q.slice(1), { exact: true }) }).click();
+  }
+  await expect(d.getByTestId('join-or')).toHaveCount(2); // between each pair of neighbors
+  await d.getByTestId('join-or').first().click();
+  await expect(d.getByTestId('picked-chip').first()).toContainText('Bike or Run');
+  await expect(d.getByTestId('join-or')).toHaveCount(0); // a pair isn't joined again
+  await expect(d.getByTestId('add-picked')).toHaveText('Add 2 exercises');
+  await d.getByTestId('add-picked').click();
+  const rows = page.getByTestId('section-0').getByTestId('move-row');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('Bike or Run');
+  await expect(rows.first().getByTestId('or-pair')).toBeVisible();
+  await expect(rows.nth(1)).toContainText('Goblet Squat');
+});
+
+test('Voice check: in Settings → Admin, with the "Or …" clips on their own', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.goto('/#/studio/settings/admin/voice');
+  await page.getByTestId('open-voice-check').click();
+  await expect(page.getByRole('heading', { name: 'Voice check' })).toBeVisible();
+  await page.getByTestId('voice-show-or').click();
+  const rows = page.getByTestId('voice-clips').locator('li');
+  await expect(rows.first()).toContainText(/^.*Or .+\./);
+  await expect(page.getByTestId('voice-clips')).not.toContainText('Start goblet squat.');
+});
