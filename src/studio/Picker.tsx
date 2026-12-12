@@ -50,6 +50,9 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
   // In tap order. Two neighbors joined with "or" in the selected strip become one "Bike or Run" move (Luke, Dec 11 2026).
   const [picked, setPicked] = useState<Pick[]>([]);
   const orderOf = (id: string) => picked.findIndex((p) => p.exerciseId === id || p.or === id);
+  // An "or" choice is confirmed with a button, not picked on the tap (Luke, Dec 11 2026: closing on the
+  // tap felt abrupt, and he'd reach for a confirm button and hit Preview & send instead).
+  const [chosen, setChosen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const swapping = !!swapFor || swapMissing !== undefined || !!orFor;
 
@@ -70,6 +73,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
   }, [bank, workouts, sent, workoutId, browsing, group, equip]);
 
   const choose = (e: Exercise) => {
+    if (orFor) { setChosen((c) => (c === e.id ? null : e.id)); return; }
     if (swapping) { onPick([{ exerciseId: e.id }]); onClose(); return; }
     setPicked((p) => {
       const at = p.findIndex((x) => x.exerciseId === e.id || x.or === e.id);
@@ -87,7 +91,8 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
       <Sheet open={open} onClose={onClose} title="New move" back={() => setCreating(false)}>
         <NewMoveForm initialName={q} onCancel={() => setCreating(false)} onSaved={(e) => {
           setCreating(false);
-          if (swapping) { onPick([{ exerciseId: e.id }]); onClose(); } else setPicked((p) => [...p, { exerciseId: e.id }]);
+          if (orFor) setChosen(e.id);
+          else if (swapping) { onPick([{ exerciseId: e.id }]); onClose(); } else setPicked((p) => [...p, { exerciseId: e.id }]);
         }} />
       </Sheet>
     );
@@ -99,7 +104,13 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
       onClose={onClose}
       wide
       title={swapFor ? `Swap ${swapFor.name}` : orFor ? `${orFor.name} or…` : swapping ? `Pick a move for “${swapMissing}”` : `Add to ${sectionName}`}
-      footer={!swapping && picked.length > 0 ? (
+      footer={orFor ? (
+        <div className="picker-foot">
+          <button className="btn primary block-btn" disabled={!chosen} onClick={() => { if (chosen) { onPick([{ exerciseId: chosen }]); onClose(); } }} data-testid="confirm-or">
+            {chosen ? `Use “${orFor.name} or ${byId.get(chosen)?.name}”` : 'Pick the other choice'}
+          </button>
+        </div>
+      ) : !swapping && picked.length > 0 ? (
         <div className="picker-foot">
           <div className="picked-strip" aria-label="Selected, in order">
             {picked.map((p, i) => {
@@ -140,13 +151,14 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
         <button className="chip-btn small accent" onClick={() => setCreating(true)}><Icon name="plus" size={14} /> New move</button>
       </div>
       {!swapping && <p className="hint">Tap moves to select them — they’re added in the order you tap.</p>}
+      {orFor && <p className="hint">Pick what clients can do instead of {orFor.name}, then tap Use below.</p>}
       {swapping && group !== 'all' && !q && <p className="hint">Showing {group} moves. Search looks through everything.</p>}
       {browsing && (favorites.length > 0 || !anyFavorite) && (
         <>
           <h3 className="pick-head" id="pick-fav-h">Favorites</h3>
           {favorites.length ? (
             <ul className="pick-list" aria-labelledby="pick-fav-h" data-testid="pick-favorites">
-              {favorites.map((e) => <PickRow key={e.id} e={e} testId="pick-fav" order={orderOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+              {favorites.map((e) => <PickRow key={e.id} e={e} testId="pick-fav" order={orFor ? (chosen === e.id ? 0 : -1) : orderOf(e.id)} swapping={swapping && !orFor} check={!!orFor} swapFor={swapFor} already={already} onChoose={choose} />)}
             </ul>
           ) : <p className="hint" data-testid="no-favorites">Tap the <Icon name="star" size={14} /> on a move to keep it here, at the top.</p>}
         </>
@@ -155,13 +167,13 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
         <>
           <h3 className="pick-head" id="pick-recent-h">Recent</h3>
           <ul className="pick-list" aria-labelledby="pick-recent-h" data-testid="pick-recent">
-            {recent.map((e) => <PickRow key={e.id} e={e} testId="pick-recent-row" order={orderOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+            {recent.map((e) => <PickRow key={e.id} e={e} testId="pick-recent-row" order={orFor ? (chosen === e.id ? 0 : -1) : orderOf(e.id)} swapping={swapping && !orFor} check={!!orFor} swapFor={swapFor} already={already} onChoose={choose} />)}
           </ul>
         </>
       )}
       {browsing && (favorites.length > 0 || recent.length > 0 || !anyFavorite) && <h3 className="pick-head">{group === 'all' ? 'All moves' : `All ${group} moves`}</h3>}
       <ul className="pick-list" data-testid="pick-all">
-        {results.map((e) => <PickRow key={e.id} e={e} testId="pick-row" order={orderOf(e.id)} swapping={swapping} swapFor={swapFor} already={already} onChoose={choose} />)}
+        {results.map((e) => <PickRow key={e.id} e={e} testId="pick-row" order={orFor ? (chosen === e.id ? 0 : -1) : orderOf(e.id)} swapping={swapping && !orFor} check={!!orFor} swapFor={swapFor} already={already} onChoose={choose} />)}
         {results.length === 0 && (
           <li className="empty-row">No moves match. <button className="link" onClick={() => setCreating(true)}>Create “{q.trim() || 'a new move'}”</button></li>
         )}
@@ -171,7 +183,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
 }
 
 /** One move in the picker: tap to pick it (numbered in tap order), and its star. The same move can be in Favorites or Recent and in the full list: picking it in one picks it in all. */
-function PickRow({ e, testId, order, swapping, swapFor, already, onChoose }: { e: Exercise; testId: string; order: number; swapping: boolean; swapFor?: Exercise; already: string[]; onChoose: (e: Exercise) => void }) {
+function PickRow({ e, testId, order, swapping, swapFor, already, onChoose, check }: { e: Exercise; testId: string; order: number; swapping: boolean; swapFor?: Exercise; already: string[]; onChoose: (e: Exercise) => void; check?: boolean }) {
   const isIn = already.includes(e.id) && e.id !== swapFor?.id;
   return (
     <li className="pick-item">
@@ -184,7 +196,7 @@ function PickRow({ e, testId, order, swapping, swapFor, already, onChoose }: { e
         {isIn && <span className="tag">In set</span>}
         {e.id === swapFor?.id && <span className="tag">Current</span>}
         {e.custom && <span className="tag">Yours</span>}
-        {!swapping && <span className={'order-dot' + (order >= 0 ? ' on' : '')} aria-hidden="true">{order >= 0 ? order + 1 : ''}</span>}
+        {!swapping && <span className={'order-dot' + (order >= 0 ? ' on' : '')} aria-hidden="true">{order >= 0 ? (check ? '✓' : order + 1) : ''}</span>}
       </button>
       <FavStar e={e} />
     </li>
