@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 11, 2026:** On a phone, tapping **Swap**, **Change “or …”** or **X** in a move's sheet no longer pops up the keyboard. The move picker opens on the list (tap the search box to search); on a laptop, Add exercises still goes straight to the search box.
 - **Dec 11, 2026:** **Voice check** is now in Settings → Admin: play every name the timer says, in Annie's voice ("Start …" and "Or …" shown apart), and mark each one. Before, it only worked on a developer's computer.
 - **Dec 11, 2026:** **"Or" choices.** In the builder, tap a move → **Add an “or” choice** and pick a second move: it becomes "Bike or Run". Clients see both pictures with "or" between them (in the timer, on the TV's station board, on their workout and on the printed station signs), with both moves' cues, and the voice says "Start bike. Or run." Change or remove the "or" from the same sheet. Or, when adding moves to a set, tap **or** between two picked moves to join them. The Friday Circuit example's stations 7 and 13 are now **Bike or Run** and **Battle Rope or Jump Rope**, as on the cards.
 
