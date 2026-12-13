@@ -3,6 +3,7 @@ import { dayLabel, inviteClient, localDate, reinvite, saveSettings, useStore, ty
 import { Icon } from '../ui/icons';
 import { EmptyState } from '../ui/EmptyState';
 import { ClassesCard } from './ClassesCard';
+import { ClientSheet } from './ClientSheet';
 
 export function ClientsPage() {
   const clients = useStore((s) => s.clients);
@@ -16,6 +17,10 @@ export function ClientsPage() {
   const [busy, setBusy] = useState(false);
   // With classes set up, a new person goes straight into the ones ticked here (Clients → Classes otherwise).
   const [inClasses, setInClasses] = useState<string[]>([]);
+  // Every class, whichever way class workouts reach people: a row shows the ones a person is in (Luke, Dec 13 2026).
+  const allClasses = useStore((s) => s.admin?.settings.classes ?? []);
+  const [open, setOpen] = useState<string | null>(null);
+  const openClient = clients.find((c) => c.id === open);
   const ok = name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const label = { joined: 'Joined', invited: 'Invited', expired: 'Invite expired' } as const;
   return (
@@ -63,18 +68,26 @@ export function ClientsPage() {
       <ul className="list-card">
         {clients.map((c) => (
           <li key={c.id} className="client-row person-row" data-testid="client-row">
-            <span className="avatar" aria-hidden="true">{c.name.split(' ').map((p) => p[0]).join('')}</span>
-            <span className="person-text">
-              <strong className="person-name" data-testid="client-name">{c.name}</strong>
-              <span className="person-email muted">{c.email}</span>
-              {classes && <span className="person-classes muted small" data-testid="client-classes">{classes.filter((k) => k.memberIds.includes(c.id)).map((k) => k.name).join(' · ') || 'In no class'}</span>}
-            </span>
+            {/* Tap a person: edit, put in classes, or remove (ClientSheet). */}
+            <button type="button" className="person-open" onClick={() => setOpen(c.id)} aria-label={`${c.name}: edit, classes, remove`} data-testid="client-open">
+              <span className="avatar" aria-hidden="true">{c.name.split(' ').map((p) => p[0]).join('')}</span>
+              <span className="person-text">
+                <strong className="person-name" data-testid="client-name">{c.name}</strong>
+                <span className="person-email muted">{c.email}</span>
+                {(() => {
+                  const theirs = allClasses.filter((k) => k.memberIds.includes(c.id)).map((k) => k.name).join(' · ');
+                  return theirs || classes ? <span className="person-classes muted small" data-testid="client-classes">{theirs || 'In no class'}</span> : null;
+                })()}
+              </span>
+              <Icon name="chevron" size={18} className="person-chevron" />
+            </button>
             <span className="person-status"><span className={'status ' + (c.trainer ? 'joined' : c.status)} data-testid="client-status">{c.trainer ? 'Trainer' : label[c.status]}{!c.trainer && c.inviteExpires && c.status === 'invited' ? ` · until ${dayLabel(localDate(new Date(c.inviteExpires)))}` : ''}</span></span>
             {c.status !== 'joined' && <button className="btn small person-action" onClick={() => { setCopied(false); reinvite(c.id).then(setSent).catch((e) => setError(e instanceof Error ? e.message : 'Couldn’t re-invite.')); }} data-testid="reinvite">{c.status === 'expired' ? 'Re-invite' : 'New link'}</button>}
           </li>
         ))}
       </ul>
       <ClassesCard />
+      {openClient && <ClientSheet key={openClient.id} client={openClient} onClose={() => setOpen(null)} />}
     </div>
   );
 }

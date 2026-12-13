@@ -144,6 +144,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 13 2026:** Clients can be edited (name, email), put in classes and removed from the Clients page (tap a person). "Remove someone" or "fix a client's email" is now something Annie or Paul does in the app, not a code change; removing can't be undone (invite them again).
 - **Dec 11 2026:** **Voice check** is a Studio page in every build (Settings → Admin → Voice check), so Paul or Annie can listen to new clips on a preview link, with "Start …" and "Or …" shown apart. The picker can join two picked moves into an "or" move (tap **or** between them).
 - **Dec 11 2026:** **"Or" choices** on any move (move sheet → Add an “or” choice): "Bike or Run" shows both pictures in the timer and says "Start bike. Or run." `design-workout` can suggest them, and links write them as `"or": { "name": … }` (§7). Every new exercise needs an "Or <name>." clip as well as its "Start <name>." clip (`tools/render-names.py` renders both; `new-exercise` and voice recipe 8 cover it).
 - **Dec 11 2026:** Pictures can show equipment that leaves the hands (a slammed med ball), a stationary bike, a jump rope and a bench's leg-extension attachment (`docs/art-style.md` §6). Next: an "or" choice on any move in the builder ("Bike or Run"): the timer shows both pictures and says "Start bike. Or run." (Luke, Dec 11 2026).
