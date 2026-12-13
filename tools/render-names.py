@@ -119,11 +119,41 @@ def jobs():
     return out, overrides
 
 
+SELFTEST_ID = "goblet-squat"
+
+
+def selftest(args, ref, todo, overrides, np):
+    """Render one committed clip again, in memory, and compare it with the committed WAV.
+
+    A different machine rounds a little differently (at most a step or two of 32768), so the test is:
+    the same length, and every sample within 4. A different model, voice style, speed or processing
+    changes the length or the samples by far more. Writes nothing.
+    """
+    phrase, _ = todo[SELFTEST_ID]
+    seed = overrides.get(SELFTEST_ID, {}).get("seed", seed_for(phrase))
+    tts, style = load_model(args.model)
+    np.random.seed(seed)
+    sound = ref.render(tts, style, phrase, SPEED)
+    new = base64.b64decode(ref.encode(sound))
+    def samples(data):
+        with wave.open(io.BytesIO(data)) as w:
+            return w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.int32)
+    rate_a, a = samples((OUT / f"{SELFTEST_ID}.wav").read_bytes())
+    rate_b, b = samples(new)
+    if rate_a != rate_b or len(a) != len(b):
+        sys.exit(f"NOT the same voice: {phrase!r} came out {len(b) / rate_b:.3f}s, the committed clip is {len(a) / rate_a:.3f}s. Don't render anything; tell Luke.")
+    worst = int(np.abs(a - b).max())
+    if worst > 4:
+        sys.exit(f"NOT the same voice: {phrase!r} differs from the committed clip by up to {worst} (allowed 4). Don't render anything; tell Luke.")
+    print(f"Same voice: {phrase!r} matches the committed clip ({len(a) / rate_a:.3f}s, samples within {worst}).")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--only", nargs="*", help="render just these ids")
     p.add_argument("--all", action="store_true", help="render every clip again")
+    p.add_argument("--selftest", action="store_true", help="prove this setup is Annie's voice: render a committed clip in memory and compare (writes nothing)")
     args = p.parse_args()
     if not (args.model / "voice_styles" / f"{STYLE}.json").exists():
         sys.exit(f"No Supertonic 3 model at {args.model} (see the docstring).")
@@ -131,6 +161,8 @@ def main():
     import numpy as np
     ref = load_reference()
     todo, overrides = jobs()
+    if args.selftest:
+        return selftest(args, ref, todo, overrides, np)
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {"clips": {}}
     manifest["model"] = {
         "name": "Supertone/supertonic-3",

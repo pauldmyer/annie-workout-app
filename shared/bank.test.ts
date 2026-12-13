@@ -14,10 +14,16 @@ const BY_CATEGORY = { Squat: 8, Lunge: 8, Hinge: 6, Glutes: 7, Chest: 7, Shoulde
 const SPREADSHEET = "Annie's Exercise Library (spreadsheet)";
 const SHEET = fileURLToPath(new URL('../private/source/Annie Exercise Library_1.xlsx', import.meta.url));
 
+/**
+ * A move Annie made in the app (`custom`), copied into the repo with its id from her backup so its
+ * picture and voice clip attach to it (`npm run bank:add`). Her own words: no flag, not a sheet row.
+ */
+const fromApp = (e: { custom?: boolean }) => !!e.custom;
+
 describe("Annie's bank", () => {
-  test('121 from the spreadsheet + Kettlebell High Pull + 3 warm-up moves (Paul, Dec 8 2026) + 9 Friday card moves (Dec 11 2026), in her categories', () => {
-    expect(BANK).toHaveLength(136);
-    const fromSheet = BANK.filter((e) => !e.flag);
+  test('121 from the spreadsheet + Kettlebell High Pull + 3 warm-up moves (Paul, Dec 8 2026) + 9 Friday card moves (Dec 11 2026), in her categories; plus any Annie added in the app', () => {
+    expect(BANK.filter((e) => !fromApp(e))).toHaveLength(136);
+    const fromSheet = BANK.filter((e) => !e.flag && !fromApp(e));
     expect(fromSheet).toHaveLength(121);
     const counts = Object.fromEntries(CATEGORIES.map((c) => [c, fromSheet.filter((e) => e.category === c).length]));
     expect(counts).toEqual(BY_CATEGORY);
@@ -49,10 +55,17 @@ describe("Annie's bank", () => {
     expect(fromSheet.map((e) => e.name).sort()).toEqual([...sheetNames].sort());
     // Moves added outside it (Kettlebell High Pull from a card, Paul's Dec 8 warm-up moves) say where
     // they came from, carry a flag for Annie, and aren't a spreadsheet row under another source.
-    for (const e of BANK.filter((x) => !x.source.includes(SPREADSHEET))) {
+    for (const e of BANK.filter((x) => !x.source.includes(SPREADSHEET) && !fromApp(x))) {
       expect(e.source, e.id).toBeTruthy();
       expect(e.flag, e.id).toBeTruthy();
       expect(sheetNames, e.id).not.toContain(e.name);
+    }
+  });
+
+  test("Annie's own app moves keep the app's source line, carry no flag, and nothing only the app sets", () => {
+    for (const e of BANK.filter(fromApp)) {
+      expect(e.source, e.id).toMatch(/ by Annie in the app$/);
+      for (const k of ['flag', 'favorite', 'video', 'artReview', 'showArt', 'oneOff'] as const) expect(e[k], `${e.id} ${k}`).toBeFalsy();
     }
   });
 

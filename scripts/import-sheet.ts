@@ -60,6 +60,8 @@ export interface SheetReport {
   newExercises: number;
   removed: { id: string; name: string }[];
   keptCardOnly: { id: string; name: string; flag: string }[];
+  /** Moves Annie made in the app and the repo copied in (bank:add): never in her sheet, always kept. */
+  keptFromApp: { id: string; name: string }[];
   cueConflicts: { name: string; card: string; sheet: string }[];
   missing: { name: string; fields: string[] }[];
   unknown: { name: string; field: string; value: string }[];
@@ -122,7 +124,7 @@ function groupsOf(primary: string, secondary: string[], category?: Category): Gr
 export function bankFromSheet(rows: SheetRow[], cards: Exercise[], current: Exercise[], byCategory?: Record<string, number>): { exercises: Exercise[]; report: SheetReport } {
   const report: SheetReport = {
     rows: rows.length, categoryCounts: {}, categoryCheck: [], imported: 0, matchedExact: [], renamed: [], otherMatches: [], expectedRenamesMissing: [],
-    newExercises: 0, removed: [], keptCardOnly: [], cueConflicts: [], missing: [], unknown: [], duplicates: [],
+    newExercises: 0, removed: [], keptCardOnly: [], keptFromApp: [], cueConflicts: [], missing: [], unknown: [], duplicates: [],
   };
   const sheetIndex = new Map<string, number>();
   rows.forEach((r, i) => {
@@ -199,6 +201,12 @@ export function bankFromSheet(rows: SheetRow[], cards: Exercise[], current: Exer
       report.keptCardOnly.push({ id: c.id, name: c.name, flag: keep.flag });
     }
   }
+  // Moves Annie made in the app (copied in by `npm run bank:add` for their picture and voice): keep them.
+  for (const e of current) {
+    if (!e.custom || exercises.some((x) => x.id === e.id)) continue;
+    exercises.push(e);
+    report.keptFromApp.push({ id: e.id, name: e.name });
+  }
   const finalIds = new Set(exercises.map((e) => e.id));
   report.removed = current.filter((e) => !finalIds.has(e.id)).map((e) => ({ id: e.id, name: e.name }));
 
@@ -224,6 +232,7 @@ export function formatSheetReport(r: SheetReport, applied: boolean): string {
   sec('Other matches (not in the expected list: please check)', r.otherMatches.map((x) => `${x.from} → ${x.to}  [${x.id}]`));
   sec('Expected renames NOT found', r.expectedRenamesMissing);
   sec('Kept although not in the sheet', r.keptCardOnly.map((x) => `${x.name}: ${x.flag}`));
+  sec('Kept: moves Annie made in the app', r.keptFromApp.map((x) => `${x.name} [${x.id}]`));
   sec('Removed from the bank', r.removed.map((x) => `${x.name} [${x.id}]`));
   sec('Cue differs between the card and the sheet (the sheet wins)', r.cueConflicts.map((c) => `${c.name}\n      card:  "${c.card}"\n      sheet: "${c.sheet}"`));
   sec('Missing fields', r.missing.map((m) => `${m.name}: ${m.fields.join(', ')}`));
