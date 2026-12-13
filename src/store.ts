@@ -463,6 +463,20 @@ export async function inviteClient(name: string, email: string): Promise<Invited
   mutate((d) => { d.clients.push(asClient(c)); });
   return c;
 }
+/** Edit a client's name or email (nothing is sent; a new email ends an unused invite link). */
+export async function updateClient(id: string, patch: { name?: string; email?: string }): Promise<Client> {
+  requireTrainer();
+  const c = await api<Client>('PUT', `/api/clients/${encodeURIComponent(id)}`, patch);
+  mutate((d) => { const i = d.clients.findIndex((x) => x.id === id); if (i >= 0) d.clients[i] = c; });
+  return c;
+}
+/** Remove a client: signed out for good and out of every class (the server does both). */
+export async function removeClient(id: string) {
+  requireTrainer();
+  await api('DELETE', `/api/clients/${encodeURIComponent(id)}`);
+  mutate((d) => { d.clients = d.clients.filter((x) => x.id !== id); });
+  await refreshAdmin();
+}
 export async function reinvite(id: string): Promise<Invited> {
   requireTrainer();
   const c = await api<Invited>('POST', '/api/invites', { clientId: id });

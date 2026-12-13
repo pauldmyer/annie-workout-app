@@ -277,6 +277,8 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 .confirm-actions { display: flex; gap: 0.6rem; }
 .confirm-actions .btn { flex: 1; min-height: 48px; }
 .confirm-body { margin: 0; }
+/* A question wraps rather than being cut off ("Are you sure you want to remove Maya Chen?" on a phone). */
+.sheet:has(.confirm-actions) .sheet-head h2 { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
 @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 .search { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.6rem; border-radius: 12px; background: var(--sage-soft); color: var(--muted); margin-bottom: 0.6rem; }
@@ -1094,10 +1096,13 @@ html[data-text-size]:has(.player) { font-size: 100%; }
 }
 
 /* ── Clients (Dec 2026): name and email on their own lines, the status beneath, the button on the right ── */
-.person-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar text text' 'avatar status action'; align-items: center; gap: 0.3rem 0.75rem; flex-wrap: nowrap; }
-.person-row .avatar { grid-area: avatar; align-self: start; margin-top: 0.15rem; }
-.person-text { grid-area: text; display: grid; gap: 0.15rem; min-width: 0; }
-.person-status { grid-area: status; }
+.person-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'open open' 'status action'; align-items: center; gap: 0.3rem 0.75rem; flex-wrap: nowrap; }
+/* Tapping a person opens their sheet (edit, classes, remove: Luke, Dec 13 2026). */
+.person-open { grid-area: open; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.person-open .avatar { align-self: start; margin-top: 0.15rem; }
+.person-chevron { color: var(--muted); }
+.person-text { display: grid; gap: 0.15rem; min-width: 0; }
+.person-status { grid-area: status; padding-left: calc(38px + 0.75rem); }
 .person-action { grid-area: action; }
 .person-name { font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .person-email { font-size: 0.92rem; overflow-wrap: anywhere; }
