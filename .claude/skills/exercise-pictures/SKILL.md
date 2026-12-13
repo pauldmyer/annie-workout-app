@@ -7,7 +7,7 @@ description: Draw, fix or redraw the moving exercise pictures in Annie's Workout
 
 Every exercise picture is a small data file, `shared/art/<exercise-id>.json`: 1–4 keyframes of joint positions that the app draws and moves smoothly. One house style for all of them, defined in **`docs/art-style.md`**. This skill draws new ones and redraws ones Annie asked to change.
 
-If you're in a maintainer session with Paul, also follow "Maintainer mode" in `CLAUDE.md`: plain words, restate the request first, a new branch, a pull request, a preview link, and ship only when Paul says "ship it".
+If you're in a maintainer session with Paul, also follow "Maintainer mode" in `CLAUDE.md`: plain words, restate the request first, a new branch, a pull request, a preview link, and ship only when Paul says "ship it" (the `ship-a-change` skill). A brand-new move also needs its spoken name: the `new-exercise` skill runs this one and `exercise-voice` together, with one plan.
 
 ## Never
 
@@ -23,7 +23,7 @@ If you're in a maintainer session with Paul, also follow "Maintainer mode" in `C
 ```bash
 npm run art:missing                      # by category, with Annie's cue, equipment and sides
 ```
-Annie may have added exercises in the app that aren't in the repo's bank. Ask Paul for the names on Studio → Exercises → Pictures ("No picture yet"), or for a backup file. **Never invent their details:** if a move isn't in `shared/bank-imported.json` or the backup, you don't know its cue, so ask.
+Annie may have added exercises in the app that aren't in the repo's bank, so the tools can't see them yet. Get a backup (the `backup` skill) and copy them in first: `npm run bank:add -- <backup.json>` lists them, then `npm run bank:add -- <backup.json> "<name>" --apply` (the `new-exercise` skill, step 3). The picture file uses the app's id for the move. **Never invent their details:** if the cue is empty, you don't know how she teaches it, so ask.
 
 ### 2. Read, for each exercise
 - `docs/art-style.md`: all of it, the first time in a session. Re-read §4 (views), §6 (equipment), §7 (sides) and §13 (the worked example) for each picture.

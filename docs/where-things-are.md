@@ -31,7 +31,7 @@ Set up by Luke (with a spare copy in Paul's Google Drive). The code isn't here: 
 | --- | --- |
 | `README.md` | One page for Paul: how to ask, what "ship it" means, when to call Luke |
 | `backups/` | Every **Download a backup** file (the `backup` skill). Never in the repo or a chat. |
-| `voice-model/` | The timer voice's model files (about 380 MB). The `exercise-voice` skill copies them into its workspace to record new names in exactly Annie's voice. |
+| `voice-model/supertonic-3/` | The timer voice's model files (about 380 MB). The `exercise-voice` skill copies them into its workspace (`tools/setup-voice.sh`) to record new names in exactly Annie's voice. Never change these files. |
 
 ## In the repo (for Claude)
 

@@ -56,6 +56,9 @@ npm run preview    # the production build locally (service worker on), same memo
 npm run icons      # re-render the Home Screen icons (public/icons/) from scripts/make-icons.ts
 npm run link -- <file.json> [--bank <backup.json>]  # an "Open in app" link: checks a workout or new exercise
                     # against Annie's bank, prints the compile() total, the link and the code (shared/claude-link.ts)
+npm run bank:add -- <backup.json> ["<name>" …] [--apply]  # moves Annie made in the app → the repo's bank (same id),
+                    # so they can get a picture and a voice clip (the new-exercise skill)
+bash tools/setup-voice.sh [<model folder>]  # the timer voice in this workspace + a self-test (the exercise-voice skill)
 npm run build:vercel # the build plus Vercel's build output (.vercel/output, the bundled /api function); no network
 npm run art:missing  # exercise pictures: also art:build, art:review, art:pose, art:notes (.claude/skills/exercise-pictures)
 npm run typecheck

@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 13, 2026:** Behind the scenes, for Paul's Claude project: two more skills. **Adding an exercise** (Claude fills in the new-move form for Paul or Annie to check and save, then draws its moving picture and records its name in Annie's timer voice, all in one change) and **recording the voice** (set up from the voice files in the Annie App folder, with a check that it's exactly Annie's voice before anything is recorded). Nothing changes in the app itself.
 - **Dec 13, 2026:** Behind the scenes, for Paul's Claude project: the first three skills (shipping a change, backups, "how do I" answers), a glossary of the app's words, a who's-who page and a where-things-are page. Nothing changes in the app itself.
 - **Dec 13, 2026:** **Edit and remove clients.** On Clients, tap a person to change their name or email, put them in a class with one tap, or remove them. Removing asks "Are you sure you want to remove …?" first; they're then signed out and come out of every class (workouts already sent to them stay in the schedule). Trainers can be put in classes the same way.
 - **Dec 13, 2026:** **Questions look like the app.** "Leave this workout?" in the timer, "Remove your video?" in Exercises and the test-only "Reset the demo data?" now use the app's own pop-up (Keep going / Leave, Cancel / Remove) instead of the phone's gray Cancel / OK box. Escape closes only the top pop-up.
