@@ -16,3 +16,7 @@ __pycache__/
 .local-uploads/
 # Picture review sheets (npm run art:review): rebuilt on demand, never committed.
 art-review/
+# Throwaway screenshots and test runs in a Claude session (ship-a-change): never committed.
+e2e/*.tmp.spec.ts
+/*.tmp.config.ts
+/zz-*.tmp.mjs

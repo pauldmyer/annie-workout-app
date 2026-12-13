@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 13, 2026:** Behind the scenes, for Paul's Claude project: the first three skills (shipping a change, backups, "how do I" answers), a glossary of the app's words, a who's-who page and a where-things-are page. Nothing changes in the app itself.
 - **Dec 13, 2026:** **Edit and remove clients.** On Clients, tap a person to change their name or email, put them in a class with one tap, or remove them. Removing asks "Are you sure you want to remove …?" first; they're then signed out and come out of every class (workouts already sent to them stay in the schedule). Trainers can be put in classes the same way.
 - **Dec 13, 2026:** **Questions look like the app.** "Leave this workout?" in the timer, "Remove your video?" in Exercises and the test-only "Reset the demo data?" now use the app's own pop-up (Keep going / Leave, Cancel / Remove) instead of the phone's gray Cancel / OK box. Escape closes only the top pop-up.
 - **Dec 11, 2026:** In the builder, **every station's picture moves** again (in the Friday example, 8 to 13 stood still: the list let only 8 pictures move at once, and an "or" move shows two). And picking an **"or" choice** now waits for a confirm button (**Use “Bike or Run”**) instead of closing on the tap.

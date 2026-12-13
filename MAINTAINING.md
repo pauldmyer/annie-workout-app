@@ -1,14 +1,18 @@
 # Looking after Annie's app
 
-*For Paul. One page.*
+*For Paul, and for Annie once she knows about the app. One page.*
 
 **How it works:** the app Annie and her clients use is the **live version**. When you ask Claude for a change, Claude builds a **trial version** first: a private copy with its own link. Nothing changes for Annie until you look at the trial and say **"ship it"**.
 
 ## Ask for a change
-1. Go to **claude.ai/code** and open **annie-workout-app**.
+1. On your laptop, open the **Claude** app → the **Annie App** project → start a new chat. (Keep the Claude desktop app open while you work: it's how Claude reaches the Annie App folder.)
 2. Describe what you want in plain words, the way you'd tell a person. For example: *"Annie wants the rest timer to say 20 seconds by default"* or *"Maya can't see today's workout."*
-3. Claude repeats back what it understood. If that isn't right, say so.
+3. Claude repeats back what it understood and shows a short plan. If that isn't right, say so. Nothing happens until you say **yes**.
 4. Claude makes the change and runs its checks. Then it sends you a **trial link**, and a screenshot when that helps.
+
+## Just asking
+- **"How do I …?"** (send a workout, move one, invite someone, put a client in a class…): Claude answers with the steps and the screen's own words. Nothing changes.
+- **"Make a backup."** Claude tells you which button to tap and checks the file landed in **Annie App → backups**. Claude asks for one before any change to saved data.
 
 ## Things you'll ask for most
 Say it in your own words. Here's what Claude will do, and what you check.

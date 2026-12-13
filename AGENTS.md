@@ -49,6 +49,9 @@ npx playwright test e2e/<area>.spec.ts e2e/parity.spec.ts  # before a commit: wh
                     # (GitHub runs the full suite on every pull request, split across 4 machines)
 npx playwright test # the full e2e on iPhone (WebKit) and desktop: the dev server's memory store, plus a production
                     # build (dist-e2e/, `vite preview`) for the installable app and offline (e2e/pwa.spec.ts)
+npm run e2e:cloud -- e2e/<area>.spec.ts e2e/parity.spec.ts  # the same, in a Claude cloud workspace (its Chrome,
+                    # phone and laptop sizes; GitHub runs the iPhone WebKit tests)
+SHOTS="annie /#/studio/clients; maya /#/today" npm run shots  # phone and laptop screenshots → /tmp/shots
 npm run preview    # the production build locally (service worker on), same memory API
 npm run icons      # re-render the Home Screen icons (public/icons/) from scripts/make-icons.ts
 npm run link -- <file.json> [--bank <backup.json>]  # an "Open in app" link: checks a workout or new exercise
