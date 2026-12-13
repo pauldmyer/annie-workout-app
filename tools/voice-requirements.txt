@@ -1,0 +1,8 @@
+# The Python packages for Annie's timer voice (tools/render-names.py), pinned to the versions the
+# approved clips were checked with. Installed by tools/setup-voice.sh into ~/.cache/annie-voice/venv.
+flatbuffers==25.12.19
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.36.2
+scipy==1.18.1
