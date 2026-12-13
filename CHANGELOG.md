@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 13, 2026:** **Questions look like the app.** "Leave this workout?" in the timer, "Remove your video?" in Exercises and the test-only "Reset the demo data?" now use the app's own pop-up (Keep going / Leave, Cancel / Remove) instead of the phone's gray Cancel / OK box. Escape closes only the top pop-up.
 - **Dec 11, 2026:** In the builder, **every station's picture moves** again (in the Friday example, 8 to 13 stood still: the list let only 8 pictures move at once, and an "or" move shows two). And picking an **"or" choice** now waits for a confirm button (**Use “Bike or Run”**) instead of closing on the tap.
 - **Dec 11, 2026:** On a phone, tapping **Swap**, **Change “or …”** or **X** in a move's sheet no longer pops up the keyboard. The move picker opens on the list (tap the search box to search); on a laptop, Add exercises still goes straight to the search box.
 - **Dec 11, 2026:** **Voice check** is now in Settings → Admin: play every name the timer says, in Annie's voice ("Start …" and "Or …" shown apart), and mark each one. Before, it only worked on a developer's computer.

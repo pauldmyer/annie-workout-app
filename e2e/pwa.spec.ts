@@ -230,8 +230,8 @@ test('a new version never reloads a running timer: it waits, then offers a quiet
     await expect(page.getByTestId('update-ready')).toHaveCount(0);
 
     // Leaving the workout is a safe moment: a quiet offer, still no reload by itself.
-    page.once('dialog', (d) => void d.accept());
     await page.getByRole('button', { name: 'Close timer' }).click();
+    await page.getByTestId('leave-workout-yes').click();
     await expect(page.getByTestId('update-ready')).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __samePage?: boolean }).__samePage)).toBe(true);
 

@@ -11,7 +11,7 @@ import { BOARD_STEP, boardSteps, fromStation, stationSections } from './stations
 import { HeartBeat } from '../ui/HeartBeat';
 import { gearOf, upNextLine, visualFor, visualKey, type Visual } from './up-next';
 import type { CountdownSeconds } from '../timer/engine';
-import { Sheet } from '../ui/Sheet';
+import { Confirm, Sheet } from '../ui/Sheet';
 import { WatchHow } from '../client/Today';
 import { Icon } from '../ui/icons';
 import { setBusy } from '../pwa/register';
@@ -140,7 +140,10 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
   const backTo = t.peekBack();
   const backLabel = !backTo ? 'Back' : steps[backTo.index]?.lead ? 'Back: start the get-ready countdown again' : backTo.restart ? 'Back: restart this exercise' : 'Back: previous exercise';
 
-  const exit = () => { if ((running || paused) && !confirm('Leave this workout? Your place won’t be saved.')) return; t.restart(); location.hash = exitTo.slice(1); };
+  const leave = () => { t.restart(); location.hash = exitTo.slice(1); };
+  // Mid-workout, ask first, in the app's own pop-up (not the browser's gray box).
+  const [leaving, setLeaving] = useState(false);
+  const exit = () => { if (running || paused) setLeaving(true); else leave(); };
 
   return (
     <div className={`player ${mode} ${resting ? 'is-rest' : 'is-work'} ${ready ? 'is-ready' : ''} ${done ? 'is-done' : ''}`} data-testid="player">
@@ -245,6 +248,8 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
           <button className="pl-ctl" onClick={t.addRest} disabled={!resting} aria-label="Add 30 seconds of rest" data-testid="add-rest"><span className="plus30">+30</span><span>Rest</span></button>
         </footer>
       )}
+      <Confirm open={leaving} title="Leave this workout?" body="Your place won’t be saved." yes="Leave" no="Keep going" danger
+        onYes={() => { setLeaving(false); leave(); }} onNo={() => setLeaving(false)} testId="leave-workout" />
       {settings && (
         <Sheet open onClose={() => setSettings(false)} title="Countdown" footer={<button className="btn primary block-btn" onClick={() => setSettings(false)}>Done</button>}>
           <CountdownSettings t={t} />
