@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ExcelJS from 'exceljs';
@@ -67,6 +67,16 @@ describe('spreadsheet import (fixture)', () => {
     expect(by('Tate Press').equipmentEither).toBeUndefined();
     expect(by('Goblet Squat').equipment).toEqual(['Dumbbells']);
     expect(by('Kettlebell High Pull')).toMatchObject({ flag: 'On a card, not in the spreadsheet', category: 'Back' });
+  });
+
+  test("a move Annie made in the app (copied in for its picture and voice) survives a new import", async () => {
+    const f = await fixture(ROWS, []);
+    const mine = { id: 'ex_ab12cd34', name: 'Skater Hops', aliases: [], groups: ['Legs'], focus: 'Legs', equipment: ['Bodyweight'], category: 'Cardio', cue: 'Leap side to side, land soft.', source: 'Added by Annie in the app', custom: true };
+    writeFileSync(f.out, JSON.stringify({ exercises: [mine], fills: {} }));
+    const { report } = await runSheetImport(f.path, { out: f.out, apply: true });
+    expect(report.keptFromApp).toEqual([{ id: 'ex_ab12cd34', name: 'Skater Hops' }]);
+    expect(report.removed.map((r) => r.id)).not.toContain('ex_ab12cd34');
+    expect(ImportedBank.parse(JSON.parse(readFileSync(f.out, 'utf8'))).exercises.find((e) => e.id === 'ex_ab12cd34')).toEqual(mine);
   });
 });
 
