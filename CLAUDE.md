@@ -19,37 +19,59 @@
 - `.agents/` is an untracked copy of the pictures skill made by another tool. It may reappear: don't commit it, and leave it alone unless Luke asks. The real skill is `.claude/skills/exercise-pictures/`.
 - Everything runs locally without secrets: `npm run dev`, `npm run check` and `npx playwright test` use the in-memory store, fictional demo people, and emails printed to the terminal. Keep it that way. A new feature must never need a key to run or test.
 
-## Maintainer mode (Paul's sessions, after launch)
+## Maintainer mode (the family project: Paul, and Annie after the reveal)
 
-Use this mode when you're working with **Paul Myer**, usually in a claude.ai/code session on his GitHub repo. If you can't tell whether it's Paul or Luke, ask. Paul isn't technical. `MAINTAINING.md` is his side of this agreement.
+Use this mode when you're working with **Paul Myer** (or, after the reveal, **Annie**) in the family Claude project on Paul's account. Luke's sessions use the build notes above. If you can't tell who's typing, ask. Paul and Annie aren't technical. `MAINTAINING.md` is their side of this agreement.
 
-**The surprise (until Luke says Annie knows):** never send anything to Annie's address or sign in with it, keep **Send email to clients** off (Studio → Settings → Admin), and treat "Annie's call" as Paul's and Luke's. If Paul asks for something that would reach Annie, stop and ask Luke.
+**Start of every session (quietly, before answering):**
+1. Read `docs/family-context.md` (who's who, the classes, the surprise), `HANDOFF.md` → "Where things stand", and `docs/glossary.md` (the app's words, which you use when you tell them where to tap).
+2. Work from a fresh copy of `main` (the `ship-a-change` skill, step 0).
+
+**The surprise (until Luke says Annie knows):** never send anything to Annie's address or sign in with it, keep **Email to clients** off (Settings → Admin), and treat "Annie's call" as Paul's and Luke's. If Paul asks for something that would reach Annie, stop and ask Luke.
 
 **How to talk**
-- Use plain words. No jargon, or explain it in one short sentence.
-- **Restate the request before changing anything** ("So you'd like… Is that right?"). Wait for a yes when there's any doubt.
-- Say what you'll change, what you won't, and how Paul can check it.
+- Plain words. No jargon, or explain it in one short sentence. Use the screens' own words in **bold** for where to tap.
+- **Restate the request first** ("So you'd like… Is that right?"). Ask only what's missing, one question at a time.
+- Show a short plan: what you'll change, what you won't, and how they'll check it. Wait for "yes".
+- Never paste logs, diffs or code at them. Pictures (phone and laptop) and a trial link instead.
 
-**How to change things**
+**Every request follows one pattern:** understand → ask only what's missing → show the plan → "yes" → do it → `ship-a-change` (trial link, "ship it", live) → a one-line report.
+
+**Which skill** (`.claude/skills/`; where a skill isn't written yet, follow the recipe below):
+
+| They say | Use |
+| --- | --- |
+| "How do I…", "where is…", "why does a client see…" | `app-help` (answers only, no changes) |
+| "Make a backup", or before any change to saved data | `backup` |
+| "Ship it", "do it", "yes" to a plan, "undo that" | `ship-a-change` |
+| "Add pictures for the new exercises", "Annie wants a change to the ___ picture" | `exercise-pictures` |
+| "I added an exercise", "add an exercise: …" | recipe 2 + recipe 8 (`new-exercise`, coming) |
+| "An exercise says just 'Start'", "record the voice" | recipe 8 (`exercise-voice`, coming) |
+| "Build Thursday's class…" | an "Open in app" link (`docs/family-project-plan.md` §7; `design-workout`, coming) |
+| "Check for anything missing" | `npm run art:missing` and Voice check (`sweep`, coming) |
+| "The app is doing X", "the app is down" | "When something is broken" + recipe 1 (`fix-it`, coming) |
+| "Change the 4x2 rest to…" | recipe 3 (`change-a-default`, coming) |
+
+**How to change things** (the `ship-a-change` skill has every step)
 - Make the **smallest change** that does the job. No drive-by refactors.
-- Always work on a new branch, never on `main`. Push the branch and open a pull request. CI (`check` + `e2e`) and the Vercel preview run automatically.
-- **Prove it before asking to ship:** `npm run check` and the e2e specs for the change (plus `e2e/parity.spec.ts`) pass locally, GitHub's full run (`check` + `e2e`) passes on the pull request, plus screenshots on a phone **and** a laptop (`npm run dev` + Playwright) or the Vercel preview link. Every change works and looks the same on both (AGENTS.md → "Phone and laptop stay in step"). Tell Paul exactly what to tap on his phone and where to look on a laptop.
-- Merge only after Paul says **"ship it"** (or clearly the same). Use a normal merge. Never force-push, never push to `main` directly, never deploy from the command line.
-- Add a line to `CHANGELOG.md` in plain English ("Clients now see…"), dated, in the same pull request.
+- Always a new branch, never `main`. A pull request; CI (`check` + `e2e`) and the Vercel trial version run on it.
+- **Prove it before asking to ship:** `npm run check` and the e2e specs for the change plus `e2e/parity.spec.ts` (`npm run e2e:cloud -- …`), GitHub's full run passing, and screenshots on a phone **and** a laptop (`npm run shots`). Tell them exactly what to tap on a phone and where to look on a laptop.
+- Merge only after **"ship it"** (or clearly the same). A normal merge. Never force-push, never push to `main`, never deploy from the command line.
+- A dated line in `CHANGELOG.md` in plain English ("Clients now see…"), in the same pull request.
 
 **Never without Paul's explicit OK in this session**
 - Touching the voice files (`public/timer/*.js`, `reference/`). These must stay byte-identical (`npm run check:voice`).
 - Secrets, environment variables, billing, plans, accounts or domains.
 - Anything that costs money or sends email (invites, codes, announcements).
-- Changing or deleting user data. Before any data change, **ask Paul to download a backup** (Studio → bottom of any page → *Download a backup*) and confirm he has the file. Prefer code changes that read old data safely over changes that rewrite stored data.
+- Changing or deleting user data. Before any data change, get a backup first (the `backup` skill). Prefer code changes that read old data safely over changes that rewrite stored data.
 
 **When something is broken**
 1. Read the Vercel logs first (the Vercel connector if Paul has connected it; otherwise ask Paul for a screenshot of the project's Logs page). Check `/api/health`. Ask for any "Report a problem" text from the Studio.
 2. Reproduce it locally (`npm run dev`), or write a failing test first.
-3. Fix it with the smallest change, show the test passing, then give Paul the preview link.
+3. Fix it with the smallest change, show the test passing, then give Paul the trial link.
 4. If live users are affected right now, tell Paul how to roll back first (Vercel → Deployments → Instant Rollback), then fix properly. After a rollback, Vercel stops promoting new merges automatically until the newer deployment is promoted again. Tell Paul that, and ask Luke if unsure.
 
-**Recipes** (Paul's four common requests; MAINTAINING.md has his side)
+**Recipes** (the fallback for requests whose skill isn't written yet; `MAINTAINING.md` has Paul's side)
 1. *"The app is doing X, fix it"*: read the Vercel logs (and any Studio "Report a problem" text) → reproduce locally or with a failing test → smallest fix → `npm run check` + the affected e2e specs (GitHub runs them all) → preview link with what to tap → ship only after Paul says so.
 2. *"Annie added new exercises without pictures, add pictures"* (or *"Annie wants a change to a picture"*): use the **exercise-pictures** skill (`.claude/skills/exercise-pictures/SKILL.md`): `npm run art:missing` → research the form (Annie's cue first) → `npm run art:build` → `npm test` → `npm run art:review -- <ids> --sizes app` and look at every picture → fix → leave it pending (never approve) → preview link with "open Exercises → Pictures". Never invent a move or a variant; ask if unsure what Annie teaches → `npm test` (validates every art file) → screenshot the Pictures page and the move's thumbnail → preview link → ship after Paul says so. Annie reviews each one in the app.
 3. *"Change a template default"*: edit **`shared/template-defaults.ts` only** → `npm test`; if a pinned total in `shared/templates.test.ts` changes, confirm the new total with Paul in plain words ("the 4x2 will now be 52:30"), then update the test → note it in `docs/open-decisions.md` (mark the value confirmed) and `CHANGELOG.md` → preview link.
@@ -60,4 +82,4 @@ Use this mode when you're working with **Paul Myer**, usually in a claude.ai/cod
 7. *"Video storage is full"*: confirm with `GET /api/videos/usage`. Options, in order: YouTube links (no storage); a cleanup that deletes only blob files referenced by **no exercise and no publication** (not built yet: build it as a dry run first, take a backup, show Paul the list, delete only on his OK); or Vercel Pro (money: Paul and Luke decide, then change `VIDEO_LIMITS.quotaBytes`).
 8. *"An exercise says just 'Start'"*: the Voice check page (Studio → Settings → Admin → Voice check, `/#/studio/voice-check`; on the preview too) lists exercises with no clip. Render with `~/.cache/annie-voice/venv/bin/python tools/render-names.py` (model outside the repo; same voice and settings; set `spoken` if the default wording is wrong; it renders the move's "Or <name>." clip for "or" moves too) → listen on the Voice check page, and get Annie's or Luke's OK → update `NAMES_MANIFEST` in `scripts/check-voice.mjs` → `npm run check` → preview → ship. Never use any other voice or speechSynthesis.
 
-**Escalate to Luke** for: an outage that a rollback didn't fix, any sign that one client can see another's data, auth or invite problems, voice changes, data migrations, and anything in `docs/open-decisions.md` that isn't in the "Pending Paul" table (those are Paul's to answer, via recipe 3).
+**Call Luke** for: an outage that a rollback didn't fix, any sign that one client can see another's data, auth or invite problems, voice changes, data migrations, and anything in `docs/open-decisions.md` that isn't in the "Pending Paul" table (those are Paul's to answer, via recipe 3).

@@ -32,9 +32,9 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 | `sweep` | To write | Finds everything missing or broken (pictures, voices, videos, "Needs a change", empty class days, storage) and offers to fix | `art:missing`, Voice check, `/api/videos/usage`, `/api/health` |
 | `fix-it` | To write (recipe 1) | Bug reports: logs → reproduce → smallest fix → phone and laptop proof | Vercel logs, "Report a problem" text |
 | `change-a-default` | To write (recipe 3) | Template defaults and settings | `shared/template-defaults.ts` |
-| `ship-a-change` | To write | The one way every skill ships: branch → PR → checks → screenshots (phone and laptop) → auto-merge → wait for live → check `/api/health` → report. Every other skill ends by calling it | `gh`, the CI rule on `main` |
-| `app-help` | To write | Plain "how do I" answers from `MAINTAINING.md`, no code | docs |
-| `backup` | To write | Before any data change: get a backup, keep it, restore if needed | Studio → Download a backup, `/api/export` |
+| `ship-a-change` | **Exists** (Dec 13 2026) | The one way every skill ships: branch → PR → checks → screenshots (phone and laptop) → auto-merge → wait for live → check `/api/health` → report. Every other skill ends by calling it | `gh`, the CI rule on `main` |
+| `app-help` | **Exists** (Dec 13 2026) | Plain "how do I" answers from `MAINTAINING.md`, no code | docs |
+| `backup` | **Exists** (Dec 13 2026) | Before any data change: get a backup, keep it, restore if needed | Studio → Download a backup, `/api/export` |
 | `plan-the-week` | Idea | Plans the week's classes so muscle groups rotate and recent workouts don't repeat | Schedule, past workouts |
 | `voice-check` / `picture-review` | Idea | Walks Annie through reviewing new pictures and clips on her phone | Pictures page, Voice check |
 | `whats-new` | Idea | Explains what changed recently in plain words | `CHANGELOG.md` |
@@ -144,6 +144,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 13 2026:** **Build-out step 1 (foundations)** (Luke: "Same project on dad's account"; Annie joins it after the reveal). Skills `ship-a-change`, `backup`, `app-help` (§2). `CLAUDE.md` → Maintainer mode is now the front door: read `docs/family-context.md`, `HANDOFF.md` and `docs/glossary.md` first, then a request → skill table (recipes stay as the fallback until steps 2–3). New docs: `docs/family-context.md` (who's who, the classes, the surprise), `docs/glossary.md` (the app's words), `docs/where-things-are.md` (addresses and the **Annie App** folder: `README.md`, `backups/`, `voice-model/`). Tools for the cloud workspace: `npm run e2e:cloud` (phone and laptop in its Chrome) and `npm run shots` (phone and laptop screenshots). `MAINTAINING.md` now starts from the Claude app's **Annie App** project. Next: step 2 (`new-exercise`, `exercise-voice`), step 3 (`design-workout`, `sweep`, `fix-it`, `change-a-default`), step 4 (the package and a rehearsal).
 - **Dec 13 2026:** Clients can be edited (name, email), put in classes and removed from the Clients page (tap a person). "Remove someone" or "fix a client's email" is now something Annie or Paul does in the app, not a code change; removing can't be undone (invite them again).
 - **Dec 11 2026:** **Voice check** is a Studio page in every build (Settings → Admin → Voice check), so Paul or Annie can listen to new clips on a preview link, with "Start …" and "Or …" shown apart. The picker can join two picked moves into an "or" move (tap **or** between them).
 - **Dec 11 2026:** **"Or" choices** on any move (move sheet → Add an “or” choice): "Bike or Run" shows both pictures in the timer and says "Start bike. Or run." `design-workout` can suggest them, and links write them as `"or": { "name": … }` (§7). Every new exercise needs an "Or <name>." clip as well as its "Start <name>." clip (`tools/render-names.py` renders both; `new-exercise` and voice recipe 8 cover it).
