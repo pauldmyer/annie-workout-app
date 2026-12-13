@@ -69,5 +69,6 @@ npm run build
   - Check both before committing: the e2e suite runs every test on the iPhone and the 1440 px laptop projects. Don't skip a project unless the behavior truly exists on only one, and say why in `test.skip`. `e2e/parity.spec.ts` walks every main screen on both, light and dark.
   - Look at both: screenshot the changed screens on a phone (390 px) and a laptop (1440 px) and check them before asking to merge.
 - **American English in the app, code and docs** (Luke, Dec 10 2026): favorite, color, behavior, center, gray, organize, canceled. `shared/spelling.test.ts` fails on common British spellings in `src/`, `shared/`, `server/` and `sw/`. Two exceptions: Annie's own words (names, cues and notes from her materials stay as she wrote them; add them to its allow-list) and a key already stored in production (keep the key, change only its labels).
+- **No browser pop-ups** (Luke, Dec 13 2026): never `confirm()`, `alert()` or `window.prompt()`. Ask with `Confirm` (src/ui/Sheet.tsx), the app's own yes/no pop-up; `src/no-native-dialogs.test.ts` enforces it.
 - Keep Annie's names exactly as written ("Plank Row", "Squat - Curl"). Put alternate names in `aliases`.
 - Commit subject: `Area: what changed for Annie or her clients`.
