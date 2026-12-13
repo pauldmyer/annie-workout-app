@@ -58,6 +58,7 @@ const PublishBody = z.object({
   revision: z.number().int().min(0).optional(),
 });
 const NewClientBody = z.object({ name: z.string().trim().min(1).max(120), email: EmailField });
+const EditClientBody = z.object({ name: z.string().trim().min(1).max(120).optional(), email: EmailField.optional() });
 const ReinviteBody = z.object({ clientId: Id });
 const DevLoginBody = z.object({ userId: Id });
 /** Dev seed: an optional day to seed "today" from, so a test that pins the browser's clock and the server agree. */
@@ -664,6 +665,45 @@ export function createApp(deps: Deps) {
     const r = await issueInvite(c, u);
     return c.json({ ...clientView(r.user), inviteUrl: r.inviteUrl, emailed: r.emailed }, 201);
   });
+  /**
+   * Edit a client's name or email (Luke, Dec 13 2026: trainers edit clients from the Clients page).
+   * Nothing is sent. A joined client signs in with the new address next time; for one who hasn't
+   * joined yet, the old invite link stops working (it was for the old address): Re-invite sends a new one.
+   */
+  app.put('/clients/:id', trainerOnly, async (c) => {
+    const body = EditClientBody.parse(await c.req.json());
+    const u = await repo.getUser(Id.parse(c.req.param('id')));
+    if (!u || u.role !== 'client') return c.json(NOT_FOUND, 404);
+    let next: User = { ...u, ...(body.name ? { name: body.name } : {}) };
+    const addr = body.email ? normalizeEmail(body.email) : u.email;
+    if (addr !== u.email) {
+      if (await repo.getUserByEmail(addr)) return err(c, 409, 'That email is already on the roster.');
+      next = { ...next, email: addr, ...(u.joinedAt ? {} : { inviteHash: undefined, inviteExpiresAt: undefined }) };
+      await redis.del([keys.userByEmail(u.email), keys.code(u.email), keys.emailChange(u.id), keys.emailChangeAttempts(u.id), ...(!u.joinedAt && u.inviteHash ? [keys.invite(u.inviteHash)] : [])]);
+    }
+    await repo.putUser(next);
+    console.info(`[clients] ${me(c).name} edited client ${u.id}${addr !== u.email ? ' (email changed)' : ''}`);
+    return c.json(clientView(next));
+  });
+
+  /**
+   * Remove a client: they're signed out and can't sign in, their invite link stops working, and they
+   * come out of every class. Workouts already sent just to them stay in the schedule. Not undoable
+   * (inviting them again makes a new account). Trainers are removed in Settings → Admin → Trainers.
+   */
+  app.delete('/clients/:id', trainerOnly, async (c) => {
+    const u = await repo.getUser(Id.parse(c.req.param('id')));
+    if (!u || u.role !== 'client') return c.json(NOT_FOUND, 404);
+    await deleteUser(u);
+    const s = await readSettings(redis, config);
+    const classes = s.classes ?? [];
+    if (classes.some((k) => k.memberIds.includes(u.id))) {
+      await writeSettings(redis, { ...s, classes: classes.map((k) => ({ ...k, memberIds: k.memberIds.filter((m) => m !== u.id) })) }, me(c).name, now().toISOString());
+    }
+    console.info(`[clients] ${me(c).name} removed client ${u.id}`);
+    return c.json({ ok: true });
+  });
+
   app.post('/invites', trainerOnly, async (c) => {
     const { clientId } = ReinviteBody.parse(await c.req.json());
     const u = await repo.getUser(clientId);
