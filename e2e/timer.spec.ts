@@ -105,3 +105,22 @@ test('between sets: the line fits what is next, Cardio is a beating heart, "Run 
   await expect(page.getByTestId('pl-art').locator('.pose-loop')).toHaveCount(2);
   await expect(page.getByTestId('pl-art')).toContainText('or');
 });
+
+// Luke, Dec 13 2026: "Leave this workout?" was the browser's gray box. Now it's the app's own pop-up.
+test('leaving mid-workout asks in the app\'s own pop-up: Keep going stays, Leave leaves', async ({ page }) => {
+  page.on('dialog', () => { throw new Error('a browser pop-up appeared'); });
+  await signInAs(page, 'maya');
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
+  await page.getByTestId('pl-start').click();
+  await page.getByRole('button', { name: 'Close timer' }).click();
+  const ask = page.getByRole('dialog', { name: 'Leave this workout?' });
+  await expect(ask).toBeVisible();
+  await expect(ask).toContainText('Your place won’t be saved.');
+  await page.getByTestId('leave-workout-no').click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.getByTestId('player')).toBeVisible();
+  await page.getByRole('button', { name: 'Close timer' }).click();
+  await page.getByTestId('leave-workout-yes').click();
+  await expect(page.getByTestId('player')).toHaveCount(0);
+  await expect(page.getByTestId('workout-card').first()).toBeVisible();
+});

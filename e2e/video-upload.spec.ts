@@ -22,6 +22,15 @@ test('upload a form video; clients see "Annie’s form video" first', async ({ p
   await expect(panel.getByTestId('video-usage')).toContainText('1 MB of 1 GB used');
   await expect(panel.getByRole('button', { name: 'Remove' })).toBeVisible();
   await expect(panel.locator('label').filter({ hasText: 'Replace video' })).toBeVisible();
+  // Remove asks first, in the app's own pop-up (Luke, Dec 13 2026); Cancel and Escape keep the video and the exercise open.
+  page.on('dialog', () => { throw new Error('a browser pop-up appeared'); });
+  await panel.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByRole('dialog', { name: 'Remove your video?' })).toBeVisible();
+  await page.getByTestId('remove-video-confirm-no').click();
+  await panel.getByRole('button', { name: 'Remove' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Remove your video?' })).toHaveCount(0);
+  await expect(panel.getByTestId('current-video')).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
   await page.keyboard.press('Escape');
 

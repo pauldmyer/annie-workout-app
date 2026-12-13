@@ -6,7 +6,7 @@ import { ClientSettings } from './client/Settings';
 import { Player } from './player/Player';
 import { AnnieLogo } from './ui/AnnieMark';
 import { Icon } from './ui/icons';
-import { Sheet } from './ui/Sheet';
+import { Confirm, Sheet } from './ui/Sheet';
 import { applyUpdate, usePwa } from './pwa/register';
 import { fmtLong } from '../shared/compile';
 import { unconfirmedOf } from '../shared/unconfirmed';
@@ -29,6 +29,7 @@ export const go = (path: string) => { location.hash = path; };
 
 /** Development only: switch between Annie and the fictional demo clients. Not in production builds. */
 function DevBar() {
+  const [resetting, setResetting] = useState(false);
   const viewer = useStore((s) => s.viewer);
   const [users, setUsers] = useState<{ id: string; name: string; role: string }[]>([]);
   useEffect(() => { devUsers().then(setUsers).catch(() => setUsers([])); }, [viewer]);
@@ -49,7 +50,9 @@ function DevBar() {
         </select>
       </label>
       <DevUnconfirmed />
-      <button className="proto-reset" onClick={() => { if (confirm('Reset the demo data? This clears everything in development, including Annie’s picture reviews and notes.')) void resetDemo().then(() => go('/')); }}>Reset</button>
+      <button className="proto-reset" onClick={() => setResetting(true)} data-testid="demo-reset">Reset</button>
+      <Confirm open={resetting} title="Reset the demo data?" body="This clears everything in development, including Annie’s picture reviews and notes." yes="Reset" danger testId="demo-reset-confirm"
+        onNo={() => setResetting(false)} onYes={() => { setResetting(false); void resetDemo().then(() => go('/')); }} />
     </div>
   );
 }

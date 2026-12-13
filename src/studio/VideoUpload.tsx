@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Confirm } from '../ui/Sheet';
 import { formatMB, STORAGE_FULL_MESSAGE, VIDEO_LIMITS } from '../../shared/video-limits';
 import type { Exercise } from '../../shared/types';
 import { removeExerciseVideo, uploadExerciseVideo, videoTypeOf, videoUsage, type VideoUsage } from '../store';
@@ -23,6 +24,7 @@ function readDuration(file: File): Promise<number | undefined> {
 
 export function VideoUpload({ exercise }: { exercise: Exercise }) {
   const [usage, setUsage] = useState<VideoUsage | null>(null);
+  const [removing, setRemoving] = useState(false);
   const [state, setState] = useState<{ kind: 'idle' } | { kind: 'uploading'; fraction: number } | { kind: 'error'; message: string; retry?: File }>({ kind: 'idle' });
   const abort = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -78,10 +80,7 @@ export function VideoUpload({ exercise }: { exercise: Exercise }) {
             <input ref={input} type="file" accept="video/*" hidden disabled={full} data-testid="video-file" onChange={(e) => { const f = e.target.files?.[0]; if (f) void send(f); }} />
           </label>
           {exercise.video && (
-            <button type="button" className="btn ghost danger" data-testid="remove-video" onClick={() => {
-              if (!confirm('Remove your video from this exercise? Workouts already sent keep showing it.')) return;
-              removeExerciseVideo(exercise.id).then((r) => setUsage(r.usage)).catch((e) => setState({ kind: 'error', message: e instanceof Error ? e.message : 'Couldn’t remove it.' }));
-            }}>Remove</button>
+            <button type="button" className="btn ghost danger" data-testid="remove-video" onClick={() => setRemoving(true)}>Remove</button>
           )}
         </div>
       )}
@@ -92,6 +91,11 @@ export function VideoUpload({ exercise }: { exercise: Exercise }) {
         </p>
       )}
       {full && state.kind !== 'error' && <p className="warn-text" role="alert">{STORAGE_FULL_MESSAGE}</p>}
+      <Confirm open={removing} title="Remove your video?" body="It comes off this exercise. Workouts already sent keep showing it." yes="Remove" danger testId="remove-video-confirm"
+        onNo={() => setRemoving(false)} onYes={() => {
+          setRemoving(false);
+          removeExerciseVideo(exercise.id).then((r) => setUsage(r.usage)).catch((e) => setState({ kind: 'error', message: e instanceof Error ? e.message : 'Couldn’t remove it.' }));
+        }} />
       <p className={'small' + (warn ? ' warn-text' : ' muted')} data-testid="video-usage">
         {formatMB(used)} of {formatMB(quota)} used{warn && !full ? ' · almost full' : ''}. Up to {formatMB(maxFile)} per video.
       </p>
