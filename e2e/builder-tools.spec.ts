@@ -217,3 +217,18 @@ test('the phone keyboard stays down: the picker doesn\'t jump into search, and c
   await expect(page.getByRole('dialog')).toHaveCount(0);
   if (touch) await expect(title).not.toBeFocused(); else await expect(title).toBeFocused();
 });
+
+// Luke, Dec 11 2026: in the Friday example, stations 8–13 stood still (the list's limit of 8 moving pictures).
+test('every station picture moves in a 13-station circuit with "or" pairs', async ({ page }) => {
+  await signInAs(page, 'annie');
+  await page.getByTestId('template-friday').click();
+  await page.getByRole('dialog').getByTestId('example-friday').click();
+  const rows = page.getByTestId('section-0').getByTestId('move-row');
+  await expect(rows).toHaveCount(13);
+  for (let i = 0; i < 13; i++) {
+    await rows.nth(i).scrollIntoViewIfNeeded();
+    await expect(rows.nth(i).locator('.pose-loop[data-moving]').first(), `station ${i + 1}`).toBeVisible();
+  }
+  await rows.nth(12).scrollIntoViewIfNeeded();
+  await expect(rows.nth(12).locator('.pose-loop[data-moving]')).toHaveCount(2); // Battle Rope or Jump Rope: both move
+});

@@ -19,8 +19,14 @@ test('an "or" choice: added in the builder, both pictures in the timer and on th
   await row.click();
   await page.getByTestId('add-or').click();
   await expect(page.getByRole('dialog', { name: 'Goblet Squat or…' })).toBeVisible();
+  const confirm = page.getByRole('dialog').getByTestId('confirm-or');
+  await expect(confirm).toBeDisabled(); // nothing picked yet
   await page.getByRole('dialog').getByLabel('Search exercises').fill('sumo squat');
   await page.getByRole('dialog').getByTestId('pick-row').first().click();
+  // Picking selects it; the button confirms (it doesn't close on the tap: Luke, Dec 11 2026).
+  await expect(page.getByRole('dialog', { name: 'Goblet Squat or…' })).toBeVisible();
+  await expect(confirm).toHaveText('Use “Goblet Squat or Sumo Squat”');
+  await confirm.click();
   await expect(row).toContainText('Goblet Squat or Sumo Squat');
   await expect(row.getByTestId('or-pair')).toBeVisible();
   // Change and remove it from the same sheet.
@@ -33,6 +39,7 @@ test('an "or" choice: added in the builder, both pictures in the timer and on th
   await page.getByTestId('add-or').click();
   await page.getByRole('dialog').getByLabel('Search exercises').fill('sumo squat');
   await page.getByRole('dialog').getByTestId('pick-row').first().click();
+  await page.getByRole('dialog').getByTestId('confirm-or').click();
   await expect(row).toContainText('Goblet Squat or Sumo Squat');
 
   await noWarmup(page);

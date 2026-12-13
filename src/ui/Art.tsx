@@ -20,7 +20,9 @@ import type { ArtData as Art, Exercise, Group } from '../../shared/types';
 //    and neither does a picture's data arriving (client screens fetch each picture when shown: ./art-store.ts)
 
 export { hasArt };
-const MAX_LIST_ANIMATIONS = 8;
+// Enough for a whole Friday Circuit on screen, every station an "or" pair (13 × 2). It was 8: on Luke's
+// iPhone (Dec 11 2026) stations 8–13 stood still, because station 7's "Bike or Run" took two of the 8.
+const MAX_LIST_ANIMATIONS = 32;
 
 function Shapes({ shapes }: { shapes: Shape[] }) {
   return (
