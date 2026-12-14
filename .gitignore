@@ -20,3 +20,4 @@ art-review/
 e2e/*.tmp.spec.ts
 /*.tmp.config.ts
 /zz-*.tmp.mjs
+/dist-family/
