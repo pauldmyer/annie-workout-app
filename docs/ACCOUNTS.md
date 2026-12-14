@@ -56,9 +56,9 @@ Every setting is listed, without values, in `.env.example`.
 - no deleting `main`, no force pushes
 - every change comes through a pull request (0 approvals)
 - `check` and `e2e` (GitHub Actions) must pass
-- **Allow auto-merge** is on (Settings → General): when Luke says "merge" (Paul: "ship it"), Claude turns on auto-merge and GitHub merges once the checks pass.
+- **Allow auto-merge** is on (Settings → General). Since Dec 14 2026 Claude doesn't rely on it: on "merge" (Paul: "ship it") it runs `tools/merge-when-green.sh`, which waits and merges only when the checks passed on the newest commit.
 
-Both lapse when the repository goes private, unless Paul moves to GitHub Pro. Without them, the protection is the automatic checks plus Claude's own rules: never push to `main` (blocked in `.claude/settings.json`), and merge only after the checks pass and Paul says "ship it".
+Both lapse when the repository goes private, unless Paul moves to GitHub Pro. Without them, the protection is the automatic checks plus Claude's own rules: never push to `main` (blocked in `.claude/settings.json`), and merge only through `tools/merge-when-green.sh` (checks passed on the newest commit) after Paul says "ship it".
 
 GitHub Pro (about $4 a month) adds enforced protection if Paul ever wants it.
 
