@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { fmt, fmtLong, movesText, roundText, whereText } from '../../shared/compile';
 import type { Step } from '../../shared/types';
 import { markStarted, useClientArt, usePublication, useStore, type Pub } from '../store';
@@ -16,6 +16,7 @@ import { WatchHow } from '../client/Today';
 import { Icon } from '../ui/icons';
 import { setBusy } from '../pwa/register';
 import { useKeepOffline } from '../pwa/useKeepOffline';
+import { fitColumn } from './fit';
 
 // One timer for every screen. `mode="tv"` is the high-contrast landscape view Annie
 // mirrors to the class TV (AirPlay, or HDMI from a laptop). The session runs from the
@@ -145,6 +146,19 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
   const [leaving, setLeaving] = useState(false);
   const exit = () => { if (running || paused) setLeaving(true); else leave(); };
 
+  // Short screens (a phone on its side, Large text): shrink the move column's words just enough to fit
+  // (src/player/fit.ts). Again on every step, when the screen turns or resizes, and after a tap (the cue opens).
+  const infoRef = useRef<HTMLDivElement>(null);
+  const refit = () => requestAnimationFrame(() => { if (infoRef.current) fitColumn(infoRef.current); });
+  useLayoutEffect(() => { if (infoRef.current) fitColumn(infoRef.current); }, [v.index, ready, done]);
+  useEffect(() => {
+    const stage = infoRef.current?.parentElement;
+    if (!stage || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { if (infoRef.current) fitColumn(infoRef.current); });
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [ready, done]);
+
   return (
     <div className={`player ${mode} ${resting ? 'is-rest' : 'is-work'} ${ready ? 'is-ready' : ''} ${done ? 'is-done' : ''}`} data-testid="player">
       <header className="pl-top">
@@ -196,7 +210,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
                 : <>{lead && <p className="pl-label">Go to your starting station</p>}<StationBoard moves={[...stationMoves.values()][0]!} ok={clientArt} /></>}
             </div>
           ) : (
-          <div className="pl-info">
+          <div className="pl-info" ref={infoRef} onClickCapture={refit}>
             {anyArt && <div className={'pl-art' + (art?.kind === 'pair' ? ' pair' : '')} data-testid="pl-art" aria-hidden="true"><ArtView key={visualKey(art)} art={art} /></div>}
             {lead ? (
               <>

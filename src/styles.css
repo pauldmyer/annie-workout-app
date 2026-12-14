@@ -745,7 +745,7 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
   /* The picture sits beside the name, cue and "Next", as tall as on an upright phone (Luke, Dec 7). */
   .player .pl-stage { gap: 1.5rem; }
   .player .pl-clockwrap, .player.tv .pl-clockwrap { flex: 0.9; }
-  .player .pl-info, .player.tv .pl-info { flex: 1.5; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; align-content: center; }
+  .player .pl-info, .player.tv .pl-info { flex: 1.5; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; align-content: center; align-content: safe center; }
   .player .pl-info > * { grid-column: 2; }
   .player .pl-info > .pl-art, .player.tv .pl-info > .pl-art { grid-column: 1; grid-row: 1 / span 8; height: clamp(110px, 46vh, 200px); margin: 0; }
   .player .pl-clock, .player.tv .pl-clock { font-size: clamp(4.5rem, min(16vw, 38vh), 16rem); }
@@ -756,6 +756,12 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 739px) {
   .player .pl-info, .player.tv .pl-info { display: block; }
   .player .pl-info > .pl-art, .player.tv .pl-info > .pl-art { height: clamp(70px, 24vh, 110px); margin: 0 0 0.3rem; }
+}
+/* Sideways, when even the smaller words don't fit beside the picture (two long names joined by "or"):
+   the picture goes above the words, as on a small phone (src/player/fit.ts adds the class). */
+@media (orientation: landscape) and (max-height: 520px) {
+  .player .pl-info.fit-stacked, .player.tv .pl-info.fit-stacked { display: block; }
+  .player .pl-info.fit-stacked > .pl-art, .player.tv .pl-info.fit-stacked > .pl-art { height: clamp(70px, 24vh, 110px); margin: 0 0 0.3rem; }
 }
 /* The smallest phones on their side (4-inch iPhone SE, 320 px tall): everything a little tighter, so the
    picture's top and the second line of "Next" aren't cut off. */

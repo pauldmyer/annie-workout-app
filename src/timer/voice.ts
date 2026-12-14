@@ -152,10 +152,20 @@ export class VoiceDriver {
     return this.preparing;
   }
 
-  /** This workout's assets: reference clips + extras + "start:<name>" for each step that has a clip. */
+  /**
+   * This workout's assets: reference clips + extras + "start:<name>" for each step that has a clip.
+   * Built once per set of loaded clips, not on every cue: joining an "or" move's two clips takes a few
+   * milliseconds each, and every step asks (Dec 13 2026: a workout of 136 "or" moves took 2 s a step).
+   */
   assets(): Assets {
-    return workoutAssets(assets(), this.steps, this.manifest, this.files);
+    const base = assets();
+    const loaded = `${Object.keys(base).length}/${Object.keys(this.files).length}`;
+    if (this.built?.manifest === this.manifest && this.built.loaded === loaded) return this.built.value;
+    const value = workoutAssets(base, this.steps, this.manifest, this.files);
+    this.built = { manifest: this.manifest, loaded, value };
+    return value;
   }
+  private built?: { manifest: ClipManifest; loaded: string; value: Assets };
   hasLeadIn(): boolean {
     return Object.hasOwn(this.assets(), LEAD_IN_KEY);
   }
