@@ -757,6 +757,12 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
   .player .pl-info, .player.tv .pl-info { display: block; }
   .player .pl-info > .pl-art, .player.tv .pl-info > .pl-art { height: clamp(70px, 24vh, 110px); margin: 0 0 0.3rem; }
 }
+/* Sideways, when even the smaller words don't fit beside the picture (two long names joined by "or"):
+   the picture goes above the words, as on a small phone (src/player/fit.ts adds the class). */
+@media (orientation: landscape) and (max-height: 520px) {
+  .player .pl-info.fit-stacked, .player.tv .pl-info.fit-stacked { display: block; }
+  .player .pl-info.fit-stacked > .pl-art, .player.tv .pl-info.fit-stacked > .pl-art { height: clamp(70px, 24vh, 110px); margin: 0 0 0.3rem; }
+}
 /* The smallest phones on their side (4-inch iPhone SE, 320 px tall): everything a little tighter, so the
    picture's top and the second line of "Next" aren't cut off. */
 @media (orientation: landscape) and (max-height: 340px) {
