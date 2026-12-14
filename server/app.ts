@@ -200,6 +200,31 @@ export function createApp(deps: Deps) {
   const me = (c: C) => c.get('user')!;
   const emailToClients = async () => (await readSettings(redis, config)).emailToClients;
 
+  // ── Sign-in limits (Dec 14 2026, security sweep) ──
+  /**
+   * One network address may make so many sign-in requests per 15 minutes. Vercel sets x-real-ip /
+   * x-forwarded-for itself (a caller can't choose them there); without either (npm run dev, tests) there's
+   * no limit. The address is hashed before it's stored.
+   */
+  const ipLimited: MiddlewareHandler<Env> = async (c, next) => {
+    const ip = c.req.header('x-real-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
+    if (ip) {
+      const key = keys.ipRate(hashToken(`${config.authSecret}|${ip}`));
+      const n = await redis.incr(key);
+      if (n === 1) await redis.expire(key, 15 * 60);
+      if (n > config.authRequestsPerIp) return err(c, 429, 'Too many tries from here. Wait 15 minutes and try again.');
+    }
+    return next();
+  };
+  /** Wrong codes for this address today: past the cap, no code is accepted (or sent) until tomorrow. */
+  const failsKey = (addr: string) => keys.codeFailsDay(addr);
+  const tooManyFails = async (addr: string) => Number((await redis.get(failsKey(addr))) ?? 0) >= config.codeFailsPerDay;
+  async function countFail(addr: string) {
+    const n = await redis.incr(failsKey(addr));
+    if (n === 1) await redis.expire(failsKey(addr), 24 * 3600);
+  }
+  const lockedOut = (c: C) => err(c, 429, 'Too many wrong codes today. Try again tomorrow, or ask Annie.');
+
   // ── Auth: email a 6-digit code, verify it, set the cookie ──
   /** Emails a new code. Returns it (for testCodeFor only), or null when the person asked too often. */
   async function sendCode(addr: string, inviteHash?: string): Promise<string | null> {
@@ -226,7 +251,7 @@ export function createApp(deps: Deps) {
   const testCodeFor = (addr: string, code: string | null) =>
     config.showCodeOnScreen && code && /@example\.(com|org|net)$/.test(addr) ? { testCode: code } : {};
 
-  app.post('/auth/code', async (c) => {
+  app.post('/auth/code', ipLimited, async (c) => {
     const addr = normalizeEmail(EmailBody.parse(await c.req.json()).email);
     const user = await repo.getUserByEmail(addr);
     // Who gets a code: people who have joined, and people with a live invite to this address (an
@@ -242,6 +267,7 @@ export function createApp(deps: Deps) {
     if (user?.joinedAt || inviteHash) {
       // "Send email to clients" off (before launch): only trainers get codes. Same answer, no code.
       if (user!.role !== 'trainer' && !(await emailToClients())) { held('a sign-in code', user!.role); return c.json({ ok: true }); }
+      if (await tooManyFails(addr)) return lockedOut(c);
       const code = await sendCode(addr, inviteHash);
       if (!code) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
       return c.json({ ok: true, ...testCodeFor(addr, code) });
@@ -249,16 +275,18 @@ export function createApp(deps: Deps) {
     return c.json({ ok: true });
   });
 
-  app.post('/auth/verify', async (c) => {
+  app.post('/auth/verify', ipLimited, async (c) => {
     const body = VerifyBody.parse(await c.req.json());
     const addr = normalizeEmail(body.email);
     const raw = await redis.get(keys.code(addr));
     const rec = raw ? parseStored(CodeRecord, raw, keys.code(addr)) : null;
     const bad = () => err(c, 401, 'That code didn’t work. Check it, or ask for a new one.');
     if (!rec) return bad();
+    if (await tooManyFails(addr)) { await redis.del([keys.code(addr)]); return lockedOut(c); }
     const attempts = await redis.incr(keys.codeAttempts(addr));
     if (attempts === 1) await redis.expire(keys.codeAttempts(addr), config.codeTtlSeconds);
     if (attempts > config.codeMaxAttempts || !sameHash(rec.hash, hmacCode(config.authSecret, addr, body.code))) {
+      await countFail(addr);
       if (attempts >= config.codeMaxAttempts) await redis.del([keys.code(addr)]);
       return bad();
     }
@@ -360,9 +388,11 @@ export function createApp(deps: Deps) {
     const rec = raw ? parseStored(EmailChange, raw, key) : null;
     const bad = () => err(c, 401, 'That code didn’t work. Check it, or ask for a new one.');
     if (!rec) return bad();
+    if (await tooManyFails(rec.email)) { await redis.del([key]); return lockedOut(c); }
     const attempts = await redis.incr(keys.emailChangeAttempts(u.id));
     if (attempts === 1) await redis.expire(keys.emailChangeAttempts(u.id), config.codeTtlSeconds);
     if (attempts > config.codeMaxAttempts || !sameHash(rec.hash, hmacCode(config.authSecret, rec.email, code))) {
+      await countFail(rec.email);
       if (attempts >= config.codeMaxAttempts) await redis.del([key]);
       return bad();
     }
@@ -418,13 +448,14 @@ export function createApp(deps: Deps) {
     return s.state === 'ok' ? c.json({ name: s.doc.name }) : inviteError(c, s);
   });
 
-  app.post('/invites/:token/accept', async (c) => {
+  app.post('/invites/:token/accept', ipLimited, async (c) => {
     const hash = hashToken(c.req.param('token'));
     const s = await loadInvite(hash);
     if (s.state !== 'ok') return inviteError(c, s);
     const addr = normalizeEmail(EmailBody.parse(await c.req.json()).email);
     if (addr !== s.doc.email) return err(c, 403, 'This invite is for a different email address.');
     if (!(await emailToClients())) { held('an invite code', 'client'); return err(c, 409, 'Annie’s app isn’t sending emails yet, so no code was sent. Ask Annie when it opens.'); }
+    if (await tooManyFails(addr)) return lockedOut(c);
     const code = await sendCode(addr, hash);
     if (!code) return err(c, 429, 'Too many codes. Wait a few minutes and try again.');
     return c.json({ ok: true, ...testCodeFor(addr, code) });
@@ -442,7 +473,11 @@ export function createApp(deps: Deps) {
   }
   app.get('/today', signedIn, async (c) => {
     const u = me(c);
-    const today = IsoDate.safeParse(c.req.query('date')).data ?? localDate(now());
+    // The phone's own day (time zones differ by a day at most). A client can't pass another day to see
+    // class workouts Annie hasn't opened yet (Dec 14 2026, security sweep); a trainer sees them all anyway.
+    const serverDay = localDate(now());
+    const asked = IsoDate.safeParse(c.req.query('date')).data;
+    const today = asked && (u.role === 'trainer' || (asked >= addDays(serverDay, -1) && asked <= addDays(serverDay, 1))) ? asked : serverDay;
     const live = (list: Publication[]) => list.filter((p) => p.status === 'live');
     const byDate = (a: Publication, b: Publication) => a.date.localeCompare(b.date) || a.publishedAt.localeCompare(b.publishedAt);
     // Open decision #13: today's/upcoming class, the N most recent past classes, and your own.

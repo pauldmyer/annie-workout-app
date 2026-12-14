@@ -187,3 +187,40 @@ describe('sign-in codes on screen: trial versions with DEMO_MODE=1 only', () => 
     } finally { spy.mockRestore(); }
   });
 });
+
+describe('a trial version never runs on the live app’s database (Dec 14 2026, security sweep)', () => {
+  const PREVIEW_DEMO = { VERCEL_ENV: 'preview', AUTH_SECRET: SECRET, VERCEL_URL: 'annie-abc.vercel.app', DEMO_MODE: '1' };
+  const post = (app: Pick<ReturnType<typeof deployedApp>, 'fetch'>, path: string, body: unknown, cookie = '') =>
+    app.fetch(new Request(`https://annie-abc.vercel.app${path}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) }));
+  const quiet = () => vi.spyOn(console, 'log').mockImplementation(() => {});
+  test('a database the live app has used is refused by a trial version, with no data read or written', async () => {
+    const spy = quiet();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const fake = fakeUpstash('tok');
+      const prod = deployedApp(PROD, { fetch: fake.fetchFn, resendFetch: noNetwork });
+      expect((await prod.fetch(new Request('https://workouts.example.com/api/health'))).status).toBe(200);
+      const trial = deployedApp({ ...PREVIEW_DEMO, ...UP }, { fetch: fake.fetchFn });
+      const r = await trial.fetch(new Request('https://annie-abc.vercel.app/api/health'));
+      expect(r.status).toBe(503);
+      expect((await post(trial, '/api/auth/code', { email: 'maya@example.com' })).status).toBe(503);
+      // The demo people were never added to the live data.
+      expect((await post(prod, '/api/auth/code', { email: 'maya@example.com' })).status).toBe(200);
+      expect(JSON.stringify(await (await post(prod, '/api/auth/code', { email: 'maya@example.com' })).json())).not.toContain('testCode');
+      expect(err.mock.calls.flat().join(' ')).toContain('belongs to the live app');
+    } finally { spy.mockRestore(); err.mockRestore(); }
+  });
+
+  test('the live app claims its database even if a trial version used it first; a trial version on its own database is fine', async () => {
+    const spy = quiet();
+    try {
+      const fake = fakeUpstash('tok');
+      const trial = deployedApp({ ...PREVIEW_DEMO, ...UP }, { fetch: fake.fetchFn });
+      expect((await trial.fetch(new Request('https://annie-abc.vercel.app/api/health'))).status).toBe(200);
+      const prod = deployedApp(PROD, { fetch: fake.fetchFn, resendFetch: noNetwork });
+      expect((await prod.fetch(new Request('https://workouts.example.com/api/health'))).status).toBe(200);
+      const again = deployedApp({ ...PREVIEW_DEMO, ...UP }, { fetch: fake.fetchFn });
+      expect((await again.fetch(new Request('https://annie-abc.vercel.app/api/health'))).status).toBe(503);
+    } finally { spy.mockRestore(); }
+  });
+});

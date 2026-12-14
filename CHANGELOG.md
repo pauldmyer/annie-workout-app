@@ -4,6 +4,13 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 14, 2026:** **Security check-up.**
+  - Sign-in codes can't be guessed: after 15 wrong codes in a day, an address is locked until the next day. Too many sign-in attempts from one place are slowed down too.
+  - A client can only see today's workouts (not ones Annie hasn't opened yet), even by changing the address.
+  - No other website can show the app inside a frame, and the app only runs its own code.
+  - Test versions can never touch the real data.
+  - The video upload library is updated with its security fixes.
+  - Nothing looks different.
 - **Dec 13, 2026:** Behind the scenes: everything Luke needs to set up Paul's Claude project, the **Annie App** folder for Paul's laptop (with the timer's voice files), a setup checklist, and a rehearsal of three real requests. Nothing changes in the app itself.
 - **Dec 13, 2026:** **No more cut-off words on a phone held sideways.** In the timer, a long name ("Lunge-Stance Single-Arm Row", "Reverse Lunge + Hammer Curl") with its side note and cue could run off the top and bottom of the screen. Now the name, cue and "Next" shrink just enough to fit, on the phone timer and the class TV timer. That's checked for every exercise, alone and as an "or" choice (even two of the longest names together, where the pictures move above the words), on every size of iPhone held sideways. Upright phones, laptops and TVs look the same as before. Also, a workout with "or" moves no longer slows the timer down a little at each step.
 - **Dec 13, 2026:** Behind the scenes, for Paul's Claude project: four more skills. **Designing a workout** (Claude asks a few questions, suggests moves from Annie's own exercises, favorites and templates, and gives a link that opens it as a draft to check and send), **checking for anything missing**, **fixing a problem** (with how to roll back first if the app is down), and **changing a default** (some are a tap in Settings, the rest a one-line change). Nothing changes in the app itself.

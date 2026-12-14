@@ -9,6 +9,7 @@ import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SECURITY_HEADERS } from './headers.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -18,8 +19,9 @@ const functionOnly = args.includes('--function-only');
 /** Node version for the function (Vercel: nodejs22.x / nodejs24.x / nodejs26.x). */
 export const NODE_RUNTIME = 'nodejs24.x';
 
-/** Routes: long-lived cache for hashed files; the service worker and manifest always revalidated; /api → the function. */
+/** Routes: security headers everywhere; long-lived cache for hashed files; the service worker and manifest always revalidated; /api → the function. */
 export const ROUTES = [
+  { src: '^/(.*)$', headers: SECURITY_HEADERS, continue: true },
   { src: '^/sw\\.js$', headers: { 'cache-control': 'no-cache' }, continue: true },
   { src: '^/manifest\\.webmanifest$', headers: { 'cache-control': 'no-cache' }, continue: true },
   { src: '^/assets/(.*)$', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, continue: true },

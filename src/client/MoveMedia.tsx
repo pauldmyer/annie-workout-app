@@ -32,8 +32,16 @@ function canPlay(contentType: string): boolean {
   return document.createElement('video').canPlayType(contentType) !== '';
 }
 
-export function MoveMedia({ name, demoUrl, video }: { name: string; demoUrl?: string; video?: { url: string; contentType: string } }) {
+/**
+ * Only web addresses (https://, http://, or the app's own /…) become links or players: a stored value
+ * like "javascript:…" never does (Dec 14 2026, security sweep; the server only saves https links anyway).
+ */
+export const webUrl = (u?: string) => (u && /^(https?:\/\/|\/(?!\/))/i.test(u.trim()) ? u : undefined);
+
+export function MoveMedia({ name, demoUrl: rawDemo, video: rawVideo }: { name: string; demoUrl?: string; video?: { url: string; contentType: string } }) {
   const [open, setOpen] = useState(false);
+  const demoUrl = webUrl(rawDemo);
+  const video = rawVideo && webUrl(rawVideo.url) ? rawVideo : undefined;
   const yt = demoUrl ? youTubeId(demoUrl) : null;
   if (!demoUrl && !video) return null;
   return (

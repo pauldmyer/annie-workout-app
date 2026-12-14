@@ -54,16 +54,41 @@ export function depsFromEnv(env: Record<string, string | undefined>, opts: { fet
   };
 }
 
+/**
+ * Each database is marked with the stage that first used it, and a trial version refuses a database
+ * marked "production" (Dec 14 2026, security sweep): if Upstash were ever connected to Preview too, a
+ * trial version (open to anyone with its link, fictional people, codes on screen) would otherwise run on
+ * Annie's real data. Production marks its database on first use and is never refused.
+ */
+export async function claimStage(redis: RedisLike, stage: string): Promise<void> {
+  // Production always claims its database (even one a trial version marked first).
+  if (stage === 'production') { await redis.set(keys.stage(), 'production'); return; }
+  await redis.set(keys.stage(), stage, { nx: true });
+  const owner = await redis.get(keys.stage());
+  if (stage !== 'production' && owner === 'production') throw new Error('This database belongs to the live app: a trial version can’t use it. Connect the Upstash store to Production only.');
+}
+
 /** The deployed API. With DEMO_MODE=1 (trial versions only) the demo people are added once per database. */
 export function deployedApp(env: Record<string, string | undefined>, opts: Parameters<typeof depsFromEnv>[1] = {}): Pick<Hono, 'fetch'> {
   const { deps, demo } = depsFromEnv(env, opts);
   const app = createApp(deps);
-  if (!demo) return app;
+  const stage = stageOf(env);
+  let checked: Promise<void> | null = null;
+  const checkOnce = () => (checked ??= (deps.redis instanceof MemoryRedis ? Promise.resolve() : claimStage(deps.redis, stage)).catch((e) => { checked = null; throw e; }));
   let seeding: Promise<void> | null = null;
   const seedOnce = () => (seeding ??= (async () => {
     if (await deps.redis.set(keys.seeded('demo-people'), new Date().toISOString(), { nx: true })) {
       await seedDemo(new Repo(deps.redis), deps.config.trainerEmails, new Date());
     }
   })().catch((e) => { seeding = null; throw e; }));
-  return { fetch: async (req: Request, ...rest: unknown[]) => { await seedOnce(); return app.fetch(req, ...(rest as [])); } } as Pick<Hono, 'fetch'>;
+  return {
+    fetch: async (req: Request, ...rest: unknown[]) => {
+      try { await checkOnce(); } catch (e) {
+        console.error('[stage]', (e as Error).message);
+        return Response.json({ error: 'This trial version isn’t set up safely.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
+      if (demo) await seedOnce();
+      return app.fetch(req, ...(rest as []));
+    },
+  } as Pick<Hono, 'fetch'>;
 }
