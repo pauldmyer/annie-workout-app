@@ -58,6 +58,9 @@ npm run link -- <file.json> [--bank <backup.json>]  # an "Open in app" link: che
                     # against Annie's bank, prints the compile() total, the link and the code (shared/claude-link.ts)
 npm run bank:add -- <backup.json> ["<name>" …] [--apply]  # moves Annie made in the app → the repo's bank (same id),
                     # so they can get a picture and a voice clip (the new-exercise skill)
+npm run design:brief -- <backup.json> [--from "<her template>" --out <file>]  # her classes, templates, favorites,
+                    # recent and sent workouts, every move (the design-workout skill); --from: a link file from her template
+npm run sweep -- <backup.json>   # everything missing or waiting, each with the skill that fixes it (the sweep skill)
 bash tools/setup-voice.sh [<model folder>]  # the timer voice in this workspace + a self-test (the exercise-voice skill)
 npm run build:vercel # the build plus Vercel's build output (.vercel/output, the bundled /api function); no network
 npm run art:missing  # exercise pictures: also art:build, art:review, art:pose, art:notes (.claude/skills/exercise-pictures)
