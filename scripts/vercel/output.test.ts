@@ -40,6 +40,21 @@ describe('the Vercel deployment (Build Output v3)', () => {
     expect(readFileSync(fn, 'utf8')).not.toMatch(/import\.meta\.glob|virtual:art-index/);
   });
 
+  test('security headers on every path (Dec 14 2026): no framing, no sniffing, only the app’s own scripts', () => {
+    const routes = JSON.parse(readFileSync(join(out, 'config.json'), 'utf8')).routes as { src?: string; headers?: Record<string, string>; continue?: boolean }[];
+    const first = routes[0]!;
+    expect(first.continue).toBe(true);
+    for (const p of ['/', '/index.html', '/api/health', '/assets/x.js', '/sw.js']) expect(new RegExp(first.src!).test(p), p).toBe(true);
+    const h = first.headers!;
+    expect(h['x-frame-options']).toBe('DENY');
+    expect(h['x-content-type-options']).toBe('nosniff');
+    const csp = Object.fromEntries(h['content-security-policy']!.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)]));
+    expect(csp['frame-ancestors']).toEqual(["'none'"]);
+    expect(csp['script-src']).toEqual(["'self'"]);
+    expect(csp['object-src']).toEqual(["'none'"]);
+    expect(h['permissions-policy']).not.toContain('screen-wake-lock');
+  });
+
   test('a trial version runs: health, then sign in with the code from the function log', async () => {
     const s = await serve({ VERCEL_ENV: 'preview', AUTH_SECRET: 'p'.repeat(40), VERCEL_URL: 'annie-abc.vercel.app', DEMO_MODE: '1' });
     try {
