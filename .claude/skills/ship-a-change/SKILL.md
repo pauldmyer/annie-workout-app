@@ -102,13 +102,11 @@ Merge only when Paul (or Annie) says **"ship it"** or clearly the same ("yes, sh
 ## 9. Merge
 
 ```bash
-gh api -X PUT repos/pauldmyer/annie-workout-app/pulls/<n>/ccr/auto_merge -f merge_method=MERGE
+bash tools/merge-when-green.sh <n>
 ```
 
-- GitHub merges once the checks pass. If it answers that the pull request is already in a clean state (the checks finished), merge it directly:
-  ```bash
-  gh api -X PUT repos/pauldmyer/annie-workout-app/pulls/<n>/merge -f merge_method=merge
-  ```
+- It waits while the checks run, then merges **only** if `check` and every `e2e` job passed on the newest commit, and only that commit. If a check failed it stops and says which: go back to step 6. It doesn't rely on GitHub's own "checks must pass" rule, which a private repository on GitHub's free plan doesn't have.
+- Never merge any other way (no "merge anyway", no merge button on GitHub for Paul).
 - Never force-push, never push to `main`, never deploy from the command line. A normal merge, by Paul's sign-in, is what Vercel deploys.
 
 ## 10. Check it's live (2–3 minutes)
