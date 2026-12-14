@@ -18,13 +18,13 @@
 Say it in your own words. Here's what Claude will do, and what you check.
 
 1. **"The app is doing X. Fix it."**
-   Claude reads the app's logs, makes the problem happen on its own copy, fixes the smallest thing that's wrong, and sends you a trial link. Nothing goes live until you say "ship it".
+   Claude reads the app's logs, makes the problem happen on its own copy, fixes the smallest thing that's wrong, and sends you a trial link. Nothing goes live until you say "ship it". If someone saved a **Report a problem**, paste its text: it tells Claude the time, the screen and the device. If people can't use the app right now, Claude first tells you how to roll back (see "Undo a change").
 2. **"Annie added exercises without pictures."** Tell Claude: *"add pictures for the new exercises."*
    Claude checks how each move is done (Annie's own cue comes first), draws it in the same style as the others, checks it at every size the app uses, and sends you a trial link. On the trial link, open **Exercises → Pictures** to see them moving. Nothing changes for clients until you say "ship it".
    Afterwards, Annie looks at each new picture in **Exercises → Pictures** and taps **That's my version** or **Needs a change** (with a note saying what's wrong). Claude never approves a picture itself.
    **If Annie asks for a change:** tell Claude *"Annie wants a change to the ___ picture"* and paste her note (or attach a backup: Studio → bottom of any page → *Download a backup*). Claude redraws it, and it goes back to Annie as waiting for her review.
 3. **"Change a template default."** (for example: "the break between sets should be 1:45")
-   Claude changes that one value in the single settings file for templates, checks that the workout totals come out as expected, and sends a trial link. Open a new workout from that template and check the total time.
+   Some defaults are a tap in the app, and Claude just tells you where (Settings → Admin: **Workout defaults**, **Warm-up**, **Stretches**). For the rest, Claude changes that one value in the single settings file for templates, tells you the new total time to confirm ("a new 4x2 will be 52:30"), and sends a trial link. Open a new workout from that template and check the total time. Workouts already sent, drafts and Annie's own templates don't change.
 4. **"Import more exercises."** (attach the file or zip Annie sent)
    Claude first does a practice run and shows you a short report: new moves, ones that matched existing moves, anything that disagrees, and anything missing. Nothing changes until you say "go ahead". After you ship, Annie's new moves appear in her exercise list. Anything she already edited in the app is kept.
 
@@ -41,7 +41,9 @@ Say it in your own words. Here's what Claude will do, and what you check.
    That exercise has no recorded name yet, usually because Annie added it in the app. Tell Claude: *"record voice for new exercises."* Claude will ask for a backup (to see her new moves) and use the voice files in your **Annie App** folder (keep the Claude desktop app open on your laptop). It records the name in the same voice and gives you a page to listen. Annie or Luke says yes, then you ship it.
 
 9. **"Build Thursday's class"** (or **"add an exercise"**) once the family project is set up.
-   Claude makes a link (and a short code). Open the link on the laptop, or on a phone paste the code in **Build → Paste from Claude**. The workout opens as a draft with the class and day already chosen; check it and tap **Send**. A move marked **Not found** isn't one of Annie's: tap it and pick one. A new exercise opens in the new-move form; check it and tap **Save**. Nothing goes out until you tap. After you save a new exercise, Claude asks for a backup and then gives it its picture and its spoken name in one change (one "ship it").
+   For a workout, Claude asks a few things one at a time (which template, focus, equipment, who and when), looks at Annie's own moves, favorites and recent workouts (from a backup), and suggests the moves set by set. Ask for swaps, then say "build it". Claude makes a link (and a short code). Open the link on the laptop, or on a phone paste the code in **Build → Paste from Claude**. The workout opens as a draft with the class and day already chosen; check it and tap **Send**. A move marked **Not found** isn't one of Annie's: tap it and pick one. A new exercise opens in the new-move form; check it and tap **Save**. Nothing goes out until you tap. After you save a new exercise, Claude asks for a backup and then gives it its picture and its spoken name in one change (one "ship it").
+10. **"Check for anything missing."**
+   Claude looks at the live app and a backup, then gives you a short list: what needs doing (a new move with no picture or name, a picture Annie wants changed…) and what's just worth knowing (pictures waiting for Annie, class days with no workout yet, an invite that ran out). Nothing changes until you pick one and say yes.
 
 ## Check the trial on your phone
 - Open the trial link. If Vercel asks you to sign in, use your Vercel account. Trial links are private to you.

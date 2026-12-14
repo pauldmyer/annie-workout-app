@@ -37,7 +37,7 @@ Use this mode when you're working with **Paul Myer** (or, after the reveal, **An
 
 **Every request follows one pattern:** understand → ask only what's missing → show the plan → "yes" → do it → `ship-a-change` (trial link, "ship it", live) → a one-line report.
 
-**Which skill** (`.claude/skills/`; where a skill isn't written yet, follow the recipe below):
+**Which skill** (`.claude/skills/`; the recipes below are the fallback for anything no skill covers):
 
 | They say | Use |
 | --- | --- |
@@ -47,10 +47,10 @@ Use this mode when you're working with **Paul Myer** (or, after the reveal, **An
 | "Add pictures for the new exercises", "Annie wants a change to the ___ picture" | `exercise-pictures` |
 | "I added an exercise", "add an exercise: …", "the new move has no picture" | `new-exercise` (it runs `exercise-pictures` and `exercise-voice`, one plan) |
 | "An exercise says just 'Start'", "the timer says ___ wrong", "record the voice" | `exercise-voice` |
-| "Build Thursday's class…" | an "Open in app" link (`docs/family-project-plan.md` §7; `design-workout`, coming) |
-| "Check for anything missing" | `npm run art:missing` and Voice check (`sweep`, coming) |
-| "The app is doing X", "the app is down" | "When something is broken" + recipe 1 (`fix-it`, coming) |
-| "Change the 4x2 rest to…" | recipe 3 (`change-a-default`, coming) |
+| "Build Thursday's class…", "make a 3x3 for Maya", "plan next week" | `design-workout` (an "Open in app" link; never sends) |
+| "Check for anything missing", "what needs doing?" | `sweep` (reads only, then offers fixes) |
+| "The app is doing X", "the app is down", a pasted "Problem report" | `fix-it` |
+| "Change the 4x2 rest to…", Paul's answers to the templates doc | `change-a-default` (a Settings tap, or `shared/template-defaults.ts`) |
 
 **How to change things** (the `ship-a-change` skill has every step)
 - Make the **smallest change** that does the job. No drive-by refactors.
@@ -72,9 +72,9 @@ Use this mode when you're working with **Paul Myer** (or, after the reveal, **An
 4. If live users are affected right now, tell Paul how to roll back first (Vercel → Deployments → Instant Rollback), then fix properly. After a rollback, Vercel stops promoting new merges automatically until the newer deployment is promoted again. Tell Paul that, and ask Luke if unsure.
 
 **Recipes** (the fallback for requests whose skill isn't written yet; `MAINTAINING.md` has Paul's side)
-1. *"The app is doing X, fix it"*: read the Vercel logs (and any Studio "Report a problem" text) → reproduce locally or with a failing test → smallest fix → `npm run check` + the affected e2e specs (GitHub runs them all) → preview link with what to tap → ship only after Paul says so.
+1. *"The app is doing X, fix it"* (the `fix-it` skill has every step): read the Vercel logs (and any Studio "Report a problem" text) → reproduce locally or with a failing test → smallest fix → `npm run check` + the affected e2e specs (GitHub runs them all) → preview link with what to tap → ship only after Paul says so.
 2. *"Annie added new exercises without pictures, add pictures"* (or *"Annie wants a change to a picture"*); a move she made in the app is copied in first with `npm run bank:add` (the `new-exercise` skill): use the **exercise-pictures** skill (`.claude/skills/exercise-pictures/SKILL.md`): `npm run art:missing` → research the form (Annie's cue first) → `npm run art:build` → `npm test` → `npm run art:review -- <ids> --sizes app` and look at every picture → fix → leave it pending (never approve) → preview link with "open Exercises → Pictures". Never invent a move or a variant; ask if unsure what Annie teaches → `npm test` (validates every art file) → screenshot the Pictures page and the move's thumbnail → preview link → ship after Paul says so. Annie reviews each one in the app.
-3. *"Change a template default"*: edit **`shared/template-defaults.ts` only** → `npm test`; if a pinned total in `shared/templates.test.ts` changes, confirm the new total with Paul in plain words ("the 4x2 will now be 52:30"), then update the test → note it in `docs/open-decisions.md` (mark the value confirmed) and `CHANGELOG.md` → preview link.
+3. *"Change a template default"* (the `change-a-default` skill; warm-up, stretches, Blank's work/rest and the countdown are Settings taps, not code): edit **`shared/template-defaults.ts` only** → `npm test`; if a pinned total in `shared/templates.test.ts` changes, confirm the new total with Paul in plain words ("the 4x2 will now be 52:30"), then update the test → note it in `docs/open-decisions.md` (mark the value confirmed) and `CHANGELOG.md` → preview link.
 4. *"Import more exercises"*: unzip Paul's file to a scratch folder (never commit Annie's source files) → `npm run import-bank -- <folder>` (a dry run) → show Paul the report in plain words, especially conflicts and missing fields → only on his yes, `npm run import-bank -- <folder> --apply` → `npm test` → commit `shared/bank-imported.json` → preview link → ship. The server adds new moves and fills empty fields on its next start; it never overwrites Annie's edits.
 
 5. *"Annie's video won't play"*: find the exercise's `video.contentType` and URL (Studio → Exercises, or `GET /api/export`). A `video/quicktime` file is usually HEVC: the fix is Annie re-recording with Camera → Formats → Most Compatible and **Replace video**, or a YouTube link. Check the client sees "Open video" (canPlayType fallback) rather than a broken player. Never re-encode her files yourself; server transcoding is `docs/roadmap.md` item 4 (costs money, Paul approves).
