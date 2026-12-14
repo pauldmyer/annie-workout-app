@@ -46,3 +46,5 @@ Set up by Luke (with a spare copy in Paul's Google Drive). The code isn't here: 
 | What changed | `CHANGELOG.md` |
 | Not decided yet | `docs/open-decisions.md` |
 | The family project's plan and log | `docs/family-project-plan.md` |
+
+_Setup check (Luke's checklist, `family/SETUP.md` §6, the first change shipped from Paul's project): not yet._

@@ -22,6 +22,7 @@
     "bank:add": "vite-node scripts/bank-add.ts --",
     "design:brief": "vite-node scripts/design-brief.ts --",
     "sweep": "vite-node scripts/sweep.ts --",
+    "family:package": "node scripts/family-package.mjs",
     "art:review": "vite-node scripts/art/review.ts --",
     "art:pose": "vite-node scripts/art/pose-cli.ts --",
     "art:build": "vite-node scripts/art/build.ts --",

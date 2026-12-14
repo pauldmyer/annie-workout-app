@@ -23,5 +23,5 @@ const backup = JSON.parse(readFileSync(file, 'utf8')) as SweepBackup & { app?: s
 if (backup.app !== 'annie-workout-app') { console.log(`${file} isn't a backup of Annie's app (Studio → Download a backup).`); process.exit(1); }
 const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('../public/timer/names/manifest.json', import.meta.url)), 'utf8')) as { clips: Record<string, unknown> };
 
-console.log(`Sweep of the backup from ${backup.exportedAt?.slice(0, 10) ?? '(no date)'}, as of ${today}.\n`);
+console.log(`Sweep of the backup from ${backup.exportedAt ? localDate(new Date(backup.exportedAt)) : '(no date)'}, as of ${today}.\n`);
 console.log(report(sweep(backup, { bank: BANK, artVersion: versionOf, artLabel: (id) => ART.get(id)?.label, clips: new Set([...Object.keys(manifest.clips), ...Object.keys(BUILTIN_CLIPS)]) }, { today })).join('\n'));
