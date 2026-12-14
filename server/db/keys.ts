@@ -14,6 +14,12 @@ export const keys = {
   code: (email: string) => k('code', email),
   codeAttempts: (email: string) => k('code-attempts', email),
   codeRate: (email: string) => k('code-rate', email),
+  /** Wrong codes for an address (sign-in and email change) in the last day: a hard cap on guessing (Dec 14 2026). */
+  codeFailsDay: (email: string) => k('code-fails-day', email),
+  /** Sign-in requests from one network address in the last 15 minutes (hashed, never stored as is). */
+  ipRate: (ipHash: string) => k('ip-rate', ipHash),
+  /** Which stage (production, preview…) a database belongs to: a trial version refuses production's. */
+  stage: () => k('stage'),
   session: (tokenHash: string) => k('session', tokenHash),
   /** A pending email change (Settings → Account), by user id. */
   emailChange: (userId: string) => k('email-change', userId),

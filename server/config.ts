@@ -28,6 +28,13 @@ export interface Config {
   /** Code requests allowed per email per window. */
   codeRequestsPerWindow: number;
   codeRequestWindowSeconds: number;
+  /**
+   * Wrong codes allowed for one address in a day, across every code sent (Dec 14 2026, security sweep).
+   * Five tries per code and five codes per 15 minutes would otherwise allow ~2,400 guesses a day.
+   */
+  codeFailsPerDay: number;
+  /** Sign-in requests (code, verify, invite accept) from one network address per 15 minutes. */
+  authRequestsPerIp: number;
 
   /** Open decision #13 (Paul): how many past class workouts clients see. */
   recentClassWorkouts: number;
@@ -54,6 +61,8 @@ export const DEFAULTS = {
   codeMaxAttempts: 5,
   codeRequestsPerWindow: 5,
   codeRequestWindowSeconds: 15 * 60,
+  codeFailsPerDay: 15,
+  authRequestsPerIp: 60,
   recentClassWorkouts: 2, // Luke, Dec 9 2026: the last 2 (was 5)
   justForYouDaysBack: 7,
   seedPastCards: true,
