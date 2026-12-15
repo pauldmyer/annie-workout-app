@@ -17,6 +17,9 @@ import { Icon } from '../ui/icons';
 import { setBusy } from '../pwa/register';
 import { useKeepOffline } from '../pwa/useKeepOffline';
 import { fitColumn } from './fit';
+import { useLiveFollow, useLiveLead, type LiveFollow } from '../live';
+import { replayTimer } from '../timer/live-replay';
+import { localDate } from '../../shared/dates';
 
 // One timer for every screen. `mode="tv"` is the high-contrast landscape view Annie
 // mirrors to the class TV (AirPlay, or HDMI from a laptop). The session runs from the
@@ -31,19 +34,56 @@ export function Player({ pubId, mode }: { pubId: string; mode: 'solo' | 'tv' }) 
   const pub = r.state === 'ok' ? r.pub : null;
   if (!pub) return <main className="center-page"><div className="empty-card"><h1>Workout not found</h1><p className="muted">It may have been removed, or it isn’t addressed to you.</p><a className="btn" href={viewer.role === 'trainer' ? '#/studio' : '#/today'}>Go back</a></div></main>;
   const exitTo = viewer.role === 'trainer' ? '#/studio' : '#/today';
+  // The class TV leads a live class when a trainer runs it; phones can join today's class workouts.
+  const lead = mode === 'tv' && viewer.role === 'trainer' ? 'lead' as const : undefined;
+  const canJoin = mode === 'solo' && pub.status === 'live' && pub.audience.type === 'class' && pub.date === localDate();
   // Friday Circuit (stations): the class TV shows every station at once; a phone asks where you start.
-  if (stationSections(pub.snapshot).size) return mode === 'tv' ? <Run pub={pub} mode="tv" exitTo={exitTo} board /> : <StationRun pub={pub} exitTo={exitTo} />;
-  return <Run pub={pub} mode={mode} exitTo={exitTo} />;
+  if (stationSections(pub.snapshot).size) return mode === 'tv' ? <Run pub={pub} mode="tv" exitTo={exitTo} board live={lead} /> : <StationRun pub={pub} exitTo={exitTo} canJoin={canJoin} />;
+  if (mode === 'tv') return <Run pub={pub} mode="tv" exitTo={exitTo} live={lead} />;
+  return <SoloRun pub={pub} exitTo={exitTo} canJoin={canJoin} />;
+}
+
+/** A phone: on its own (Start), or following the class TV (Join live class). */
+function SoloRun({ pub, exitTo, canJoin }: { pub: Pub; exitTo: string; canJoin: boolean }) {
+  const [follow, setFollow] = useState(false);
+  return <Run key={follow ? 'live' : 'own'} pub={pub} mode="solo" exitTo={exitTo} live={follow ? 'follow' : undefined} onJoin={canJoin ? () => setFollow(true) : undefined} onLeaveFollow={() => setFollow(false)} />;
+}
+
+/**
+ * Where the class is on its stations right now: the station number (in the TV's numbering) of the
+ * station step running or coming up next, and whether the stations have begun. From the TV's presses.
+ */
+function classStation(pub: Pub, live: LiveFollow): { at: number; begun: boolean } {
+  const steps = withLeadIn(pub.snapshot.steps as Step[]);
+  if (!live.session) return { at: 1, begun: false };
+  const m = replayTimer(steps, live.session.presses, live.toLocal, () => performance.now(), 3);
+  m.tick();
+  const v = m.view();
+  const isStation = (s?: RunStep) => !!s && s.kind === 'work' && !s.block && !!s.station && !!s.stations;
+  const first = steps.findIndex(isStation);
+  const here = steps.findIndex((s, i) => i >= v.index && isStation(s));
+  if (v.phase === 'done' || here < 0) return { at: 1, begun: true };
+  return { at: steps[here]!.station!, begun: v.index > first };
 }
 
 /** A phone on a station circuit: pick your starting station, then the timer follows you round. */
-function StationRun({ pub, exitTo }: { pub: Pub; exitTo: string }) {
+function StationRun({ pub, exitTo, canJoin }: { pub: Pub; exitTo: string; canJoin: boolean }) {
   const [start, setStart] = useState<number | null>(null);
-  if (start === null) return <StationPicker pub={pub} exitTo={exitTo} onPick={setStart} />;
-  return <Run key={start} pub={pub} mode="solo" exitTo={exitTo} start={start} onChangeStart={() => setStart(null)} />;
+  const [follow, setFollow] = useState(false);
+  // Joining a class already under way: "which station are you at right now?", turned into the
+  // station this person's turn started from (so the shared clock puts them in the right place).
+  const live = useLiveFollow(pub.id, follow && start === null);
+  const count = [...stationSections(pub.snapshot).values()][0]!.length;
+  if (start === null) {
+    const where = follow ? classStation(pub, live) : null;
+    const pick = (n: number) => setStart(where?.begun ? ((n - where.at) % count + count) % count + 1 : n);
+    return <StationPicker pub={pub} exitTo={exitTo} onPick={pick} live={follow ? { begun: !!where?.begun, status: live.status } : undefined} />;
+  }
+  return <Run key={`${start}-${follow}`} pub={pub} mode="solo" exitTo={exitTo} start={start} onChangeStart={() => setStart(null)}
+    live={follow ? 'follow' : undefined} onJoin={canJoin ? () => { setFollow(true); setStart(null); } : undefined} onLeaveFollow={() => setFollow(false)} />;
 }
 
-function StationPicker({ pub, exitTo, onPick }: { pub: Pub; exitTo: string; onPick: (n: number) => void }) {
+function StationPicker({ pub, exitTo, onPick, live }: { pub: Pub; exitTo: string; onPick: (n: number) => void; live?: { begun: boolean; status: LiveFollow['status'] } }) {
   const clientArt = useClientArt(pub);
   const moves = [...stationSections(pub.snapshot).values()][0]!;
   return (
@@ -53,10 +93,11 @@ function StationPicker({ pub, exitTo, onPick }: { pub: Pub; exitTo: string; onPi
         <div className="pl-where"><span className="pl-title">{pub.snapshot.title}</span></div>
       </header>
       <section className="pl-ready">
-        <p className="kicker">Station circuit</p>
-        <h1>Which station are you starting at?</h1>
+        <p className="kicker">{live ? 'Live class' : 'Station circuit'}</p>
+        <h1 data-testid="station-question">{live?.begun ? 'Which station are you at right now?' : 'Which station are you starting at?'}</h1>
         <p className="pl-meta">Everyone moves to the next number at each switch (after {moves.length}, back to 1). Your phone follows you round.</p>
-        <p className="pl-meta" data-testid="station-solo-hint">On your own? Start at <strong>1</strong>.</p>
+        {live ? <p className="pl-meta" data-testid="station-live-hint">{live.begun ? 'The class is under way: your phone joins it at your station.' : 'Your phone starts when the class TV starts.'}</p>
+          : <p className="pl-meta" data-testid="station-solo-hint">On your own? Start at <strong>1</strong>.</p>}
         <ol className="station-list">
           {moves.map((m, i) => (
             <li key={i}>
@@ -75,13 +116,21 @@ function StationPicker({ pub, exitTo, onPick }: { pub: Pub; exitTo: string; onPi
   );
 }
 
-function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: Pub; mode: 'solo' | 'tv'; exitTo: string; board?: boolean; start?: number; onChangeStart?: () => void }) {
+function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJoin, onLeaveFollow }: {
+  pub: Pub; mode: 'solo' | 'tv'; exitTo: string; board?: boolean; start?: number; onChangeStart?: () => void;
+  /** 'lead': the class TV, sending its presses. 'follow': a phone that joined the live class. */
+  live?: 'lead' | 'follow'; onJoin?: () => void; onLeaveFollow?: () => void;
+}) {
   const workoutSteps = pub.snapshot.steps as Step[];
   // Captured once with the snapshot: the "Get ready" lead-in, then the workout itself. On a station
   // circuit, the TV's steps carry no move names (the board shows them) and a phone's follow its station.
   const [steps] = useState<RunStep[]>(() => withLeadIn(board ? boardSteps(workoutSteps) : start ? fromStation(workoutSteps, start) : workoutSteps));
   const stationMoves = useMemo(() => stationSections(pub.snapshot), [pub.snapshot]);
-  const t = useTimer(steps);
+  const following = live === 'follow';
+  const t = useTimer(steps, { onControl: useLiveLead(pub.id, live === 'lead'), follow: following });
+  const feed = useLiveFollow(pub.id, following);
+  // A new press from the TV (or a fresh start): go to where the TV is.
+  useEffect(() => { if (following && feed.session) t.adopt(feed.session.presses, feed.toLocal); }, [feed.session]); // eslint-disable-line react-hooks/exhaustive-deps
   const clientArt = useClientArt(pub);
   const v = t.view;
   const cur = v.current;
@@ -180,7 +229,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
 
       {ready && (
         <section className="pl-ready">
-          <p className="kicker">{mode === 'tv' ? 'Class TV' : 'Ready when you are'}</p>
+          <p className="kicker" data-testid={live === 'lead' ? 'live-lead-hint' : undefined}>{mode === 'tv' ? (live === 'lead' ? 'Class TV · phones can follow' : 'Class TV') : 'Ready when you are'}</p>
           <h1>{pub.snapshot.title}</h1>
           <p className="pl-meta">{fmtLong(totalSecs)} · {movesText(workoutSteps)} · {pub.snapshot.equipment.join(', ')}</p>
           {board ? <p className="pl-first">Station circuit: <strong>everyone starts at their own station</strong></p>
@@ -190,7 +239,19 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
             <CountdownSettings t={t} />
             <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the sound</button>
           </div>
-          <button className="pl-start" onClick={t.toggle} data-testid="pl-start"><Icon name="play" size={28} /> Start</button>
+          {following ? (
+            <div className="pl-waiting" data-testid="live-waiting" role="status">
+              <span className="pl-live-dot" aria-hidden="true" />
+              <strong>{feed.status === 'unavailable' ? 'This class can’t be joined.' : feed.status === 'offline' ? 'Reconnecting…' : 'Waiting for the class to start…'}</strong>
+              <span>Your phone starts when the class TV starts, and follows it. Sound is off: the TV calls out the moves.</span>
+              <button className="link" onClick={onLeaveFollow} data-testid="live-own">Start on my own instead</button>
+            </div>
+          ) : (
+            <div className="pl-start-row">
+              <button className="pl-start" onClick={t.toggle} data-testid="pl-start"><Icon name="play" size={28} /> Start</button>
+              {onJoin && <button className="btn pl-join" onClick={onJoin} aria-description="At class: your phone follows the class TV" data-testid="live-join"><span className="pl-live-dot" aria-hidden="true" /> Join live class</button>}
+            </div>
+          )}
           {offline === 'ready' && <p className="pl-fine pl-offline" data-testid="offline-ready"><Icon name="check" size={14} /> Saved on this device: runs without Wi-Fi</p>}
           <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · ← back · → skip · + add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
         </section>
@@ -249,13 +310,19 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart }: { pub: 
           <p className="pl-meta">{pub.snapshot.title} · {fmtLong(totalSecs)}</p>
           <div className="pl-options">
             <a className="btn" href={exitTo}>{exitTo.includes('studio') ? 'Back to Studio' : 'Back to Today'}</a>
-            <button className="btn ghost" onClick={t.back} data-testid="back-done"><Icon name="skipBack" size={16} /> Back to the last exercise</button>
-            <button className="btn ghost" onClick={t.restart}><Icon name="restart" size={16} /> Start again</button>
+            {!following && <button className="btn ghost" onClick={t.back} data-testid="back-done"><Icon name="skipBack" size={16} /> Back to the last exercise</button>}
+            {!following && <button className="btn ghost" onClick={t.restart}><Icon name="restart" size={16} /> Start again</button>}
           </div>
         </section>
       )}
 
-      {!ready && !done && (
+      {!ready && !done && following && (
+        <footer className="pl-live" data-testid="live-bar" role="status">
+          <span className="pl-live-dot" aria-hidden="true" />
+          <span>{feed.status === 'offline' ? 'Reconnecting… your phone keeps going' : paused ? 'The class is paused' : 'Following the class TV'}</span>
+        </footer>
+      )}
+      {!ready && !done && !following && (
         <footer className="pl-controls">
           <button className="pl-ctl" onClick={t.back} aria-label={backLabel} data-testid="back"><Icon name="skipBack" size={24} /><span>Back</span></button>
           <button className="pl-ctl main" onClick={t.toggle} aria-label={running ? 'Pause' : 'Resume'} data-testid="toggle"><Icon name={running ? 'pause' : 'play'} size={34} /><span>{running ? 'Pause' : 'Resume'}</span></button>

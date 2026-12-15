@@ -68,6 +68,11 @@ export const keys = {
   // "Report a problem" notes from the Studio (for Paul to paste into Claude)
   problem: (id: string) => k('problem', id),
   problems: () => k('problems'),
+  /**
+   * A live class (Join live class): the TV's button presses, by the feed's id (an HMAC of the
+   * publication id, so only people who could read the workout learn it). shared/live.ts.
+   */
+  live: (feedId: string) => k('live', feedId),
   /** Studio settings (Settings → Admin): one document, server/settings.ts. */
   settings: () => k('settings'),
   /** Written and read back by /api/health. */

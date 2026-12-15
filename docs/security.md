@@ -38,6 +38,7 @@ What protects Annie's app and her clients' data, what was checked, and what's le
 - Secrets live only in Vercel's environment settings, owned by Paul. The repo has none (`.env.example` holds names only), and Claude never reads or asks for them.
 - Production refuses to start without `AUTH_SECRET` (32+ characters), `APP_URL`, `TRAINER_EMAILS`, the database and email. `DEMO_MODE` is refused in production, and test codes are only ever shown for fictional `@example.com` people on trial versions.
 - **A trial version refuses the live app's database.** Each database is marked with the stage that first used it, and production always claims its own. If Upstash were ever connected to Preview too, trial versions would answer "isn't set up safely" instead of running on Annie's data (Dec 14 2026).
+- **Live class** (`GET /api/live/feed/:feed`): the one API answer with no sign-in, and the one a cache may keep (one second at Vercel's edge). It holds only the class TV's button presses and their times: no workout, no names. Its 32-character id is an HMAC of the workout's id (with `AUTH_SECRET`), handed out only by `GET /api/live/:id` to people who can read that workout (same rule and 404). Only trainers can send presses. `server/live.test.ts` (Dec 14 2026).
 - `/api/dev/*` exists only in `npm run dev` and tests. The live app answers 404 (checked Dec 14 2026).
 - Video uploads use a one-time token for exactly one file: its path, type, size and an hour's life. Files are public but at unguessable addresses.
 
