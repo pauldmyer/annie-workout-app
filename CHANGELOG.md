@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 15, 2026:** **Friday Circuit: the right move on the Start screen.** After picking a station, "You start at station 4: …" names that station's move. With a warm-up it used to name the warm-up's first move (High Knees).
 - **Dec 15, 2026:** **The Christmas welcome's station signs clip** now shows the short move descriptions. The music and everything else in the video are unchanged.
 - **Dec 15, 2026:** **Shorter move descriptions.** The 11 moves with long descriptions (Quad Raises on Bench, Balance Squats, Chest Press on Bench, TRX Tricep Extension, Med Ball Slams, Curtsy to 3 Tri Kickbacks, Walk-Outs, Front Lunge Twist, Bike, Battle Rope, Jump Rope) now have one short line like the rest, so station signs and the timer stay clean; the moving picture shows the form. Workouts already sent keep the words they were sent with.
 - **Dec 14, 2026:** **Refresh, one station pick, and the iPhone status bar.**
