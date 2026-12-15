@@ -4,6 +4,10 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 14, 2026:** **Friday Circuit pictures and "Do this workout".**
+  - On a phone, the list of stations to start at shows each move's picture clearly. The figures used to almost vanish into their tiles.
+  - That list now says "On your own? Start at 1."
+  - Trainers can do a workout themselves: **Do this workout** is in Schedule (tap a workout), on the Sent screen and on a past workout. It opens the timer on that phone or laptop, and on a Friday Circuit it asks which station you're starting at, like a client.
 - **Dec 14, 2026:** **Security check-up.**
   - Sign-in codes can't be guessed: after 15 wrong codes in a day, an address is locked until the next day. Too many sign-in attempts from one place are slowed down too.
   - A client can only see today's workouts (not ones Annie hasn't opened yet), even by changing the address.

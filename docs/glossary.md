@@ -26,7 +26,7 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 ## Schedule
 
 - **Schedule**: what runs on which day (a week on a phone, a month on a laptop).
-- **Move to…**, copy to another day, **Edit as a new workout**, **Take it down**, **Run on TV**, **Print station signs** (Friday Circuits).
+- **Move to…**, copy to another day, **Edit as a new workout**, **Take it down**, **Run on TV**, **Do this workout** (a trainer runs the timer on their own phone or laptop, to take the class), **Print station signs** (Friday Circuits).
 - **No class yet**: a class day with no class workout.
 - **Class days**: the days the class meets (**Settings → Admin → Class days**).
 

@@ -224,6 +224,7 @@ function Actions({ id, who, onClose, onMoved }: { id: string; who: (p: Pub) => s
             <div className="sched-action-grid">
               <a className="btn" href={`#/studio/past/${p.id}`} data-testid="act-preview"><Icon name="eye" size={18} /> Preview</a>
               <a className="btn" href={`#/tv/${p.id}`} data-testid="act-tv"><Icon name="tv" size={18} /> Run on TV</a>
+              <a className="btn" href={`#/play/${p.id}`} data-testid="act-do"><Icon name="play" size={18} /> Do this workout</a>
               <button className="btn" disabled={!!cantSaveTemplate(p)} onClick={() => setSaveTpl(true)} data-testid="act-save-template"><Icon name="copy" size={18} /> Save as template</button>
               {hasStations(p.snapshot) && <a className="btn" href={`#/studio/signs/${p.id}`} data-testid="act-signs"><Icon name="list" size={18} /> Print station signs</a>}
             </div>

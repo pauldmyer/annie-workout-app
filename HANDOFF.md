@@ -7,6 +7,7 @@
 
 ## Where things stand (Dec 14 2026)
 
+- **Station picker pictures and "Do this workout" (branch `station-picker-and-trainer-phone`, PR open; Luke says "merge"):** the station picker's thumbnails sat on the light `--art-bg` tile while `.player` draws figures light (1.0:1 contrast on Luke's iPhone); `.station-pick .thumb.art` now has a dark tile like the TV board. Hint "On your own? Start at 1." Trainers: **Do this workout** (`#/play/<id>`) in Schedule's sheet (`act-do`), the Sent screens (`sent-do`) and a past workout (`past-do`); closing goes back to the Studio. Test: `e2e/do-workout.spec.ts` (3:1 contrast on every tile; fails at 1.01:1 without the fix). **Next (Luke, Dec 14): the welcome video, then "Join Annie's class" (phones follow the trainer's timer) before Christmas.**
 - **Security sweep (PR #51, merged Dec 14):** `docs/security.md` lists what's in place, what was checked and what's accepted. Fixes:
   - sign-in: 15 wrong codes a day per address (`codeFailsPerDay`) and 60 requests per network per 15 minutes (`authRequestsPerIp`, hashed IP, Vercel's `x-real-ip`);
   - `/api/today?date=` limited to today ± 1 day for clients;

@@ -715,6 +715,9 @@ html:not([data-theme='dark']) .client-head .icon-btn:hover { background: rgba(25
 .station-list { list-style: none; margin: 0.5rem 0 0; padding: 0; width: min(100%, 28rem); display: flex; flex-direction: column; gap: 0.4rem; }
 .station-pick-btn { width: 100%; display: flex; align-items: center; gap: 0.7rem; min-height: 56px; padding: 0.35rem 0.7rem; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .station-pick-btn:hover { background: rgba(255, 255, 255, 0.12); }
+/* The timer draws figures light for its dark field, so their tiles here are dark too, as on the TV's board
+   (on the usual pale tile the light figure all but vanished: Luke's iPhone, Dec 14 2026). */
+.station-pick .thumb.art { background: rgba(255, 255, 255, 0.1); }
 .station-n { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--sage-2); color: var(--forest); font-weight: 800; }
 .station-name { font-weight: 650; font-size: 1.05rem; }
 .player.solo .pl-first .link { color: var(--sage-2); margin-left: 0.4rem; min-height: 0; }
