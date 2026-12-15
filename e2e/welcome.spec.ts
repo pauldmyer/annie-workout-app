@@ -1,75 +1,69 @@
 import { expect, test } from '@playwright/test';
 import { signInAs } from './helpers';
 
-// A trainer's first visit to the Studio: a short welcome, once per account (the server remembers it),
-// re-opened from Settings → App → Welcome tour. It never sends anything to anyone.
+// The Christmas welcome (#/welcome, Luke, Dec 14 2026): Annie scans the QR code, the video plays, and
+// the "Open your app" button drawn in its last frame becomes a real link to sign-in. These tests
+// don't depend on the browser playing the video (Playwright's own Chromium can't play H.264): they
+// fire its events instead.
 
-test('a new trainer sees the welcome once: three cards, then how to get it on the TV', async ({ page, browser }) => {
-  await signInAs(page, 'annie'); // the demo trainer has already seen it
-  await expect(page.getByTestId('welcome')).toHaveCount(0);
-  const outbox = async () => ((await (await page.request.get('/api/dev/outbox')).json()) as unknown[]).length;
-  const sent = await outbox();
+const BUTTON = { left: 250, top: 1400, width: 580, height: 132 }; // in the video's 1080×1920 picture
 
-  // A new trainer (added in Settings → Admin; no email is sent), signing in for the first time.
-  const added = await page.request.post('/api/trainers', { data: { email: 'coach@example.org', name: 'Coach Lee' } });
-  expect(added.ok()).toBe(true);
-  const { id } = (await added.json()) as { id: string };
-  expect((await page.request.post('/api/dev/login', { data: { userId: id } })).ok()).toBe(true);
-  await page.goto('/#/studio');
-  await page.reload();
+test('the welcome plays, and its "Open your app" button opens sign-in', async ({ page }) => {
+  await page.goto('/#/welcome');
+  const video = page.getByTestId('welcome-video');
+  await expect(video).toHaveAttribute('src', '/welcome/intro.mp4');
+  await expect(video).toHaveAttribute('playsinline', '');
+  await expect(page.getByTestId('welcome-play')).toContainText('Tap to play');
+  await expect(page.getByTestId('welcome-open')).toHaveCount(0); // not before the end
+  // The files are there, and the video is one browsers play (no Range trouble: the service worker leaves it alone).
+  const res = await page.request.get('/welcome/intro.mp4', { headers: { Range: 'bytes=0-99' } });
+  expect([200, 206]).toContain(res.status());
+  expect((await page.request.get('/welcome/poster.jpg')).ok()).toBe(true);
 
-  const welcome = page.getByTestId('welcome');
-  await expect(welcome).toBeVisible();
-  await expect(page.getByTestId('home-templates')).toHaveCount(0); // the welcome, not the Build page behind it
-  await expect(welcome.locator('img.annie-mark')).toBeVisible();
-  const titles = ['Build a workout', 'Send it to the class or one person', 'Run it on the TV'];
-  for (const [i, title] of titles.entries()) {
-    await expect(welcome.getByRole('heading', { level: 1 })).toHaveText(title);
-    await expect(welcome).toContainText(`${i + 1} of 3`);
-    await expect(welcome.locator('.welcome-figure svg').first()).toBeVisible(); // a figure on every card
-    await expect(page.getByTestId('welcome-skip')).toBeVisible();
-    await page.getByTestId('welcome-next').click();
-  }
-  await expect(welcome.getByRole('heading', { level: 1 })).toHaveText('How to get this on your TV');
-  await expect(page.getByTestId('welcome-tv')).toContainText('AirPlay');
-  await expect(page.getByTestId('welcome-tv')).toContainText('HDMI');
-  await expect(page.getByTestId('welcome-tv')).toContainText('Run on TV');
-  await page.getByTestId('welcome-done').click();
-  await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
+  await page.getByTestId('welcome-play').click();
+  await expect(page.getByTestId('welcome-play')).toHaveCount(0);
+  await video.evaluate((v: HTMLVideoElement) => { v.pause(); v.dispatchEvent(new Event('ended')); });
 
-  // Once per account: not on reload, and not on another device either.
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
-  await expect(page.getByTestId('welcome')).toHaveCount(0);
-  const laptop = await browser.newContext({ baseURL: test.info().project.use.baseURL });
-  const other = await laptop.newPage();
-  expect((await other.request.post('/api/dev/login', { data: { userId: id } })).ok()).toBe(true);
-  await other.goto('/#/studio');
-  await expect(other.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
-  await expect(other.getByTestId('welcome')).toHaveCount(0);
-  await laptop.close();
+  // The live link sits exactly on the button drawn in the video.
+  const open = page.getByTestId('welcome-open');
+  await expect(open).toHaveAccessibleName('Open your app');
+  const frame = (await page.getByTestId('welcome-frame').boundingBox())!;
+  const box = (await open.boundingBox())!;
+  expect(frame.height / frame.width).toBeCloseTo(16 / 9, 1);
+  const s = frame.width / 1080;
+  expect(Math.abs(box.x - (frame.x + BUTTON.left * s))).toBeLessThan(2);
+  expect(Math.abs(box.y - (frame.y + BUTTON.top * s))).toBeLessThan(2);
+  expect(Math.abs(box.width - BUTTON.width * s)).toBeLessThan(2);
+  expect(box.height).toBeGreaterThanOrEqual(44); // a full-size tap target
+  await expect(page.getByTestId('welcome-again')).toBeVisible();
 
-  // Re-open it from Settings → App → Welcome tour; Skip closes it.
-  await page.goto('/#/studio/settings/app');
-  await page.getByTestId('welcome-tour').click();
-  await expect(page.getByTestId('welcome')).toBeVisible();
-  await page.getByTestId('welcome-skip').click();
-  await expect(page.getByRole('heading', { name: 'Build a workout', exact: true })).toBeVisible();
-
-  expect(await outbox()).toBe(sent); // the welcome never sends anything to anyone
+  await open.click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 
-test('Skip on the first card also counts: not shown again', async ({ page }) => {
+test('Skip goes straight to the button; if the video can’t load, the button shows anyway', async ({ page }) => {
+  await page.goto('/#/welcome');
+  await page.getByTestId('welcome-play').click();
+  // Chromium without H.264 fails here, WebKit plays: either way, Skip or the failure leads to the button.
+  const skip = page.getByTestId('welcome-skip');
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await expect(page.getByTestId('welcome-open')).toBeVisible();
+
+  await page.goto('/#/');
+  await page.goto('/#/welcome');
+  await page.getByTestId('welcome-video').evaluate((v: HTMLVideoElement) => v.dispatchEvent(new Event('error')));
+  const open = page.getByTestId('welcome-open');
+  await expect(open).toHaveText('Open your app'); // drawn by the page, since there's no video picture
+  await expect(open).toHaveClass(/shown/);
+});
+
+test('signed in, the button goes to the app itself', async ({ page }) => {
   await signInAs(page, 'annie');
-  const added = await page.request.post('/api/trainers', { data: { email: 'second@example.org', name: 'Second Coach' } });
-  const { id } = (await added.json()) as { id: string };
-  await page.request.post('/api/dev/login', { data: { userId: id } });
-  await page.goto('/#/studio/clients');
-  await page.reload();
-  await expect(page.getByTestId('welcome')).toBeVisible();
-  await page.getByTestId('welcome-skip').click();
-  await expect(page.getByRole('heading', { name: 'Clients', exact: true })).toBeVisible(); // then the page they opened
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Clients', exact: true })).toBeVisible();
-  await expect(page.getByTestId('welcome')).toHaveCount(0);
+  await page.goto('/#/welcome');
+  await expect(page.getByTestId('welcome-play')).toBeVisible(); // no Studio around it
+  await expect(page.locator('.proto-bar')).toHaveCount(0);
+  await page.getByTestId('welcome-video').evaluate((v: HTMLVideoElement) => v.dispatchEvent(new Event('ended')));
+  await page.getByTestId('welcome-open').click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByTestId('template-4x2')).toBeVisible(); // the Studio's Build page
 });

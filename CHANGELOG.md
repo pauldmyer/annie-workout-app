@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 14, 2026:** **The Christmas welcome.** Annie's QR code opens a welcome video (`#/welcome`): tap to play, and when it ends, its **Open your app** button takes her to sign-in (or into the app if she's already signed in). **Skip** jumps to the end, and **Watch again** replays it. Nothing in the app links there.
 - **Dec 14, 2026:** **Friday Circuit pictures and "Do this workout".**
   - On a phone, the list of stations to start at shows each move's picture clearly. The figures used to almost vanish into their tiles.
   - That list now says "On your own? Start at 1."
