@@ -91,7 +91,7 @@ test('"Start on my own instead" goes back to a normal timer; Join shows only for
   await expect(page.getByTestId('live-join')).toHaveCount(0);
 });
 
-test('Friday Circuit: a latecomer says which station they’re at, and follows the class from there', async ({ page, browser }) => {
+test('Friday Circuit: a latecomer picks the station they’re at once, joins, and follows the class from there', async ({ page, browser }) => {
   test.setTimeout(120_000);
   // Annie sends a Friday Circuit for today and runs it on the TV, then skips to the 2nd station.
   await signInAs(page, 'annie');
@@ -118,11 +118,11 @@ test('Friday Circuit: a latecomer says which station they’re at, and follows t
   const maya = await another(browser, 'jordan', { width: 390, height: 844 }); // a client at class
   await maya.goto(`/#/play/${pubId}`);
   const fifth = (await maya.getByTestId('start-station-5').locator('.station-name').textContent())!;
-  await maya.getByTestId('start-station-1').click();
-  await maya.getByTestId('live-join').click();
-  await expect(maya.getByTestId('station-question')).toHaveText('Which station are you at right now?', SYNC);
+  // She picks her station once, then joins: no second "which station?" (Luke, Dec 14 2026).
   await maya.getByTestId('start-station-5').click();
+  await maya.getByTestId('live-join').click();
   await expect(maya.getByTestId('move')).toHaveText(fifth, SYNC);
+  await expect(maya.getByTestId('station-picker')).toHaveCount(0);
   await expect(maya.getByTestId('live-bar')).toBeVisible();
   await maya.context().close();
 });

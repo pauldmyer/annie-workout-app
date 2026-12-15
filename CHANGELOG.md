@@ -4,6 +4,10 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 14, 2026:** **Refresh, one station pick, and the iPhone status bar.**
+  - **Refresh** on Today (clients) and Schedule (trainers) shows a workout sent while the app was open, without closing it.
+  - Joining a Friday Circuit asks for your station once: pick it, tap **Join live class**, and the phone follows the class from there.
+  - On iPhones with the app added from Safari, the strip behind the clock and battery is the app's dark green again, not a gray haze.
 - **Dec 14, 2026:** **Join live class.** At class, clients tap **Join live class** on today's class workout, and their phone follows the class TV. It waits until the TV starts, then follows every Pause, Skip, Back and +30 Rest. Someone who arrives late lands where the class is, and on a Friday Circuit they say which station they're at right now. Joined phones are silent unless their owner turns the sound on, and have no buttons of their own. **Start** still runs a workout on your own, for home. Nothing changes on the TV.
 - **Dec 14, 2026:** **The Christmas welcome.** Annie's QR code opens a welcome video (`#/welcome`): tap to play, and when it ends, its **Open your app** button takes her to sign-in (or into the app if she's already signed in). **Skip** jumps to the end, and **Watch again** replays it. Nothing in the app links there.
 - **Dec 14, 2026:** **Friday Circuit pictures and "Do this workout".**

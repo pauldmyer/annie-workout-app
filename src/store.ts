@@ -168,6 +168,25 @@ export async function boot() {
 }
 export const reload = () => boot();
 
+/**
+ * Refresh on Schedule (trainers) and Today (clients): fetch what's been sent since the screen loaded
+ * (Luke, Dec 14 2026). A trainer gets only the sent workouts again, so nothing unsaved is touched.
+ */
+export async function refreshSchedule(): Promise<boolean> {
+  try {
+    if (state.viewer.role === 'trainer') {
+      const publications = await api<Publication[]>('GET', '/api/publications');
+      mutate((d) => { d.publications = publications; });
+    } else {
+      await load(await api<Me>('GET', '/api/me'));
+    }
+    return true;
+  } catch (e) {
+    notify(e);
+    return false;
+  }
+}
+
 /** On a trial version the answer can hold the code itself (`testCode`), shown on the sign-in screen. */
 type CodeSent = { testCode?: string };
 export async function requestCode(email: string): Promise<CodeSent> { return api<CodeSent>('POST', '/api/auth/code', { email }); }

@@ -58,7 +58,8 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 - The **countdown** button (**3s · Beeps**): how the last seconds sound, beeps or Annie's voice.
 - **Leave this workout?** → **Keep going** / **Leave**.
 - **Which station are you starting at?**: a Friday Circuit on a phone; each person starts at their own station. Joining a class already under way: **Which station are you at right now?**
-- **Join live class**: on the Start screen of today's class workout. The phone waits ("Waiting for the class to start…"), then follows the class TV: **Following the class TV**, **The class is paused**. **Start on my own instead** goes back to a normal timer.
+- **Join live class**: on the Start screen of today's class workout. The phone waits ("Waiting for the class to start…"), then follows the class TV: **Following the class TV**, **The class is paused**. **Start on my own instead** goes back to a normal timer. On a Friday Circuit, pick your station first, then Join (asked once).
+- **Refresh**: top of Today (clients) and Schedule (trainers). Shows workouts sent since the screen opened; says **Up to date** when done.
 - **Turn your phone sideways so the TV fills the screen**: shown when a phone is mirroring to the TV.
 
 ## Looking after it

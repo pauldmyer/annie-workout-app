@@ -70,17 +70,33 @@ function classStation(pub: Pub, live: LiveFollow): { at: number; begun: boolean 
 function StationRun({ pub, exitTo, canJoin }: { pub: Pub; exitTo: string; canJoin: boolean }) {
   const [start, setStart] = useState<number | null>(null);
   const [follow, setFollow] = useState(false);
-  // Joining a class already under way: "which station are you at right now?", turned into the
-  // station this person's turn started from (so the shared clock puts them in the right place).
+  // Join live class with a station already picked: keep it (Luke, Dec 14 2026: pick it only once).
+  const [joining, setJoining] = useState<number | null>(null);
+  // Joining a class already under way: the station you're at right now, turned into the station
+  // this person's turn started from (so the shared clock puts them in the right place).
   const live = useLiveFollow(pub.id, follow && start === null);
   const count = [...stationSections(pub.snapshot).values()][0]!.length;
+  const where = follow && start === null && live.status !== 'joining' ? classStation(pub, live) : null;
+  const fromHere = (n: number) => where?.begun ? ((n - where.at) % count + count) % count + 1 : n;
+  useEffect(() => {
+    if (joining !== null && where) { setStart(fromHere(joining)); setJoining(null); }
+  }, [joining, live.status, live.session]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (start === null && joining !== null) {
+    return (
+      <div className="player solo is-ready station-pick" data-testid="station-joining">
+        <header className="pl-top">
+          <a className="pl-icon" href={exitTo} aria-label="Close timer"><Icon name="x" size={22} /></a>
+          <div className="pl-where"><span className="pl-title">{pub.snapshot.title}</span></div>
+        </header>
+        <section className="pl-ready"><p className="kicker">Live class</p><h1>Joining the class…</h1></section>
+      </div>
+    );
+  }
   if (start === null) {
-    const where = follow ? classStation(pub, live) : null;
-    const pick = (n: number) => setStart(where?.begun ? ((n - where.at) % count + count) % count + 1 : n);
-    return <StationPicker pub={pub} exitTo={exitTo} onPick={pick} live={follow ? { begun: !!where?.begun, status: live.status } : undefined} />;
+    return <StationPicker pub={pub} exitTo={exitTo} onPick={(n) => setStart(fromHere(n))} live={follow ? { begun: !!where?.begun, status: live.status } : undefined} />;
   }
   return <Run key={`${start}-${follow}`} pub={pub} mode="solo" exitTo={exitTo} start={start} onChangeStart={() => setStart(null)}
-    live={follow ? 'follow' : undefined} onJoin={canJoin ? () => { setFollow(true); setStart(null); } : undefined} onLeaveFollow={() => setFollow(false)} />;
+    live={follow ? 'follow' : undefined} onJoin={canJoin ? () => { setJoining(start); setFollow(true); setStart(null); } : undefined} onLeaveFollow={() => setFollow(false)} />;
 }
 
 function StationPicker({ pub, exitTo, onPick, live }: { pub: Pub; exitTo: string; onPick: (n: number) => void; live?: { begun: boolean; status: LiveFollow['status'] } }) {
