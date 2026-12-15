@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { ChristmasWelcome } from './ChristmasWelcome';
 import { boot, clearNotice, dayLabel, devUsers, resetDemo, resolveConflict, setViewer, useStore } from './store';
 import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
@@ -157,9 +158,11 @@ export function App() {
   const [a, b] = route;
   useEffect(() => { void boot(); }, []);
   const isTv = a === 'tv';
+  const bare = isTv || a === 'welcome'; // full screen, no dev bar
   let page: React.ReactNode;
 
-  if (a === 'invite' && b) page = <InvitePage token={b} />;
+  if (a === 'welcome') page = <ChristmasWelcome />; // the Christmas welcome: signed in or out
+  else if (a === 'invite' && b) page = <InvitePage token={b} />;
   else if (status === 'loading') page = <main className="center-page" aria-busy="true"><Brand /></main>;
   else if (status === 'signed-out') page = <SignIn />;
   else if (status === 'error') page = <main className="center-page"><div className="empty-card"><h1>Can’t reach the app</h1><p className="muted">Check your connection and try again.</p><button className="btn primary" onClick={() => void boot()}>Try again</button></div></main>;
@@ -179,8 +182,8 @@ export function App() {
   else page = <NotForClients />;
 
   return (
-    <div className={'app' + (isTv || a === 'play' ? ' fullbleed' : '')}>
-      {import.meta.env.DEV && !isTv && a !== 'play' && <DevBar />}
+    <div className={'app' + (bare || a === 'play' ? ' fullbleed' : '')}>
+      {import.meta.env.DEV && !bare && a !== 'play' && <DevBar />}
       <Notice />
       <UpdateBanner />
       {page}
