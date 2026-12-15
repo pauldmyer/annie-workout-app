@@ -24,6 +24,9 @@ test('sign-in shows Annie’s official logo, stacked; dark mode shows the cream-
   const card = (await page.locator('.signin').boundingBox())!;
   const box = (await logo.boundingBox())!;
   expect(Math.abs(box.x + box.width / 2 - (card.x + card.width / 2))).toBeLessThan(2);
+  // So is the heading under it; the form stays left-aligned.
+  await expect(page.locator('.signin h1')).toHaveCSS('text-align', 'center');
+  await expect(page.locator('.signin .field').first()).toHaveCSS('text-align', /start|left/);
 });
 
 test('headers show the official logo side by side', async ({ page }) => {
