@@ -15,6 +15,7 @@ Do this with Paul, in person or on a call: some steps need his sign-ins and his 
 
 ## 3. Vercel (the live app)
 - [ ] In Paul's Claude settings, connect the **Vercel** connector, signed in as Paul, with the team **Annie Exercises**.
+- [ ] Let Claude's cloud workspace reach the live app (its network blocks unknown sites, so `/api/health` fails without this): in the project's settings → **Cloud environment** → the gear beside the selected environment → **Network access**, keep **Limited** with **Allow package managers** ticked, and add `app.annieeatsandexercises.com` under **Allowed domains** (steps: https://code.claude.com/docs/en/cloud-environments#network-access). Or say yes when Claude asks for it on a card the first time it checks the app. Only that one site: nothing else is needed.
 - [ ] Check: "Is the app healthy, and are there any errors in the last day?" (the `sweep` skill reads `/api/health` and the error log).
 
 ## 4. The Annie App folder

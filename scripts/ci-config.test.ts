@@ -11,3 +11,15 @@ describe('CI', () => {
     expect(tag, 'image tag in ci.yml').toBe(lock.packages['node_modules/@playwright/test']!.version);
   });
 });
+
+// The skills' helper commands (`npm run link`, `sweep`, `bank:add`, `art:*`…) run through vite-node. It once
+// came along with vitest; vitest 5 dropped it and every one of them failed on a fresh install (Dec 15 2026).
+describe('helper commands', () => {
+  test('every program an npm script starts with is installed by package.json', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { scripts: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    const declared = { ...pkg.dependencies, ...pkg.devDependencies };
+    const uses = Object.values(pkg.scripts).filter((s) => /(^|&& )vite-node /.test(s));
+    expect(uses.length).toBeGreaterThan(0);
+    expect(declared['vite-node'], 'vite-node in devDependencies').toBeTruthy();
+  });
+});

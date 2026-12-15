@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 15, 2026:** **Behind the scenes, nothing changes in the app:** Claude's helper tools (workout links, the check-up, copying in new moves, the picture tools) work again on a fresh setup, and Luke's setup checklist says how to let Claude check the live app.
 - **Dec 15, 2026:** **The Christmas welcome:** the play triangle sits in the middle of its button (it was nudged too far right).
 - **Dec 15, 2026:** **Sign-in:** Annie's logo and the heading are centered on the sign-in and invite cards; the form stays left-aligned.
 - **Dec 15, 2026:** **The new Christmas welcome video** (2:08, with Hannah's music). It has a bigger phone in every scene, the timer with the warm-up, a new "Follow along live" scene for Friday Circuits, the short station-sign descriptions, and an ending where **Open your app** appears just before the video finishes.
