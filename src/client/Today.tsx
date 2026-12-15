@@ -7,6 +7,7 @@ import { Icon } from '../ui/icons';
 import { InstallHint } from '../pwa/InstallHint';
 import { useKeepOffline } from '../pwa/useKeepOffline';
 import { ClientNav } from './ClientNav';
+import { RefreshButton } from '../ui/RefreshButton';
 
 // Clients see only: live class workouts, and workouts addressed to them. No bank, drafts,
 // roster or publishing controls exist on these screens. In production the API returns
@@ -37,7 +38,7 @@ export function Today() {
     <div className="client">
       <header className="client-head">
         <Brand />
-        <span className="hello">Hi, {viewer.name?.split(' ')[0]}</span>
+        <span className="head-right"><span className="hello">Hi, {viewer.name?.split(' ')[0]}</span><RefreshButton /></span>
       </header>
       <main className="client-main">
         {offline && <p className="offline-note" role="status" data-testid="offline-note">You’re offline. These are the workouts saved on this device; the ones you’ve opened before run without Wi-Fi.</p>}

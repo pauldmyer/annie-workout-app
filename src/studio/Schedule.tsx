@@ -8,6 +8,7 @@ import { TEMPLATES } from '../../shared/template-defaults';
 import { blankFrom, TEMPLATE_IDS } from '../../shared/templates';
 import { createWorkout, dayLabel, editCopyOf, getState, routines, localDate, movePublication, setPublishDay, unpublish, useStore, type Pub } from '../store';
 import { Icon } from '../ui/icons';
+import { RefreshButton } from '../ui/RefreshButton';
 import { Sheet } from '../ui/Sheet';
 import { cantSaveTemplate, SaveTemplateSheet, sourceOf } from './SaveTemplate';
 import { EmptyState } from '../ui/EmptyState';
@@ -110,6 +111,7 @@ export function SchedulePage({ day }: { day?: string }) {
     <div className="page schedule">
       <header className="page-head">
         <div><p className="kicker">Your studio</p><h1>Schedule</h1></div>
+        <RefreshButton />
         <div className="seg view-switch" role="radiogroup" aria-label="View">
           {(['week', 'month'] as const).map((v) => (
             <button key={v} role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)} data-testid={`view-${v}`}>{v === 'week' ? 'Week' : 'Month'}</button>
