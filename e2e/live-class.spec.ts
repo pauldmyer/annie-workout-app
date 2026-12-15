@@ -120,6 +120,8 @@ test('Friday Circuit: a latecomer picks the station they’re at once, joins, an
   const fifth = (await maya.getByTestId('start-station-5').locator('.station-name').textContent())!;
   // She picks her station once, then joins: no second "which station?" (Luke, Dec 14 2026).
   await maya.getByTestId('start-station-5').click();
+  // The Ready screen names her station's move, not the warm-up's first move (Luke, Dec 15 2026).
+  await expect(maya.locator('.pl-first')).toContainText(`station 5: ${fifth}`);
   await maya.getByTestId('live-join').click();
   await expect(maya.getByTestId('move')).toHaveText(fifth, SYNC);
   await expect(maya.getByTestId('station-picker')).toHaveCount(0);

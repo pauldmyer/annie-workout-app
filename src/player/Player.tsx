@@ -249,7 +249,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
           <h1>{pub.snapshot.title}</h1>
           <p className="pl-meta">{fmtLong(totalSecs)} · {movesText(workoutSteps)} · {pub.snapshot.equipment.join(', ')}</p>
           {board ? <p className="pl-first">Station circuit: <strong>everyone starts at their own station</strong></p>
-            : start ? <p className="pl-first">You start at <strong>station {start}: {steps.find((s) => !s.lead && s.kind === 'work')?.name}</strong> <button className="link" onClick={onChangeStart} data-testid="change-station">Change</button></p>
+            : start ? <p className="pl-first">You start at <strong>station {start}: {steps.find((s) => !s.lead && !s.warmup && s.kind === 'work')?.name}</strong> <button className="link" onClick={onChangeStart} data-testid="change-station">Change</button></p>
             : <p className="pl-first">First up: <strong>{workoutSteps[0]?.name}</strong></p>}
           <div className="pl-options">
             <CountdownSettings t={t} />
