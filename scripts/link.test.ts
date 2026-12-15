@@ -24,6 +24,12 @@ describe('npm run link', () => {
     expect(r.link!.length).toBeLessThan(2000);
   });
 
+  it('names both moves of an "or" choice in the summary', async () => {
+    const r = await checkLink({ kind: 'workout', workout: { template: 'friday', title: 'Or', sets: [{ moves: [{ exerciseId: 'bike', or: { exerciseId: 'run' } }] }] } });
+    expect(r.ok).toBe(true);
+    expect(r.lines.join('\n')).toContain('Bike or Run');
+  });
+
   it('refuses a move that isn’t in the bank, unless Annie is to pick it in the app', async () => {
     const json = { kind: 'workout', workout: { title: 'X', sets: [{ moves: [{ name: 'Wall Ball Toss' }] }] } };
     const r = await checkLink(json);

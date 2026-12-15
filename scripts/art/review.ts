@@ -13,7 +13,7 @@
 //
 // Look at every sheet before showing it to anyone (docs/art-style.md → "Reviewing").
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkArt } from '../../shared/art-check';
 import { keyPose, loopSeconds, poseAt } from '../../shared/art-pose';
@@ -126,7 +126,11 @@ async function main() {
   }
   if (!flag('--no-png')) {
     const { chromium } = await import('@playwright/test');
-    const browser = await chromium.launch();
+    // Playwright's own browser, or (when it isn't installed, as in a Claude cloud workspace) the installed
+    // Chrome, the same fallback as playwright.cloud.config.ts.
+    const chrome = '/usr/bin/google-chrome';
+    const own = existsSync(chromium.executablePath());
+    const browser = await chromium.launch(!own && existsSync(chrome) ? { executablePath: chrome, args: ['--no-sandbox'] } : {});
     const page = await browser.newPage({ viewport: { width: 1720, height: 800 }, deviceScaleFactor: 2 });
     for (const f of [...written]) {
       await page.goto('file://' + f);
