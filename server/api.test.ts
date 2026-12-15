@@ -417,6 +417,32 @@ describe('shipping an imported bank', () => {
   });
 });
 
+describe('shortened cues (Luke, Dec 15 2026)', () => {
+  test('a stored cue still holding the old long text gets the short one; an edited cue stays', async () => {
+    const { ensureBank, REPLACED_CUES } = await import('./seed');
+    const { Repo } = await import('./db/repo');
+    const repo = new Repo(s.redis);
+    const all = (await annie.get('/api/exercises')).body as { id: string; cue: string }[];
+    // What production holds today: the old long text, and one Annie (or Paul) has rewritten.
+    await annie.put('/api/exercises/walk-outs', { ...all.find((e) => e.id === 'walk-outs'), cue: REPLACED_CUES['walk-outs'] });
+    await annie.put('/api/exercises/bike', { ...all.find((e) => e.id === 'bike'), cue: 'Annie’s own bike cue' });
+    await ensureBank(repo, [...BANK, { id: 'force-new-version', name: 'X', aliases: [], groups: ['Core'], focus: 'Core', equipment: [], cue: '', source: 'test' }]);
+    const after = (await annie.get('/api/exercises')).body as { id: string; cue: string }[];
+    expect(after.find((e) => e.id === 'walk-outs')!.cue).toBe(BANK.find((e) => e.id === 'walk-outs')!.cue);
+    expect(after.find((e) => e.id === 'walk-outs')!.cue.length).toBeLessThanOrEqual(60);
+    expect(after.find((e) => e.id === 'bike')!.cue).toBe('Annie’s own bike cue');
+  });
+
+  test('every replaced cue is longer than its new one, and no bank cue is over 75 characters', async () => {
+    const { REPLACED_CUES } = await import('./seed');
+    for (const [id, was] of Object.entries(REPLACED_CUES)) {
+      const now = BANK.find((e) => e.id === id)!.cue;
+      expect(now.length).toBeLessThan(was.length);
+    }
+    expect(BANK.filter((e) => (e.cue ?? '').length > 75).map((e) => e.id)).toEqual([]);
+  });
+});
+
 describe('dev seed (npm run dev and Playwright only)', () => {
   test('seeds "today" on the day the test pins, not the real clock', async () => {
     const srv = makeServer({ devTools: true });

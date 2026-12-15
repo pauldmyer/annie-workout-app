@@ -32,7 +32,7 @@ First check it isn't already there under another name: her repo bank (`shared/ba
 
 ## 2. Get it into the app (case B)
 
-Gather, from her words, what the app's form asks for. Required: **name** (exactly as she writes it), **category** (one of hers: Squat, Lunge, Hinge, Glutes, Chest, Shoulders, Back, Biceps, Triceps, Combo, Core, Cardio), **equipment**, and the **cue**. Ask for these; the rest only if she gave it: muscle groups, main and other muscles, easier, harder, demo video link, sides (alternating / switch each round / switch midway), an alias.
+Gather, from her words, what the app's form asks for. Required: **name** (exactly as she writes it), **category** (one of hers: Squat, Lunge, Hinge, Glutes, Chest, Shoulders, Back, Biceps, Triceps, Combo, Core, Cardio), **equipment**, and the **cue**. Keep the cue short, one line of about 60 characters at most, like "Leap side to side, land soft.": it prints on the station signs, and the moving picture shows the form (Luke, Dec 15 2026; `npm test` fails a bank cue over 75). If her words run longer, offer Paul a shortened version in her words and use it only on his yes. Ask for these; the rest only if she gave it: muscle groups, main and other muscles, easier, harder, demo video link, sides (alternating / switch each round / switch midway), an alias.
 
 Write it as an exercise link file in a scratch folder (never in the repo):
 ```json
