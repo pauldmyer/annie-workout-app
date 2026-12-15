@@ -52,6 +52,7 @@ export function PublishPage({ id }: { id: string }) {
           <p className="hint">It now appears in the app under {done.audience.type === 'class' ? 'Today' : '“Just for you”'}. No email or push notification is sent.</p>
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
+            <a className="btn" href={`#/play/${done.id}`} data-testid="sent-do"><Icon name="play" size={18} /> Do this workout</a>
             <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
             {hasStations(done.snapshot) && <a className="btn" href={`#/studio/signs/${done.id}`} data-testid="sent-print-signs"><Icon name="list" size={18} /> Print station signs</a>}
             {import.meta.env.DEV && <button className="btn" onClick={() => { const cid = done.audience.type === 'person' ? done.audience.clientId : 'c_jordan'; void setViewer({ role: 'client', clientId: cid }).then(() => go('/today')); }}><Icon name="eye" size={18} /> See it as a client (dev)</button>}

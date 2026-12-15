@@ -56,6 +56,7 @@ function StationPicker({ pub, exitTo, onPick }: { pub: Pub; exitTo: string; onPi
         <p className="kicker">Station circuit</p>
         <h1>Which station are you starting at?</h1>
         <p className="pl-meta">Everyone moves to the next number at each switch (after {moves.length}, back to 1). Your phone follows you round.</p>
+        <p className="pl-meta" data-testid="station-solo-hint">On your own? Start at <strong>1</strong>.</p>
         <ol className="station-list">
           {moves.map((m, i) => (
             <li key={i}>

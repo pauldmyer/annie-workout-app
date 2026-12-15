@@ -45,6 +45,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
           <p className="muted">{done.audience.type === 'class' ? (classes && classes.length > 1 ? classLabel(classes, done.audience) : 'Whole class') : personName} · {dayLabel(done.date)} · {fmtLong(done.snapshot.totalSeconds)}</p>
           <div className="stack">
             <a className="btn primary" href={`#/tv/${done.id}`}><Icon name="tv" size={18} /> Run on TV</a>
+            <a className="btn" href={`#/play/${done.id}`} data-testid="sent-do"><Icon name="play" size={18} /> Do this workout</a>
             <a className="btn" href={`#/studio/schedule/${done.date}`} data-testid="see-schedule"><Icon name="calendar" size={18} /> See it in Schedule</a>
             {hasStations(done.snapshot) && <a className="btn" href={`#/studio/signs/${done.id}`} data-testid="sent-print-signs"><Icon name="list" size={18} /> Print station signs</a>}
             <a className="btn ghost" href="#/studio">Back to Build</a>
@@ -76,6 +77,7 @@ export function PastWorkout({ id, again: againDay }: { id: string; again?: strin
               <button className="btn" disabled={!!cantSaveTemplate(p)} onClick={() => setSaveTpl(true)} data-testid="save-as-template"><Icon name="copy" size={18} /> Save as template</button>
               {cantSaveTemplate(p) && <p className="hint" data-testid="save-template-why">{cantSaveTemplate(p)}</p>}
               <a className="btn" href={`#/tv/${p.id}`} data-testid="run-on-tv"><Icon name="tv" size={18} /> Run on TV</a>
+              <a className="btn" href={`#/play/${p.id}`} data-testid="past-do"><Icon name="play" size={18} /> Do this workout</a>
               {hasStations(s) && <a className="btn" href={`#/studio/signs/${p.id}`} data-testid="print-signs-link"><Icon name="list" size={18} /> Print station signs</a>}
             </div>
             {error && !again && <p className="warn-text" role="alert">{error}</p>}
