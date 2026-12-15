@@ -14,6 +14,14 @@ test('the welcome plays, and its "Open your app" button opens sign-in', async ({
   await expect(video).toHaveAttribute('src', '/welcome/intro.mp4');
   await expect(video).toHaveAttribute('playsinline', '');
   await expect(page.getByTestId('xmas-play')).toContainText('Tap to play');
+  // The play triangle sits optically centered: a little right of its box's center, not twice that (Luke, Dec 15 2026).
+  const off = await page.locator('.xmas-play-disc').evaluate((disc) => {
+    const d = disc.getBoundingClientRect(), t = disc.querySelector('path')!.getBoundingClientRect();
+    return { x: t.x + t.width / 2 - (d.x + d.width / 2), y: t.y + t.height / 2 - (d.y + d.height / 2) };
+  });
+  expect(off.x).toBeGreaterThan(1);
+  expect(off.x).toBeLessThan(4);
+  expect(Math.abs(off.y)).toBeLessThan(1);
   await expect(page.getByTestId('xmas-open')).toHaveCount(0); // not before the end
   // The files are there, and the video is one browsers play (no Range trouble: the service worker leaves it alone).
   const res = await page.request.get('/welcome/intro.mp4', { headers: { Range: 'bytes=0-99' } });
