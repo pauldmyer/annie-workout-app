@@ -69,7 +69,7 @@ Say it in your own words. Here's what Claude will do, and what you check.
 
 ## Keep it safe
 - **Never paste a password, key or code into Claude** or anywhere else. Claude never needs one.
-- Before any change to saved data, Claude saves a fresh copy first (through your laptop's browser) and tells you it did. If the browser isn't signed in, it asks you to tap **Settings → Data and status → Download a backup**, once.
+- Before any change to saved data, Claude saves a fresh copy first (through your laptop's browser) and tells you it did. A box pops up asking to save a file: tap **Save**. Claude tells you just before. If the browser isn't signed in, it asks you to tap **Settings → Data and status → Download a backup**, once.
 - Claude always asks before anything that costs money or sends email.
 
 ## Schedule (in the Studio)

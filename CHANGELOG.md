@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 15, 2026:** **Behind the scenes, nothing changes in the app:** before Claude saves a backup it tells Paul a box will pop up asking to save a file (tap **Save**), and a second backup on the same day is kept beside the first instead of replacing it.
 - **Dec 15, 2026:** **Automatic backups.** Every night the app saves a copy of everything (exercises, workouts, schedule, clients, settings) and keeps the last 30. **Settings → Data and status** shows the last one and lets a trainer download any of them. Nobody has to remember to make one; Claude also fetches a fresh copy itself when it needs one.
 - **Dec 15, 2026:** **Behind the scenes, nothing changes in the app:** Claude's picture review sheets work in its cloud workspace, and a workout link's summary names both moves of an "or" choice ("Bike or Run").
 - **Dec 15, 2026:** **Behind the scenes, nothing changes in the app:** Claude's helper tools (workout links, the check-up, copying in new moves, the picture tools) work again on a fresh setup, and Luke's setup checklist says how to let Claude check the live app.
