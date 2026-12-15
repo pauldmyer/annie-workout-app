@@ -146,7 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
-- **Dec 14 2026:** The Christmas welcome video lives at `public/welcome/` (page `src/Welcome.tsx`, `#/welcome`). It's temporary: Luke removes it after the reveal (HANDOFF.md).
+- **Dec 14 2026:** The Christmas welcome video lives at `public/welcome/` (page `src/ChristmasWelcome.tsx`, `#/welcome`). It's temporary: Luke removes it after the reveal (HANDOFF.md).
 - **Dec 14 2026:** **Do this workout** (Schedule's sheet, the Sent screen, a past workout): trainers run the timer themselves to take the class. Added to `docs/glossary.md` and the `app-help` skill's quick answers.
 - **Dec 14 2026:** Security sweep (`docs/security.md`): a daily cap of 15 wrong sign-in codes per address, 60 sign-in requests per network per 15 minutes, a client's Today limited to today ± 1 day, security headers and a Content-Security-Policy on every answer (`scripts/vercel/headers.mjs`; checked by `e2e/csp.pwa.spec.ts`), trial versions refuse the live database, links only for web addresses, `@vercel/blob` 2.9 and `vitest` 5. For the family project: a client who says "it won't take my code" may be locked out for the day after too many wrong codes (the app says so; it clears itself the next day). Removing the lock early is a data change, so call Luke.
 - **Dec 14 2026:** Merging no longer leans on GitHub's rule on `main` or auto-merge: `tools/merge-when-green.sh <n>` waits for the checks and merges only when `check` and every `e2e` job passed on the newest commit (and only that commit). `ship-a-change` step 9 and `CLAUDE.md` use it, so making the repository private on the free plan (hole 5) changes nothing for Paul.

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Welcome } from './Welcome';
+import { ChristmasWelcome } from './ChristmasWelcome';
 import { boot, clearNotice, dayLabel, devUsers, resetDemo, resolveConflict, setViewer, useStore } from './store';
 import { Today, WorkoutDetail } from './client/Today';
 import { InvitePage, SignIn } from './client/SignIn';
@@ -161,7 +161,7 @@ export function App() {
   const bare = isTv || a === 'welcome'; // full screen, no dev bar
   let page: React.ReactNode;
 
-  if (a === 'welcome') page = <Welcome />; // the Christmas welcome: signed in or out
+  if (a === 'welcome') page = <ChristmasWelcome />; // the Christmas welcome: signed in or out
   else if (a === 'invite' && b) page = <InvitePage token={b} />;
   else if (status === 'loading') page = <main className="center-page" aria-busy="true"><Brand /></main>;
   else if (status === 'signed-out') page = <SignIn />;

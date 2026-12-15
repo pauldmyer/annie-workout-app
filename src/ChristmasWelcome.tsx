@@ -15,7 +15,7 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 type Stage = 'ready' | 'playing' | 'ended' | 'failed';
 
-export function Welcome() {
+export function ChristmasWelcome() {
   const video = useRef<HTMLVideoElement>(null);
   const [stage, setStage] = useState<Stage>('ready');
 
@@ -34,11 +34,11 @@ export function Welcome() {
   };
 
   return (
-    <main className="welcome" data-testid="welcome">
-      <div className="welcome-frame" data-testid="welcome-frame">
+    <main className="xmas" data-testid="xmas">
+      <div className="xmas-frame" data-testid="xmas-frame">
         <video
           ref={video}
-          className="welcome-video"
+          className="xmas-video"
           src={WELCOME_VIDEO}
           poster={POSTER}
           playsInline
@@ -46,31 +46,31 @@ export function Welcome() {
           aria-label="Welcome to Annie Exercises"
           onEnded={() => setStage('ended')}
           onError={() => setStage('failed')}
-          data-testid="welcome-video"
+          data-testid="xmas-video"
         />
         {stage === 'ready' && (
-          <button className="welcome-play" onClick={play} data-testid="welcome-play">
-            <span className="welcome-play-disc" aria-hidden="true">
+          <button className="xmas-play" onClick={play} data-testid="xmas-play">
+            <span className="xmas-play-disc" aria-hidden="true">
               <svg width="44" height="44" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
             </span>
             <span>Tap to play</span>
-            <span className="welcome-play-note">Turn your sound on</span>
+            <span className="xmas-play-note">Turn your sound on</span>
           </button>
         )}
         {stage === 'playing' && (
-          <button className="welcome-skip" onClick={skip} data-testid="welcome-skip">Skip</button>
+          <button className="xmas-skip" onClick={skip} data-testid="xmas-skip">Skip</button>
         )}
         {(stage === 'ended' || stage === 'failed') && (
           <>
             <a
               href="#/"
-              className={'welcome-open' + (stage === 'failed' ? ' shown' : '')}
+              className={'xmas-open' + (stage === 'failed' ? ' shown' : '')}
               style={{ left: pct(BUTTON.left, 1080), top: pct(BUTTON.top, 1920), width: pct(BUTTON.width, 1080), height: pct(BUTTON.height, 1920) }}
-              data-testid="welcome-open"
+              data-testid="xmas-open"
             >
               <span className={stage === 'failed' ? '' : 'sr-only'}>Open your app</span>
             </a>
-            <button className="welcome-again" onClick={play} data-testid="welcome-again">Watch again</button>
+            <button className="xmas-again" onClick={play} data-testid="xmas-again">Watch again</button>
           </>
         )}
       </div>
