@@ -31,6 +31,7 @@ They want to know how to do something in the app. **Answer; don't change anythin
 - **Send a workout:** **Build** → pick a template (or **Your templates**) → add moves → **Preview & send** → the class or one person, and the day → **Send to …**.
 - **Move, copy or take down a workout:** **Schedule** → tap it → **Move to…**, copy it to another day, **Edit as a new workout**, or **Take it down**. On a laptop you can drag it to another day; **Undo** puts it back. Moving never emails anyone.
 - **Do a workout yourself (a trainer taking the class):** **Schedule** → tap the workout → **Do this workout** (also on the Sent screen and a past workout). A Friday Circuit asks which station you start at.
+- **Phones following the class TV:** clients open today's class workout and tap **Join live class** (not Start). Their phone waits, then follows the TV's Start, Pause, Skip, Back and +30. Their sound is off unless they turn it on. Nothing to do on the TV: running it is what leads.
 - **Run it on the TV:** **Schedule** → tap the workout → **Run on TV** (or **Run on TV** right after sending). For a Friday Circuit, **Print station signs** is there too.
 - **Invite a client:** **Clients** → **Invite someone** → name, email, their class → **Add invite**. While **Email to clients** is off, copy the link it shows and send it yourself.
 - **Change or remove a client, or put them in a class:** **Clients** → tap the person → change the name or email and **Save**, tap a class, or **Remove client** (it asks "Are you sure…?" first; it can't be undone).

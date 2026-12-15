@@ -21,6 +21,8 @@ import { LocalVideoStore, type VideoStore } from './videos';
 import { STORAGE_FULL_MESSAGE, VIDEO_LIMITS } from '../shared/video-limits';
 import { Session, Invite } from '../shared/schema';
 import { ensureBank, ensurePastCards, ensureTrainers, seedDemo } from './seed';
+import { createHmac } from 'node:crypto';
+import { LIVE, LiveAction, LiveSession, type LiveFeed } from '../shared/live';
 
 // Annie's Workout App API (docs/product-spec.md §API). One Hono app, mounted at /api.
 // Roles are enforced here and only here: the UI hiding a screen is a convenience, not a control.
@@ -131,6 +133,24 @@ export function createApp(deps: Deps) {
     } catch {
       return c.json({ ok: false, store: deps.storeName ?? 'unknown', version: deps.version ?? 'dev', time: at, error: 'Store not reachable' }, 503);
     }
+  });
+
+  // ── Live class, part 1 (no sign-in, no setup): the clock phones line up with, and the feed of the
+  // TV's button presses. The feed's id is an HMAC of the publication id, handed only to people who
+  // can read the workout (part 2 below); it holds only presses and times. Served from Vercel's cache
+  // for up to LIVE.cacheSeconds, so many phones cost at most one database read per second per class.
+  app.get('/live/clock', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ now: now().getTime() });
+  });
+  app.get('/live/feed/:feed', async (c) => {
+    const feed = c.req.param('feed');
+    if (!/^[A-Za-z0-9_-]{32}$/.test(feed)) return c.json(NOT_FOUND, 404);
+    const raw = await redis.get(keys.live(feed));
+    const s = raw ? LiveSession.safeParse(JSON.parse(raw)).data : undefined;
+    const body: LiveFeed = { session: s ? { id: s.id, presses: s.presses } : null };
+    c.header('Cache-Control', `public, max-age=0, s-maxage=${LIVE.cacheSeconds}`);
+    return c.json(body);
   });
 
   app.onError((e, c) => {
@@ -524,6 +544,42 @@ export function createApp(deps: Deps) {
     if (!visible) return c.json(NOT_FOUND, 404);
     await repo.recordRun(p!.id, u.id);
     return c.json({ ok: true });
+  });
+
+  // ── Live class, part 2: joining, and the TV's presses (shared/live.ts; docs/timing-rules.md → Live class) ──
+  const feedIdFor = (pubId: string) => createHmac('sha256', config.authSecret).update(`live|${pubId}`).digest('base64url').slice(0, 32);
+  /** A phone joining: the feed's id, for anyone who can read the workout (same rule and 404 as reading it). */
+  app.get('/live/:id', signedIn, async (c) => {
+    const u = me(c);
+    const id = Id.safeParse(c.req.param('id')).data;
+    const p = id ? await repo.getPublication(id) : null;
+    const visible = !!p && p.status === 'live' && (u.role === 'trainer' || clientSees(p, u.id, await readSettings(redis, config)));
+    if (!visible) return c.json(NOT_FOUND, 404);
+    return c.json({ feed: feedIdFor(p!.id) });
+  });
+  /** The class TV's button presses. "start" opens a fresh session; the rest add to it. */
+  app.post('/live/:id', trainerOnly, async (c) => {
+    const u = me(c);
+    const id = Id.safeParse(c.req.param('id')).data;
+    const p = id ? await repo.getPublication(id) : null;
+    if (!p) return c.json(NOT_FOUND, 404);
+    const body = z.object({ action: LiveAction, at: z.number().int().nonnegative().optional() }).parse(await c.req.json());
+    const serverNow = now().getTime();
+    const feed = feedIdFor(p.id);
+    const key = keys.live(feed);
+    let t = body.at !== undefined && Math.abs(body.at - serverNow) <= LIVE.maxSkewMs ? body.at : serverNow;
+    let session: LiveSession;
+    if (body.action === 'start') {
+      session = { id: newId('live'), pubId: p.id, by: u.id, presses: [{ a: 'start', t }] };
+    } else {
+      const raw = await redis.get(key);
+      const prev = raw ? LiveSession.safeParse(JSON.parse(raw)).data : undefined;
+      if (!prev) return err(c, 409, 'No live class to update. Start the timer again.');
+      t = Math.max(t, prev.presses.at(-1)?.t ?? 0); // presses stay in order
+      session = LiveSession.parse({ ...prev, presses: [...prev.presses, { a: body.action, t }] });
+    }
+    await redis.set(key, JSON.stringify(session), { ex: LIVE.ttlSeconds });
+    return c.json({ feed, id: session.id, t });
   });
 
   // ── Studio (trainer only). Every route below carries trainerOnly explicitly. ──

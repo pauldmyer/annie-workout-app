@@ -7,7 +7,7 @@ export type Who = 'annie' | 'maya' | 'jordan';
 const CLIENT_IDS: Record<Exclude<Who, 'annie'>, string> = { maya: 'c_maya', jordan: 'c_jordan' };
 
 /** Dev-only API (mounted by `npm run dev` / the Playwright server, never in production). */
-async function devLogin(page: Page, who: Who) {
+export async function devLogin(page: Page, who: Who) {
   let userId: string;
   if (who === 'annie') {
     const users = (await (await page.request.get('/api/dev/users')).json()) as { id: string; role: string }[];

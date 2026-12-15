@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 14, 2026:** **Join live class.** At class, clients tap **Join live class** on today's class workout, and their phone follows the class TV. It waits until the TV starts, then follows every Pause, Skip, Back and +30 Rest. Someone who arrives late lands where the class is, and on a Friday Circuit they say which station they're at right now. Joined phones are silent unless their owner turns the sound on, and have no buttons of their own. **Start** still runs a workout on your own, for home. Nothing changes on the TV.
 - **Dec 14, 2026:** **The Christmas welcome.** Annie's QR code opens a welcome video (`#/welcome`): tap to play, and when it ends, its **Open your app** button takes her to sign-in (or into the app if she's already signed in). **Skip** jumps to the end, and **Watch again** replays it. Nothing in the app links there.
 - **Dec 14, 2026:** **Friday Circuit pictures and "Do this workout".**
   - On a phone, the list of stations to start at shows each move's picture clearly. The figures used to almost vanish into their tiles.

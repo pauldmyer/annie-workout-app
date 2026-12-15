@@ -7,6 +7,8 @@ import { countsDown, type RunStep } from './run-steps';
 import { HALFWAY } from './halfway';
 import { getPrefs, setPref, usePrefs, type CountdownStyle } from '../prefs';
 import { getState } from '../store';
+import { replayTimer } from './live-replay';
+import type { LiveAction, LivePress } from '../../shared/live';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")
@@ -38,9 +40,22 @@ const BEEP_LOOKAHEAD = 0.5;
 export const deviceCountdown = (): CountdownSeconds => getPrefs().countdown ?? getState().app.timerDefaults.countdownSeconds ?? TIMER_DEFAULTS.countdownSeconds;
 export const deviceCountdownStyle = (): CountdownStyle => getPrefs().countdownStyle ?? getState().app.timerDefaults.countdownStyle ?? TIMER_DEFAULTS.countdownStyle;
 
-export function useTimer(steps: readonly RunStep[]) {
+export interface TimerOptions {
+  /** The class TV leading a live class: told about every press (Start, Pause, Resume, Skip, Back, +30). */
+  onControl?: (a: LiveAction, localMs: number) => void;
+  /**
+   * A phone following the class TV (Join live class): its own buttons do nothing, it starts silent
+   * (without changing this device's sound setting), leaving the page doesn't pause the class, and
+   * adopt() puts it where the TV is.
+   */
+  follow?: boolean;
+}
+
+export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const prefs = usePrefs();
-  const [sound, setSoundState] = useState<boolean>(() => getPrefs().sound);
+  const follow = !!opts.follow;
+  const control = (a: LiveAction) => opts.onControl?.(a, performance.now());
+  const [sound, setSoundState] = useState<boolean>(() => (follow ? false : getPrefs().sound));
   const [countdown, setCountdownState] = useState<CountdownSeconds>(deviceCountdown);
   const [style, setStyleState] = useState<CountdownStyle>(deviceCountdownStyle);
   const firstCount = (c: CountdownSeconds) => c; // the lead-in ends with the same countdown as every interval
@@ -168,6 +183,7 @@ export function useTimer(steps: readonly RunStep[]) {
         } else setMessage(isAppleMobile() ? 'No sound? Turn off Silent Mode and raise the volume.' : 'Couldn’t start audio. Tap the sound button to retry.');
       });
     }
+    control(fresh ? 'start' : 'resume');
     machine.current.start();
     void acquireWake();
     if (!loop.current) loop.current = setInterval(tick, 100);
@@ -176,10 +192,14 @@ export function useTimer(steps: readonly RunStep[]) {
 
   const pause = () => {
     if (machine.current.view().phase !== 'running') return;
+    control('pause');
     machine.current.pause(); stopVoice(); releaseWake(); stopLoop(); draw();
   };
-  const toggle = () => (machine.current.view().phase === 'running' ? pause() : startOrResume());
+  const toggle = () => { if (follow) return; if (machine.current.view().phase === 'running') pause(); else startOrResume(); };
   const skip = () => {
+    if (follow) return;
+    const before = machine.current.view().phase;
+    if (before === 'running' || before === 'paused') control('skip');
     stopVoice(); setHalfway(false); machine.current.skip();
     machine.current.setCountdown(effCountdown());
     const v = machine.current.view();
@@ -193,8 +213,10 @@ export function useTimer(steps: readonly RunStep[]) {
    * label), and the arrival opens with its own cue. Paused stays paused; after the end it runs.
    */
   const back = () => {
+    if (follow) return;
     const before = machine.current.view().phase;
     if (before === 'ready') return;
+    control('back');
     stopVoice(); setHalfway(false); clearTimeout(halfwayTimer.current);
     machine.current.back();
     machine.current.setCountdown(effCountdown());
@@ -212,7 +234,40 @@ export function useTimer(steps: readonly RunStep[]) {
   };
   /** Where Back would go now (for its label). */
   const peekBack = () => machine.current.peekBack();
-  const addRest = () => { clearCountdown(); machine.current.addRest(); tick(); };
+  const addRest = () => {
+    if (follow) return;
+    const v = machine.current.view();
+    if ((v.phase === 'running' || v.phase === 'paused') && v.current?.kind === 'rest') control('addRest');
+    clearCountdown(); machine.current.addRest(); tick();
+  };
+  /**
+   * Following the class TV: jump to where it is, by replaying its presses (src/timer/live-replay.ts).
+   * The step it leaves goes quiet; a new step opens with its own cue (when this phone's sound is on).
+   */
+  const adopt = (presses: readonly LivePress[], toLocal: (serverMs: number) => number) => {
+    const prev = machine.current.view();
+    const m = replayTimer(steps, presses, toLocal, () => performance.now(), effCountdown(), HALFWAY);
+    m.tick(); // catch up from the last press to now, quietly
+    machine.current = m;
+    const v = m.view();
+    openOnResume.current = null;
+    stopVoice(); setHalfway(false); clearTimeout(halfwayTimer.current);
+    if (v.phase === 'running') {
+      if (!loop.current) loop.current = setInterval(tick, 100);
+      void acquireWake();
+      const moved = prev.phase !== 'running' || prev.index !== v.index;
+      if (soundRef.current) {
+        const stamp = epoch.current;
+        void driver.ensure().then((ok) => {
+          const now = machine.current.view();
+          if (!ok || stamp !== epoch.current || now.phase !== 'running') return;
+          if (moved && now.index === v.index) openWith(now);
+          joinCountdown();
+        });
+      }
+    } else { stopLoop(); releaseWake(); }
+    draw();
+  };
   const restart = () => {
     openOnResume.current = null;
     stopLoop(); stopVoice(); releaseWake();
@@ -220,7 +275,8 @@ export function useTimer(steps: readonly RunStep[]) {
     draw();
   };
   const setSound = (on: boolean) => {
-    setSoundState(on); setPref('sound', on); soundRef.current = on;
+    setSoundState(on); soundRef.current = on;
+    if (!follow) setPref('sound', on); // a joined phone's sound is for this class only
     if (on) { setMessage(''); void driver.ensure().then((ok) => { if (ok) joinCountdown(); }); }
     else { stopVoice(); routeAudio(false); setMessage('Sound is off.'); }
   };
@@ -261,7 +317,9 @@ export function useTimer(steps: readonly RunStep[]) {
 
   useEffect(() => {
     const leave = () => {
-      if (machine.current.view().phase === 'running') {
+      // A joined phone never pauses the class: it just goes quiet, and catches up when it's back.
+      if (!follow && machine.current.view().phase === 'running') {
+        control('pause');
         machine.current.pause(); pausedByHide.current = true; stopLoop(); releaseWake(); draw();
       }
       stopVoice(); routeAudio(false);
@@ -282,5 +340,5 @@ export function useTimer(steps: readonly RunStep[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, back, peekBack, addRest, restart, preview, message, wakeStatus };
+  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, back, peekBack, addRest, restart, preview, message, wakeStatus, adopt };
 }
