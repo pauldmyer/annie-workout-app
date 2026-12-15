@@ -20,6 +20,10 @@ test('sign-in shows Annie’s official logo, stacked; dark mode shows the cream-
   await expect(logo.locator('img.logo-dark')).toBeVisible();
   await expect(logo.locator('img.logo-dark')).toHaveAttribute('src', '/brand/annie-logo-vert-dark.svg');
   await expect(light).toBeHidden();
+  // Centered on the card (Luke, Dec 15 2026).
+  const card = (await page.locator('.signin').boundingBox())!;
+  const box = (await logo.boundingBox())!;
+  expect(Math.abs(box.x + box.width / 2 - (card.x + card.width / 2))).toBeLessThan(2);
 });
 
 test('headers show the official logo side by side', async ({ page }) => {

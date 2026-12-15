@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 15, 2026:** **Sign-in:** Annie's logo is centered on the sign-in and invite cards.
 - **Dec 15, 2026:** **The new Christmas welcome video** (2:08, with Hannah's music). It has a bigger phone in every scene, the timer with the warm-up, a new "Follow along live" scene for Friday Circuits, the short station-sign descriptions, and an ending where **Open your app** appears just before the video finishes.
 - **Dec 15, 2026:** **Friday Circuit: the right move on the Start screen.** After picking a station, "You start at station 4: …" names that station's move. With a warm-up it used to name the warm-up's first move (High Knees).
 - **Dec 15, 2026:** **The Christmas welcome's station signs clip** now shows the short move descriptions. The music and everything else in the video are unchanged.
