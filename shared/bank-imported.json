@@ -2793,7 +2793,7 @@
         "Shoulders",
         "Hamstrings"
       ],
-      "cue": "Lean over and touch your toes, walk your hands out to a plank, then walk back to your toes. Repeat.",
+      "cue": "Touch your toes, walk out to a plank, walk back.",
       "source": "Paul: Annie's warm-up (Dec 8 2026), not in the spreadsheet",
       "flag": "Warm-up: Annie to check the cue",
       "spoken": "walk outs"
@@ -2819,7 +2819,7 @@
         "Glutes",
         "Obliques"
       ],
-      "cue": "Step forward into a lunge and twist your chest toward the front leg; step back and switch.",
+      "cue": "Lunge forward, twist toward the front leg; switch.",
       "sides": "alternating",
       "source": "Paul: Annie's warm-up (Dec 8 2026), not in the spreadsheet",
       "flag": "Warm-up: Annie to check the cue",
@@ -2869,7 +2869,7 @@
       "secondaryMuscles": [
         "Core"
       ],
-      "cue": "Face away from the anchor, arms overhead on the handles, lean in; bend at the elbows, then press back to straight arms.",
+      "cue": "Face away, lean in; bend the elbows, press back to straight.",
       "easier": "Stand more upright (less lean)",
       "harder": "Walk the feet back for more lean",
       "spoken": "T R X tricep extension",
@@ -2892,7 +2892,7 @@
       ],
       "category": "Squat",
       "primaryMuscle": "Quads",
-      "cue": "Sit tall at the end of the bench with your shins behind the pad of the leg-extension attachment (weight on it), hands holding the bench; straighten both knees to lift the pad, squeeze the quads, lower slowly.",
+      "cue": "Shins behind the pad, straighten both knees, lower slowly.",
       "easier": "Less weight, or lift only partway",
       "harder": "More weight, or a pause at the top",
       "spoken": "quad raises on bench",
@@ -2921,7 +2921,7 @@
         "Triceps",
         "Shoulders"
       ],
-      "cue": "Lie on the bench, feet on the floor; press the DBs up over the chest, then lower slowly until the elbows are just below the bench.",
+      "cue": "Lie on the bench, press the DBs up, lower slowly.",
       "easier": "Lighter DBs, or press from the floor",
       "harder": "Heavier DBs, or a slow 3-second lower",
       "spoken": "chest press on bench",
@@ -2950,7 +2950,7 @@
         "Core",
         "Shoulders"
       ],
-      "cue": "Lift the ball overhead on your toes, slam it down hard in front of you, squat to pick it up and go again.",
+      "cue": "Ball overhead, slam it down hard, squat to pick it up.",
       "easier": "A lighter ball, slower pace",
       "harder": "Optional: pull-ups on the bar between slams",
       "spoken": "med ball slams",
@@ -2973,7 +2973,7 @@
       ],
       "category": "Cardio",
       "primaryMuscle": "Cardio",
-      "cue": "The stationary bike: sit tall, hands on the handlebar; steady and hard the whole time.",
+      "cue": "Sit tall; steady and hard the whole time.",
       "easier": "Easier pace or less resistance",
       "harder": "Faster, or more resistance",
       "spoken": "bike",
@@ -3053,7 +3053,7 @@
         "Triceps",
         "Quads"
       ],
-      "cue": "Curtsy lunge back, hold low with a slight hinge, do 3 triceps kickbacks, then stand; alternate legs.",
+      "cue": "Curtsy lunge back, hold low, 3 triceps kickbacks; alternate.",
       "easier": "Bodyweight curtsy, or one kickback",
       "harder": "Heavier DBs, or a pulse at the bottom",
       "sides": "alternating",
@@ -3082,7 +3082,7 @@
         "Glutes",
         "Core"
       ],
-      "cue": "Stand on one leg, the other foot just off the floor in front; sit back into a shallow squat, arms forward, and stand tall. Switch halfway.",
+      "cue": "Stand on one leg, shallow squat, stand tall; switch halfway.",
       "easier": "Tap the free foot down, or hold a chair",
       "harder": "Sit deeper, or hold a DB",
       "sides": "switch-midway",
@@ -3111,7 +3111,7 @@
         "Shoulders",
         "Core"
       ],
-      "cue": "Half squat, chest up, knees soft; quick alternating waves from the shoulders.",
+      "cue": "Half squat, chest up; quick alternating waves.",
       "easier": "Slower waves",
       "harder": "Bigger, faster waves",
       "spoken": "battle rope",
@@ -3133,7 +3133,7 @@
       ],
       "category": "Cardio",
       "primaryMuscle": "Cardio",
-      "cue": "Light, quick hops on the balls of the feet, turning the rope from the wrists.",
+      "cue": "Light, quick hops, turning the rope from the wrists.",
       "easier": "Step over the rope",
       "harder": "Double-unders",
       "spoken": "jump rope",

@@ -12,6 +12,25 @@ import { publishWorkout } from './publish';
 import type { User } from './records';
 
 /**
+ * Cues the bank once shipped and has since shortened (Luke, Dec 15 2026: the long ones crowded the
+ * printed station signs; the moving picture shows the form). A stored cue that is still exactly the
+ * old text gets the new one; a cue anyone has edited in the app is left alone.
+ */
+export const REPLACED_CUES: Record<string, string> = {
+  'walk-outs': 'Lean over and touch your toes, walk your hands out to a plank, then walk back to your toes. Repeat.',
+  'front-lunge-twist': 'Step forward into a lunge and twist your chest toward the front leg; step back and switch.',
+  'trx-tricep-extension': 'Face away from the anchor, arms overhead on the handles, lean in; bend at the elbows, then press back to straight arms.',
+  'quad-raises-on-bench': 'Sit tall at the end of the bench with your shins behind the pad of the leg-extension attachment (weight on it), hands holding the bench; straighten both knees to lift the pad, squeeze the quads, lower slowly.',
+  'chest-press-on-bench': 'Lie on the bench, feet on the floor; press the DBs up over the chest, then lower slowly until the elbows are just below the bench.',
+  'med-ball-slams': 'Lift the ball overhead on your toes, slam it down hard in front of you, squat to pick it up and go again.',
+  bike: 'The stationary bike: sit tall, hands on the handlebar; steady and hard the whole time.',
+  'curtsy-to-3-tri-kickbacks': 'Curtsy lunge back, hold low with a slight hinge, do 3 triceps kickbacks, then stand; alternate legs.',
+  'balance-squats': 'Stand on one leg, the other foot just off the floor in front; sit back into a shallow squat, arms forward, and stand tall. Switch halfway.',
+  'battle-rope': 'Half squat, chest up, knees soft; quick alternating waves from the shoulders.',
+  'jump-rope': 'Light, quick hops on the balls of the feet, turning the rope from the wrists.',
+};
+
+/**
  * Production-safe: brings the stored bank up to date with the shipped one (Annie's card moves
  * plus anything imported from her notes). Runs once per version of the shipped bank.
  * Adds missing exercises, and fills fields that are EMPTY in the stored copy. It never
@@ -26,6 +45,7 @@ export async function ensureBank(repo: Repo, bank: Exercise[] = BANK) {
     if (!have) { await repo.putExercise(e); continue; }
     const fill: Partial<Exercise> = {};
     for (const f of ['cue', 'easier', 'harder', 'demoUrl'] as const) if (!have[f] && e[f]) fill[f] = e[f];
+    if (have.cue && have.cue === REPLACED_CUES[e.id] && e.cue && e.cue !== have.cue) fill.cue = e.cue;
     if (!have.groups.length && e.groups.length) fill.groups = e.groups;
     if (!have.equipment.length && e.equipment.length) fill.equipment = e.equipment;
     const aliases = e.aliases.filter((a) => !have.aliases.includes(a));
