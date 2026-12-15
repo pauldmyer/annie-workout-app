@@ -146,6 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 15 2026:** `backup` skill: Claude says "a box will pop up asking to save a file: tap **Save**" before each download (the desktop app's own check; the file stays the one way, no reading the data from the page); a "denied or failed" page load on `/api/export` is the download itself; a same-day backup gets the time in its name instead of replacing one (`MAINTAINING.md` says so too).
 - **Dec 15 2026:** Backups are automatic: the app saves one every night (last 30, Settings → Data and status), and the `backup` skill fetches a fresh copy itself through the signed-in built-in browser (Paul taps nothing; it asks once for read-only Downloads access). `sweep` flags a missed night. `family/SETUP.md` §3 (the private store) and §5 (browser sign-in, Downloads).
 - **Dec 15 2026:** `npm run art:review` makes its PNG sheets in the cloud workspace too (it uses the installed Chrome when Playwright's browser is missing), so `exercise-pictures` works there without `--no-png`.
 - **Dec 15 2026:** Claude's helper commands (`npm run link`, `sweep`, `bank:add`, `art:*`, `design:brief`, `import-bank`) need `vite-node` in `package.json` (vitest 5 stopped bringing it; `scripts/ci-config.test.ts` guards it). Paul's cloud environment must allow `app.annieeatsandexercises.com` so `sweep` and `fix-it` can read `/api/health` (`family/SETUP.md` §3).
