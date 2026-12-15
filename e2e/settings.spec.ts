@@ -280,6 +280,24 @@ test.describe('a trainer', () => {
     await open(page, 'video');
     await expect(page.getByTestId('video-usage')).toContainText('of 1.0 GB used');
   });
+
+  test('automatic backups: the nightly one shows up, and any of them downloads', async ({ page }) => {
+    await signInAs(page, 'annie');
+    await page.goto('/#/studio/settings/admin/data');
+    await expect(page.getByTestId('auto-backups')).toContainText('Every night the app saves a copy of everything');
+    await expect(page.getByTestId('auto-backups-last')).toHaveText('The first one is saved tonight.');
+    // What Vercel calls each night.
+    expect((await (await page.request.get('/api/cron/backup')).json()).made).toBe(true);
+    await page.reload();
+    await expect(page.getByTestId('auto-backups-last')).toContainText('Last saved:');
+    await page.getByTestId('auto-backups').locator('summary').click();
+    const link = page.getByTestId('auto-backup-link');
+    await expect(link).toHaveCount(1);
+    const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+    expect(download.suggestedFilename()).toMatch(/^annie-workouts-\d{4}-\d{2}-\d{2}\.json$/);
+    const body = JSON.parse(await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8'));
+    expect(body.app).toBe('annie-workout-app');
+  });
 });
 
 test('Settings is a short list; each section opens its own page with a back arrow', async ({ page }) => {

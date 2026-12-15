@@ -636,6 +636,11 @@ type UploadTarget = { driver: 'local'; method: 'PUT'; url: string } | { driver: 
 
 export const videoUsage = () => api<VideoUsage>('GET', '/api/videos/usage');
 
+/** The automatic nightly backups (Settings → Data and status). */
+export interface BackupFile { name: string; sizeBytes: number; at: string }
+export interface AutoBackups { enabled: boolean; last: BackupFile | null; files: BackupFile[] }
+export const autoBackups = () => api<AutoBackups>('GET', '/api/backups');
+
 /** iPhones sometimes leave File.type empty: fall back on the extension. */
 export const videoTypeOf = (f: File) => (f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : /\.mp4$/i.test(f.name) ? 'video/mp4' : '')).toLowerCase();
 

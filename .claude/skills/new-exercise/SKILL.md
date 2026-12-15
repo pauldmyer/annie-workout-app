@@ -48,7 +48,7 @@ Wait until he says it's saved.
 
 ## 3. Copy it into the repo
 
-1. Get a fresh backup (the `backup` skill: **Download a backup** → the **backups** folder).
+1. Get a fresh backup yourself (the `backup` skill: the signed-in browser → the **backups** folder).
 2. `npm run bank:add -- <backup.json>` lists the moves made in the app that the repo doesn't have yet, with their id, category, equipment and cue.
 3. Pick the one(s) asked about: `npm run bank:add -- <backup.json> "Skater Hops"` (a dry run), then the same with `--apply`. It copies her words exactly, keeps the app's id, adds the timer's wording (`spoken`: her name in lowercase), and leaves out what only the app keeps (her star, video, picture review). Nothing else in the bank file changes.
 4. Read her entry. If the **cue** or **equipment** is empty, or something reads like a guess, ask before drawing (the picture follows her cue). Fixes go in the app (step 2's form: Exercises → the move → **Edit**), then a new backup and `bank:add` again.

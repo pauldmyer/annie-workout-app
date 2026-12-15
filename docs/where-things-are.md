@@ -30,7 +30,7 @@ Set up by Luke (with a spare copy in Paul's Google Drive). The code isn't here: 
 | Folder or file | What it's for |
 | --- | --- |
 | `README.md` | One page for Paul: how to ask, what "ship it" means, when to call Luke |
-| `backups/` | Every **Download a backup** file (the `backup` skill). Never in the repo or a chat. |
+| `backups/` | Copies Claude saves itself (the `backup` skill). Never in the repo or a chat. The app's own nightly copies (the last 30) are in its private **annie-backups** store, listed in Settings → Data and status. |
 | `voice-model/supertonic-3/` | The timer voice's model files (about 380 MB). The `exercise-voice` skill copies them into its workspace (`tools/setup-voice.sh`) to record new names in exactly Annie's voice. Never change these files. |
 
 ## In the repo (for Claude)

@@ -331,7 +331,9 @@ describe('health and problem reports', () => {
     const r = await s.agent().get('/api/health');
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ ok: true, version: 'dev' });
-    expect(Object.keys(r.body).sort()).toEqual(['ok', 'store', 'time', 'version']);
+    // lastBackup: only the day of the last automatic backup (null before the first), nothing about its contents.
+    expect(Object.keys(r.body).sort()).toEqual(['lastBackup', 'ok', 'store', 'time', 'version']);
+    expect(r.body.lastBackup).toBeNull();
   });
 
   test('/api/health says 503 when the store is down', async () => {

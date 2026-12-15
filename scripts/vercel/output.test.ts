@@ -30,6 +30,11 @@ async function serve(env: Record<string, string>): Promise<{ url: string; log: (
 }
 
 describe('the Vercel deployment (Build Output v3)', () => {
+  test('the automatic nightly backup runs once a day (Hobby allows daily crons)', () => {
+    const crons = JSON.parse(readFileSync(join(out, 'config.json'), 'utf8')).crons as { path: string; schedule: string }[];
+    expect(crons).toEqual([{ path: '/api/cron/backup', schedule: '17 9 * * *' }]);
+  });
+
   test('one function for /api, the routes, and the Node runtime', () => {
     expect(existsSync(fn)).toBe(true);
     expect(JSON.parse(readFileSync(join(out, 'functions/api.func/.vc-config.json'), 'utf8'))).toMatchObject({ runtime: 'nodejs24.x', handler: 'index.mjs', launcherType: 'Nodejs' });

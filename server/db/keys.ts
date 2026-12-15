@@ -20,6 +20,11 @@ export const keys = {
   ipRate: (ipHash: string) => k('ip-rate', ipHash),
   /** Which stage (production, preview…) a database belongs to: a trial version refuses production's. */
   stage: () => k('stage'),
+  // Automatic nightly backups (server/backups.ts): the day the last one was made, a lock while one is being
+  // made, and what the last one was (shown in Settings and /api/health).
+  backupDay: () => k('backup-day'),
+  backupLock: () => k('backup-lock'),
+  backupLast: () => k('backup-last'),
   session: (tokenHash: string) => k('session', tokenHash),
   /** A pending email change (Settings → Account), by user id. */
   emailChange: (userId: string) => k('email-change', userId),
