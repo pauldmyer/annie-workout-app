@@ -12,7 +12,7 @@
 
 ## Just asking
 - **"How do I …?"** (send a workout, move one, invite someone, put a client in a class…): Claude answers with the steps and the screen's own words. Nothing changes.
-- **"Make a backup."** Claude tells you which button to tap and checks the file landed in **Annie App → backups**. Claude asks for one before any change to saved data.
+- **Backups happen by themselves.** The app saves a copy of everything every night and keeps the last 30 (**Settings → Admin → Data and status → Automatic backups**). When Claude needs a fresh copy, it gets one itself through your laptop's browser and files it in **Annie App → backups**. You only hear about it before something is deleted.
 
 ## Things you'll ask for most
 Say it in your own words. Here's what Claude will do, and what you check.
@@ -69,7 +69,7 @@ Say it in your own words. Here's what Claude will do, and what you check.
 
 ## Keep it safe
 - **Never paste a password, key or code into Claude** or anywhere else. Claude never needs one.
-- Before any change to saved data, Claude asks you for a backup. In the Studio, scroll to the bottom of any page (or open Settings → Admin → Data and status) and tap **Download a backup**. Keep the file.
+- Before any change to saved data, Claude saves a fresh copy first (through your laptop's browser) and tells you it did. If the browser isn't signed in, it asks you to tap **Settings → Data and status → Download a backup**, once.
 - Claude always asks before anything that costs money or sends email.
 
 ## Schedule (in the Studio)

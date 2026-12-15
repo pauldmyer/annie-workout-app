@@ -12,6 +12,7 @@ If you're with Paul (or Annie), follow "Maintainer mode" in `CLAUDE.md`.
 ## 1. The live app
 
 - `/api/health` on `https://app.annieeatsandexercises.com` (add `?v=<anything>` so you get a fresh answer): `"ok": true` and a `version`. Compare the version with `main`: `git rev-parse --short=7 origin/main`. If they differ, the newest change isn't live: look at the deployment's status (`gh api repos/pauldmyer/annie-workout-app/commits/main/status`) before saying anything is wrong. (After an Instant Rollback, Vercel stops making merges live until a newer deployment is promoted: see `ship-a-change` → Undo.)
+- **The nightly backup:** the same answer's `lastBackup` is the day of the app's last automatic backup. Today or yesterday is fine. Older (or `null` once the backups store is connected) means a night was missed: tell Paul in one line that the app's nightly copy didn't run, nothing is lost, and you'll let Luke know. No `lastBackup` at all means the backups store isn't connected (`family/SETUP.md` §3).
 - If the Vercel connector is connected: `get_runtime_errors` for the last 7 days on the `annie-workout-app` project (team "Annie Exercises"). A handful of errors from one moment is worth a look (`fix-it`); none is the usual answer.
 - If `ok` is false or the app doesn't answer: stop the sweep and go to the `fix-it` skill.
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Choice, isSection, Section, SettingsList, SettingsSections, Toggle } from '../client/Settings';
-import { addTrainer, refreshAdmin, removeTrainer, renameTrainer, startFresh, saveSettings, sendTestEmail, useStore, videoUsage, type VideoUsage } from '../store';
+import { addTrainer, autoBackups, refreshAdmin, removeTrainer, renameTrainer, startFresh, saveSettings, sendTestEmail, useStore, videoUsage, type AutoBackups as AutoBackupsT, type VideoUsage } from '../store';
 import { CLOSING_PLANK_AND_STRETCH } from '../../shared/template-defaults';
 import type { AppSettingsPatch, ArtVisibility, Block } from '../../shared/types';
 import { fmt } from '../../shared/compile';
@@ -231,6 +231,7 @@ function DataAndStatus() {
   return (
     <Section id="admin-data" title="Data and status">
       <a className="btn" href="/api/export" download data-testid="settings-backup"><Icon name="down" size={18} /> Download a backup</a>
+      <AutoBackups />
       <dl className="facts settings-status" data-testid="app-status">
         <dt>Version</dt><dd>{status.version}</dd>
         <dt>Data</dt><dd>{status.store === 'upstash' ? 'Saved online' : status.store === 'memory' ? 'Test data (starts over when restarted)' : status.store}</dd>
@@ -244,6 +245,53 @@ function DataAndStatus() {
       {error && <p className="warn-text" role="alert">{error}</p>}
       <StartFresh />
     </Section>
+  );
+}
+
+/** "Tue, Dec 15" from a backup's file name (annie-workouts-2026-12-15.json). */
+const backupDay = (name: string) => {
+  const d = /(\d{4}-\d{2}-\d{2})/.exec(name)?.[1];
+  return d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : name;
+};
+
+/**
+ * Automatic nightly backups (Luke, Dec 15 2026): the app saves a copy of everything every night and keeps
+ * the last 30 (server/backups.ts). Shown here so nobody has to remember to make one; any of them downloads.
+ */
+function AutoBackups() {
+  const [b, setB] = useState<AutoBackupsT | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { autoBackups().then(setB).catch((e) => setError(message(e, 'Couldn’t check the backups.'))); }, []);
+  const kb = (n: number) => `${Math.max(1, Math.round(n / 1000))} KB`;
+  return (
+    <div className="auto-backups" data-testid="auto-backups">
+      <h3 className="card-title">Automatic backups</h3>
+      {error ? <p className="warn-text">{error}</p> : !b ? <p className="muted">Checking…</p> : !b.enabled ? (
+        <p className="hint">Not set up here yet.</p>
+      ) : (
+        <>
+          <p className="hint">Every night the app saves a copy of everything and keeps the last 30. You don’t need to do anything.</p>
+          <p data-testid="auto-backups-last">
+            {b.last
+              ? <>Last saved: <strong>{backupDay(b.last.name)}</strong>, {new Date(b.last.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</>
+              : 'The first one is saved tonight.'}
+          </p>
+          {b.files.length > 0 && (
+            <details className="auto-backups-list">
+              <summary>{b.files.length === 1 ? 'See the saved backup' : `See all ${b.files.length} saved backups`}</summary>
+              <ul>
+                {b.files.map((f) => (
+                  <li key={f.name}>
+                    <a href={`/api/backups/${f.name}`} download data-testid="auto-backup-link"><Icon name="down" size={16} /> {backupDay(f.name)}</a>
+                    <span className="muted auto-backup-size">{kb(f.sizeBytes)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 

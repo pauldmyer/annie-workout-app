@@ -7,6 +7,7 @@ import { Repo } from './db/repo';
 import { ConsoleEmailSender, MemoryOutbox } from './email';
 import { seedDemo } from './seed';
 import { LocalVideoStore } from './videos';
+import { MemoryBackupStore } from './backups';
 import { devPersistEnabled, persistDevStore } from './dev-store';
 import { resolve } from 'node:path';
 
@@ -16,7 +17,9 @@ function mount(middlewares: Connect.Server, root: string, prepare: (redis: Memor
   const config = devConfig();
   // Annie's form videos go to .local-uploads/ (git-ignored), served at /api/dev/files.
   const videos = new LocalVideoStore(resolve(root, '.local-uploads'));
-  const app = createApp({ redis, email: new MemoryOutbox(new ConsoleEmailSender()), now: () => new Date(), config, storeName: 'memory', videos });
+  // The automatic nightly backups stay in memory here (GET /api/cron/backup makes today's).
+  const backups = new MemoryBackupStore();
+  const app = createApp({ redis, email: new MemoryOutbox(new ConsoleEmailSender()), now: () => new Date(), config, storeName: 'memory', videos, backups });
   const seed = async () => { await seedDemo(new Repo(redis), config.trainerEmails, new Date()); };
   const ready = prepare(redis, seed);
   const listener = getRequestListener(app.fetch);

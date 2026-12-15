@@ -8,6 +8,7 @@ import { Repo } from './db/repo';
 import { UpstashRedis, type Fetch } from './db/upstash';
 import { ConsoleEmailSender, ResendEmailSender, type EmailSender } from './email';
 import { seedDemo } from './seed';
+import { BlobBackupStore } from './backups';
 import { BlobVideoStore } from './videos';
 
 // The API as deployed (the Vercel function, server/vercel-function.ts), built from the environment.
@@ -25,6 +26,19 @@ export interface Built {
   deps: Deps;
   /** Fictional demo people instead of real ones (trial versions with DEMO_MODE=1). */
   demo: boolean;
+}
+
+/**
+ * The backups store's settings, whatever Vercel calls them with the prefix BACKUPS (its docs don't say
+ * whether it's BACKUPS_STORE_ID or BACKUPS_BLOB_STORE_ID): a store id (Vercel's OIDC sign-in, the
+ * default) or a read-write token (if that box was ticked). Never the video store's BLOB_* settings.
+ */
+export function backupsEnv(env: Record<string, string | undefined>): { token?: string; storeId?: string } | null {
+  const find = (suffix: string) => Object.keys(env).sort().find((k) => k.startsWith('BACKUPS') && k.endsWith(suffix) && env[k]);
+  const tokenKey = find('READ_WRITE_TOKEN');
+  const storeKey = find('STORE_ID');
+  if (!tokenKey && !storeKey) return null;
+  return { token: tokenKey ? env[tokenKey] : undefined, storeId: storeKey ? env[storeKey] : undefined };
 }
 
 export function depsFromEnv(env: Record<string, string | undefined>, opts: { fetch?: Fetch; resendFetch?: ConstructorParameters<typeof ResendEmailSender>[2] } = {}): Built {
@@ -48,8 +62,12 @@ export function depsFromEnv(env: Record<string, string | undefined>, opts: { fet
   }
 
   const videos = env.BLOB_READ_WRITE_TOKEN ? new BlobVideoStore(env.BLOB_READ_WRITE_TOKEN) : undefined;
+  // The PRIVATE backups store, connected with the prefix BACKUPS (docs/ACCOUNTS.md). Each stage writes to
+  // its own folder, so a trial version's demo backups never mix with the live app's.
+  const backupAuth = backupsEnv(env);
+  const backups = backupAuth ? new BlobBackupStore(backupAuth, stage === 'production' ? 'production' : 'preview') : undefined;
   return {
-    deps: { redis, email, now: () => new Date(), config, storeName: redis instanceof UpstashRedis ? 'upstash' : 'memory', version: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), videos, emailLive: email instanceof ResendEmailSender },
+    deps: { redis, email, now: () => new Date(), config, storeName: redis instanceof UpstashRedis ? 'upstash' : 'memory', version: env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), videos, backups, emailLive: email instanceof ResendEmailSender },
     demo,
   };
 }

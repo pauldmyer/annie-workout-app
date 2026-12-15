@@ -3,7 +3,8 @@ import { fakeUpstash } from './db/fake-upstash';
 import { MemoryRedis } from './db/memory';
 import { UpstashRedis } from './db/upstash';
 import { ConsoleEmailSender, ResendEmailSender } from './email';
-import { deployedApp, depsFromEnv } from './production';
+import { backupsEnv, deployedApp, depsFromEnv } from './production';
+import { BlobBackupStore } from './backups';
 import { BlobVideoStore } from './videos';
 import { inviteTokenIn, makeServer, signIn, TRAINER_EMAIL } from './test-kit';
 
@@ -78,6 +79,22 @@ describe('what each stage uses', () => {
     expect(p1).toBeGreaterThan(0);
     await deployedApp(env, { fetch: fake.fetchFn }).fetch(new Request('https://annie-abc.vercel.app/api/health'));
     expect([await people(), await pubs()]).toEqual([u1, p1]);
+  });
+});
+
+describe('the nightly backups store (private, prefix BACKUPS)', () => {
+  test('found under whichever name Vercel gives it; never the video store’s BLOB_* settings', () => {
+    expect(backupsEnv({ BLOB_READ_WRITE_TOKEN: 'v', BLOB_STORE_ID: 'store_videos' })).toBeNull();
+    expect(backupsEnv({ BACKUPS_STORE_ID: 'store_b' })).toEqual({ token: undefined, storeId: 'store_b' });
+    expect(backupsEnv({ BACKUPS_BLOB_STORE_ID: 'store_b' })).toEqual({ token: undefined, storeId: 'store_b' });
+    expect(backupsEnv({ BACKUPS_READ_WRITE_TOKEN: 'vercel_blob_rw_b', BLOB_STORE_ID: 'store_videos' })).toEqual({ token: 'vercel_blob_rw_b', storeId: undefined });
+    expect(backupsEnv({ BACKUPS_STORE_ID: '' })).toBeNull();
+  });
+  test('production uses it when connected, and runs without it', () => {
+    const on = depsFromEnv({ ...PROD, BACKUPS_STORE_ID: 'store_b' }, { fetch: noNetwork, resendFetch: noNetwork }).deps;
+    expect(on.backups).toBeInstanceOf(BlobBackupStore);
+    const off = depsFromEnv(PROD, { fetch: noNetwork, resendFetch: noNetwork }).deps;
+    expect(off.backups).toBeUndefined();
   });
 });
 

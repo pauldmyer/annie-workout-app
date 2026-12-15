@@ -4,6 +4,7 @@ import { devConfig, type Config } from './config';
 import { MemoryRedis } from './db/memory';
 import { MemoryOutbox } from './email';
 import { LocalVideoStore } from './videos';
+import { MemoryBackupStore, type BackupStore } from './backups';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,16 +16,18 @@ export const TRAINER_EMAIL = 'annie@example.com';
 /** Monday Dec 7 2026, mid-morning UTC. */
 export const T0 = Date.parse('2026-12-07T15:00:00Z');
 
-export function makeServer(overrides: Partial<Config> = {}, extra: { emailLive?: boolean } = {}) {
+export function makeServer(overrides: Partial<Config> = {}, extra: { emailLive?: boolean; backups?: BackupStore | null } = {}) {
   let t = T0;
   const redis = new MemoryRedis(() => t);
   const outbox = new MemoryOutbox();
   // API tests start with no past card workouts unless a test asks for them.
   const config = devConfig({ devTools: false, seedPastCards: false, ...overrides });
   const videos = new LocalVideoStore(mkdtempSync(join(tmpdir(), 'annie-videos-')));
-  const app = createApp({ redis, email: outbox, now: () => new Date(t), config, videos, emailLive: extra.emailLive });
+  // Automatic backups in memory, unless a test passes null (no backup storage connected).
+  const backups = extra.backups === null ? undefined : (extra.backups ?? new MemoryBackupStore(() => new Date(t)));
+  const app = createApp({ redis, email: outbox, now: () => new Date(t), config, videos, emailLive: extra.emailLive, backups });
   return {
-    app, redis, outbox, config, videos,
+    app, redis, outbox, config, videos, backups,
     now: () => new Date(t),
     advance(ms: number) { t += ms; },
     agent: () => new Agent(app),

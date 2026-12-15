@@ -18,6 +18,7 @@ import { weekStart } from '../shared/calendar';
 import { CodeRecord, EmailChange, UploadTicket, User, VideoRecord } from './records';
 import { clientSettings, readSettings, writeSettings } from './settings';
 import { LocalVideoStore, type VideoStore } from './videos';
+import { BACKUP_NAME, backupName, MemoryBackupStore, overflow, type BackupStore } from './backups';
 import { STORAGE_FULL_MESSAGE, VIDEO_LIMITS } from '../shared/video-limits';
 import { Session, Invite } from '../shared/schema';
 import { ensureBank, ensurePastCards, ensureTrainers, seedDemo } from './seed';
@@ -40,6 +41,8 @@ export interface Deps {
   videos?: VideoStore;
   /** Real email is set up (Resend, production): Settings shows it, and "Send a test email" works. */
   emailLive?: boolean;
+  /** Where the automatic nightly backups go: memory in dev/tests, a private Vercel Blob store in production. */
+  backups?: BackupStore;
 }
 
 type Env = { Variables: { user: User | null } };
@@ -51,6 +54,8 @@ const err = (c: C, status: 400 | 401 | 403 | 404 | 409 | 410 | 413 | 415 | 429 |
 /** Trimmed and lower-cased before it is checked, so " Maya@Example.com" works. */
 const EmailField = z.string().trim().toLowerCase().pipe(z.email().max(254));
 const EmailBody = z.object({ email: EmailField });
+/** What the last automatic backup was (keys.backupLast). */
+const BackupLast = z.object({ name: z.string(), sizeBytes: z.number(), at: z.string() });
 const VerifyBody = z.object({ email: EmailField, code: z.string().trim().regex(/^\d{6}$/) });
 const PublishBody = z.object({
   audience: Audience,
@@ -129,9 +134,44 @@ export function createApp(deps: Deps) {
     try {
       await redis.set(keys.health(), at, { ex: 60 });
       const ok = (await redis.get(keys.health())) !== null;
-      return c.json({ ok, store: deps.storeName ?? 'unknown', version: deps.version ?? 'dev', time: at }, ok ? 200 : 503);
+      // The day of the last automatic backup (null: none yet), so a check-up can see a missed night
+      // without signing in. Only the date: nothing about what's in it.
+      const lastBackup = deps.backups ? ((await redis.get(keys.backupDay())) ?? null) : undefined;
+      return c.json({ ok, store: deps.storeName ?? 'unknown', version: deps.version ?? 'dev', time: at, ...(lastBackup !== undefined ? { lastBackup } : {}) }, ok ? 200 : 503);
     } catch {
       return c.json({ ok: false, store: deps.storeName ?? 'unknown', version: deps.version ?? 'dev', time: at, error: 'Store not reachable' }, 503);
+    }
+  });
+
+  // ── Automatic nightly backups (Luke, Dec 15 2026). Vercel calls this once a night (scripts/vercel/output.mjs →
+  // crons). No sign-in: it can only make TODAY's backup if there isn't one yet, and it answers with nothing
+  // but whether it did, so calling it again (or anyone calling it) costs one database read. The file is the
+  // same one "Download a backup" gives, saved to private storage; the newest 30 are kept.
+  app.get('/cron/backup', async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const store = deps.backups;
+    if (!store) return c.json({ ok: false, made: false, reason: 'No backup storage is connected.' }, 503);
+    const day = localDate(now());
+    if ((await redis.get(keys.backupDay())) === day) return c.json({ ok: true, made: false, day });
+    if (!(await redis.set(keys.backupLock(), '1', { nx: true, ex: 300 }))) return c.json({ ok: true, made: false, day, reason: 'Already being made.' });
+    try {
+      // Checked again with the lock held: another call may have finished it in between.
+      if ((await redis.get(keys.backupDay())) === day) return c.json({ ok: true, made: false, day });
+      await setup();
+      const name = backupName(day);
+      const body = JSON.stringify(await backupBody());
+      await store.put(name, body);
+      const files = await store.list();
+      const old = overflow(files);
+      await store.remove(old);
+      await redis.set(keys.backupLast(), JSON.stringify({ name, sizeBytes: Buffer.byteLength(body), at: now().toISOString() }));
+      await redis.set(keys.backupDay(), day);
+      return c.json({ ok: true, made: true, day, kept: files.length - old.length });
+    } catch (e) {
+      console.error('[backup] the nightly backup failed', e);
+      return c.json({ ok: false, made: false, day, reason: 'The backup could not be saved.' }, 500);
+    } finally {
+      await redis.del([keys.backupLock()]);
     }
   });
 
@@ -997,8 +1037,32 @@ export function createApp(deps: Deps) {
 
   /** Full JSON backup. No sessions, codes or invite tokens: nothing that signs anyone in. */
   app.get('/export', trainerOnly, async (c) => {
-    c.header('Content-Disposition', `attachment; filename="annie-workouts-${localDate(now())}.json"`);
-    return c.json({
+    c.header('Content-Disposition', `attachment; filename="${backupName(localDate(now()))}"`);
+    return c.json(await backupBody());
+  });
+
+  /** The automatic nightly backups (Settings → Data and status): what's kept, newest first. */
+  app.get('/backups', trainerOnly, async (c) => {
+    const store = deps.backups;
+    if (!store) return c.json({ enabled: false, last: null, files: [] });
+    const raw = await redis.get(keys.backupLast());
+    const last = raw === null ? null : parseStored(BackupLast, raw, keys.backupLast());
+    return c.json({ enabled: true, last, files: await store.list() });
+  });
+
+  /** One nightly backup, as a download. Only names the app itself gives a backup. */
+  app.get('/backups/:name', trainerOnly, async (c) => {
+    const name = c.req.param('name');
+    if (!deps.backups || !BACKUP_NAME.test(name)) return c.json(NOT_FOUND, 404);
+    const body = await deps.backups.get(name);
+    if (body === null) return c.json(NOT_FOUND, 404);
+    c.header('Content-Disposition', `attachment; filename="${name}"`);
+    c.header('Cache-Control', 'no-store');
+    return c.body(body, 200, { 'Content-Type': 'application/json' });
+  });
+
+  async function backupBody() {
+    return {
       app: 'annie-workout-app',
       format: 1,
       exportedAt: now().toISOString(),
@@ -1012,8 +1076,8 @@ export function createApp(deps: Deps) {
       // Since Settings (Dec 2026). Older backups don't have these; reading one keeps the defaults.
       settings: await readSettings(redis, config),
       trainers: (await trainers()).map((u) => ({ email: u.email, name: u.name, owner: isOwner(u) })),
-    });
-  });
+    };
+  }
 
   // ── Dev tools: only when the server is built for `npm run dev` or Playwright ──
   // The LOCAL video "storage" (dev and tests only; production uses Vercel Blob): receives the
@@ -1035,6 +1099,7 @@ export function createApp(deps: Deps) {
       // (noon local time, the same convention as shared/dates.ts). Otherwise the real clock.
       const body = DevSeedBody.parse(await c.req.json().catch(() => ({})));
       redis.flushAll();
+      if (deps.backups instanceof MemoryBackupStore) deps.backups.clear();
       ready = null;
       // Today's date on the server follows the test's pinned day, keeping the real time of day.
       devShiftMs = 0;

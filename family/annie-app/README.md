@@ -5,7 +5,7 @@ This folder is for Paul's Claude project, **Annie App**. Claude reaches it throu
 | In this folder | What it's for |
 | --- | --- |
 | **Looking after the app.md** | Your one-page guide: how to ask for a change, check a trial and say "ship it", and how to undo. |
-| **backups/** | Every **Download a backup** file goes here (Claude asks for one before any change to saved data). Keep them all. |
+| **backups/** | Copies Claude saves here itself when it needs Annie's latest data or before a change to it. Keep them all. (The app also keeps its own nightly copies.) |
 | **voice-model/** | The files behind the timer's voice, so Claude can record new exercise names in exactly the same voice. Never move or change them. |
 
 The app's code isn't here: Claude takes it fresh from GitHub each time.

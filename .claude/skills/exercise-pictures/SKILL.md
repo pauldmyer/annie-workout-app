@@ -110,7 +110,7 @@ If a pose can't fully show the variant (a grip, a rotation, a tempo like 21s, a 
 
 ## When Annie taps "Needs a change"
 
-1. **Get her note.** Ask Paul to paste what Annie wrote under "What should change?" (Studio → Exercises → Pictures), or to download a backup (Studio → bottom of any page → *Download a backup*) and share the file:
+1. **Get her note.** Ask Paul to paste what Annie wrote under "What should change?" (Studio → Exercises → Pictures), or get a backup yourself (the `backup` skill):
    ```bash
    npm run art:notes -- /path/to/backup.json        # lists "Needs a change" pictures with Annie's notes (read-only)
    ```

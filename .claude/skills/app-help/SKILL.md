@@ -47,6 +47,6 @@ They want to know how to do something in the app. **Answer; don't change anythin
 - **Save a workout as a template / star a favorite move:** in the builder, **Save as template**; in the move picker, the star.
 - **Something from Claude:** open the link on the laptop, or on a phone **Build → Paste from Claude** and paste the code. Nothing is sent until you tap **Send** (or **Save**).
 - **Listen to the timer's names:** **Settings → Admin → Voice check**.
-- **A backup:** the bottom of any Studio page → **Download a backup** (the `backup` skill).
+- **A backup:** nothing to do. The app saves one every night and keeps the last 30 (**Settings → Admin → Data and status → Automatic backups**, where any of them downloads). For one right now: **Download a backup** on the same page (the `backup` skill).
 - **Report a problem:** the bottom of any Studio page, or **Settings → App** for clients. It records the screen and the time for Claude.
 - **Install on a phone:** open the app in Safari → Share → **Add to Home Screen**. The app shows these steps itself the first time.

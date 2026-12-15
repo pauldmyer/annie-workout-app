@@ -16,7 +16,8 @@ Do this with Paul, in person or on a call: some steps need his sign-ins and his 
 ## 3. Vercel (the live app)
 - [ ] In Paul's Claude settings, connect the **Vercel** connector, signed in as Paul, with the team **Annie Exercises**.
 - [ ] Let Claude's cloud workspace reach the live app (its network blocks unknown sites, so `/api/health` fails without this): in the project's settings → **Cloud environment** → the gear beside the selected environment → **Network access**, keep **Limited** with **Allow package managers** ticked, and add `app.annieeatsandexercises.com` under **Allowed domains** (steps: https://code.claude.com/docs/en/cloud-environments#network-access). Or say yes when Claude asks for it on a card the first time it checks the app. Only that one site: nothing else is needed.
-- [ ] Check: "Is the app healthy, and are there any errors in the last day?" (the `sweep` skill reads `/api/health` and the error log).
+- [ ] **The nightly backups' private store** (once): in Vercel, team **Annie Exercises** → **Storage** → **Create** → **Blob** → name `annie-backups`, access **Private** → connect it to the app's project for **Production** and **Preview**, with the environment variable prefix `BACKUPS` (leave the read-write token box unticked: Vercel signs the app in by itself). Redeploy production (or merge anything). Nobody sees or copies a key.
+- [ ] Check: "Is the app healthy, and are there any errors in the last day?" (the `sweep` skill reads `/api/health` and the error log). After the first night, `/api/health` shows `lastBackup`.
 
 ## 4. The Annie App folder
 - [ ] On Luke's Mac, in the repo: `npm run family:package -- --voice ~/.cache/annie-voice/supertonic-3`. It checks the voice files against the approved list and makes `dist-family/Annie App (with voice).zip` (about 350 MB). (Without `--voice`: a small zip, and copy `supertonic-3` into `voice-model/` by hand.)
@@ -28,10 +29,12 @@ Do this with Paul, in person or on a call: some steps need his sign-ins and his 
 ## 5. Paul's browser
 - [ ] Paul's **Chrome**: signed in to the app as a trainer (`https://app.annieeatsandexercises.com`, his own email) and to **vercel.com**.
 - [ ] **Claude in Chrome** installed and signed in to Paul's Claude, for the times Claude needs to look at the Studio with him.
+- [ ] The Claude desktop app's **built-in browser** signed in to the app as Paul (open `https://app.annieeatsandexercises.com` there once; he types his own email and code). That's how Claude fetches a fresh backup by itself.
+- [ ] The first time Claude files a backup, it asks to see Paul's **Downloads** folder (read-only): say yes. It only picks up the newest `annie-workouts-*.json`.
 - [ ] The app on Paul's iPhone Home Screen (trials are easiest to check on the phone).
 
 ## 6. Prove it works (harmless test runs)
-- [ ] **A backup:** "Make a backup." Paul downloads one into `backups/`; Claude reads it and says what it holds (counts only).
+- [ ] **A backup:** "Make a backup." Claude fetches one itself through the built-in browser, files it in `backups/`, and says what it holds (counts only). Paul taps nothing.
 - [ ] **The voice:** "Check the voice works." Claude runs `bash tools/setup-voice.sh <the voice-model/supertonic-3 folder>` and says "Same voice". Nothing is recorded or shipped.
 - [ ] **A real ship, as Paul:** "Put today's date in the setup-check line at the bottom of docs/where-things-are.md." Claude opens a pull request; once the checks pass, it sends the trial link; Paul says **"ship it"**; Claude merges, and `/api/health` shows the new version. This proves Paul's merges deploy (hole 6).
 - [ ] **A how-to:** "How do I move Thursday's workout to Friday?" (the `app-help` skill: steps, no changes).

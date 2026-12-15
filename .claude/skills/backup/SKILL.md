@@ -13,21 +13,26 @@ A backup is one file, `annie-workouts-<date>.json`, of everything in the live ap
 - When another skill needs Annie's real data. Her bank in the repo is the starting set; the live app has everything she's added or changed since. A backup is the true picture.
 - When Paul asks, and as part of a monthly look-over (the `sweep` skill).
 
-## How Paul (or Annie) makes one
+## The app backs itself up every night
 
-Say it like this:
+Since Dec 2026 the live app saves this same file every night to private storage and keeps the last 30 (`server/backups.ts`; **Settings → Admin → Data and status → Automatic backups** lists them, and any of them downloads). So Annie's data is always safe to within a day, and **Paul never has to remember to make one**. `/api/health` shows the day of the last one (`lastBackup`); the `sweep` skill flags a missed night.
 
-> In the app's Studio, scroll to the bottom of any page and tap **Download a backup** (or **Settings → Admin → Data and status → Download a backup**). It saves a file called `annie-workouts-<today's date>.json`. Please move it into the **backups** folder inside the **Annie App** folder, then tell me it's there.
+## Getting one yourself (Paul shouldn't have to)
 
-On a phone the file goes to Files → Downloads; the laptop is easier. Then:
+When a request needs Annie's real data, or before a data change, get the file yourself. Don't ask Paul to tap anything unless both ways below fail, and don't make him think about backups: say "I'll grab a copy of Annie's latest first."
 
-1. **Read it.** Through the desktop app's link to his laptop (the **Annie App** folder is connected), list `Annie App/backups/` and copy the newest file into this workspace. If the link isn't there, ask him to attach the file in this chat instead.
-2. **Check it's real**: JSON with `"app": "annie-workout-app"`, a `format`, `exportedAt` from today, and lists for `exercises`, `workouts`, `publications`, `clients`, `settings`. Say in one line what it holds ("172 exercises, 40 workouts sent, 23 clients"). If it's old or isn't one, ask again.
-3. **Confirm before you go on**: "Got it: today's backup is saved in Annie App → backups."
+1. **Through the browser that's signed in to the app as a trainer** (the Claude desktop app's built-in browser, or Claude in Chrome; Paul signs in there once, with his own email and code. Never sign in for him). Open `https://app.annieeatsandexercises.com/api/export`. The browser saves `annie-workouts-<today>.json` to Paul's **Downloads**. Before a data change, this fresh copy is the one to use.
+2. **File it.** Through the desktop app's link to his laptop, look in **Downloads** for the newest `annie-workouts-*.json` from the last few minutes (the first time, ask for read-only access to his Downloads folder with one sentence of why: "so I can file the backup the app just saved"). Copy only that file into **Annie App → backups**, then into this workspace (`/tmp/backup/`). Never open or move anything else in Downloads.
+3. **No signed-in browser?** For reading her data (a workout, her favorites, picture notes), last night's automatic backup is fine: in the same browser, **Settings → Admin → Data and status → See all saved backups**, newest first, saves to Downloads the same way. If no browser is available at all, ask Paul in one sentence: "Could you open the app on your laptop, tap **Settings**, then **Data and status**, then **Download a backup**? I'll take it from there." Then file it as in step 2.
+
+Then:
+
+1. **Check it's real**: JSON with `"app": "annie-workout-app"`, a `format`, `exportedAt` from today (or last night, for an automatic one), and lists for `exercises`, `workouts`, `publications`, `clients`, `settings`. Say in one line what it holds ("172 exercises, 40 workouts sent, 23 clients"). If it's old or isn't one, get it again.
+2. **Before a data change, say so plainly**: "I saved a copy of everything first (and the app keeps a copy from every night)."
 
 ## Keeping them
 
-- Backups live in **Annie App → backups** on Paul's laptop (Luke keeps a spare copy of the folder in Paul's Google Drive). Keep every one; they're small.
+- Backups Claude fetches live in **Annie App → backups** on Paul's laptop (Luke keeps a spare copy of the folder in Paul's Google Drive). Keep every one; they're small. The app's own nightly copies stay in its private storage (the last 30).
 - **Never commit a backup to the repo, never paste its contents into a chat, never upload it anywhere.** It has clients' names and emails. Summarize counts only.
 - In this workspace, keep it in a scratch folder outside the repo (`/tmp/backup/`), and delete it when the session's work is done.
 

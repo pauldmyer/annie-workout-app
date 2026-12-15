@@ -2,7 +2,7 @@
 // deployment in Vercel's Build Output format (v3), so what runs on Vercel is exactly what we tested:
 //   .vercel/output/static/                 the built app (dist/)
 //   .vercel/output/functions/api.func/     the API: server/vercel-function.ts bundled into one file
-//   .vercel/output/config.json             routes: /api/* → the function; cache headers
+//   .vercel/output/config.json             routes: /api/* → the function; cache headers; the nightly backup cron
 // No network, no account: it only writes files. `--out <dir>` writes elsewhere (tests).
 
 import { build } from 'esbuild';
@@ -45,7 +45,10 @@ await build({
   logLevel: 'warning',
 });
 writeFileSync(resolve(fn, '.vc-config.json'), JSON.stringify({ runtime: NODE_RUNTIME, handler: 'index.mjs', launcherType: 'Nodejs', shouldAddHelpers: false, supportsResponseStreaming: true }, null, 2));
-writeFileSync(resolve(out, 'config.json'), JSON.stringify({ version: 3, routes: ROUTES }, null, 2));
+// The automatic nightly backup (server/backups.ts): 09:17 UTC is 2:17 AM in Utah (3:17 in summer). Vercel
+// runs crons only on the production deployment; on Hobby, once a day, some time within that hour.
+const CRONS = [{ path: '/api/cron/backup', schedule: '17 9 * * *' }];
+writeFileSync(resolve(out, 'config.json'), JSON.stringify({ version: 3, routes: ROUTES, crons: CRONS }, null, 2));
 if (!functionOnly) {
   const dist = resolve(root, 'dist');
   if (!existsSync(resolve(dist, 'index.html'))) throw new Error('Run `npm run build` first: dist/ is missing.');
