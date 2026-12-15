@@ -146,6 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 15 2026:** Claude's helper commands (`npm run link`, `sweep`, `bank:add`, `art:*`, `design:brief`, `import-bank`) need `vite-node` in `package.json` (vitest 5 stopped bringing it; `scripts/ci-config.test.ts` guards it). Paul's cloud environment must allow `app.annieeatsandexercises.com` so `sweep` and `fix-it` can read `/api/health` (`family/SETUP.md` §3).
 - **Dec 15 2026:** Move descriptions (cues) stay one short line, about 60 characters: they print on the station signs, and the picture shows the form. `new-exercise` says so; `npm test` fails a bank cue over 75 characters.
 - **Dec 14 2026:** **Refresh** on Today and Schedule; a Friday Circuit join asks for the station once. Words in `docs/glossary.md`; `app-help` answers "a new workout doesn't show up".
 - **Dec 14 2026:** **Join live class** (phones follow the class TV). Rules in `docs/timing-rules.md` → Live class; the words in `docs/glossary.md`; `app-help` answers "how do phones follow the TV?". A problem with it goes to Luke (it's the timer).
