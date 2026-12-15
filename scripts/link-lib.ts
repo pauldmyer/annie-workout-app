@@ -48,7 +48,7 @@ export async function checkLink(json: unknown, opts: { backup?: Backup; base?: s
     lines.push('', `“${w.title}” (${w.template ?? 'blank'})`);
     if (w.warmup) lines.push(`  Warm-up: ${w.warmup.name}`);
     w.sections.forEach((sec) => {
-      const moves = sec.moves.map((m) => byId.get(m.exerciseId)?.name ?? `NOT FOUND “${m.missing}”`);
+      const moves = sec.moves.map((m) => (byId.get(m.exerciseId)?.name ?? `NOT FOUND “${m.missing}”`) + (m.or ? ` or ${byId.get(m.or)?.name ?? m.or}` : ''));
       lines.push(`  ${sec.name} · ${KIND[sec.kind]}${sec.kind === 'once' ? '' : ` ${sec.rounds}×`}: ${moves.join(', ') || '(no moves)'}`);
     });
     if (w.closing) lines.push(`  Closing: ${w.closing.name}`);
