@@ -28,7 +28,14 @@ test('the welcome plays, and its "Open your app" button opens sign-in', async ({
   expect([200, 206]).toContain(res.status());
   expect((await page.request.get('/welcome/poster.jpg')).ok()).toBe(true);
 
+  // A seamless start (Luke, Dec 16 2026): the poster (the video's first frame) stays on top until the
+  // video is really playing, so there's never a dark gap; the play button fades out, then goes.
+  const cover = page.locator('.xmas-cover');
+  await expect(cover).toHaveAttribute('src', '/welcome/poster.jpg');
+  await expect(cover).not.toHaveClass(/off/);
   await page.getByTestId('xmas-play').click();
+  await video.evaluate((v: HTMLVideoElement) => v.dispatchEvent(new Event('playing')));
+  await expect(cover).toHaveClass(/off/);
   await expect(page.getByTestId('xmas-play')).toHaveCount(0);
   await video.evaluate((v: HTMLVideoElement) => { v.pause(); v.dispatchEvent(new Event('ended')); });
 

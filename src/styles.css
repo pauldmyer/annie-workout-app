@@ -1440,6 +1440,14 @@ html[data-theme='dark'] .player.is-rest {
 .xmas-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #131a12; }
 .xmas-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   background: rgba(15, 21, 14, 0.45); border: 0; color: #f3efe2; font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+.xmas-play { transition: opacity 0.4s ease-out, transform 0.4s ease-out; }
+.xmas-play.leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+/* The poster (the video's first frame) on top of the video until it's really playing: green, never a dark gap. */
+.xmas-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity 0.2s linear; }
+.xmas-cover.off { opacity: 0; }
+.xmas-skip { animation: xmas-in 0.4s ease-out 0.5s both; }
+@keyframes xmas-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .xmas-play, .xmas-cover { transition: none; } .xmas-skip { animation: none; } }
 .xmas-play-disc { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: #a3bd96; color: #1f2b1d;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
 .xmas-play-note { font-size: 0.95rem; font-weight: 500; color: #b5cbb2; }
