@@ -30,8 +30,8 @@ test('4x2 example (#01) → swap two → pick a day → publish in 11 taps', asy
 
   await t.tap(page.getByTestId('preview-publish'));
   await expect(page.getByTestId('confirm-line')).toContainText('Whole class will see Back, Biceps & Legs');
-  // The timeline is compile() output: the 4x2 runs 53:55 (50:15 + the 3:40 warm-up) and swapping keeps the shape.
-  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:55');
+  // The timeline is compile() output: the 4x2 runs 53:40 (50:00 + the 3:40 warm-up) and swapping keeps the shape.
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:40');
   await expect(page.locator('.tl-row.work .tl-name').first()).toContainText('High Knees'); // the warm-up first
   await expect(page.locator('.tl-row.work .tl-name').nth(8)).toContainText('Forward Lunge'); // then Set 1
 

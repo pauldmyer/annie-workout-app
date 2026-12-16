@@ -35,15 +35,15 @@ describe('template totals', () => {
     ]);
     expect(w.items.every((i) => i.kind === 'rest' || i.exerciseId)).toBe(true); // each move is a bank exercise: its picture and its name
   });
-  test('4x2 = 3235 s (53:55): 3015 + the warm-up', () => {
-    expect(secs(filled(blankFrom('4x2')))).toBe(3235);
-    expect(fmt(3235)).toBe('53:55');
-    expect(secs(filled(blankFrom('4x2', { warmup: null })))).toBe(3015);
+  test('4x2 = 3220 s (53:40): 3000 + the warm-up', () => {
+    expect(secs(filled(blankFrom('4x2')))).toBe(3220);
+    expect(fmt(3220)).toBe('53:40');
+    expect(secs(filled(blankFrom('4x2', { warmup: null })))).toBe(3000);
   });
-  test('3x3 = 3295 s (54:55): 3075 + the warm-up', () => {
-    expect(secs(filled(blankFrom('3x3')))).toBe(3295);
-    expect(fmt(3295)).toBe('54:55');
-    expect(secs(filled(blankFrom('3x3', { warmup: null })))).toBe(3075);
+  test('3x3 = 3280 s (54:40): 3060 + the warm-up', () => {
+    expect(secs(filled(blankFrom('3x3')))).toBe(3280);
+    expect(fmt(3280)).toBe('54:40');
+    expect(secs(filled(blankFrom('3x3', { warmup: null })))).toBe(3060);
   });
   test('Friday Circuit = 3010 s (50:10) with the warm-up before the closing, 3430 s (57:10) with it; without the warm-up 3210 s (53:30)', () => {
     const w = filled(blankFrom('friday'));
@@ -134,14 +134,14 @@ describe('examples from Annie’s cards', () => {
     const w = exampleFrom('4x2')!;
     expect(w.title).toBe('Back, Biceps & Legs');
     expect(w.origin).toMatch(/2:30 rest between sets/);
-    expect(secs(w)).toBe(3235);
+    expect(secs(w)).toBe(3220);
   });
   test('3x3 example: card as printed, 3 core moves like the template', () => {
     const w = exampleFrom('3x3')!;
     expect(w.sections.at(-1)!.moves).toHaveLength(3);
     expect(w.sections.at(-1)!.slots).toBe(3);
     expect(w.sections.at(-1)!.unconfirmed).toBeUndefined();
-    expect(secs(w)).toBe(3295);
+    expect(secs(w)).toBe(3280);
   });
   test('Friday example: the 13 station cards of Dec 11 2026, in order, with the template\'s timing', () => {
     const w = exampleFrom('friday')!;

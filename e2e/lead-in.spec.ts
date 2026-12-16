@@ -104,7 +104,7 @@ test('preview: "Get ready" is listed first and not counted', async ({ page }) =>
   await page.getByTestId('preview-publish').click();
   await expect(page.getByTestId('tl-lead')).toContainText('Get ready');
   await expect(page.getByTestId('tl-lead')).toContainText('“Starting in 10 seconds” (not counted)');
-  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:55'); // 50:15 + the 3:40 warm-up
+  await expect(page.locator('.tl-row.end .tl-at')).toHaveText('53:40'); // 50:00 + the 3:40 warm-up
   // 16 exercises, Cardio, Run or Farmer Carry, Plank and the 8 different stretches (14, with sides) all say their
   // names, and so do the warm-up's 8 moves, so no voice line shows at all (it appears only when a move
   // would say just "Start").

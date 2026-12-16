@@ -129,8 +129,8 @@ export const WARMUP = {
 /** The 4x2 and 3x3 closing: straight from the last core move into the plank (Paul, Dec 6 2026), then the stretches. */
 export const CLOSING_PLANK_AND_STRETCH = {
   name: 'Plank & stretch',
-  // 1:00, and the only closing item with "That's halfway" (Paul, Dec 8 2026). Stretches 0:30 each, no breaks.
-  plank: { name: 'Plank', kind: 'work', seconds: 60, cue: 'Elbows under the shoulders, squeeze, hips level.', halfway: true } as ItemDefault,
+  // 0:45 (Luke, Dec 15 2026; was 1:00), and the only closing item with "That's halfway" (Paul, Dec 8 2026). Stretches 0:30 each, no breaks.
+  plank: { name: 'Plank', kind: 'work', seconds: 45, cue: 'Elbows under the shoulders, squeeze, hips level.', halfway: true } as ItemDefault,
 };
 
 /** The Friday Circuit: 13 stations, the same order each round. (pending Paul) */

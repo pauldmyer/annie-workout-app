@@ -5,8 +5,8 @@ import { noWarmup, signInAs, switchTo } from './helpers';
 
 test('start each template', async ({ page }) => {
   await signInAs(page, 'annie');
-  await expect(page.getByTestId('template-4x2')).toContainText('54 min'); // 53:55 with the warm-up
-  await expect(page.getByTestId('template-3x3')).toContainText('55 min'); // 54:55 with the warm-up
+  await expect(page.getByTestId('template-4x2')).toContainText('54 min'); // 53:40 with the warm-up
+  await expect(page.getByTestId('template-3x3')).toContainText('55 min'); // 54:40 with the warm-up
   await expect(page.getByTestId('template-friday')).toContainText('57 min'); // 57:10 with the warm-up and stretches (Paul, Dec 11 2026)
   await expect(page.getByTestId('template-4x2')).toContainText('3 sets · 4 moves · 2× + core');
   await expect(page.getByTestId('template-3x3')).toContainText('3 sets · 3 moves · 3× + core');
@@ -32,7 +32,7 @@ test('start each template', async ({ page }) => {
   // Pending values show only on the dev bar; nothing in the 4x2 is pending now (the plank and stretches: Luke, Dec 8 2026).
   await expect(page.getByTestId('dev-unconfirmed')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/unconfirmed|pending paul/i);
-  await expect(page.getByTestId('closing-block')).toContainText('Plank & stretch · 8:00');
+  await expect(page.getByTestId('closing-block')).toContainText('Plank & stretch · 7:45');
 
   await open('start-3x3');
   await expect(page.getByTestId('add-0')).toContainText('0 of 3 moves');
@@ -65,11 +65,11 @@ test('start each template', async ({ page }) => {
 
   // Examples: the cards in the templates, noted.
   await open('example-4x2');
-  await expect(page.getByTestId('total-time')).toHaveText('53:55');
+  await expect(page.getByTestId('total-time')).toHaveText('53:40');
   await expect(page.locator('.origin')).toHaveText('Started from the 4x2 example');
   await expect(page.locator('main')).not.toContainText('card #01'); // the example's note is for the docs
   await open('example-3x3');
-  await expect(page.getByTestId('total-time')).toHaveText('54:55');
+  await expect(page.getByTestId('total-time')).toHaveText('54:40');
   await expect(page.getByTestId('section-3')).not.toContainText('Unconfirmed'); // 3 core moves, like the template
   // The Friday Circuit of Dec 11 2026: the 13 station cards, in order (Paul's photo).
   await open('example-friday');
