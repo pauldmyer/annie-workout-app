@@ -146,6 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 16 2026:** `change-a-default`: a shared default (the plank ends both the 4x2 and the 3x3) is named in the plan with every workout it changes, and asked about first; the screen tests' pinned times are listed, and the checks that only run on GitHub (laptop- and iPhone-only tests) are waited for before the trial link.
 - **Dec 15 2026:** `backup` skill: Claude says "a box will pop up asking to save a file: tap **Save**" before each download (the desktop app's own check; the file stays the one way, no reading the data from the page); a "denied or failed" page load on `/api/export` is the download itself; a same-day backup gets the time in its name instead of replacing one (`MAINTAINING.md` says so too).
 - **Dec 15 2026:** Backups are automatic: the app saves one every night (last 30, Settings → Data and status), and the `backup` skill fetches a fresh copy itself through the signed-in built-in browser (Paul taps nothing; it asks once for read-only Downloads access). `sweep` flags a missed night. `family/SETUP.md` §3 (the private store) and §5 (browser sign-in, Downloads).
 - **Dec 15 2026:** `npm run art:review` makes its PNG sheets in the cloud workspace too (it uses the installed Chrome when Playwright's browser is missing), so `exercise-pictures` works there without `--no-png`.
