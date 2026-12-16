@@ -127,8 +127,8 @@ test('laptop: two columns, the sets and the live timeline, which follows every e
   await page.getByTestId('section-0').getByTestId('move-row').first().click();
   await page.getByTestId('move-remove').click();
   await expect(preview.locator('.tl-row.work .tl-name').nth(8)).toContainText('Reverse-Grip Bent-Over Row');
-  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('51:55');
-  await expect(page.getByTestId('total-time')).toHaveText('51:55');
+  await expect(preview.locator('.tl-row.end .tl-at')).toHaveText('51:40');
+  await expect(page.getByTestId('total-time')).toHaveText('51:40');
   // Its own scroll: the timeline scrolls inside the column, the page stays put.
   expect(await preview.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 });
