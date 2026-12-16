@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 16, 2026:** **The Christmas welcome starts seamlessly:** after tapping play, the button fades out over the green background and the logo starts drawing straight away. No more dark second while the video loads.
 - **Dec 16, 2026:** **The Christmas welcome video:** each section's small heading ("THE CLASS TV", "BUILD"…) is a little bigger and brighter, with a short line on each side, so it's easier to notice. The timing and Hannah's music are unchanged.
 - **Dec 16, 2026:** **Behind the scenes, nothing changes in the app:** when a template setting is shared by more than one kind of workout (like the plank at the end of the 4x2 and the 3x3), Claude now says which workouts it changes and asks first.
 - **Dec 15, 2026:** **Behind the scenes, nothing changes in the app:** before Claude saves a backup it tells Paul a box will pop up asking to save a file (tap **Save**), and a second backup on the same day is kept beside the first instead of replacing it.
