@@ -56,6 +56,31 @@ test('the welcome plays, and its "Open your app" button opens sign-in', async ({
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 
+test('tapping the video pauses it, with a play button and a bar; playing on hides both', async ({ page }) => {
+  await page.goto('/#/welcome');
+  const video = page.getByTestId('xmas-video');
+  // Play without depending on the browser's H.264: the page only needs play() to succeed.
+  await video.evaluate((v: HTMLVideoElement) => { v.play = () => Promise.resolve(); v.pause = () => {}; });
+  await page.getByTestId('xmas-play').click();
+  await video.evaluate((v: HTMLVideoElement) => v.dispatchEvent(new Event('playing')));
+  // Never tapped: no pause button and no bar.
+  await expect(page.getByTestId('xmas-play')).toHaveCount(0);
+  await expect(page.getByTestId('xmas-scrub')).toHaveCount(0);
+
+  await page.getByTestId('xmas-pause').click();
+  const playBtn = page.getByRole('button', { name: 'Play', exact: true });
+  await expect(playBtn).toBeVisible();
+  await expect(page.getByTestId('xmas-play')).not.toContainText('Tap to play');
+  await expect(page.getByTestId('xmas-scrub')).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Where you are in the video' })).toBeVisible();
+  await expect(page.getByTestId('xmas-skip')).toBeVisible(); // still there while paused
+
+  await playBtn.click();
+  await expect(page.getByTestId('xmas-scrub')).toHaveCount(0);
+  await expect(page.getByTestId('xmas-play')).toHaveCount(0);
+  await expect(page.getByTestId('xmas-pause')).toBeAttached(); // playing again: a tap pauses again
+});
+
 test('Skip goes straight to the button; if the video can’t load, the button shows anyway', async ({ page }) => {
   await page.goto('/#/welcome');
   await page.getByTestId('xmas-play').click();

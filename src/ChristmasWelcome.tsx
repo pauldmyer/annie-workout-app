@@ -9,6 +9,9 @@ import { useEffect, useRef, useState } from 'react';
 //
 // A seamless start (Luke, Dec 16 2026): the poster is the video's first frame, it stays on top until the
 // video is really playing (no dark gap while it loads), and the play button fades out instead of vanishing.
+//
+// Pausing (Luke, Dec 17 2026): tapping the video while it plays pauses it and shows the play button and a
+// bar along the bottom to move through it; playing again hides both. Never tapped, neither ever shows.
 
 export const WELCOME_VIDEO = '/welcome/intro.mp4';
 const POSTER = '/welcome/poster.jpg';
@@ -16,7 +19,7 @@ const POSTER = '/welcome/poster.jpg';
 export const BUTTON = { left: 250, top: 1400, width: 580, height: 132 };
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
-type Stage = 'ready' | 'playing' | 'ended' | 'failed';
+type Stage = 'ready' | 'playing' | 'paused' | 'ended' | 'failed';
 
 export function ChristmasWelcome() {
   const video = useRef<HTMLVideoElement>(null);
@@ -25,6 +28,10 @@ export function ChristmasWelcome() {
   const [rolling, setRolling] = useState(false);
   // The play button stays a moment after the tap, fading out.
   const [leaving, setLeaving] = useState(false);
+  // Paused: the play button says nothing but plays on from here, and the bar shows where we are.
+  const [resuming, setResuming] = useState(false);
+  const [at, setAt] = useState(0);
+  const [length, setLength] = useState(0);
   useEffect(() => {
     if (!leaving) return;
     const t = setTimeout(() => setLeaving(false), 450);
@@ -36,8 +43,30 @@ export function ChristmasWelcome() {
     if (!v) return;
     v.currentTime = 0;
     if (stage === 'ready') setLeaving(true);
+    setResuming(false);
     setStage('playing');
     v.play().catch(() => setStage('failed'));
+  };
+  const pause = () => {
+    const v = video.current;
+    if (!v) return;
+    v.pause();
+    setAt(v.currentTime);
+    setLength(Number.isFinite(v.duration) ? v.duration : 0);
+    setResuming(true);
+    setStage('paused');
+  };
+  const resume = () => {
+    const v = video.current;
+    if (!v) return;
+    setLeaving(true);
+    setStage('playing');
+    v.play().catch(() => setStage('failed'));
+  };
+  const seek = (t: number) => {
+    const v = video.current;
+    if (v) v.currentTime = t;
+    setAt(t);
   };
   // Straight to the last frame, where the button is.
   const skip = () => {
@@ -63,16 +92,45 @@ export function ChristmasWelcome() {
           data-testid="xmas-video"
         />
         <img className={'xmas-cover' + (rolling || stage === 'ended' ? ' off' : '')} src={POSTER} alt="" aria-hidden="true" />
-        {(stage === 'ready' || leaving) && (
-          <button className={'xmas-play' + (stage === 'ready' ? '' : ' leaving')} onClick={play} disabled={stage !== 'ready'} data-testid="xmas-play">
+        {stage === 'playing' && (
+          <button className="xmas-tap" onClick={pause} aria-label="Pause" data-testid="xmas-pause" />
+        )}
+        {(stage === 'ready' || stage === 'paused' || leaving) && (
+          <button
+            className={'xmas-play' + (resuming ? ' resume' : '') + (stage === 'ready' || stage === 'paused' ? '' : ' leaving')}
+            onClick={stage === 'paused' ? resume : play}
+            disabled={stage !== 'ready' && stage !== 'paused'}
+            aria-label={resuming ? 'Play' : undefined}
+            data-testid="xmas-play"
+          >
             <span className="xmas-play-disc" aria-hidden="true">
               <svg width="44" height="44" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
             </span>
-            <span>Tap to play</span>
-            <span className="xmas-play-note">Turn your sound on</span>
+            {!resuming && (
+              <>
+                <span>Tap to play</span>
+                <span className="xmas-play-note">Turn your sound on</span>
+              </>
+            )}
           </button>
         )}
-        {stage === 'playing' && (
+        {stage === 'paused' && (
+          <div className="xmas-scrub" data-testid="xmas-scrub">
+            <span>{clock(at)}</span>
+            <input
+              type="range"
+              min={0}
+              max={length}
+              step={0.1}
+              value={Math.min(at, length)}
+              onChange={(e) => seek(Number(e.target.value))}
+              aria-label="Where you are in the video"
+              style={{ ['--done' as string]: length ? `${(Math.min(at, length) / length) * 100}%` : '0%' }}
+            />
+            <span>{clock(length)}</span>
+          </div>
+        )}
+        {(stage === 'playing' || stage === 'paused') && (
           <button className="xmas-skip" onClick={skip} data-testid="xmas-skip">Skip</button>
         )}
         {(stage === 'ended' || stage === 'failed') && (
@@ -91,4 +149,10 @@ export function ChristmasWelcome() {
       </div>
     </main>
   );
+}
+
+// 83.4 seconds → "1:23".
+function clock(t: number): string {
+  const s = Math.max(0, Math.floor(t));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

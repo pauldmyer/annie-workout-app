@@ -1447,7 +1447,21 @@ html[data-theme='dark'] .player.is-rest {
 .xmas-cover.off { opacity: 0; }
 .xmas-skip { animation: xmas-in 0.4s ease-out 0.5s both; }
 @keyframes xmas-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .xmas-play, .xmas-cover { transition: none; } .xmas-skip { animation: none; } }
+/* Paused (tap the video while it plays): the play button alone, over a light dimming, and a bar to move through it. */
+.xmas-tap { position: absolute; inset: 0; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.xmas-play.resume:not(.leaving) { animation: xmas-in 0.25s ease-out both; }
+.xmas-scrub { position: absolute; left: 6%; right: 6%; bottom: max(1.5%, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px;
+  color: #f3efe2; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; animation: xmas-in 0.25s ease-out both; }
+.xmas-scrub input { flex: 1; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.xmas-scrub input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px;
+  background: linear-gradient(to right, #a3bd96 var(--done), rgba(243, 239, 226, 0.3) var(--done)); }
+.xmas-scrub input::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(243, 239, 226, 0.3); }
+.xmas-scrub input::-moz-range-progress { height: 6px; border-radius: 3px; background: #a3bd96; }
+.xmas-scrub input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #f3efe2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.xmas-scrub input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #f3efe2; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.xmas-scrub input:focus-visible { outline: 3px solid #f3efe2; outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .xmas-play, .xmas-cover { transition: none; } .xmas-skip, .xmas-play.resume, .xmas-scrub { animation: none; } }
 .xmas-play-disc { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: #a3bd96; color: #1f2b1d;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
 .xmas-play-note { font-size: 0.95rem; font-weight: 500; color: #b5cbb2; }
