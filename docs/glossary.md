@@ -68,3 +68,4 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 - **Download a backup**: one file of everything (the `backup` skill).
 - **Report a problem**: the bottom of any Studio page (clients: **Settings → App**). It notes the screen and time for Claude.
 - **A new version of the app is ready · Reload**: shown after a change goes live, never in the middle of a workout.
+
