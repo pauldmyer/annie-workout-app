@@ -7,7 +7,8 @@
 # - a pull request that only changes notes and instructions (docs/, .claude/, family/, *.md) runs `check`
 #   but not the app tests, which can't be affected;
 # - a push to `main` (a merge) runs only `check`: its pull request already ran everything;
-# - the app tests run on 6 machines, dealt out test by test (playwright.config.ts → fullyParallel).
+# - the app tests run on 6 machines, each given files that take about as long as the others'
+#   (scripts/ci-shard.mjs, from the times in e2e/durations.json).
 name: CI
 on:
   push:
@@ -81,8 +82,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # iPhone 13 (WebKit) and desktop Chrome; a sixth of the tests on each machine.
-      - run: npx playwright test --shard=${{ matrix.shard }}/6
+      # iPhone 13 (WebKit) and desktop Chrome; each machine's files take about the same time (ci-shard.mjs).
+      - run: |
+          files=$(node scripts/ci-shard.mjs ${{ matrix.shard }} 6)
+          echo "This machine runs: $files"
+          if [ -z "$files" ]; then echo "Nothing for this machine."; exit 0; fi
+          npx playwright test $files
         env:
           CI: '1'
           HOME: /root

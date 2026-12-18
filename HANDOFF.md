@@ -67,7 +67,7 @@
   - Schedule filters by class; an invite picks a class; Send again keeps who it went to; Today names the class
   - phone and laptop ship together (AGENTS.md rule, `e2e/parity.spec.ts`)
   - **"Open in app" links** and Paste from Claude (PR #29, `shared/claude-link.ts`, `npm run link`)
-  - GitHub's tests on 6 machines, dealt out test by test (about 6 min; Dec 18: notes-only changes skip the app tests, a merge to `main` runs only `check`), with a ruleset requiring `check` + `e2e` and auto-merge
+  - GitHub's tests on 6 machines, each given files that take about as long (`scripts/ci-shard.mjs`, about 6 min; Dec 18: notes-only changes skip the app tests, a merge to `main` runs only `check`), with a ruleset requiring `check` + `e2e` and auto-merge
   - the tests run on Denver time (`playwright.config.ts` → TZ), so they no longer straddle midnight UTC at 5 pm
 - **Production is live for testing** at https://app.annieeatsandexercises.com. `/api/health` shows the live version (the short commit of `main`). The email switch is **off** in production.
   - **GitHub:** `pauldmyer/annie-workout-app`, **public for the build month**, private again before launch (Launch checklist). Luke is a collaborator.

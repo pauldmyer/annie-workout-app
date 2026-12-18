@@ -65,6 +65,7 @@ npm run sweep -- <backup.json>   # everything missing or waiting, each with the 
 npm run family:package -- [--voice <supertonic-3>]  # Paul's "Annie App" folder and zip → dist-family/ (family/README.md)
 bash tools/wait-for-checks.sh <pull request>   # wait (≤9 min a run) for its checks: passed, failed, or run it again
 bash tools/merge-when-green.sh <pull request>  # merge only when every check on its newest commit passed (waits ≤9 min a run)
+node scripts/ci-shard.mjs --times <job logs…>  # refresh e2e/durations.json, which balances GitHub's 6 test machines
 bash tools/setup-voice.sh [<model folder>]  # the timer voice in this workspace + a self-test (the exercise-voice skill)
 npm run build:vercel # the build plus Vercel's build output (.vercel/output, the bundled /api function); no network
 npm run art:missing  # exercise pictures: also art:build, art:review, art:pose, art:notes (.claude/skills/exercise-pictures)
