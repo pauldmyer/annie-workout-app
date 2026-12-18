@@ -81,6 +81,33 @@ test('tapping the video pauses it, with a play button and a bar; playing on hide
   await expect(page.getByTestId('xmas-pause')).toBeAttached(); // playing again: a tap pauses again
 });
 
+test('in the closing card a tap no longer pauses, and the button opens the app before the video ends', async ({ page }) => {
+  await page.goto('/#/welcome');
+  const video = page.getByTestId('xmas-video');
+  // Play without depending on the browser's H.264, and say where the video is ourselves.
+  await video.evaluate((v: HTMLVideoElement) => {
+    let t = 0;
+    v.play = () => Promise.resolve();
+    v.pause = () => {};
+    Object.defineProperty(v, 'currentTime', { get: () => t, set: (x: number) => { t = x; } });
+    (window as unknown as { goTo: (x: number) => void }).goTo = (x) => { t = x; v.dispatchEvent(new Event('timeupdate')); };
+  });
+  const goTo = (t: number) => page.evaluate((x) => (window as unknown as { goTo: (x: number) => void }).goTo(x), t);
+  await page.getByTestId('xmas-play').click();
+  await video.evaluate((v: HTMLVideoElement) => v.dispatchEvent(new Event('playing')));
+
+  await goTo(60);
+  await expect(page.getByTestId('xmas-pause')).toBeAttached(); // mid-video, a tap still pauses
+  await goTo(123); // "Merry Christmas, Mom"
+  await expect(page.getByTestId('xmas-pause')).toHaveCount(0);
+  await expect(page.getByTestId('xmas-open')).toHaveCount(0); // the button isn't drawn yet
+  await goTo(127); // the button is up, the video still playing
+  await expect(page.getByTestId('xmas-open')).toBeVisible();
+  await expect(page.getByTestId('xmas-play')).toHaveCount(0);
+  await page.getByTestId('xmas-open').click();
+  await expect(page).not.toHaveURL(/welcome/);
+});
+
 test('Skip goes straight to the button; if the video can’t load, the button shows anyway', async ({ page }) => {
   await page.goto('/#/welcome');
   await page.getByTestId('xmas-play').click();
