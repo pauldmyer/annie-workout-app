@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 18, 2026:** **The Christmas welcome's ending:** once "Merry Christmas, Mom" appears, tapping no longer pauses the video, and **Open your app** works as soon as it's on screen, even before the video finishes.
 - **Dec 17, 2026:** **The Christmas welcome can be paused:** tapping the video while it plays pauses it and shows the play button and a bar along the bottom to move back or forward. Tapping play hides both. If you never tap, you never see them.
 - **Dec 16, 2026:** **The Christmas welcome starts seamlessly:** after tapping play, the button fades out over the green background and the logo starts drawing straight away. No more dark second while the video loads.
 - **Dec 16, 2026:** **The Christmas welcome video:** each section's small heading ("THE CLASS TV", "BUILD"…) is a little bigger and brighter, with a short line on each side, so it's easier to notice. The timing and Hannah's music are unchanged.

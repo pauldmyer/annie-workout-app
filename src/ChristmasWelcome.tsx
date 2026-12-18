@@ -12,11 +12,17 @@ import { useEffect, useRef, useState } from 'react';
 //
 // Pausing (Luke, Dec 17 2026): tapping the video while it plays pauses it and shows the play button and a
 // bar along the bottom to move through it; playing again hides both. Never tapped, neither ever shows.
+//
+// The ending (Luke, Dec 18 2026): from "Merry Christmas, Mom" on (FINALE), a tap no longer pauses, and once
+// the drawn button is up (BUTTON_UP) the real link sits on it, so tapping it opens the app straight away.
 
 export const WELCOME_VIDEO = '/welcome/intro.mp4';
 const POSTER = '/welcome/poster.jpg';
 /** The drawn "Open your app" button in the video's 1080×1920 picture. */
 export const BUTTON = { left: 250, top: 1400, width: 580, height: 132 };
+/** Seconds into the video: the closing card ("Merry Christmas, Mom") starts, and its button is fully up. */
+export const FINALE = 121.7;
+export const BUTTON_UP = 126.5;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 type Stage = 'ready' | 'playing' | 'paused' | 'ended' | 'failed';
@@ -32,6 +38,13 @@ export function ChristmasWelcome() {
   const [resuming, setResuming] = useState(false);
   const [at, setAt] = useState(0);
   const [length, setLength] = useState(0);
+  // Where the video is, as far as the ending cares: before it, in it, or with the button up.
+  const [finale, setFinale] = useState(false);
+  const [buttonUp, setButtonUp] = useState(false);
+  const track = (t: number) => {
+    setFinale(t >= FINALE);
+    setButtonUp(t >= BUTTON_UP);
+  };
   useEffect(() => {
     if (!leaving) return;
     const t = setTimeout(() => setLeaving(false), 450);
@@ -42,6 +55,7 @@ export function ChristmasWelcome() {
     const v = video.current;
     if (!v) return;
     v.currentTime = 0;
+    track(0);
     if (stage === 'ready') setLeaving(true);
     setResuming(false);
     setStage('playing');
@@ -67,6 +81,7 @@ export function ChristmasWelcome() {
     const v = video.current;
     if (v) v.currentTime = t;
     setAt(t);
+    track(t);
   };
   // Straight to the last frame, where the button is.
   const skip = () => {
@@ -87,12 +102,13 @@ export function ChristmasWelcome() {
           preload="metadata"
           aria-label="Welcome to Annie Exercises"
           onPlaying={() => setRolling(true)}
+          onTimeUpdate={(e) => track(e.currentTarget.currentTime)}
           onEnded={() => setStage('ended')}
           onError={() => setStage('failed')}
           data-testid="xmas-video"
         />
         <img className={'xmas-cover' + (rolling || stage === 'ended' ? ' off' : '')} src={POSTER} alt="" aria-hidden="true" />
-        {stage === 'playing' && (
+        {stage === 'playing' && !finale && (
           <button className="xmas-tap" onClick={pause} aria-label="Pause" data-testid="xmas-pause" />
         )}
         {(stage === 'ready' || stage === 'paused' || leaving) && (
@@ -133,18 +149,18 @@ export function ChristmasWelcome() {
         {(stage === 'playing' || stage === 'paused') && (
           <button className="xmas-skip" onClick={skip} data-testid="xmas-skip">Skip</button>
         )}
+        {(stage === 'ended' || stage === 'failed' || (stage === 'playing' && buttonUp)) && (
+          <a
+            href="#/"
+            className={'xmas-open' + (stage === 'failed' ? ' shown' : '')}
+            style={{ left: pct(BUTTON.left, 1080), top: pct(BUTTON.top, 1920), width: pct(BUTTON.width, 1080), height: pct(BUTTON.height, 1920) }}
+            data-testid="xmas-open"
+          >
+            <span className={stage === 'failed' ? '' : 'sr-only'}>Open your app</span>
+          </a>
+        )}
         {(stage === 'ended' || stage === 'failed') && (
-          <>
-            <a
-              href="#/"
-              className={'xmas-open' + (stage === 'failed' ? ' shown' : '')}
-              style={{ left: pct(BUTTON.left, 1080), top: pct(BUTTON.top, 1920), width: pct(BUTTON.width, 1080), height: pct(BUTTON.height, 1920) }}
-              data-testid="xmas-open"
-            >
-              <span className={stage === 'failed' ? '' : 'sr-only'}>Open your app</span>
-            </a>
-            <button className="xmas-again" onClick={play} data-testid="xmas-again">Watch again</button>
-          </>
+          <button className="xmas-again" onClick={play} data-testid="xmas-again">Watch again</button>
         )}
       </div>
     </main>
