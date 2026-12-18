@@ -18,7 +18,10 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   // One worker: every test starts from a fresh seed, and the dev server holds one shared store.
   workers: 1,
-  fullyParallel: false,
+  // Test by test, not file by file, when GitHub splits the run across machines (`--shard`): a slow file no
+  // longer lands whole on one machine (Dec 18 2026: one took 20 min while the others took 5). With one
+  // worker the tests still run one at a time, and no file shares state between its tests.
+  fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {

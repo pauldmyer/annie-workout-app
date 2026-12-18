@@ -47,7 +47,7 @@ npm run dev        # http://localhost:5173 (also on the LAN for iPhone testing)
 npm run check      # voice hashes + typecheck + vitest (incl. API and role isolation) + reference tests + build
 npm test           # vitest + reference timer tests
 npx playwright test e2e/<area>.spec.ts e2e/parity.spec.ts  # before a commit: what you changed + the phone/laptop check
-                    # (GitHub runs the full suite on every pull request, split across 4 machines)
+                    # (GitHub runs the full suite on every pull request, split across 6 machines)
 npx playwright test # the full e2e on iPhone (WebKit) and desktop: the dev server's memory store, plus a production
                     # build (dist-e2e/, `vite preview`) for the installable app and offline (e2e/pwa.spec.ts)
 npm run e2e:cloud -- e2e/<area>.spec.ts e2e/parity.spec.ts  # the same, in a Claude cloud workspace (its Chrome,
@@ -63,7 +63,8 @@ npm run design:brief -- <backup.json> [--from "<her template>" --out <file>]  # 
                     # recent and sent workouts, every move (the design-workout skill); --from: a link file from her template
 npm run sweep -- <backup.json>   # everything missing or waiting, each with the skill that fixes it (the sweep skill)
 npm run family:package -- [--voice <supertonic-3>]  # Paul's "Annie App" folder and zip → dist-family/ (family/README.md)
-bash tools/merge-when-green.sh <pull request>  # merge only when every check on its newest commit passed (waits)
+bash tools/wait-for-checks.sh <pull request>   # wait (≤9 min a run) for its checks: passed, failed, or run it again
+bash tools/merge-when-green.sh <pull request>  # merge only when every check on its newest commit passed (waits ≤9 min a run)
 bash tools/setup-voice.sh [<model folder>]  # the timer voice in this workspace + a self-test (the exercise-voice skill)
 npm run build:vercel # the build plus Vercel's build output (.vercel/output, the bundled /api function); no network
 npm run art:missing  # exercise pictures: also art:build, art:review, art:pose, art:notes (.claude/skills/exercise-pictures)

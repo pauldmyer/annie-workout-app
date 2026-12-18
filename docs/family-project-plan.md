@@ -110,7 +110,7 @@ Built as `family/` in the repo: `SETUP.md` (Luke's checklist), `project-instruct
 - Download a backup and `/api/export`.
 - Report a problem.
 - `/api/health` (shows the live version).
-- CI: `check` plus `e2e` on 4 machines (about 6 min). The rule on `main` that checks must pass, and auto-merge.
+- CI: `check` plus `e2e` on 6 machines, test by test (about 6 min; about 1 min for notes and skills only). The rule on `main` that checks must pass, and auto-merge.
 - Phone and laptop parity check (`e2e/parity.spec.ts`).
 - **Open in app links** (§7): `npm run link -- <file.json>`, `#/studio/from-claude/<code>`, Studio → Build → Paste from Claude.
 - **Her own templates and favorite moves** (Dec 10 2026): Save as template (the builder, a past workout, or a Schedule entry) and Build → Your templates; the star on a move. Both are on the server and in Download a backup (`templates`, `exercises[].favorite`), so Claude can read them from her backup or her signed-in browser.
@@ -146,6 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 18 2026:** Shipping is quicker. GitHub's app tests run on 6 machines, dealt out test by test (about 6 min, was 10 to 30); a change to notes and skills only runs `check` (about 1 min); a merge to `main` runs only `check`. `tools/wait-for-checks.sh <n>` is the one command for step 6 of `ship-a-change`: it waits up to 9 minutes (Claude's command limit) and says passed, failed or "run it again", starts the tests if GitHub didn't, and reruns a machine once when a single test hung. `merge-when-green.sh` uses it.
 - **Dec 16 2026:** `change-a-default`: a shared default (the plank ends both the 4x2 and the 3x3) is named in the plan with every workout it changes, and asked about first; the screen tests' pinned times are listed, and the checks that only run on GitHub (laptop- and iPhone-only tests) are waited for before the trial link.
 - **Dec 15 2026:** `backup` skill: Claude says "a box will pop up asking to save a file: tap **Save**" before each download (the desktop app's own check; the file stays the one way, no reading the data from the page); a "denied or failed" page load on `/api/export` is the download itself; a same-day backup gets the time in its name instead of replacing one (`MAINTAINING.md` says so too).
 - **Dec 15 2026:** Backups are automatic: the app saves one every night (last 30, Settings → Data and status), and the `backup` skill fetches a fresh copy itself through the signed-in built-in browser (Paul taps nothing; it asks once for read-only Downloads access). `sweep` flags a missed night. `family/SETUP.md` §3 (the private store) and §5 (browser sign-in, Downloads).

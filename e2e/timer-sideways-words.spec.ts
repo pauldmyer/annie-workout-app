@@ -100,8 +100,17 @@ async function sendEveryMove(page: Page): Promise<string> {
 }
 
 /** Every step, inside the page: what's cut off (as in wordsFit), and how many steps were checked. */
-async function walkInPage(page: Page): Promise<{ steps: number; bad: string[] }> {
-  await page.getByTestId('pl-start').click();
+async function walkInPage(page: Page, where: string): Promise<{ steps: number; bad: string[] }> {
+  // On GitHub's iPhone run (Dec 2026) Start sometimes never appeared and the test sat for its whole limit,
+  // twice. Wait a fair while, and if it still isn't there, say what the screen shows instead.
+  const start = page.getByTestId('pl-start');
+  try {
+    await start.waitFor({ timeout: 30_000 });
+  } catch {
+    const shown = (await page.locator('body').innerText().catch(() => '(no page)')).replace(/\s+/g, ' ').slice(0, 600);
+    throw new Error(`${where}: no Start button after 30 s. The page (${page.url()}) shows: ${shown}`);
+  }
+  await start.click();
   await expect(page.getByTestId('move')).toBeVisible();
   return page.evaluate(async () => {
     const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -132,19 +141,22 @@ async function walkInPage(page: Page): Promise<{ steps: number; bad: string[] }>
   });
 }
 
-test('every move in her bank, alone and as an "or" choice, fits every sideways phone (phone timer and class TV)', async ({ page }) => {
-  test.setTimeout(300_000);
-  await signInAs(page, 'annie');
-  const id = await sendEveryMove(page);
-  for (const [name, size, notch] of [['iPhone 15', { width: 852, height: 393 }, true], ['iPhone 15 Pro Max', { width: 932, height: 430 }, true], ['iPhone SE', { width: 667, height: 375 }, false], ['4-inch iPhone SE', { width: 568, height: 320 }, false]] as const) {
+// One test per phone size (Dec 18 2026): as one test the four took up to 5 minutes on the iPhone run and
+// were dealt to a single machine; apart, each takes well under a minute and they spread across machines.
+for (const [name, size, notch] of [['iPhone 15', { width: 852, height: 393 }, true], ['iPhone 15 Pro Max', { width: 932, height: 430 }, true], ['iPhone SE', { width: 667, height: 375 }, false], ['4-inch iPhone SE', { width: 568, height: 320 }, false]] as const) {
+  test(`every move in her bank, alone and as an "or" choice, fits a sideways ${name} (phone timer and class TV)`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await signInAs(page, 'annie');
+    const id = await sendEveryMove(page);
     await page.setViewportSize(size);
     for (const [who, path] of [['maya', `/#/play/${id}`], ['annie', `/#/tv/${id}`]] as const) {
+      const where = `${name}, ${who === 'maya' ? 'phone timer' : 'class TV'}`;
       await switchTo(page, who);
       await page.goto(path);
       if (notch) await page.addStyleTag({ content: NOTCH });
-      const r = await walkInPage(page);
-      expect(r.steps, `${name}, ${who}: walked the whole workout`).toBeGreaterThan(500);
-      expect(r.bad, `${name}, ${who === 'maya' ? 'phone timer' : 'class TV'}: cut off`).toEqual([]);
+      const r = await walkInPage(page, where);
+      expect(r.steps, `${where}: walked the whole workout`).toBeGreaterThan(500);
+      expect(r.bad, `${where}: cut off`).toEqual([]);
     }
-  }
-});
+  });
+}

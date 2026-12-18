@@ -71,14 +71,18 @@ gh api repos/pauldmyer/annie-workout-app/pulls -f title="<plain title>" -f head=
 
 The body says, in plain words: what changes for Annie or her clients, how it was checked, and what needs a person.
 
-## 6. Wait for the checks (about 6–8 minutes)
+## 6. Wait for the checks (about 6 minutes; about 1 minute when only notes or skills changed)
 
 ```bash
-gh api repos/pauldmyer/annie-workout-app/commits/<branch>/check-runs --jq '[.check_runs[] | "\(.name):\(.conclusion)"] | join(" ")'
+bash tools/wait-for-checks.sh <n>
 ```
 
-- Repeat until nothing says `null`. `check`, `e2e` and `e2e 1/4`…`4/4` must all say `success`.
-- A failure: read its log (`gh api repos/pauldmyer/annie-workout-app/actions/jobs/<job id>/logs`), fix it, push again. Don't show Paul a trial until the checks pass.
+- One command, no checking by hand. It waits up to 9 minutes and ends with one of:
+  - **"All checks passed"**: go on to step 7.
+  - **"Still running … run this same command again"**: run it again (it picks up where it was).
+  - **"A check failed"**: read that job's log (`gh api repos/pauldmyer/annie-workout-app/actions/jobs/<job id>/logs`), fix it, push again. Don't show Paul a trial until the checks pass.
+- It also starts the tests if GitHub hasn't, and reruns a test machine **once** if a single test there ran out of time (a hang, not a wrong result). It says when it does either.
+- A change to notes and instructions only (`docs/`, `.claude/`, `family/`, `*.md`) runs `check` but not the app tests: they can't be affected.
 
 ## 7. Show the trial
 
@@ -105,7 +109,7 @@ Merge only when Paul (or Annie) says **"ship it"** or clearly the same ("yes, sh
 bash tools/merge-when-green.sh <n>
 ```
 
-- It waits while the checks run, then merges **only** if `check` and every `e2e` job passed on the newest commit, and only that commit. If a check failed it stops and says which: go back to step 6. It doesn't rely on GitHub's own "checks must pass" rule, which a private repository on GitHub's free plan doesn't have.
+- It waits while the checks run (with `tools/wait-for-checks.sh`), then merges **only** if `check` and `e2e` passed on the newest commit, and only that commit. Usually they passed in step 6, so it merges at once. **"Run this same command again"**: run it again. If a check failed it stops and says which: go back to step 6. It doesn't rely on GitHub's own "checks must pass" rule, which a private repository on GitHub's free plan doesn't have.
 - Never merge any other way (no "merge anyway", no merge button on GitHub for Paul).
 - Never force-push, never push to `main`, never deploy from the command line. A normal merge, by Paul's sign-in, is what Vercel deploys.
 

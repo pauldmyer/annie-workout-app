@@ -2,6 +2,12 @@
 # A branch pushed without a pull request doesn't run it: open the pull request to see both jobs.
 # Both jobs ("check" and "e2e") must pass before anything is merged (shipped). See docs/ACCOUNTS.md.
 # Needs no secrets: the API runs on the in-memory store with fictional demo data.
+#
+# Kept quick (Dec 18 2026), so a change ships in minutes and fits a private repository's free minutes:
+# - a pull request that only changes notes and instructions (docs/, .claude/, family/, *.md) runs `check`
+#   but not the app tests, which can't be affected;
+# - a push to `main` (a merge) runs only `check`: its pull request already ran everything;
+# - the app tests run on 6 machines, dealt out test by test (playwright.config.ts → fullyParallel).
 name: CI
 on:
   push:
@@ -17,6 +23,25 @@ permissions:
   contents: read
 
 jobs:
+  # Does this change reach the app? Only notes and instructions → no app tests (`e2e` still reports).
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - id: diff
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "app=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          echo "Changed:"; echo "$files"
+          app=$(echo "$files" | grep -v '^$' | grep -Ev '^(docs/|\.claude/|family/)|\.md$' | head -1)
+          if [ -n "$app" ]; then echo "app=true" >> "$GITHUB_OUTPUT"; else echo "app=false" >> "$GITHUB_OUTPUT"; echo "Only notes and instructions: no app tests."; fi
+
   check:
     name: check
     runs-on: ubuntu-latest
@@ -31,21 +56,24 @@ jobs:
       # Voice files unchanged, types, unit + API + role-isolation tests, reference timer tests, build.
       - run: npm run check
 
-  # The end-to-end tests, split across 4 machines that run at the same time (each starts its own
+  # The end-to-end tests, split across 6 machines that run at the same time (each starts its own
   # dev server and store, so the split is safe). They run in Playwright's own container, which already
   # has the browsers and their system libraries: installing those took 12-22 min a run (Dec 2026).
   # Keep the image tag equal to the installed @playwright/test version (package-lock.json).
   e2e-shard:
-    name: e2e ${{ matrix.shard }}/4
+    name: e2e ${{ matrix.shard }}/6
+    needs: changes
+    # Not for a merge to main (its pull request ran them) or a change to notes only.
+    if: github.event_name != 'push' && needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,8 +81,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # iPhone 13 (WebKit) and desktop Chrome; a quarter of the tests on each machine.
-      - run: npx playwright test --shard=${{ matrix.shard }}/4
+      # iPhone 13 (WebKit) and desktop Chrome; a sixth of the tests on each machine.
+      - run: npx playwright test --shard=${{ matrix.shard }}/6
         env:
           CI: '1'
           HOME: /root
@@ -67,13 +95,17 @@ jobs:
             test-results
           retention-days: 7
 
-  # One "e2e" result for the pull request (and any required check): passes only if every part passed.
+  # One "e2e" result for the pull request (and any required check): passes only if every part passed,
+  # or if the parts were skipped on purpose (notes only, or a merge to main).
   e2e:
     name: e2e
     runs-on: ubuntu-latest
-    needs: e2e-shard
+    needs: [changes, e2e-shard]
     if: always()
     steps:
       - run: |
-          echo "Parts: ${{ needs.e2e-shard.result }}"
-          test "${{ needs.e2e-shard.result }}" = "success"
+          echo "App changed: ${{ needs.changes.outputs.app }} · event: ${{ github.event_name }} · parts: ${{ needs.e2e-shard.result }}"
+          if [ "${{ needs.changes.result }}" != "success" ]; then exit 1; fi
+          if [ "${{ needs.e2e-shard.result }}" = "success" ]; then exit 0; fi
+          if [ "${{ needs.e2e-shard.result }}" = "skipped" ] && { [ "${{ github.event_name }}" = "push" ] || [ "${{ needs.changes.outputs.app }}" = "false" ]; }; then exit 0; fi
+          exit 1
