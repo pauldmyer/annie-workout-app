@@ -131,7 +131,7 @@ test('an iPhone whose silent switch mutes the voice (before iOS 17) says so befo
   });
   await signInAs(page, 'maya');
   await openTimer(page);
-  await expect(page.getByTestId('silent-switch-hint')).toHaveText('On this iPhone the silent switch mutes the voice: turn Silent Mode off before you start.');
+  await expect(page.getByTestId('silent-switch-hint')).toHaveText('Silent Mode mutes the voice on this iPhone: turn it off first.');
 });
 
 test('a phone that can play through the silent switch shows no such line', async ({ page }) => {

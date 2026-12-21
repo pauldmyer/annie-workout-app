@@ -255,7 +255,6 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
             <CountdownSettings t={t} />
             <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the sound</button>
           </div>
-          {t.sound && t.silentSwitchMutes && <p className="pl-fine pl-silent" data-testid="silent-switch-hint">On this iPhone the silent switch mutes the voice: turn Silent Mode off before you start.</p>}
           {following ? (
             <div className="pl-waiting" data-testid="live-waiting" role="status">
               <span className="pl-live-dot" aria-hidden="true" />
@@ -270,7 +269,11 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
             </div>
           )}
           {offline === 'ready' && <p className="pl-fine pl-offline" data-testid="offline-ready"><Icon name="check" size={14} /> Saved on this device: runs without Wi-Fi</p>}
-          <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · ← back · → skip · + add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
+          {/* An iPhone before iOS 17: its silent switch mutes the voice. Said in place of the usual small print,
+              so the start screen still fits a sideways iPhone SE without scrolling. */}
+          {t.sound && t.silentSwitchMutes
+            ? <p className="pl-fine pl-silent" data-testid="silent-switch-hint">Silent Mode mutes the voice on this iPhone: turn it off first.</p>
+            : <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · ← back · → skip · + add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>}
         </section>
       )}
 
