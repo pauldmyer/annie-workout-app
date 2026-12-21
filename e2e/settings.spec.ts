@@ -112,11 +112,12 @@ test.describe('a client', () => {
     await page.getByTestId('workout-card').first().getByRole('link', { name: 'See the moves' }).click();
     await expect(page.locator('.detail-moves li').first()).toBeVisible();
     // Opening it saved it on this device (the production build also says so: e2e/pwa.spec.ts).
+    // See it listed before reloading: the page waits for a save in progress, but a reload cuts it off,
+    // and nothing saves it again until the workout is reopened (Dec 21 2026: this timed out now and then).
     await page.goto('/#/settings/offline');
-    await expect(async () => {
-      await page.reload();
-      await expect(page.getByTestId('offline-count')).toContainText('1 workout saved', { timeout: 1000 });
-    }).toPass();
+    await expect(page.getByTestId('offline-count')).toContainText('1 workout saved');
+    await page.reload(); // still there: it's kept on the device
+    await expect(page.getByTestId('offline-count')).toContainText('1 workout saved');
     await expect(page.locator('[data-testid="settings-offline"] li')).toHaveCount(1);
     await page.getByTestId('offline-clear').click();
     await page.getByTestId('offline-clear-confirm').click();
