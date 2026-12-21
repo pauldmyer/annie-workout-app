@@ -45,7 +45,7 @@ Say it in your own words. Here's what Claude will do, and what you check.
 10. **"Check for anything missing."**
    Claude looks at the live app and a backup, then gives you a short list: what needs doing (a new move with no picture or name, a picture Annie wants changed…) and what's just worth knowing (pictures waiting for Annie, class days with no workout yet, an invite that ran out). Nothing changes until you pick one and say yes.
 11. **"The timer has no sound."** (Dec 21 2026)
-   Usually the phone: the volume, Silent Mode, AirPods still connected, or the sound button at the top of the timer. If the phone put the sound to sleep, the timer shows **Tap to turn the sound back on**. On the TV through AirPlay, the sound has to be sent to the TV too: Control Center → hold the music tile → the AirPlay icon → the TV. If it's still quiet, tap **Report a problem** straight away (it records what the sound did) and paste it to Claude.
+   Usually the phone: the volume, Silent Mode, AirPods still connected, or the sound button at the top of the timer. If the phone put the sound to sleep, the timer shows **Tap to turn the sound back on**. On the TV through AirPlay: open the workout in **Schedule**, tap **Run on TV**, open Control Center → **Screen Mirroring** → pick the TV, then tap **Start**. If the sound stays on the phone, open Control Center, press and hold the music tile, tap the AirPlay icon and pick the TV. If it's still quiet, tap **Report a problem** straight away (it records what the sound did) and paste it to Claude.
 
 ## Check the trial on your phone
 - Open the trial link. If Vercel asks you to sign in, use your Vercel account. Trial links are private to you.
@@ -85,7 +85,7 @@ Most everyday changes need no code: open the Studio → **Settings**. Settings i
 - **Display:** Appearance (Automatic follows the phone's light or dark mode; or always Light, or always Dark) and the text size. Both are saved on that phone or laptop only.
 - **App → Welcome tour:** the short welcome trainers see once, the first time they open the Studio (it never sends anything).
 - **Add or remove a trainer** (someone who can open the Studio): Settings → Admin → **Trainers**. Type their email and tap **Add a trainer**. No email is sent: they open the app, type their address and get a code. **Remove** takes their access away and signs them out. The owners (Annie, you, and anyone else listed in Vercel as `TRAINER_EMAILS`) can't be removed here, and that's on purpose: to change the owners, ask Luke.
-- **Send email to clients:** the safety switch. **Keep it off until Luke says the app is ready.** While it's off, only trainers get sign-in codes and invites aren't emailed (Clients shows a link to copy instead), and every Studio page says so.
+- **Send email to clients:** the safety switch. **Annie decides when it goes on (they're her clients), then Paul gives the yes and turns it on, because it sends email.** While it's off, only trainers get sign-in codes and invites aren't emailed (Clients shows a link to copy instead), and every Studio page says so.
 - **Pictures clients see:** "All except Needs a change" or "Approved only" (before launch: Approved only).
 - **Class schedule:** the days the class meets (and the time, just for show). Schedule then flags a class day with no class workout yet.
 - **Clients can see upcoming workouts:** Off (as before), or This week (their own workouts for the rest of the week).

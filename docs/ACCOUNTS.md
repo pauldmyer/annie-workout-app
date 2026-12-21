@@ -95,7 +95,7 @@ Do these in order. Each takes a few minutes.
 3. Resend lists DNS records (for us, Dec 2026: a DKIM TXT and two CNAMEs, `send.mail` and `rsend.mail`; see N2). Whoever manages the domain adds them exactly as shown, without touching existing records (Luke can help).
 4. Back in Resend, press **Verify** and wait until it says **Verified**. This can take a few minutes, sometimes an hour or two.
 5. **API Keys → Create**, permission **Sending access**, for that domain only. Copy the key **straight into** Vercel as `RESEND_API_KEY` (Production only).
-6. **No email goes to Annie's clients until Annie and Paul are ready** (the app's **Send email to clients** switch stays off until they turn it on; the surprise ended Dec 21 2026).
+6. **No email goes to Annie's clients until Annie decides and Paul turns it on.** They're her clients, so she says when; it sends email, so Paul gives the yes and turns on the app's **Send email to clients** switch (Luke, Dec 21 2026).
 
 ### 6. Claude
 1. Sign in at claude.ai on a plan that includes Claude Code.
@@ -166,7 +166,7 @@ Pick **one** option for the build month (rule 2 above). Both cost nothing for th
 
 ## Resend, the domain and Blob (N1–N4: done Dec 7 2026, Paul with his Claude)
 
-**Done.** Paul did the clicks; his Claude read the screens with him. Nobody pasted a key into a chat: keys went straight from Resend into Vercel. **No email goes to Annie or a client until Luke says the app is ready** (the surprise, top of this file); in the app this is the **Send email to clients** switch (Studio → Settings → Admin), off by default. The steps below are kept as the record, corrected to what Resend actually asked for.
+**Done.** Paul did the clicks; his Claude read the screens with him. Nobody pasted a key into a chat: keys went straight from Resend into Vercel. **No email goes to a client until Annie decides and Paul turns it on** (Luke, Dec 21 2026); in the app this is the **Send email to clients** switch (Studio → Settings → Admin), off by default. The steps below are kept as the record, corrected to what Resend actually asked for.
 
 **What exists now (our four DNS records, all on Squarespace under Annie's login):**
 

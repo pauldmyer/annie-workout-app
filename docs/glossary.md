@@ -50,7 +50,7 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 ## Settings
 
 - Everyone: **Account**, **Timer**, **Display** (light or dark, text size), **Offline**, **App**.
-- Trainers also: **Admin**: **Trainers**, **Email to clients** (the safety switch: off until Luke says the app is ready), **Pictures** (which pictures clients see), **Class days**, **Clients and upcoming workouts**, **Warm-up & stretches**, **Workout defaults**, **Video storage**, **Voice check**, **Data and status** (**Download a backup**, what's running, **Send a test email to me**).
+- Trainers also: **Admin**: **Trainers**, **Email to clients** (the safety switch: Annie decides when it goes on, and Paul gives the yes and turns it on), **Pictures** (which pictures clients see), **Class days**, **Clients and upcoming workouts**, **Warm-up & stretches**, **Workout defaults**, **Video storage**, **Voice check**, **Data and status** (**Download a backup**, what's running, **Send a test email to me**).
 
 ## The timer
 
