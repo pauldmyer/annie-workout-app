@@ -125,7 +125,9 @@ export function deviceTime(at: string): string {
 /** For "Report a problem": the sound right now, then the latest events, newest last, in this device's own time. */
 export function soundReport(): string {
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  const now = [`audio ${lastDriver?.ctx?.state ?? 'not set up'}`, `iPhone audio mode ${session ? session.type : 'not available (silent switch mutes)'}`].join(', ');
+  // The silent switch matters only on an iPhone or iPad; anywhere else, say so (Luke, Dec 21 2026).
+  const mode = !isAppleMobile() ? "doesn't apply (not an iPhone or iPad)" : session ? session.type : 'not available (silent switch mutes)';
+  const now = [`audio ${lastDriver?.ctx?.state ?? 'not set up'}`, `iPhone audio mode ${mode}`].join(', ');
   const events = readLog().map((e) => `${localTime(e.at)} ${e.what}`);
   const at = Date.now();
   return [`now (${localTime(at)} ${zoneName(at)}, this device's time): ${now}`, ...events].join('\n').slice(0, 1500);
