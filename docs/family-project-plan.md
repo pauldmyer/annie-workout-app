@@ -66,7 +66,7 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 9. **Annie's content rule.** Claude never invents moves, cues or modifications. `new-exercise` asks Annie whenever her words don't cover something, and checks form against ACE/NASM/ACSM/ExRx only to draw it.
 10. **Approval in the right place.** Pictures stay "pending" until Annie approves them in the app. New voice clips need a listen. "Merge" without those means a picture clients can't see yet, by design.
 11. **Their data.** Every data change starts with a backup (Studio → Download a backup). The project should keep these backups somewhere Paul controls, not only in chat.
-12. **The surprise.** Until the reveal, nothing reaches Annie; the project is set up for Paul first and Annie is added after.
+12. **The surprise** (over since Dec 21 2026). The project was set up for Paul first; Annie now uses it too.
 
 ### Decisions (Luke, Dec 9 2026)
 
@@ -146,6 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 21 2026:** **Annie knows** (Luke gave her the app). The surprise rules are lifted in `CLAUDE.md`, `docs/family-context.md`, `family/project-instructions.md` (Paul pastes the new version into the project's settings) and the skills: "Annie's call" is hers, and she may use the project. Still never sign in or test with her address.
 - **Dec 18 2026:** Shipping is quicker. GitHub's app tests run on 6 machines, each given files that take about as long (`scripts/ci-shard.mjs`, times in `e2e/durations.json`; about 6 min, was 10 to 30); a change to notes and skills only runs `check` (about 1 min); a merge to `main` runs only `check`. `tools/wait-for-checks.sh <n>` is the one command for step 6 of `ship-a-change`: it waits up to 9 minutes (Claude's command limit) and says passed, failed or "run it again", starts the tests if GitHub didn't, and reruns a machine once when a single test hung. `merge-when-green.sh` uses it.
 - **Dec 16 2026:** `change-a-default`: a shared default (the plank ends both the 4x2 and the 3x3) is named in the plan with every workout it changes, and asked about first; the screen tests' pinned times are listed, and the checks that only run on GitHub (laptop- and iPhone-only tests) are waited for before the trial link.
 - **Dec 15 2026:** `backup` skill: Claude says "a box will pop up asking to save a file: tap **Save**" before each download (the desktop app's own check; the file stays the one way, no reading the data from the page); a "denied or failed" page load on `/api/export` is the download itself; a same-day backup gets the time in its name instead of replacing one (`MAINTAINING.md` says so too).

@@ -3,7 +3,7 @@
 **Folder:** `/Users/lukemyer/Documents/AnnieMyerWorkoutApp-V2`. Open this folder in Claude Code and continue here.
 **Gate:** the production build starts only after Luke approves the design. (Approved; the build is well under way.)
 
-> **THE SURPRISE (top rule).** The app is a Christmas surprise for Annie. Until Luke says it has been revealed, **nothing may contact her or show up for her**: no emails, invites, sign-in codes, shares or notifications to her address, and never test with it. Decisions marked "Annie's call" are Paul's and Luke's for now, or wait until after the reveal. Paul stands in for her in the rehearsal. Her Squarespace account gets notices about the domain: never change her existing DNS records.
+> **Annie knows (the reveal, Luke, Dec 21 2026).** Luke gave her the app, and the surprise rules are lifted: "Annie's call" decisions are hers. Still never sign in or test with her address, and never change her existing DNS records (her Squarespace account gets notices about the domain).
 
 ## Where things stand (Dec 15 2026)
 
@@ -100,7 +100,7 @@
 - **Waiting on people:**
   - **Luke:** on a real iPhone: the welcome (add yourself as a new trainer, or use Settings → App → Welcome tour), the bottom "Preview & send" bar above the Home Screen app's safe area, dark mode at night. Still from before: try Back on a real iPhone (restart, previous, during a rest, paused) and the TV laptop's ←. Settle beeps vs a spoken countdown (P10). The two listens above. On a real iPhone: the update banner after a finished workout (O7) and the one-code join (R5b).
   - **Paul:** check the trainer list in Studio → Settings → Admin; keep "Send email to clients" off until launch. Set up the 6 am and 7 am classes and their people on **Clients → Classes**, and the class days in **Settings → Admin → Class days**. Clients see "This week" by default now (Settings → Admin → Clients and upcoming workouts). Answer his doc's blank rows (Friday run length, 12 or 13 stations, a switch before the run, a Friday plank, rests before the plank and between stretches, 0:30 per stretch).
-  - **"Annie's" questions** (`docs/open-decisions.md` → For Annie) are Paul's and Luke's for now, or wait until after the reveal.
+  - **"Annie's" questions** (`docs/open-decisions.md` → For Annie) are hers now (Dec 21 2026); Paul passes them on, or she answers in the project.
 - **Next (Luke, Dec 10):**
   1. ~~The builder's second pass~~ (built Dec 10; PR waiting for Luke's "merge" and a try on his iPhone).
   2. Freeze features, then step 8: real-device QA and the rehearsal, with **Paul standing in for Annie**.
@@ -186,4 +186,4 @@ In order. Each line says who does it.
 - [ ] **Turn Vercel Authentication back on** for test versions (Paul: Vercel → the project → Settings → Deployment Protection). It was switched off so a Home Screen app could open a test version.
 - [ ] **Make the repository private** (Paul: GitHub → Settings → General → Danger Zone → Change visibility → Private). From then on only Paul's commits deploy on Hobby, which suits life after launch (`docs/ACCOUNTS.md`, rule 2).
 - [ ] **Email to clients on** (Paul, only when Luke says the app is ready): Studio → **Settings → Admin → Send email to clients**. Until then only trainers get sign-in codes, invites are copied as links and never emailed, and the Studio shows a banner.
-- [ ] **The reveal** (Luke says when). Until then the surprise rule (top of this file) holds.
+- [x] **The reveal** (Luke, Dec 21 2026: Luke gave Annie the app). Still to do after it: take out the Christmas welcome (`#/welcome`) and the one-time **Start fresh** tool, and Paul updates his project's instructions (`family/project-instructions.md`).

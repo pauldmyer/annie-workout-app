@@ -14,7 +14,7 @@ If you're with Paul (or Annie), follow "Maintainer mode" in `CLAUDE.md`: plain w
 - **Never use any other voice**: no browser voice (`speechSynthesis`), no other model, style, speed or text-to-speech service, not even "for now". A move with no clip says just "Start" until its clip ships.
 - **Never touch** `public/timer/voice.js`, `phone-audio.js`, `voice-track-time.js` or anything in `reference/` (`npm run check:voice` fails if they change).
 - **Never re-render clips nobody asked about.** No `--all`. Render only the ids in the request.
-- **Never ship a clip nobody has heard.** Annie or Luke listens on Voice check first (Paul can listen too, but before the reveal Annie can't, so it's Luke's or Paul's ear). Say so in the plan and the report.
+- **Never ship a clip nobody has heard.** Annie or Luke listens on Voice check first (Paul can listen too). Say so in the plan and the report.
 - Don't download the model from the internet (Hugging Face is blocked here anyway). It comes from Paul's **Annie App** folder.
 
 ## 1. Set up the voice (once per workspace, about a minute)
@@ -58,7 +58,7 @@ The tool says `Start <spoken>.` and `Or <spoken>.`, where `spoken` is, in order:
 1. `npm run check`.
 2. `ship-a-change` (from its step 3): commit `Voice: the timer now says "Start <name>." for <name>`, a line in `CHANGELOG.md`.
 3. On the trial link: **Studio → Settings → Admin → Voice check**, tap **“Start …”** (then **“Or …”**), find the line ("Start skater hops."), tap **Play**. Ask: *"Please listen to 'Start skater hops.' and 'Or skater hops.' on Voice check. Do they sound right?"* (The trial version has the move because it's in the repo's bank now.)
-4. Only after a yes from Luke (or Annie, after the reveal), and Paul's "ship it": merge.
+4. Only after a yes from Annie or Luke, and Paul's "ship it": merge.
 5. Report in one line: *"The timer now says 'Start skater hops.' (live)."*
 
 If they don't like it: new wording (step 3) or a new take (step 4, a new seed), and listen again. Three tries and still wrong: stop and ask Luke.

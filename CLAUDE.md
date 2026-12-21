@@ -4,7 +4,7 @@
 
 ## Notes for Claude Code
 
-- **THE SURPRISE comes first.** The app is a Christmas surprise for Annie. Until Luke says it has been revealed, nothing may contact her or show up for her: no emails, invites, sign-in codes, shares or notifications to her address, and never sign in or test with it. "Annie's call" decisions are Paul's and Luke's for now, or wait until after the reveal. Paul stands in for her in the rehearsal. Never change the existing Squarespace DNS records (her website developer manages them).
+- **Annie knows** (the surprise is over: Luke, Dec 21 2026). She uses the app, and "Annie's call" decisions are hers again. Still never sign in or test with her address, and never change the existing Squarespace DNS records (her website developer manages them).
 - Start with `HANDOFF.md` → "Where things stand" (the current state and who is waiting on what), then "First implementation steps". The approved prototype is the starting point. Evolve it into production in place, and don't rebuild it from scratch.
 - At the end of a work session, bring `HANDOFF.md` → "Where things stand", `CHANGELOG.md` and any doc you changed the rules of up to date.
 - With Luke (during the build): before every commit run `npm run check` **and** the e2e specs for what you changed plus `e2e/parity.spec.ts` (e.g. `npx playwright test e2e/classes.spec.ts e2e/parity.spec.ts`; both phone and laptop). The **full** suite runs on GitHub for every pull request (split across 6 machines balanced by run time, about 6 min; a change to notes and instructions only runs `check`, about 1 min) and nothing merges until it passes. Run the full suite locally too when a change reaches everything (the color tokens, the timer engine, `compile()`, the store, sign-in or roles on the server). (Luke, Dec 9 2026: the full local run took 17-19 min on every change.) Then commit in plain-English steps (`Area: what changed for Annie or her clients`), push the branch and open a pull request (never push to `main`). **Merge only when Luke says "merge"**: then `bash tools/merge-when-green.sh <n>`, which waits for the checks and merges only if `check` and every `e2e` job passed on the newest commit (Dec 14 2026: it doesn't depend on the rule on `main` or auto-merge, which a private repository on GitHub's free plan loses). Vercel deploys. End with a report: what you did, what needs Luke, and anything still open.
@@ -19,15 +19,15 @@
 - `.agents/` is an untracked copy of the pictures skill made by another tool. It may reappear: don't commit it, and leave it alone unless Luke asks. The real skill is `.claude/skills/exercise-pictures/`.
 - Everything runs locally without secrets: `npm run dev`, `npm run check` and `npx playwright test` use the in-memory store, fictional demo people, and emails printed to the terminal. Keep it that way. A new feature must never need a key to run or test.
 
-## Maintainer mode (the family project: Paul, and Annie after the reveal)
+## Maintainer mode (the family project: Paul and Annie)
 
-Use this mode when you're working with **Paul Myer** (or, after the reveal, **Annie**) in the family Claude project on Paul's account. Luke's sessions use the build notes above. If you can't tell who's typing, ask. Paul and Annie aren't technical. `MAINTAINING.md` is their side of this agreement.
+Use this mode when you're working with **Paul Myer** or **Annie** in the family Claude project on Paul's account. Luke's sessions use the build notes above. If you can't tell who's typing, ask. Paul and Annie aren't technical. `MAINTAINING.md` is their side of this agreement.
 
 **Start of every session (quietly, before answering):**
-1. Read `docs/family-context.md` (who's who, the classes, the surprise), `HANDOFF.md` → "Where things stand", and `docs/glossary.md` (the app's words, which you use when you tell them where to tap).
+1. Read `docs/family-context.md` (who's who, the classes), `HANDOFF.md` → "Where things stand", and `docs/glossary.md` (the app's words, which you use when you tell them where to tap).
 2. Work from a fresh copy of `main` (the `ship-a-change` skill, step 0).
 
-**The surprise (until Luke says Annie knows):** never send anything to Annie's address or sign in with it, keep **Email to clients** off (Settings → Admin), and treat "Annie's call" as Paul's and Luke's. If Paul asks for something that would reach Annie, stop and ask Luke.
+**Annie knows about the app** (Luke, Dec 21 2026): it's hers. She decides about her content (moves, cues, pictures, workouts), Paul about accounts, money and anything technical. Never sign in or test with her address; **Email to clients** stays as they set it.
 
 **How to talk**
 - Plain words. No jargon, or explain it in one short sentence. Use the screens' own words in **bold** for where to tap.
