@@ -117,6 +117,11 @@ function localTime(at: number): string {
 function zoneName(at: number): string {
   return new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? '';
 }
+/** "2026-12-21 13:02:10 MST": a report's Time line, on the same clock as its sound times. */
+export function deviceTime(at: string): string {
+  const ms = Date.parse(at);
+  return `${new Date(ms).getFullYear()}-${localTime(ms)} ${zoneName(ms)}`;
+}
 /** For "Report a problem": the sound right now, then the latest events, newest last, in this device's own time. */
 export function soundReport(): string {
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { reportProblem, useStore } from '../store';
 import { APP_VERSION } from '../pwa/register';
 import { Sheet } from './Sheet';
-import { soundReport } from '../timer/voice';
+import { deviceTime, soundReport } from '../timer/voice';
 
 // The Studio footer and everyone's Settings → App. Captures when, which screen and which workout,
 // saves it on the server (it also lands in the server log), and gives one block of text to paste
@@ -27,7 +27,7 @@ export function ReportProblem({ onClose }: { onClose: () => void }) {
 
   const text = (at: string, id?: string) => [
     trainer ? 'Problem report from Annie’s Studio' : 'Problem report from Annie Exercises',
-    `Time: ${at}`,
+    `Time: ${deviceTime(at)}`,
     `Screen: ${ctx.screen}`,
     ctx.workoutId ? `Workout ID: ${ctx.workoutId}` : null,
     ctx.publicationId ? `Publication ID: ${ctx.publicationId}` : null,
