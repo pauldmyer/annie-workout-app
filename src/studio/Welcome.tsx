@@ -92,6 +92,7 @@ function TvHowTo() {
           <li>Open the workout in Schedule and tap <strong>Run on TV</strong>.</li>
           <li>Open Control Center (swipe down from the top-right corner) and tap <strong>Screen Mirroring</strong>.</li>
           <li>Pick the TV. Press <strong>Start</strong> on your phone.</li>
+          <li>If the sound stays on the phone: open Control Center, press and hold the music tile, tap the AirPlay icon and pick the TV.</li>
         </ol>
       </section>
       <section className="tv-way">

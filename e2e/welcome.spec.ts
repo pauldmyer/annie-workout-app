@@ -32,6 +32,7 @@ test('a new trainer sees the welcome once: three cards, then how to get it on th
   }
   await expect(welcome.getByRole('heading', { level: 1 })).toHaveText('How to get this on your TV');
   await expect(page.getByTestId('welcome-tv')).toContainText('AirPlay');
+  await expect(page.getByTestId('welcome-tv')).toContainText('If the sound stays on the phone');
   await expect(page.getByTestId('welcome-tv')).toContainText('HDMI');
   await expect(page.getByTestId('welcome-tv')).toContainText('Run on TV');
   await page.getByTestId('welcome-done').click();
