@@ -255,6 +255,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
             <CountdownSettings t={t} />
             <button className="btn ghost small" onClick={() => void t.preview()} disabled={!t.sound}><Icon name="soundOn" size={16} /> Test the sound</button>
           </div>
+          {t.sound && t.silentSwitchMutes && <p className="pl-fine pl-silent" data-testid="silent-switch-hint">On this iPhone the silent switch mutes the voice: turn Silent Mode off before you start.</p>}
           {following ? (
             <div className="pl-waiting" data-testid="live-waiting" role="status">
               <span className="pl-live-dot" aria-hidden="true" />
@@ -273,6 +274,10 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
         </section>
       )}
 
+      {/* The phone put the sound to sleep (a call, the lock screen, Siri…): one tap wakes it (Dec 21 2026). */}
+      {t.asleep && !ready && !done && (
+        <button className="pl-wake" onClick={t.wakeSound} data-testid="wake-sound"><Icon name="soundOn" size={22} /> Tap to turn the sound back on</button>
+      )}
       {!ready && !done && cur && (
         <section className="pl-stage">
           <div className="pl-clockwrap">

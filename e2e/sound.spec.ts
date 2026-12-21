@@ -1,0 +1,146 @@
+import { expect, test, type Page } from '@playwright/test';
+import { recordCues, signInAs } from './helpers';
+
+// The timer's sound looks after itself (Luke, Dec 21 2026: Annie's phone was silent once, then fine).
+// Each test makes this browser behave like an iPhone where it matters: the sound can only be woken
+// inside a tap, and the phone can put it to sleep at any time. voice.js is unchanged.
+
+type W = Window & { __ctxs: AudioContext[]; __inTap: boolean };
+
+/** Keep every audio context the app makes, and (like iOS) only let resume() work inside a tap. */
+async function phoneLikeAudio(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as W;
+    w.__ctxs = [];
+    // "Inside a tap" the way iOS means it: while the tap's own handlers run, not the seconds after.
+    w.__inTap = false;
+    for (const type of ['click', 'keydown', 'pointerup', 'touchend']) {
+      window.addEventListener(type, () => { w.__inTap = true; setTimeout(() => { w.__inTap = false; }, 0); }, true);
+    }
+    const Real = window.AudioContext;
+    class Tracked extends Real {
+      constructor(o?: AudioContextOptions) { super(o); w.__ctxs.push(this); }
+    }
+    const resume = Real.prototype.resume;
+    Real.prototype.resume = function (this: AudioContext) {
+      if (!w.__inTap) return new Promise<void>(() => {}); // not in a tap: nothing happens
+      return resume.call(this);
+    };
+    window.AudioContext = Tracked as typeof AudioContext;
+  });
+}
+const lastCtx = (page: Page) => page.evaluate(() => { const c = (window as unknown as W).__ctxs; return { n: c.length, state: c[c.length - 1]?.state }; });
+/** The phone puts the sound to sleep (a call, Siri, an alarm…). */
+const phoneSuspends = (page: Page) => page.evaluate(() => { const c = (window as unknown as W).__ctxs; return c[c.length - 1]!.suspend(); });
+
+const openTimer = async (page: Page) => {
+  await page.getByTestId('workout-card').filter({ hasText: 'Upper Back, Shoulders & Legs' }).getByTestId('start').click();
+  await expect(page.getByTestId('player')).toBeVisible();
+};
+
+test('the phone puts the sound to sleep mid-workout: a bar says so, one tap wakes it, and the voice carries on', async ({ page }) => {
+  await phoneLikeAudio(page);
+  const rec = await recordCues(page);
+  await signInAs(page, 'maya');
+  await openTimer(page);
+  await page.getByTestId('pl-start').click();
+  await expect.poll(rec.cues).toEqual(['startingIn']);
+  expect((await lastCtx(page)).state).toBe('running');
+  await expect(page.getByTestId('wake-sound')).toHaveCount(0); // never shown while the sound works
+
+  await phoneSuspends(page);
+  await expect(page.getByTestId('wake-sound')).toBeVisible();
+  await page.getByTestId('wake-sound').click();
+  await expect(page.getByTestId('wake-sound')).toHaveCount(0);
+  expect((await lastCtx(page)).state).toBe('running');
+
+  // Any other tap on the timer wakes it too (here: Pause, then Resume).
+  await phoneSuspends(page);
+  await page.getByTestId('toggle').click();
+  await expect.poll(async () => (await lastCtx(page)).state).toBe('running');
+  await page.getByTestId('toggle').click();
+  await expect(page.getByTestId('wake-sound')).toHaveCount(0);
+  expect(await rec.spoken()).toBe(0); // never the browser's own voice
+});
+
+test('back from another app: fresh sound, and Resume starts it', async ({ page }) => {
+  await phoneLikeAudio(page);
+  await signInAs(page, 'maya');
+  await openTimer(page);
+  await page.getByTestId('pl-start').click();
+  await expect.poll(async () => (await lastCtx(page)).state).toBe('running');
+  const before = (await lastCtx(page)).n;
+
+  // Away (another app, the lock screen, Control Center) and back.
+  const visibility = (hidden: boolean) => page.evaluate((h) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await visibility(true);
+  await visibility(false);
+  await expect(page.getByTestId('phase')).toHaveText('Paused');
+  await expect.poll(async () => (await lastCtx(page)).n).toBe(before + 1); // a new one, not the old one
+  expect(await page.evaluate(() => (window as unknown as W).__ctxs.at(-2)!.state)).toBe('closed');
+
+  await page.getByTestId('toggle').click(); // Resume, a tap: the new sound starts
+  await expect.poll(async () => (await lastCtx(page)).state).toBe('running');
+  await expect(page.getByTestId('wake-sound')).toHaveCount(0);
+});
+
+test('a slow first load: it says the voice is on its way, and speaks when it\'s ready (it doesn\'t give up)', async ({ page }) => {
+  const rec = await recordCues(page);
+  // The clips the timer needs arrive 5 s late (a slow gym connection, the first time on this phone).
+  await page.route((url) => url.pathname.startsWith('/timer/names/') && !url.pathname.endsWith('manifest.json'), async (route) => { await new Promise((r) => setTimeout(r, 5000)); await route.continue(); });
+  await signInAs(page, 'maya');
+  await openTimer(page);
+  await page.getByTestId('pl-start').click();
+  await expect(page.getByRole('status').filter({ hasText: 'Getting the voice ready…' })).toBeVisible({ timeout: 4500 });
+  await expect.poll(rec.cues, { timeout: 10_000 }).toEqual(['startingIn']); // the opening line, late but not lost
+  await expect(page.getByText('Getting the voice ready…')).toHaveCount(0);
+  await expect(page.getByText(/Silent Mode/)).toHaveCount(0); // not the wrong hint
+  await expect(page.getByTestId('wake-sound')).toHaveCount(0);
+});
+
+test('"Report a problem" brings what the sound did on this phone', async ({ page }) => {
+  await phoneLikeAudio(page);
+  await signInAs(page, 'maya');
+  await openTimer(page);
+  await page.getByTestId('pl-start').click();
+  await expect.poll(async () => (await lastCtx(page)).state).toBe('running');
+  await phoneSuspends(page);
+  await page.getByTestId('wake-sound').click();
+  await expect(page.getByTestId('wake-sound')).toHaveCount(0);
+
+  await page.goto('/#/today');
+  await page.getByTestId('nav-settings').click();
+  await page.getByTestId('settings-link-app').click();
+  await page.getByTestId('settings-report').click();
+  await page.getByTestId('problem-note').fill('The timer was quiet');
+  await page.getByTestId('problem-save').click();
+  const text = page.getByTestId('problem-text');
+  await expect(text).toContainText('Sound on this device:');
+  await expect(text).toContainText('audio suspended');
+  await expect(text).toContainText('tapped "turn the sound back on"');
+});
+
+test('an iPhone whose silent switch mutes the voice (before iOS 17) says so before Start', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1' });
+    delete (Navigator.prototype as unknown as Record<string, unknown>).audioSession;
+  });
+  await signInAs(page, 'maya');
+  await openTimer(page);
+  await expect(page.getByTestId('silent-switch-hint')).toHaveText('On this iPhone the silent switch mutes the voice: turn Silent Mode off before you start.');
+});
+
+test('a phone that can play through the silent switch shows no such line', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1' });
+    Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { type: 'auto' } });
+  });
+  await signInAs(page, 'maya');
+  await openTimer(page);
+  await expect(page.getByTestId('pl-start')).toBeVisible();
+  await expect(page.getByTestId('silent-switch-hint')).toHaveCount(0);
+});

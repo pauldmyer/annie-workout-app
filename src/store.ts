@@ -504,7 +504,7 @@ export async function reinvite(id: string): Promise<Invited> {
 }
 
 /** "Report a problem" (Studio, and everyone's Settings): recorded on the server (and its log) for Paul to paste into Claude. */
-export function reportProblem(r: { note: string; screen: string; workoutId?: string; publicationId?: string; userAgent?: string; appVersion?: string }) {
+export function reportProblem(r: { note: string; screen: string; workoutId?: string; publicationId?: string; userAgent?: string; appVersion?: string; sound?: string }) {
   return api<{ id: string; at: string }>('POST', '/api/problems', r);
 }
 
