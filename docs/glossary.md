@@ -22,6 +22,7 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 - **Draft**: a workout not sent yet ("Draft · saved"). Drafts are on Schedule under **Drafts**.
 - **Paste from Claude**: on Build, where a code from Claude opens as a draft to check and send.
 - **Not found: "…"**: a move from Claude that isn't one of Annie's; tap it to **Pick a move**.
+- **Create a new move** / **Create "…"**: in the move picker, under the search. Makes a move right there (saved to **Exercises**) and brings it back picked: "… is saved to your exercises and picked".
 
 ## Schedule
 
@@ -56,6 +57,7 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 - **Get ready** / **Starting in**: the countdown before the first move. **First up**, **Next**.
 - **Back**, **Pause**, **Skip**, **+30 Rest** (more rest, during a rest only).
 - The **countdown** button (**3s · Beeps**): how the last seconds sound, beeps or Annie's voice.
+- **Test the sound**: on the start screen, plays the voice. **Tap to turn the sound back on**: a bar that shows if the phone put the sound to sleep mid-workout. **Getting the voice ready…**: a slow connection; it starts by itself. **Silent Mode mutes the voice on this iPhone**: an iPhone before iOS 17.
 - **Leave this workout?** → **Keep going** / **Leave**.
 - **Which station are you starting at?**: a Friday Circuit on a phone; each person starts at their own station. Joining a class already under way: **Which station are you at right now?**
 - **Join live class**: on the Start screen of today's class workout. The phone waits ("Waiting for the class to start…"), then follows the class TV: **Following the class TV**, **The class is paused**. **Start on my own instead** goes back to a normal timer. On a Friday Circuit, pick your station first, then Join (asked once).

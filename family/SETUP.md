@@ -16,7 +16,7 @@ Do this with Paul, in person or on a call: some steps need his sign-ins and his 
 ## 3. Vercel (the live app)
 - [ ] In Paul's Claude settings, connect the **Vercel** connector, signed in as Paul, with the team **Annie Exercises**.
 - [ ] Let Claude's cloud workspace reach the live app (its network blocks unknown sites, so `/api/health` fails without this): in the project's settings → **Cloud environment** → the gear beside the selected environment → **Network access**, keep **Limited** with **Allow package managers** ticked, and add `app.annieeatsandexercises.com` under **Allowed domains** (steps: https://code.claude.com/docs/en/cloud-environments#network-access). Or say yes when Claude asks for it on a card the first time it checks the app. Only that one site: nothing else is needed.
-- [ ] **The nightly backups' private store** (once): in Vercel, team **Annie Exercises** → **Storage** → **Create** → **Blob** → name `annie-backups`, access **Private** → connect it to the app's project for **Production** and **Preview**, with the environment variable prefix `BACKUPS` (leave the read-write token box unticked: Vercel signs the app in by itself). Redeploy production (or merge anything). Nobody sees or copies a key.
+- [x] **The nightly backups' private store** (done Dec 15 2026; for the record): in Vercel, team **Annie Exercises** → **Storage** → **Create** → **Blob** → name `annie-backups`, access **Private** → connect it to the app's project for **Production** and **Preview**, with the environment variable prefix `BACKUPS` (leave the read-write token box unticked: Vercel signs the app in by itself). Redeploy production (or merge anything). Nobody sees or copies a key.
 - [ ] Check: "Is the app healthy, and are there any errors in the last day?" (the `sweep` skill reads `/api/health` and the error log). After the first night, `/api/health` shows `lastBackup`.
 
 ## 4. The Annie App folder
@@ -41,9 +41,8 @@ Do this with Paul, in person or on a call: some steps need his sign-ins and his 
 - [ ] **A check-up:** "Check for anything missing." (the `sweep` skill: a short list, nothing changed).
 
 ## 7. The rehearsal
-- [ ] Before Christmas, Paul runs the three requests in `family/REHEARSAL.md` with Luke watching.
+- [ ] In the first week, Paul (and Annie, if she likes) runs the three requests in `family/REHEARSAL.md` with Luke watching.
 
-## After the reveal
-- [x] The surprise lines are lifted in the repo (Dec 21 2026). In the project's settings, replace its instructions with the current `family/project-instructions.md` (its surprise line is gone).
-- [ ] Annie uses the same project on Paul's account, on his laptop. She decides about her content, Paul about accounts and money.
-- [ ] Settings → Admin → **Email to clients** on, when Annie is ready to invite her clients.
+## 8. Annie
+- [ ] Annie knows about the app (Dec 21 2026) and can use the same project on Paul's laptop. She decides about her content (moves, cues, pictures, workouts), Paul about accounts and money.
+- [ ] Settings → Admin → **Email to clients** on, when Annie is ready to invite her clients (Paul's yes: it sends email).
