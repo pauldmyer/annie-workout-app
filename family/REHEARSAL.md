@@ -1,6 +1,6 @@
 # The rehearsal (Paul, with Luke watching)
 
-Three real requests in Paul's **Annie App** project, before Christmas (`docs/family-project-plan.md` → Decisions). Paul types; Luke only watches and notes anything that confused either of them. Nothing reaches Annie: before the reveal, Paul answers every "Annie's call" question.
+Three real requests in Paul's **Annie App** project, in the first week (`docs/family-project-plan.md` → Decisions). Paul (or Annie) types; Luke only watches and notes anything that confused them. Questions about Annie's content are hers.
 
 For each one, what Paul says, what should happen, and what to watch for.
 

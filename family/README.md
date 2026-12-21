@@ -6,7 +6,7 @@ Everything Luke needs to set up the family Claude project on Paul's account (`do
 | --- | --- |
 | `SETUP.md` | **Luke's checklist**: Paul's Claude project, GitHub and Vercel connectors, the Annie App folder, his browser, and harmless test runs that prove it all works. |
 | `project-instructions.md` | The text to paste into the project's **Instructions**. Short on purpose: each chat reads `CLAUDE.md` → Maintainer mode from the repo. |
-| `REHEARSAL.md` | Three real requests Paul runs with Luke watching, before Christmas. |
+| `REHEARSAL.md` | Three real requests Paul (or Annie) runs with Luke watching, in the first week. |
 | `annie-app/` | What goes in Paul's **Annie App** folder: its README, `backups/`, `voice-model/`. |
 
 Build the folder and its zip (into `dist-family/`, not committed):

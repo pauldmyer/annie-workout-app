@@ -45,8 +45,16 @@ They want to know how to do something in the app. **Answer; don't change anythin
 - **Warm-up and stretches:** **Settings → Admin → Warm-up & stretches** (including whether Friday Circuits get the warm-up).
 - **The countdown sound:** clients choose it on the timer (the **3s · Beeps** button); new phones start with **Settings → Admin → Workout defaults**.
 - **Save a workout as a template / star a favorite move:** in the builder, **Save as template**; in the move picker, the star.
+- **A move that isn't in her exercises yet, while building:** in the move picker, **Create a new move** under the search (it says **Create "…"** once you type). Fill in the form and **Add move**: it's saved to **Exercises** and comes back picked; tap **Add**. (Its picture and spoken name come later: the `new-exercise` skill.)
 - **Something from Claude:** open the link on the laptop, or on a phone **Build → Paste from Claude** and paste the code. Nothing is sent until you tap **Send** (or **Save**).
 - **Listen to the timer's names:** **Settings → Admin → Voice check**.
 - **A backup:** nothing to do. The app saves one every night and keeps the last 30 (**Settings → Admin → Data and status → Automatic backups**, where any of them downloads). For one right now: **Download a backup** on the same page (the `backup` skill).
 - **Report a problem:** the bottom of any Studio page, or **Settings → App** for clients. It records the screen and the time for Claude.
 - **Install on a phone:** open the app in Safari → Share → **Add to Home Screen**. The app shows these steps itself the first time.
+- **No sound from the timer** (Dec 21 2026):
+  - First the phone: volume up, Silent Mode off, no AirPods or Bluetooth speaker still connected, and the sound button at the top of the timer on. **Test the sound** on the start screen plays the voice.
+  - If the phone put the sound to sleep (a call, the lock screen, another app), the timer shows **Tap to turn the sound back on**: tap it. Any tap on the timer (**Pause**, **Resume**, **Skip**) wakes it too.
+  - **Getting the voice ready…** means a slow connection: it starts talking by itself when ready.
+  - An older iPhone (before iOS 17) says on the start screen that **Silent Mode mutes the voice**: turn Silent Mode off.
+  - Still quiet: **Report a problem** right after; it includes what the sound did on that phone (the `fix-it` skill reads it).
+- **The TV shows the picture but no sound (AirPlay):** on an iPhone the picture and the sound are separate choices. With **Screen Mirroring** on, open Control Center, press and hold the music tile, tap the AirPlay icon and pick the TV. Start mirroring first, then open the workout and tap **Start**. A YouTube video in Safari is a quick check: if it plays through the TV and the timer doesn't, it's the app (the `fix-it` skill).
