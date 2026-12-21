@@ -107,12 +107,23 @@ function readLog(): { at: number; what: string }[] {
 export function soundLog(what: string) {
   try { localStorage.setItem(LOG_KEY, JSON.stringify([...readLog(), { at: Date.now(), what }].slice(-LOG_MAX))); } catch { /* private mode: no log */ }
 }
-/** For "Report a problem": the sound right now, then the latest events, newest last. */
+/** "12-21 02:02:10" on this device's own clock, so it matches what the person remembers (Luke, Dec 21 2026). */
+function localTime(at: number): string {
+  const d = new Date(at);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+}
+/** This device's time zone as people say it: "MST". */
+function zoneName(at: number): string {
+  return new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(at).find((p) => p.type === 'timeZoneName')?.value ?? '';
+}
+/** For "Report a problem": the sound right now, then the latest events, newest last, in this device's own time. */
 export function soundReport(): string {
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
   const now = [`audio ${lastDriver?.ctx?.state ?? 'not set up'}`, `iPhone audio mode ${session ? session.type : 'not available (silent switch mutes)'}`].join(', ');
-  const events = readLog().map((e) => `${new Date(e.at).toISOString().slice(5, 19).replace('T', ' ')} ${e.what}`);
-  return [`now: ${now}`, ...events].join('\n').slice(0, 1500);
+  const events = readLog().map((e) => `${localTime(e.at)} ${e.what}`);
+  const at = Date.now();
+  return [`now (${localTime(at)} ${zoneName(at)}, this device's time): ${now}`, ...events].join('\n').slice(0, 1500);
 }
 /** On this phone the silent switch mutes the voice: an iPhone without the audio mode switch (before iOS 17). */
 export function silentSwitchMutes(): boolean {
