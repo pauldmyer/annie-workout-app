@@ -195,6 +195,9 @@ test('Back after the end runs the last exercise again: offline, and "started" is
 });
 
 test('class TV: ← is Back, and the hint says so', async ({ page }) => {
+  // A phone on iOS 17 or later, as real ones are: Playwright's WebKit has no navigator.audioSession, so
+  // the timer would take it for an older iPhone and show the Silent Mode line in place of this hint.
+  await page.addInitScript(() => { if (!('audioSession' in navigator)) Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { type: 'auto' } }); });
   await page.clock.install();
   await signInAs(page, 'annie');
   await page.goto('/#/studio/schedule');
