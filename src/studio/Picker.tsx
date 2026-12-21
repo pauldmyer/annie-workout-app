@@ -54,6 +54,8 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
   // tap felt abrupt, and he'd reach for a confirm button and hit Preview & send instead).
   const [chosen, setChosen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  // A move just made here: said in a line at the top, so it's clear it's picked (Luke, Dec 21 2026).
+  const [made, setMade] = useState<string | null>(null);
   const swapping = !!swapFor || swapMissing !== undefined || !!orFor;
 
   const results = useMemo(() => {
@@ -93,6 +95,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
           setCreating(false);
           if (orFor) setChosen(e.id);
           else if (swapping) { onPick([{ exerciseId: e.id }]); onClose(); } else setPicked((p) => [...p, { exerciseId: e.id }]);
+          if (!swapping || orFor) setMade(e.name);
         }} />
       </Sheet>
     );
@@ -141,6 +144,15 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
         <input autoFocus={!isTouch()} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search moves, muscles, equipment" aria-label="Search exercises" />
         {q && <button className="icon-btn subtle" aria-label="Clear search" onClick={() => setQ('')}><Icon name="x" size={16} /></button>}
       </div>
+      {/* Not in her exercises yet? Make it right here and it's picked, without leaving the workout (Luke, Dec 21 2026). */}
+      <button className="pick-create" onClick={() => setCreating(true)} data-testid="pick-create">
+        <Icon name="plus" size={18} /> {q.trim() ? `Create “${q.trim()}”` : 'Create a new move'}
+      </button>
+      {made && (
+        <p className="pick-made" role="status" data-testid="pick-made">
+          <Icon name="check" size={16} /> “{made}” is saved to your exercises and {orFor ? 'chosen: tap Use below.' : 'picked: tap Add below to put it in the workout.'}
+        </p>
+      )}
       <div className="filter-row" role="group" aria-label="Category">
         <button className={'chip-btn' + (group === 'all' ? ' on' : '')} onClick={() => setGroup('all')}>All</button>
         {CATEGORIES.filter((c) => bank.some((e) => e.category === c)).map((g) => <button key={g} className={'chip-btn' + (group === g ? ' on' : '')} onClick={() => setGroup(g)}>{g}</button>)}
@@ -148,7 +160,6 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
       <div className="filter-row" role="group" aria-label="Equipment">
         <button className={'chip-btn small' + (equip === 'all' ? ' on' : '')} onClick={() => setEquip('all')}>Any equipment</button>
         {EQUIPMENT.filter((q) => bank.some((e) => e.equipment.includes(q))).map((g) => <button key={g} className={'chip-btn small' + (equip === g ? ' on' : '')} onClick={() => setEquip(g)}>{g}</button>)}
-        <button className="chip-btn small accent" onClick={() => setCreating(true)}><Icon name="plus" size={14} /> New move</button>
       </div>
       {!swapping && <p className="hint">Tap moves to select them — they’re added in the order you tap.</p>}
       {orFor && <p className="hint">Pick what clients can do instead of {orFor.name}, then tap Use below.</p>}
@@ -175,7 +186,7 @@ export function Picker({ open, onClose, onPick, swapFor, swapMissing, orFor, alr
       <ul className="pick-list" data-testid="pick-all">
         {results.map((e) => <PickRow key={e.id} e={e} testId="pick-row" order={orFor ? (chosen === e.id ? 0 : -1) : orderOf(e.id)} swapping={swapping && !orFor} check={!!orFor} swapFor={swapFor} already={already} onChoose={choose} />)}
         {results.length === 0 && (
-          <li className="empty-row">No moves match. <button className="link" onClick={() => setCreating(true)}>Create “{q.trim() || 'a new move'}”</button></li>
+          <li className="empty-row">No moves match. Tap <strong>{q.trim() ? `Create “${q.trim()}”` : 'Create a new move'}</strong> above to add it.</li>
         )}
       </ul>
     </Sheet>
@@ -247,7 +258,7 @@ export function NewMoveForm({ initialName = '', onSaved, onCancel, existing, pre
     }}>
       {prefill && !existing && <p className="claude-note small" data-testid="claude-exercise-note"><strong>From Claude: check this move.</strong> Change anything you like. Nothing is saved until you tap Save.</p>}
       {same && !existing && <p className="warn-text small" data-testid="claude-same">You already have “{same.name}” in your exercises. Saving makes a second move; close this to keep just the one.</p>}
-      <label className="field"><span>Name (what you call it)</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plank Row" autoFocus /></label>
+      <label className="field"><span>Name (what you call it)</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Plank Row" autoFocus={!isTouch()} autoComplete="off" autoCapitalize="words" data-testid="move-name" /></label>
       <label className="field"><span>Other names people search for</span><input value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="e.g. Renegade Row" /></label>
       <fieldset className="field"><legend>Category</legend><div className="filter-row wrap" role="radiogroup" aria-label="Category">{CATEGORIES.map((c) => <button type="button" role="radio" aria-checked={category === c} key={c} className={'chip-btn' + (category === c ? ' on' : '')} onClick={() => setCategory(c)}>{c}</button>)}</div></fieldset>
       <fieldset className="field"><legend>Muscle groups</legend><div className="filter-row wrap" role="group" aria-label="Muscle groups">{GROUPS.map((g) => <button type="button" key={g} aria-pressed={groups.includes(g)} className={'chip-btn' + (groups.includes(g) ? ' on' : '')} onClick={() => setGroups(toggle(groups, g))}>{g}</button>)}</div></fieldset>

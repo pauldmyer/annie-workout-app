@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 21, 2026:** **Making a new move:** while building a workout, **Create a new move** sits right under the search (it says **Create “…”** once you type), and the move you make comes back picked, ready to add. On an iPhone the keyboard no longer pops up as soon as the form opens, and it no longer pushes the top of the form off the screen: the form shrinks to fit above the keyboard and the box you're typing in stays in view.
 - **Dec 21, 2026:** **Annie knows:** Luke gave her the app, and the surprise rules are lifted in the project's instructions and skills. Her decisions are hers again, and she can use the family Claude project. Nothing in the app changes.
 - **Dec 18, 2026:** **Changes ship faster:** GitHub's tests now take about 6 minutes (they took 10 to 30), notes-only changes about 1 minute, and a test that hangs is rerun once by itself. Nothing in the app changes.
 - **Dec 18, 2026:** **The Christmas welcome's ending:** once "Merry Christmas, Mom" appears, tapping no longer pauses the video, and **Open your app** works as soon as it's on screen, even before the video finishes.
