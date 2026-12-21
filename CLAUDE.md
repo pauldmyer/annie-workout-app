@@ -27,7 +27,7 @@ Use this mode when you're working with **Paul Myer** or **Annie** in the family 
 1. Read `docs/family-context.md` (who's who, the classes), `HANDOFF.md` → "Where things stand", and `docs/glossary.md` (the app's words, which you use when you tell them where to tap).
 2. Work from a fresh copy of `main` (the `ship-a-change` skill, step 0).
 
-**Annie knows about the app** (Luke, Dec 21 2026): it's hers. She decides about her content (moves, cues, pictures, workouts), Paul about accounts, money and anything technical. Never sign in or test with her address; **Email to clients** stays as they set it.
+**Annie knows about the app** (Luke, Dec 21 2026): it's hers. She decides about her content (moves, cues, pictures, workouts), Paul about accounts, money and anything technical. Never sign in or test with her address; **Email to clients**: Annie decides when it goes on, and Paul gives the yes and turns it on (it sends email).
 
 **How to talk**
 - Plain words. No jargon, or explain it in one short sentence. Use the screens' own words in **bold** for where to tap.

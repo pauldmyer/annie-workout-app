@@ -122,6 +122,13 @@ test('"Report a problem" brings what the sound did on this phone', async ({ page
   await expect(text).toContainText('Sound on this device:');
   await expect(text).toContainText('audio suspended');
   await expect(text).toContainText('tapped "turn the sound back on"');
+  // The times are the phone's own (the tests run on Denver time), with the time zone named; not UTC.
+  const report = await text.innerText();
+  expect(report).toMatch(/now \(\d\d-\d\d \d\d:\d\d:\d\d M[SD]T, this device's time\): audio /);
+  const logged = /(\d\d):(\d\d):\d\d tapped "turn the sound back on"/.exec(report)!;
+  const [hour, minute] = await page.evaluate(() => { const d = new Date(); return [d.getHours(), d.getMinutes()]; });
+  const minutesAgo = (hour! * 60 + minute! - (Number(logged[1]) * 60 + Number(logged[2])) + 1440) % 1440;
+  expect(minutesAgo).toBeLessThan(5);
 });
 
 test('an iPhone whose silent switch mutes the voice (before iOS 17) says so before Start', async ({ page }) => {

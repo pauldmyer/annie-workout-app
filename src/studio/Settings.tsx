@@ -187,7 +187,7 @@ function EmailSwitch() {
       <Toggle label="Send email to clients" checked={s.emailToClients} testId="email-to-clients"
         note={s.emailToClients ? 'On: clients get sign-in codes and invite emails.' : 'Off: only trainers get sign-in codes. Invites are made and copied as links, never emailed.'}
         onChange={(on) => (on ? setConfirm(true) : save({ emailToClients: false }))} />
-      <p className="hint">Keep this off until launch. While it’s off, “Contact Annie” is hidden from clients, and the Studio shows a reminder.</p>
+      <p className="hint">Annie decides when this goes on, and Paul turns it on. While it’s off, “Contact Annie” is hidden from clients, and the Studio shows a reminder.</p>
       <form className="settings-inline" onSubmit={(e) => { e.preventDefault(); if (contactOk) save({ contactEmail: contact.trim() }); }}>
         <label className="field"><span>“Contact Annie” goes to</span><input type="email" value={contact} onChange={(e) => setContact(e.target.value)} data-testid="contact-email" /></label>
         <button className="btn" disabled={!contactOk || contact.trim() === s.contactEmail}>Save</button>
@@ -195,7 +195,7 @@ function EmailSwitch() {
       {error && <p className="warn-text" role="alert">{error}</p>}
       {confirm && (
         <Sheet open onClose={() => setConfirm(false)} title="Start emailing clients?">
-          <p>From now on, clients can get sign-in codes, and new invites are emailed. Only turn this on when Luke says the app is ready.</p>
+          <p>From now on, clients can get sign-in codes, and new invites are emailed. Annie decides when, and Paul gives the yes and turns it on.</p>
           <div className="stack">
             <button className="btn primary" onClick={() => { setConfirm(false); save({ emailToClients: true }); }} data-testid="email-on-confirm">Turn on</button>
             <button className="btn" onClick={() => setConfirm(false)}>Keep it off</button>

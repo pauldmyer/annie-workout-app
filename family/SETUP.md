@@ -45,4 +45,4 @@ Do this with Paul, in person or on a call: some steps need his sign-ins and his 
 
 ## 8. Annie
 - [ ] Annie knows about the app (Dec 21 2026) and can use the same project on Paul's laptop. She decides about her content (moves, cues, pictures, workouts), Paul about accounts and money.
-- [ ] Settings → Admin → **Email to clients** on, when Annie is ready to invite her clients (Paul's yes: it sends email).
+- [ ] Settings → Admin → **Email to clients** on: Annie decides when (they're her clients), then Paul gives the yes and turns it on (it sends email).
