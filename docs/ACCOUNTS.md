@@ -2,7 +2,7 @@
 
 **Owner of everything below: Paul Myer.** Luke is a collaborator, not an owner. Paul creates each account himself. **Everything starts on a free plan**, sized for a free family-and-friends class. The table at the end says what would make anything cost money.
 
-> **THE SURPRISE (top rule, Dec 2026).** The app is a Christmas surprise for Annie. Until Luke says it has been revealed, nothing may contact her or show up for her: no emails, invites, sign-in codes, shares or notifications to her address, and never test with it. The Squarespace account and the domain are under **Annie's login** (annieeatsandexercises@gmail.com), so Squarespace's own notices go to her: change nothing there that would make Squarespace write to her, and never change her existing DNS records.
+> **Annie knows (the reveal, Luke, Dec 21 2026).** The surprise rules are lifted; still never test with her address. The Squarespace account and the domain are under **Annie's login** (annieeatsandexercises@gmail.com), so Squarespace's own notices go to her: change nothing there that would make Squarespace write to her, and never change her existing DNS records.
 
 > **Never share passwords, keys or codes in a chat, an email, or this repository.** Paste a secret only into the place it's used: Vercel's Environment Variables screen. Claude never asks for one. If anyone, including Claude, asks you to paste a key into a chat, say no.
 
@@ -95,7 +95,7 @@ Do these in order. Each takes a few minutes.
 3. Resend lists DNS records (for us, Dec 2026: a DKIM TXT and two CNAMEs, `send.mail` and `rsend.mail`; see N2). Whoever manages the domain adds them exactly as shown, without touching existing records (Luke can help).
 4. Back in Resend, press **Verify** and wait until it says **Verified**. This can take a few minutes, sometimes an hour or two.
 5. **API Keys → Create**, permission **Sending access**, for that domain only. Copy the key **straight into** Vercel as `RESEND_API_KEY` (Production only).
-6. **No email goes to Annie or her clients until Luke says the app is ready** (the surprise; the app's **Send email to clients** switch stays off until then).
+6. **No email goes to Annie's clients until Annie and Paul are ready** (the app's **Send email to clients** switch stays off until they turn it on; the surprise ended Dec 21 2026).
 
 ### 6. Claude
 1. Sign in at claude.ai on a plan that includes Claude Code.
@@ -201,7 +201,7 @@ Pick **one** option for the build month (rule 2 above). Both cost nothing for th
 4. Press **Verify** in Resend and wait for **Verified** (minutes to a few hours).
 5. **API Keys → Create API key**: name `annie-workout-app`, permission **Sending access**, domain `mail.annieeatsandexercises.com`. Copy it once, straight into Vercel → **Settings → Environment Variables** → `RESEND_API_KEY`, **Production** only, marked Sensitive.
 6. Same screen: `EMAIL_FROM` (Production) = `Annie <workouts@mail.annieeatsandexercises.com>`.
-7. The first real email (a sign-in code to Paul's own address) is a real send: only with Luke's OK. Never to Annie's address (the surprise).
+7. The first real email (a sign-in code to Paul's own address) is a real send: only with Luke's OK. (Annie's address was off limits until the reveal, Dec 21 2026.)
 
 ### N3. Vercel Blob: Annie's videos (done: `annie-videos`, Public, iad1, Production only)
 1. Vercel → the project → **Storage → Create → Blob**, name `annie-videos`, access **Public** (the app uses public, unguessable addresses: `docs/open-decisions.md` → Annie's videos), region Washington, D.C. (`iad1`). **Connect** to **Production** only, and **tick "Add a read-write token env var"**: without it Vercel adds no `BLOB_READ_WRITE_TOKEN`.

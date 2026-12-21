@@ -22,7 +22,7 @@ They want to know how to do something in the app. **Answer; don't change anythin
 | Looking after the app, Settings, undoing, "the app is down" | `MAINTAINING.md` |
 | How a screen works and why | `docs/product-spec.md` |
 | Addresses and accounts (never passwords) | `docs/where-things-are.md`, `docs/ACCOUNTS.md` |
-| Who's who, the classes, the surprise | `docs/family-context.md` |
+| Who's who, the classes | `docs/family-context.md` |
 | Timing, the countdown, the voice | `docs/timing-rules.md` |
 | Something not decided yet | `docs/open-decisions.md` (say it's still open, and whose call it is) |
 

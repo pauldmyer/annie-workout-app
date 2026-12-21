@@ -44,6 +44,6 @@ Do this with Paul, in person or on a call: some steps need his sign-ins and his 
 - [ ] Before Christmas, Paul runs the three requests in `family/REHEARSAL.md` with Luke watching.
 
 ## After the reveal
-- [ ] Tell the project: "Annie knows about the app now." Claude stops treating Annie's address as off limits. Then update `docs/family-context.md` and `CLAUDE.md` (the surprise lines) in a pull request.
+- [x] The surprise lines are lifted in the repo (Dec 21 2026). In the project's settings, replace its instructions with the current `family/project-instructions.md` (its surprise line is gone).
 - [ ] Annie uses the same project on Paul's account, on his laptop. She decides about her content, Paul about accounts and money.
 - [ ] Settings → Admin → **Email to clients** on, when Annie is ready to invite her clients.

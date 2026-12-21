@@ -21,7 +21,7 @@ Addresses, accounts and folders. **Never passwords, keys or codes**: they aren't
 | **Upstash** (inside the Vercel project) | The database: exercises, workouts, clients, sign-ins. Only reached through the app. |
 | **Vercel Blob** `annie-videos` (inside the Vercel project) | Annie's form videos (1 GB free). |
 | **Resend** | Sends sign-in codes and invites from `workouts@mail.annieeatsandexercises.com`. |
-| **Claude** | Paul's account: this project. Annie uses it here too after the reveal. |
+| **Claude** | Paul's account: this project. Annie uses it here too. |
 
 ## Paul's laptop: the **Annie App** folder
 
@@ -39,7 +39,7 @@ Set up by Luke (with a spare copy in Paul's Google Drive). The code isn't here: 
 | --- | --- |
 | How to work with Paul and Annie | `CLAUDE.md` → Maintainer mode |
 | Skills (one per kind of request) | `.claude/skills/<name>/SKILL.md` |
-| Who's who, the classes, the surprise | `docs/family-context.md` |
+| Who's who, the classes | `docs/family-context.md` |
 | The app's words | `docs/glossary.md` |
 | Paul's own one-page guide | `MAINTAINING.md` |
 | What's going on now | `HANDOFF.md` → "Where things stand" |

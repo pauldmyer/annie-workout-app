@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 21, 2026:** **Annie knows:** Luke gave her the app, and the surprise rules are lifted in the project's instructions and skills. Her decisions are hers again, and she can use the family Claude project. Nothing in the app changes.
 - **Dec 18, 2026:** **Changes ship faster:** GitHub's tests now take about 6 minutes (they took 10 to 30), notes-only changes about 1 minute, and a test that hangs is rerun once by itself. Nothing in the app changes.
 - **Dec 18, 2026:** **The Christmas welcome's ending:** once "Merry Christmas, Mom" appears, tapping no longer pauses the video, and **Open your app** works as soon as it's on screen, even before the video finishes.
 - **Dec 17, 2026:** **The Christmas welcome can be paused:** tapping the video while it plays pauses it and shows the play button and a bar along the bottom to move back or forward. Tapping play hides both. If you never tap, you never see them.

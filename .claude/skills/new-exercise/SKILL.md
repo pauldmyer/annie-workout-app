@@ -18,7 +18,7 @@ If you're with Paul (or Annie), follow "Maintainer mode" in `CLAUDE.md`: plain w
 - **Never invent her words.** The name, cue, equipment, easier/harder, muscles and sides come from Annie (directly, or through Paul). Missing → ask, or leave it empty; never fill it from the internet or from Setwise. Form research (ACE, NASM, ACSM, ExRx) is only for **drawing** the picture.
 - A flag like "Claude's best guess, Annie to check" is a **question for Annie**, not a fact.
 - **Never change her words in the repo copy** to fix them. Changes happen in the app (her edit), then a new backup. (The live app fills only fields that are empty there from the repo, so a repo edit would quietly reach her move.)
-- Before the reveal: Annie mustn't see anything. Paul saves moves; questions for Annie go to Paul ("Do you know how Annie cues it?") or wait.
+- Questions about how Annie teaches a move go to Annie (or Paul passes them on: "Do you know how Annie cues it?").
 
 ## 1. Understand the request
 
@@ -71,7 +71,7 @@ On one branch (`ship-a-change` step 0), in this order:
 1. **Picture:** the `exercise-pictures` skill, steps 2–7, for the new id. Leave it pending.
 2. **Voice:** the `exercise-voice` skill, steps 1–4, for `<id>` and `or-<id>`.
 3. `npm run check`, then `ship-a-change` from step 3: screenshots of the move's thumbnail and the Pictures page (phone and laptop), one commit per part (`Exercises: Skater Hops gets its picture and says its name`), a line in `CHANGELOG.md` ("Skater Hops now has a moving picture and the timer says its name").
-4. On the trial link: Paul opens **Exercises → Pictures** and finds the move; Luke (or Annie, after the reveal) listens on **Voice check**.
+4. On the trial link: Paul opens **Exercises → Pictures** and finds the move; Annie or Luke listens on **Voice check**.
 5. Merge only after the listen and Paul's "ship it".
 
 ## 6. Report (one line)

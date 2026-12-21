@@ -14,7 +14,6 @@ If you're with Paul (or Annie), follow "Maintainer mode" in `CLAUDE.md`: plain w
 - **Only her moves.** Every move is one of Annie's (her exact name or its id from the backup). No moves from the internet, from Setwise or from memory, and no near misses ("Glute Bridge" when she has "Glute Bridge Hip Taps"). `npm run link` refuses a move she doesn't have; don't work around it with `--allow-missing` unless they asked to pick that move themselves in the app.
 - **No new cues, no new moves** inside a workout. A move she doesn't have yet is the `new-exercise` skill first.
 - **Her timings, not yours.** Start from a template (hers or the built-in one) and keep its timings, warm-up and stretches unless they asked for a change.
-- **Before the reveal:** a workout for Annie's classes is fine (Paul sends it, or leaves the draft). Nothing may be sent to Annie herself.
 
 ## 1. Understand the request
 

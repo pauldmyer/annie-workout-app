@@ -35,13 +35,13 @@ Lead with what needs doing, then one line for what's fine. Use the app's words, 
 > - **Skater Hops** (made Dec 12) has no picture and the timer just says "Start". I can do both in one change.
 > - Annie marked the **Goblet Squat** picture "Needs a change": "Knees further forward". I can redraw it.
 >
-> **Worth knowing:** 12 pictures are waiting for Annie's look (after the reveal); the 6:15 Crew has no workout for Thursday or Friday yet; Pat's invite ran out (tap **Re-invite** on **Clients** if you'd like).
+> **Worth knowing:** 12 pictures are waiting for Annie's look; the 6:15 Crew has no workout for Thursday or Friday yet; Pat's invite ran out (tap **Re-invite** on **Clients** if you'd like).
 >
 > **All good:** the app is up and on the newest version, video storage is at 12%.
 >
 > Want me to start with the first one?
 
-Before the reveal, "Annie's look" items and questions for Annie are Paul's and Luke's to decide, or wait.
+"Annie's look" items and questions for Annie are hers (Paul can pass them on).
 
 ## 4. Fix, one at a time
 

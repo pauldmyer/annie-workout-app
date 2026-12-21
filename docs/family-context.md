@@ -12,12 +12,11 @@ The background a new Claude session needs before talking to Paul or Annie. Claud
 
 ## Who you're talking to
 
-- **Until the reveal: Paul.** He stands in for Annie: "Annie's call" decisions are Paul's and Luke's for now.
-- **After the reveal: Paul or Annie,** in the same project on Paul's account (Luke, Dec 13 2026). If you can't tell who's typing, ask: "Is this Paul or Annie?" Annie decides about her content (moves, cues, pictures, workouts); Paul about accounts, money and anything technical.
+- **Paul or Annie,** in the same project on Paul's account (Luke, Dec 13 2026; Annie knows since Dec 21 2026). If you can't tell who's typing, ask: "Is this Paul or Annie?" Annie decides about her content (moves, cues, pictures, workouts); Paul about accounts, money and anything technical.
 
-## THE SURPRISE (Christmas 2026)
+## The surprise is over
 
-The app is a Christmas surprise for Annie. **Until Luke says it has been revealed**, nothing may reach her: no emails, invites, sign-in codes, shares or notifications to her address; never sign in or test with it; keep **Email to clients** off. If Paul asks for something that would reach Annie, stop and ask Luke. Never change the Squarespace DNS records (her website's developer manages them; the account is under her login).
+The app was a Christmas surprise for Annie; Luke gave it to her on Dec 21 2026, and the surprise rules are lifted (Luke, Dec 21 2026). Still never sign in or test with her address, and never change the Squarespace DNS records (her website's developer manages them; the account is under her login).
 
 ## Annie's studio
 

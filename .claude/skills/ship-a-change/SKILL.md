@@ -11,8 +11,7 @@ The repo is `pauldmyer/annie-workout-app`. The live app is `https://app.annieeat
 
 ## 0. Before you start
 
-- You have a plan that Paul (or Annie, after the reveal) said yes to. If not, stop and get one: what will change, what won't, and how they'll check it.
-- **The surprise:** until Luke says Annie knows, nothing may reach her (`CLAUDE.md`).
+- You have a plan that Paul or Annie said yes to. If not, stop and get one: what will change, what won't, and how they'll check it.
 - Start from a fresh copy of `main`, on a new branch named for the change:
   ```bash
   git fetch origin main && git checkout -b <short-name> FETCH_HEAD

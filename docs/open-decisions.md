@@ -2,7 +2,7 @@
 
 Each item below is unconfirmed. Until it is settled, the app makes the choice configurable and labels it in the UI ("Unconfirmed"). Owner: **A** = Annie, **P** = Paul, **L** = Luke.
 
-> **The surprise (Dec 2026):** the app is a Christmas surprise for Annie. Until Luke says it has been revealed, nobody asks her anything about it and nothing reaches her address. Every **A** (Annie's call) below is **Paul's and Luke's for now**, or waits until after the reveal. Where they decide for her, note it ("Paul and Luke, for Annie, Dec …") so she can change it later.
+> **Annie knows (Dec 21 2026).** Every **A** (Annie's call) below is hers again. Some were decided for her during the surprise ("Paul and Luke, for Annie, Dec …"): she can change any of them.
 
 ## Pending Paul: "Annie's Workout App: Workout Templates to Confirm"
 
