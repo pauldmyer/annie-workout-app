@@ -4,6 +4,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 21, 2026:** **Report a problem** from a laptop or an Android phone now says the iPhone audio mode doesn't apply; it used to say the silent switch mutes the sound, which is only true on older iPhones.
 - **Dec 21, 2026:** **Report a problem:** the **Time** line is now on the phone's own clock too, with the time zone, like the sound's times.
 - **Dec 21, 2026:** **Three small clear-ups.** The **Welcome tour** says what to do if the sound stays on the phone when you mirror it to the TV, and the guides use the tour's order. **Report a problem** shows the sound's times on the phone's own clock, with the time zone. The **Email to clients** page and every guide say that Annie decides when it goes on and Paul turns it on; the switch itself is unchanged.
 - **Dec 21, 2026:** **Paul's guide and the family Claude project** know about the latest changes: making a move while building, what to do when the timer is quiet (including AirPlay), and reading a problem report's sound log. Nothing in the app changes.

@@ -145,6 +145,25 @@ test('an iPhone whose silent switch mutes the voice (before iOS 17) says so befo
   await expect(page.getByTestId('silent-switch-hint')).toHaveText('Silent Mode mutes the voice on this iPhone: turn it off first.');
 });
 
+for (const device of [
+  { name: 'a laptop', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', says: "iPhone audio mode doesn't apply (not an iPhone or iPad)" },
+  { name: 'an Android phone', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', says: "iPhone audio mode doesn't apply (not an iPhone or iPad)" },
+  { name: 'an older iPhone', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1', says: 'iPhone audio mode not available (silent switch mutes)' },
+]) {
+  test(`"Report a problem" from ${device.name} says the right thing about the iPhone audio mode`, async ({ page }) => {
+    await page.addInitScript((userAgent) => {
+      Object.defineProperty(navigator, 'userAgent', { get: () => userAgent });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 0 }); // else a Mac with touch counts as an iPad
+      delete (Navigator.prototype as unknown as Record<string, unknown>).audioSession;
+    }, device.userAgent);
+    await signInAs(page, 'maya');
+    await page.goto('/#/settings/app');
+    await page.getByTestId('settings-report').click();
+    await page.getByTestId('problem-save').click();
+    await expect(page.getByTestId('problem-text')).toContainText(device.says);
+  });
+}
+
 test('a phone that can play through the silent switch shows no such line', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1' });
