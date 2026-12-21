@@ -289,6 +289,10 @@ html[data-theme='dark'] .annie-logo .logo-dark { display: block; }
 @keyframes fade { from { opacity: 0; } }
 .search { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.6rem; border-radius: 12px; background: var(--sage-soft); color: var(--muted); margin-bottom: 0.6rem; }
 .search input { flex: 1; min-width: 0; border: 0; background: transparent; min-height: 46px; font-size: max(16px, 1rem); color: var(--ink); outline: none; }
+/* The move picker: make a move that isn't in her exercises yet, right in the workout (Luke, Dec 21 2026). */
+.pick-create { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; min-height: 48px; margin: 0 0 0.6rem; border: 1.5px dashed var(--forest-3); border-radius: 12px; background: transparent; color: var(--forest-3); font: inherit; font-weight: 600; cursor: pointer; }
+.pick-create:active { background: var(--sage-soft); }
+.pick-made { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.6rem; padding: 0.55rem 0.75rem; border-radius: 10px; background: var(--sage-soft); color: var(--forest-3); font-weight: 600; font-size: 0.95rem; }
 .pick-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .pick-list li + li { border-top: 1px solid var(--line); }
 .pick-row.on { background: var(--sage-soft); }

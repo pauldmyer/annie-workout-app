@@ -1,31 +1,53 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './icons';
 
 // Bottom sheet on phones, centered dialog on wider screens (pattern borrowed from
-// Setwise: Escape closes, focus moves in and back, iOS keyboard inset lifts the sheet).
+// Setwise: Escape closes, focus moves in and back, the iOS keyboard lifts and shortens the sheet).
 
-function useKeyboardInset(active: boolean) {
-  const [inset, setInset] = useState(0);
+/**
+ * While the on-screen keyboard is up: how far it covers the bottom of the screen (`inset`) and how much
+ * of the screen is left above it (`room`). The sheet sits on the keyboard and is never taller than the
+ * room left, so its top (the title, the Name box) stays on screen and it scrolls inside; and the box being
+ * typed in is scrolled into view inside the sheet, not by the page (Luke, Dec 21 2026: on an iPhone the
+ * keyboard pushed the top of the New move sheet off the screen, out of reach).
+ */
+function useKeyboard(active: boolean, panel: RefObject<HTMLDivElement | null>) {
+  const [kb, setKb] = useState({ inset: 0, room: 0 });
   useEffect(() => {
     const vv = window.visualViewport;
     if (!active || !vv) return;
+    let frame = 0;
     const update = () => {
       const el = document.activeElement;
       const editing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
-      setInset(editing ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0);
+      const inset = editing ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      setKb(inset ? { inset, room: Math.floor(vv.height) } : { inset: 0, room: 0 });
+      // Once the sheet has its new size, bring the box being typed in into view inside the sheet.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => requestAnimationFrame(() => {
+        const box = document.activeElement as HTMLElement | null;
+        const body = panel.current?.querySelector<HTMLElement>('.sheet-body');
+        if (!inset || !box || !body || !body.contains(box)) return;
+        const b = body.getBoundingClientRect(), r = box.getBoundingClientRect();
+        if (r.top < b.top + 8) body.scrollTop -= b.top + 8 - r.top;
+        else if (r.bottom > b.bottom - 8) body.scrollTop += r.bottom - (b.bottom - 8);
+      }));
     };
     update();
     vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
     document.addEventListener('focusin', update);
     document.addEventListener('focusout', update);
     return () => {
+      cancelAnimationFrame(frame);
       vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
       document.removeEventListener('focusin', update);
       document.removeEventListener('focusout', update);
     };
-  }, [active]);
-  return inset;
+  }, [active, panel]);
+  return kb;
 }
 
 /** A touch screen (a phone or tablet), where putting the cursor in a text box opens the on-screen keyboard. */
@@ -38,7 +60,7 @@ const openSheets: symbol[] = [];
 export function Sheet({ open, onClose, title, children, footer, wide, back }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; back?: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const inset = useKeyboardInset(open);
+  const kb = useKeyboard(open, panel);
   // The latest onClose, without re-running the effect below. Callers pass a new onClose on every render,
   // and re-running it moved the focus back to the panel after each letter typed in a box inside the sheet
   // (Luke, Dec 10 2026: Rename trainer took one letter per click). Focus moves in once, when it opens.
@@ -60,7 +82,7 @@ export function Sheet({ open, onClose, title, children, footer, wide, back }: { 
   if (!open) return null;
   return createPortal(
     <div className="sheet-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={'sheet' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1} style={{ marginBottom: inset }}>
+      <div className={'sheet' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1} style={kb.inset ? { marginBottom: kb.inset, maxHeight: kb.room - 8 } : undefined} data-keyboard={kb.inset ? 'up' : undefined}>
         <div className="sheet-head">
           {back ? <button className="icon-btn" onClick={back} aria-label="Back"><Icon name="back" /></button> : <span className="sheet-grab" aria-hidden="true" />}
           <h2 id={titleId}>{title}</h2>
