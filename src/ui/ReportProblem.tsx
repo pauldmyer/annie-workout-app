@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { reportProblem, useStore } from '../store';
 import { APP_VERSION } from '../pwa/register';
 import { Sheet } from './Sheet';
+import { soundReport } from '../timer/voice';
 
 // The Studio footer and everyone's Settings → App. Captures when, which screen and which workout,
 // saves it on the server (it also lands in the server log), and gives one block of text to paste
@@ -12,7 +13,8 @@ function context() {
   const parts = screen.replace(/^#\/?/, '').split('/');
   const workoutId = parts[0] === 'studio' && parts[1] === 'w' ? parts[2] : undefined;
   const publicationId = parts[0] === 'tv' || parts[0] === 'play' || parts[0] === 'workout' ? parts[1] : undefined;
-  return { screen, workoutId, publicationId, userAgent: navigator.userAgent.slice(0, 400), appVersion: APP_VERSION };
+  // What the timer's sound did lately on this device (Dec 21 2026), so a silent timer can be explained.
+  return { screen, workoutId, publicationId, userAgent: navigator.userAgent.slice(0, 400), appVersion: APP_VERSION, sound: soundReport() };
 }
 
 export function ReportProblem({ onClose }: { onClose: () => void }) {
@@ -31,6 +33,7 @@ export function ReportProblem({ onClose }: { onClose: () => void }) {
     ctx.publicationId ? `Publication ID: ${ctx.publicationId}` : null,
     `App version: ${ctx.appVersion}`,
     `Device: ${ctx.userAgent}`,
+    `Sound on this device:\n${ctx.sound}`,
     id ? `Report ID: ${id}` : null,
     '',
     `What happened: ${note.trim() || '(no note)'}`,

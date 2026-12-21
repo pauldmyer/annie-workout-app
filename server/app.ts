@@ -79,6 +79,8 @@ const ProblemBody = z.object({
   publicationId: Id.optional(),
   userAgent: z.string().max(400).optional(),
   appVersion: z.string().max(80).optional(),
+  /** What the timer's sound did lately on that device (src/timer/voice.ts → soundReport). */
+  sound: z.string().max(1600).optional(),
 });
 
 /** Strip what a client must never receive: the draft id and the idempotency key. */

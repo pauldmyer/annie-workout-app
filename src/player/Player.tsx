@@ -269,10 +269,18 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
             </div>
           )}
           {offline === 'ready' && <p className="pl-fine pl-offline" data-testid="offline-ready"><Icon name="check" size={14} /> Saved on this device: runs without Wi-Fi</p>}
-          <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · ← back · → skip · + add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>
+          {/* An iPhone before iOS 17: its silent switch mutes the voice. Said in place of the usual small print,
+              so the start screen still fits a sideways iPhone SE without scrolling. */}
+          {t.sound && t.silentSwitchMutes
+            ? <p className="pl-fine pl-silent" data-testid="silent-switch-hint">Silent Mode mutes the voice on this iPhone: turn it off first.</p>
+            : <p className="pl-fine">{mode === 'tv' ? 'Space = pause/resume · ← back · → skip · + add 30 s rest' : 'Keep this screen open. Podcasts and music keep playing; the voice plays over them.'}</p>}
         </section>
       )}
 
+      {/* The phone put the sound to sleep (a call, the lock screen, Siri…): one tap wakes it (Dec 21 2026). */}
+      {t.asleep && !ready && !done && (
+        <button className="pl-wake" onClick={t.wakeSound} data-testid="wake-sound"><Icon name="soundOn" size={22} /> Tap to turn the sound back on</button>
+      )}
       {!ready && !done && cur && (
         <section className="pl-stage">
           <div className="pl-clockwrap">

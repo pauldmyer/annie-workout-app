@@ -94,6 +94,31 @@ export function cuesFor(event: 'start' | 'intervalEnd' | 'done', step: { kind: s
   return (window.TimerVoice?.cuesFor(event, step, workoutAssets) ?? []).filter((key) => key !== 'time');
 }
 
+/**
+ * A short log of what the sound did on this device (Luke, Dec 21 2026: Annie's phone was silent once,
+ * then fine, and nothing said why). Kept on the device across restarts; "Report a problem" sends it.
+ */
+const LOG_KEY = 'annie.soundLog';
+const LOG_MAX = 30;
+let lastDriver: VoiceDriver | null = null;
+function readLog(): { at: number; what: string }[] {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY) ?? '[]') as { at: number; what: string }[]; } catch { return []; }
+}
+export function soundLog(what: string) {
+  try { localStorage.setItem(LOG_KEY, JSON.stringify([...readLog(), { at: Date.now(), what }].slice(-LOG_MAX))); } catch { /* private mode: no log */ }
+}
+/** For "Report a problem": the sound right now, then the latest events, newest last. */
+export function soundReport(): string {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  const now = [`audio ${lastDriver?.ctx?.state ?? 'not set up'}`, `iPhone audio mode ${session ? session.type : 'not available (silent switch mutes)'}`].join(', ');
+  const events = readLog().map((e) => `${new Date(e.at).toISOString().slice(5, 19).replace('T', ' ')} ${e.what}`);
+  return [`now: ${now}`, ...events].join('\n').slice(0, 1500);
+}
+/** On this phone the silent switch mutes the voice: an iPhone without the audio mode switch (before iOS 17). */
+export function silentSwitchMutes(): boolean {
+  return isAppleMobile() && !('audioSession' in navigator);
+}
+
 export function isAppleMobile(): boolean {
   return window.PhoneAudio?.isAppleMobile(navigator) ?? false;
 }
@@ -110,8 +135,50 @@ export class VoiceDriver {
   private files: Record<string, string> = {};
   private preloading: Promise<void> | null = null;
   private preparing: Promise<void> | null = null;
+  /** Told when the phone puts the sound to sleep or wakes it ('running', 'suspended', 'interrupted'…). */
+  onState?: (state: string) => void;
   /** `steps`: this workout's steps, so only the name clips it uses are loaded. */
-  constructor(private steps: readonly { kind: string; name: string; exerciseId?: string }[] = []) {}
+  constructor(private steps: readonly { kind: string; name: string; exerciseId?: string }[] = []) { lastDriver = this; }
+
+  /** A new audio context that reports when the phone suspends or interrupts it. */
+  private make(AC: typeof AudioContext): AudioContext {
+    const ctx = new AC({ latencyHint: 'playback' });
+    ctx.addEventListener('statechange', () => {
+      if (ctx !== this.ctx) return;
+      soundLog(`audio ${ctx.state}`);
+      this.onState?.(ctx.state);
+    });
+    return ctx;
+  }
+
+  /**
+   * Inside a tap (iOS allows it only then): if the phone has put the sound to sleep, wake it.
+   * Cheap and safe to call on every tap of the timer (Pause, Skip, Back, +30).
+   */
+  wake() {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+    routeAudio(true);
+    soundLog(`woke the audio on a tap (was ${ctx.state})`);
+    void ctx.resume().catch(() => {});
+  }
+
+  /**
+   * Back from the background (another app, the lock screen, Control Center): don't trust the old audio.
+   * On iPhone it can say "running" and play nothing (WebKit bug 291892). A new one is made and the
+   * voice decoded again, quietly; the next tap (Resume) starts it.
+   */
+  refresh() {
+    const old = this.ctx;
+    this.voice?.stop();
+    this.ctx = null;
+    this.voice = null;
+    this.preparing = null;
+    this.retry = false;
+    if (old && old.state !== 'closed') void old.close().catch(() => {});
+    soundLog('back from the background: fresh audio');
+    void this.prepare();
+  }
 
   /**
    * Fetch, when the timer screen opens (before Start), the extra approved clips and the name
@@ -143,7 +210,7 @@ export class VoiceDriver {
       await this.preload();
       if (!AC || !window.TimerVoice || this.ctx) return;
       try {
-        const ctx = new AC({ latencyHint: 'playback' });
+        const ctx = this.make(AC);
         this.ctx = ctx;
         this.voice = window.TimerVoice.create(ctx, this.assets());
         await this.voice.load();
@@ -174,37 +241,54 @@ export class VoiceDriver {
     return Object.hasOwn(this.assets(), LEAD_IN_WARMUP_KEY);
   }
 
-  async ensure(): Promise<boolean> {
+  /**
+   * Inside the tap: start the phone's audio and the voice. The audio must start within 2.5 s (else it
+   * didn't, and the next tap makes a new one). The voice may take longer to load on a slow connection:
+   * it's waited for (up to 30 s), with `onSlow` called after 2.5 s so the screen can say so
+   * (Dec 21 2026: giving up after 2.5 s left a whole workout silent on a first, slow load).
+   */
+  async ensure(onSlow?: () => void): Promise<boolean> {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC || !window.TimerVoice) return false;
     routeAudio(true);
-    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const after = <T,>(ms: number, v: T) => new Promise<T>((r) => { timers.push(setTimeout(() => r(v), ms)); });
     try {
       if (!this.ctx || this.ctx.state === 'closed' || (this.retry && this.ctx.state !== 'running')) {
         this.voice?.stop();
         if (this.ctx && this.ctx.state !== 'closed') void this.ctx.close().catch(() => {});
-        this.ctx = new AC({ latencyHint: 'playback' });
+        this.ctx = this.make(AC);
         this.voice = null;
       }
       const active = this.ctx;
       // resume() must be called synchronously inside the tap (iOS); everything else can wait.
       const resume = active.state !== 'running' ? active.resume() : Promise.resolve();
       const api = window.TimerVoice;
-      const ready = (async () => {
+      const loaded = (async () => {
         await this.preload();
         if (active !== this.ctx) return false;
         this.voice ??= api.create(active, this.assets());
-        const [, loaded] = await Promise.all([resume, this.voice.load()]);
-        return loaded && active.state === 'running';
+        return this.voice.load();
       })();
-      const ok = await Promise.race([ready, new Promise<boolean>((r) => { timeout = setTimeout(() => r(false), 2500); })]);
-      if (active === this.ctx) this.retry = !ok;
-      return ok && active === this.ctx;
+      const started = await Promise.race([resume.then(() => true, () => false), after(2500, false)]);
+      if (active !== this.ctx) return false;
+      if (!started || active.state !== 'running') {
+        this.retry = true;
+        soundLog(`the audio didn't start (${active.state})`);
+        return false;
+      }
+      timers.push(setTimeout(() => onSlow?.(), 2500));
+      const ok = await Promise.race([loaded, after(30000, false)]);
+      if (active !== this.ctx) return false;
+      this.retry = !ok;
+      if (!ok) soundLog("the voice didn't load");
+      return ok && active.state === 'running';
     } catch {
       this.retry = true;
+      soundLog('the audio failed to start');
       return false;
     } finally {
-      clearTimeout(timeout);
+      timers.forEach(clearTimeout);
     }
   }
 }

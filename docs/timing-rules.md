@@ -206,4 +206,11 @@ A client at class taps **Join live class** on the Start screen of today's class 
 
 - A session runs from the publication's frozen snapshot, captured once when the timer screen loads. Once loaded, nothing in it needs the network.
 - When the timer leaves the screen (lock, app switch, phone call, opening a "Watch how" video), it **pauses** and offers Resume. We do not promise audio while the screen is locked.
+- **The sound looks after itself** (Luke, Dec 21 2026; `src/timer/voice.ts`, `useTimer.ts`; `e2e/sound.spec.ts`). An iPhone can put a web app's sound to sleep at any time, and lets it be woken only inside a tap:
+  - **Back on screen:** the old audio is dropped (an iPhone can report it as playing and play nothing, WebKit bug 291892), a fresh one is made and the voice decoded again quietly. **Resume** (a tap) starts it. A phone following the class, which keeps running, shows the bar below.
+  - **Every tap** on the timer (Pause, Resume, Skip, Back, +30) wakes the sound if it's asleep.
+  - **Asleep mid-workout** (a call, Siri, an alarm): the timer tries to wake it, and shows a large **Tap to turn the sound back on** bar until it's awake. Never shown while the sound works.
+  - **Start waits for a slow voice:** the phone's audio must start within 2.5 s of the tap; the voice may take up to 30 s to load. After 2.5 s the screen says **Getting the voice ready…**, and the opening cue plays when it's ready if the timer is still on that step. "Silent Mode" is mentioned only when the audio itself didn't start.
+  - **An iPhone before iOS 17** (no audio mode switch, so the silent switch mutes the voice) says so on the start screen, in place of the usual small print (so a sideways iPhone SE still fits without scrolling).
+  - **A log:** the last 30 sound events on the device (started, asleep, woken, back from the background, didn't start) go with **Report a problem**.
 - While the timer runs, it asks to keep the screen awake. If the browser refuses, the timer shows a short message.

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createTimer, type CountdownSeconds, type Timer, type TimerView } from './engine';
 import { TIMER_DEFAULTS } from '../../shared/template-defaults';
 import { Beeper } from './beeps';
-import { cuesFor, isAppleMobile, routeAudio, VoiceDriver } from './voice';
+import { cuesFor, isAppleMobile, routeAudio, silentSwitchMutes, soundLog, VoiceDriver } from './voice';
 import { countsDown, type RunStep } from './run-steps';
 import { HALFWAY } from './halfway';
 import { getPrefs, setPref, usePrefs, type CountdownStyle } from '../prefs';
@@ -26,6 +26,10 @@ import type { LiveAction, LivePress } from '../../shared/live';
 //   queued behind any other cue, also shown on screen
 // - leaving the page pauses (decision: pause-and-offer-Resume; see docs/open-decisions.md)
 // - screen wake lock while running
+// - the sound looks after itself (Dec 21 2026): every tap wakes it if the phone put it to sleep; back
+//   from the background it starts fresh; if it goes to sleep mid-workout a "Tap to turn the sound back
+//   on" bar shows; a slow first load waits for the voice instead of giving up; all of it is logged for
+//   "Report a problem" (src/timer/voice.ts → soundLog)
 // Countdown length (10/5/3) and style (spoken count or beeps) are per device (src/prefs.ts, also in
 // Settings → Timer) and can be changed at any time, including mid-interval. A device that hasn't
 // chosen uses the Studio's default (Settings → Admin), else TIMER_DEFAULTS. "That's halfway" and
@@ -64,10 +68,14 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const halfwayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [view, setView] = useState<TimerView<RunStep>>(() => machine.current.view());
   const [message, setMessage] = useState('');
+  /** The phone put the sound to sleep while the timer runs: one tap on the bar wakes it. */
+  const [asleep, setAsleep] = useState(false);
   const [wakeStatus, setWakeStatus] = useState('');
   const driver = useMemo(() => new VoiceDriver(steps), []); // eslint-disable-line react-hooks/exhaustive-deps
   const beeper = useMemo(() => new Beeper(() => driver.ctx), [driver]);
   const loop = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** Any tap on the timer: the one moment iOS lets the sound be woken, so wake it if it's asleep. */
+  const wakeOnTap = () => { if (soundRef.current) driver.wake(); };
   const opening = useRef(false);
   const epoch = useRef(0);
   const wake = useRef<WakeLockSentinel | null>(null);
@@ -173,14 +181,20 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
     opening.current = soundRef.current && (fresh || reopen);
     if (soundRef.current) {
       setMessage('');
-      void driver.ensure().then((ok) => {
+      const slow = () => { if (stamp === epoch.current) setMessage('Getting the voice ready…'); };
+      void driver.ensure(slow).then((ok) => {
         if (stamp !== epoch.current || !soundRef.current) return;
         opening.current = false;
         const v = machine.current.view();
         if (ok) {
+          setMessage('');
+          setAsleep(false);
           if ((fresh || reopen) && v.phase === 'running' && v.index === index) openWith(v);
           joinCountdown();
-        } else setMessage(isAppleMobile() ? 'No sound? Turn off Silent Mode and raise the volume.' : 'Couldn’t start audio. Tap the sound button to retry.');
+        } else {
+          setAsleep(v.phase === 'running');
+          setMessage(isAppleMobile() ? 'No sound? Tap the bar above. Then check the volume, and Silent Mode.' : 'Couldn’t start audio. Tap the sound button to retry.');
+        }
       });
     }
     control(fresh ? 'start' : 'resume');
@@ -191,6 +205,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   };
 
   const pause = () => {
+    wakeOnTap();
     if (machine.current.view().phase !== 'running') return;
     control('pause');
     machine.current.pause(); stopVoice(); releaseWake(); stopLoop(); draw();
@@ -198,6 +213,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const toggle = () => { if (follow) return; if (machine.current.view().phase === 'running') pause(); else startOrResume(); };
   const skip = () => {
     if (follow) return;
+    wakeOnTap();
     const before = machine.current.view().phase;
     if (before === 'running' || before === 'paused') control('skip');
     stopVoice(); setHalfway(false); machine.current.skip();
@@ -214,6 +230,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
    */
   const back = () => {
     if (follow) return;
+    wakeOnTap();
     const before = machine.current.view().phase;
     if (before === 'ready') return;
     control('back');
@@ -236,6 +253,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const peekBack = () => machine.current.peekBack();
   const addRest = () => {
     if (follow) return;
+    wakeOnTap();
     const v = machine.current.view();
     if ((v.phase === 'running' || v.phase === 'paused') && v.current?.kind === 'rest') control('addRest');
     clearCountdown(); machine.current.addRest(); tick();
@@ -277,8 +295,17 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const setSound = (on: boolean) => {
     setSoundState(on); soundRef.current = on;
     if (!follow) setPref('sound', on); // a joined phone's sound is for this class only
-    if (on) { setMessage(''); void driver.ensure().then((ok) => { if (ok) joinCountdown(); }); }
-    else { stopVoice(); routeAudio(false); setMessage('Sound is off.'); }
+    if (on) { setMessage(''); void driver.ensure().then((ok) => { if (ok) { setAsleep(false); joinCountdown(); } else setAsleep(machine.current.view().phase === 'running'); }); }
+    else { stopVoice(); routeAudio(false); setAsleep(false); setMessage('Sound is off.'); }
+  };
+  /** The "Tap to turn the sound back on" bar: start the sound again inside this tap, and carry on. */
+  const wakeSound = () => {
+    soundLog('tapped "turn the sound back on"');
+    setMessage('');
+    void driver.ensure(() => setMessage('Getting the voice ready…')).then((ok) => {
+      if (ok) { setAsleep(false); setMessage(''); joinCountdown(); }
+      else setMessage(isAppleMobile() ? 'Still no sound: check the volume, and Silent Mode.' : 'Couldn’t start audio.');
+    });
   };
   /** 10, 5 or 3 seconds. Works before and during a workout. */
   const setCountdown = (c: CountdownSeconds) => {
@@ -324,9 +351,32 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
       }
       stopVoice(); routeAudio(false);
     };
-    const onVis = () => { if (document.hidden) leave(); else if (pausedByHide.current) setMessage('Paused while you were away. Tap Resume to continue.'); };
+    // Back on screen: fresh audio (the old one can claim to play and be silent). A paused timer's
+    // Resume starts it; a phone following the class keeps going, so it offers the one-tap bar.
+    const cameBack = () => {
+      if (!soundRef.current) return;
+      driver.refresh();
+      if (machine.current.view().phase === 'running') setAsleep(true);
+    };
+    const onVis = () => {
+      if (document.hidden) { leave(); return; }
+      cameBack();
+      if (pausedByHide.current) setMessage('Paused while you were away. Tap Resume to continue.');
+    };
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) cameBack(); };
+    driver.onState = (state) => {
+      if (state === 'running') { setAsleep(false); return; }
+      if (state === 'closed') return;
+      // Put to sleep by the phone (a call, Siri, an alarm) while the timer runs: try to wake it (that
+      // works after some interruptions), and offer the one-tap bar in case it doesn't.
+      if (soundRef.current && !document.hidden && machine.current.view().phase === 'running') {
+        void driver.ctx?.resume().catch(() => {});
+        setAsleep(true);
+      }
+    };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', leave);
+    window.addEventListener('pageshow', onShow);
     routeAudio(soundRef.current);
     // This workout's clips, fetched and decoded before Start (works offline after Start), so Start
     // speaks at once.
@@ -335,10 +385,12 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
       clearTimeout(halfwayTimer.current);
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pagehide', leave);
+      window.removeEventListener('pageshow', onShow);
+      driver.onState = undefined;
       stopLoop(); stopVoice(); releaseWake();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, countdown, setCountdown, style, setStyle, halfway, toggle, skip, back, peekBack, addRest, restart, preview, message, wakeStatus, adopt };
+  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, asleep: asleep && sound, wakeSound, silentSwitchMutes: silentSwitchMutes(), countdown, setCountdown, style, setStyle, halfway, toggle, skip, back, peekBack, addRest, restart, preview, message, wakeStatus, adopt };
 }
