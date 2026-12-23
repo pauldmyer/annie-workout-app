@@ -158,15 +158,20 @@ export function App() {
   const [a, b] = route;
   useEffect(() => { void boot(); }, []);
   const isTv = a === 'tv';
-  const bare = isTv || a === 'welcome'; // full screen, no dev bar
+  // The Christmas welcome video: trainers only, from Settings → Admin → Welcome video. Its old address
+  // (Annie's QR code) opens the app for anyone else (Luke, Dec 23 2026).
+  const welcome = a === 'welcome' && status === 'ready' && viewer.role === 'trainer';
+  const bare = isTv || welcome; // full screen, no dev bar
   let page: React.ReactNode;
 
-  if (a === 'welcome') page = <ChristmasWelcome />; // the Christmas welcome: signed in or out
+  useEffect(() => { if (a === 'welcome' && status !== 'loading' && !welcome) go('/'); }, [a, status, welcome]);
+
+  if (welcome) page = <ChristmasWelcome />;
   else if (a === 'invite' && b) page = <InvitePage token={b} />;
   else if (status === 'loading') page = <main className="center-page" aria-busy="true"><Brand /></main>;
   else if (status === 'signed-out') page = <SignIn />;
   else if (status === 'error') page = <main className="center-page"><div className="empty-card"><h1>Can’t reach the app</h1><p className="muted">Check your connection and try again.</p><button className="btn primary" onClick={() => void boot()}>Try again</button></div></main>;
-  else if (!a || a === 'studio') {
+  else if (!a || a === 'studio' || a === 'welcome') {
     if (viewer.role === 'trainer' && offline) page = <OfflineStudio />;
     else if (viewer.role === 'trainer') page = <Suspense fallback={<main className="center-page" aria-busy="true"><Brand /></main>}><StudioApp route={a ? route : ['studio']} /></Suspense>;
     else page = a ? <NotForClients /> : <Today />;

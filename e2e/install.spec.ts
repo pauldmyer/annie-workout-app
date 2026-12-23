@@ -2,7 +2,7 @@ import { devices, expect, test, type Browser } from '@playwright/test';
 import { lastEmail, signInAs } from './helpers';
 
 // "Add to Home Screen": the tip and the invite steps match the browser in use (src/pwa/install-guide.ts).
-const SAFARI = devices['iPhone 13'].userAgent;
+const SAFARI = devices['iPhone 13'].userAgent.replace(/Version\/[\d.]+/, 'Version/27.2');
 const CHROME_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1';
 const codeIn = (text: string) => /\b(\d{6})\b/.exec(text)![1]!;
 
@@ -15,12 +15,12 @@ async function iphone(browser: Browser, userAgent: string, opts: { homeScreen?: 
 test.describe('on an iPhone', () => {
   test.skip(() => test.info().project.name !== 'iphone', 'iPhone user agents');
 
-  test('Today: Safari says Share → Add to Home Screen', async ({ browser }) => {
+  test('Today: Safari 27 says the three lines → Share → View More → Add to Home Screen', async ({ browser }) => {
     const ctx = await iphone(browser, SAFARI);
     const page = await ctx.newPage();
     await signInAs(page, 'maya');
     await expect(page.getByTestId('install-hint')).toHaveAttribute('data-browser', 'ios-safari');
-    await expect(page.getByTestId('install-hint')).toContainText('in Safari, tap Share → Add to Home Screen');
+    await expect(page.getByTestId('install-hint')).toContainText('in Safari, tap the three lines at the left of the web address → Share → View More → Add to Home Screen');
     await ctx.close();
   });
 

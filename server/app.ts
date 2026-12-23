@@ -23,6 +23,7 @@ import { STORAGE_FULL_MESSAGE, VIDEO_LIMITS } from '../shared/video-limits';
 import { Session, Invite } from '../shared/schema';
 import { ensureBank, ensurePastCards, ensureTrainers, seedDemo } from './seed';
 import { createHmac } from 'node:crypto';
+import { HOME_SCREEN_GUIDE_URL } from '../shared/links';
 import { LIVE, LiveAction, LivePlace, LiveSession, type LiveFeed } from '../shared/live';
 
 // Annie's Workout App API (docs/product-spec.md §API). One Hono app, mounted at /api.
@@ -780,7 +781,7 @@ export function createApp(deps: Deps) {
       await email.send({
         to: u.email,
         subject: 'Annie invited you to her workouts',
-        text: `Hi ${u.name.split(' ')[0]},\n\nAnnie added you to her workout app. Open this link on your phone to join:\n\n${inviteUrl}\n\nThe link is just for ${u.email} and works once, for ${config.inviteDays} days.`,
+        text: `Hi ${u.name.split(' ')[0]},\n\nAnnie added you to her workout app. Open this link on your phone to join:\n\n${inviteUrl}\n\nNew to this? This guide shows, with pictures, how to put the app on your home screen (iPhone or Android):\n\n${HOME_SCREEN_GUIDE_URL}\n\nThe link to join is just for ${u.email} and works once, for ${config.inviteDays} days.`,
       });
     } else held('an invite', 'client');
     return { user: next, inviteUrl, emailed };

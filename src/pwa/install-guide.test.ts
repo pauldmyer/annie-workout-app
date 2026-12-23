@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { installBrowser, installGuide } from './install-guide';
+import { installBrowser, installGuide, safariMenu } from './install-guide';
 
 // Real user agents (Dec 2026 versions). The steps must match the browser in use.
 export const UA = {
   iphoneSafari: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+  // Safari 26 and later: the version moves on, "iPhone OS" stays at 18.
+  iphoneSafari26: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',
+  iphoneSafari27: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1',
   iphoneChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
   iphoneFirefox: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15',
   iphoneEdge: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 EdgiOS/131.0.2903.68 Mobile/15E148 Safari/605.1.15',
@@ -38,9 +41,17 @@ describe('Add to Home Screen: the steps match the browser', () => {
     expect(text(UA.iphoneChrome)).toMatch(/Share.*address bar[\s\S]*Add to Home Screen[\s\S]*16\.4/);
     expect(text(UA.iphoneChrome)).not.toMatch(/in Safari,/);
     expect(text(UA.iphoneFirefox)).toMatch(/your browser’s <b>Share<\/b> menu/);
-    expect(text(UA.androidChrome)).toMatch(/⋮[\s\S]*Add to Home screen[\s\S]*Install app/);
+    expect(text(UA.androidChrome)).toMatch(/⋮[\s\S]*Install and create shortcut[\s\S]*Install app[\s\S]*Add to Home screen/);
     expect(text(UA.macChrome)).toMatch(/install icon.*address bar/);
     expect(installGuide({ userAgent: UA.macFirefox }).steps).toEqual([]);
+  });
+
+  test('Safari on an iPhone: the button Share hides behind, by version (Luke, Dec 23 2026)', () => {
+    const steps = (ua: string) => installGuide({ userAgent: ua }).steps.join(' ');
+    expect(steps(UA.iphoneSafari27)).toMatch(/three lines<\/b> at the left[\s\S]*Share[\s\S]*View More[\s\S]*Add to Home Screen[\s\S]*Open as Web App[\s\S]*Add/);
+    expect(steps(UA.iphoneSafari26)).toMatch(/three dots<\/b> at the right/);
+    expect(steps(UA.iphoneSafari)).not.toMatch(/three/);
+    expect(safariMenu({ userAgent: UA.ipadSafari.replace('18.1', '27.0') })).toBe('share'); // an iPad shows Share itself
   });
 
   test('every iPhone/iPad browser keeps the Home Screen app separate (add it first, then sign in there)', () => {
