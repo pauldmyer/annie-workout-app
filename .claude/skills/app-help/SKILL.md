@@ -51,6 +51,7 @@ They want to know how to do something in the app. **Answer; don't change anythin
 - **A backup:** nothing to do. The app saves one every night and keeps the last 30 (**Settings → Admin → Data and status → Automatic backups**, where any of them downloads). For one right now: **Download a backup** on the same page (the `backup` skill).
 - **Report a problem:** the bottom of any Studio page, or **Settings → App** for clients. It records the screen and the time for Claude.
 - **Install on a phone:** open the app in Safari → Share → **Add to Home Screen**. The app shows these steps itself the first time.
+- **Pausing mid-workout / "should I keep my screen on?"** (Dec 23 2026): no need to change the phone's Auto-Lock. While paused the screen stays on for up to 15 minutes; if the phone locks or closes the app anyway, opening the same workout again shows it paused where she left off: tap **Resume**. Closing the timer with the **X** (**Leave**) starts it over next time. If the screen still goes dark while paused: check **Settings → Keep the screen awake** is on.
 - **No sound from the timer** (Dec 21 2026):
   - First the phone: volume up, Silent Mode off, no AirPods or Bluetooth speaker still connected, and the sound button at the top of the timer on. **Test the sound** on the start screen plays the voice.
   - If the phone put the sound to sleep (a call, the lock screen, another app), the timer shows **Tap to turn the sound back on**: tap it. Any tap on the timer (**Pause**, **Resume**, **Skip**) wakes it too.

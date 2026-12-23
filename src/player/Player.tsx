@@ -19,6 +19,7 @@ import { useKeepOffline } from '../pwa/useKeepOffline';
 import { fitColumn } from './fit';
 import { useLiveFollow, useLiveLead, type LiveFollow } from '../live';
 import { replayTimer } from '../timer/live-replay';
+import { progressKeyFor, savedStation } from '../timer/progress';
 import { localDate } from '../../shared/dates';
 
 // One timer for every screen. `mode="tv"` is the high-contrast landscape view Annie
@@ -68,7 +69,8 @@ function classStation(pub: Pub, live: LiveFollow): { at: number; begun: boolean 
 
 /** A phone on a station circuit: pick your starting station, then the timer follows you round. */
 function StationRun({ pub, exitTo, canJoin }: { pub: Pub; exitTo: string; canJoin: boolean }) {
-  const [start, setStart] = useState<number | null>(null);
+  // Paused here earlier and the phone closed the app: straight back to that station's timer.
+  const [start, setStart] = useState<number | null>(() => savedStation(pub.id));
   const [follow, setFollow] = useState(false);
   // Join live class with a station already picked: keep it (Luke, Dec 14 2026: pick it only once).
   const [joining, setJoining] = useState<number | null>(null);
@@ -143,7 +145,9 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
   const [steps] = useState<RunStep[]>(() => withLeadIn(board ? boardSteps(workoutSteps) : start ? fromStation(workoutSteps, start) : workoutSteps));
   const stationMoves = useMemo(() => stationSections(pub.snapshot), [pub.snapshot]);
   const following = live === 'follow';
-  const t = useTimer(steps, { onControl: useLiveLead(pub.id, live === 'lead'), follow: following });
+  // Its place is kept while paused, so reopening picks up there (not for a live class).
+  const progressKey = live ? undefined : progressKeyFor(pub.id, start, board ? 'board' : mode);
+  const t = useTimer(steps, { onControl: useLiveLead(pub.id, live === 'lead'), follow: following, progressKey });
   const feed = useLiveFollow(pub.id, following);
   // A new press from the TV (or a fresh start): go to where the TV is.
   useEffect(() => { if (following && feed.session) t.adopt(feed.session.presses, feed.toLocal); }, [feed.session]); // eslint-disable-line react-hooks/exhaustive-deps

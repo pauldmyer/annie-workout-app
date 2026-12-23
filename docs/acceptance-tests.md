@@ -139,7 +139,7 @@ Run one full 4x2, one full 3x3 and one full Friday Circuit on each row of the ma
 
 | Device / setup | Specific checks |
 | --- | --- |
-| iPhone, Safari tab | Silent switch on and off. Volume. Screen stays awake while running. Lock → returns paused with Resume. |
+| iPhone, Safari tab | Silent switch on and off. Volume. Screen stays awake while running, and while paused (15 min). Lock → returns paused with Resume. Paused, then the app closed (swipe it away) → reopening the workout shows it paused at the same place. |
 | iPhone, **Home Screen app** | Same as above, plus: signs in inside the installed app (separate storage), and the session persists for weeks. |
 | iPhone + **podcast playing** (Apple Podcasts / Overcast) | The voice plays over the podcast. The podcast keeps playing (audio session "playback" routing from phone-audio.js). Nothing ducks for too long. |
 | iPhone + **AirPods / Bluetooth** | Countdown alignment with the on-screen clock given Bluetooth latency of about 150–250 ms. Record the observed offset. |
