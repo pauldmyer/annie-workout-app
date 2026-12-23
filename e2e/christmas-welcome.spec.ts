@@ -1,14 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { signInAs } from './helpers';
 
-// The Christmas welcome (#/welcome, Luke, Dec 14 2026): Annie scans the QR code, the video plays, and
-// the "Open your app" button drawn in its last frame becomes a real link to sign-in. These tests
+// The Christmas welcome (#/welcome, Luke, Dec 14 2026): the video plays, and the "Open your app" button
+// drawn in its last frame becomes a real link to the app. Since Dec 23 2026 it's for trainers only, opened
+// from Settings → Admin → Welcome video, and Annie's old QR code opens the app for anyone else. These tests
 // don't depend on the browser playing the video (Playwright's own Chromium can't play H.264): they
 // fire its events instead.
 
 const BUTTON = { left: 250, top: 1400, width: 580, height: 132 }; // in the video's 1080×1920 picture
 
-test('the welcome plays, and its "Open your app" button opens sign-in', async ({ page }) => {
+test('the welcome plays, and its "Open your app" button opens the app', async ({ page }) => {
+  await signInAs(page, 'annie');
   await page.goto('/#/welcome');
   const video = page.getByTestId('xmas-video');
   await expect(video).toHaveAttribute('src', '/welcome/intro.mp4');
@@ -53,10 +55,11 @@ test('the welcome plays, and its "Open your app" button opens sign-in', async ({
   await expect(page.getByTestId('xmas-again')).toBeVisible();
 
   await open.click();
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByTestId('template-4x2')).toBeVisible(); // the Studio's Build page
 });
 
 test('tapping the video pauses it, with a play button and a bar; playing on hides both', async ({ page }) => {
+  await signInAs(page, 'annie');
   await page.goto('/#/welcome');
   const video = page.getByTestId('xmas-video');
   // Play without depending on the browser's H.264: the page only needs play() to succeed.
@@ -82,6 +85,7 @@ test('tapping the video pauses it, with a play button and a bar; playing on hide
 });
 
 test('in the closing card a tap no longer pauses, and the button opens the app before the video ends', async ({ page }) => {
+  await signInAs(page, 'annie');
   await page.goto('/#/welcome');
   const video = page.getByTestId('xmas-video');
   // Play without depending on the browser's H.264, and say where the video is ourselves.
@@ -109,6 +113,7 @@ test('in the closing card a tap no longer pauses, and the button opens the app b
 });
 
 test('Skip goes straight to the button; if the video can’t load, the button shows anyway', async ({ page }) => {
+  await signInAs(page, 'annie');
   await page.goto('/#/welcome');
   await page.getByTestId('xmas-play').click();
   // Chromium without H.264 fails here, WebKit plays: either way, Skip or the failure leads to the button.
@@ -124,13 +129,27 @@ test('Skip goes straight to the button; if the video can’t load, the button sh
   await expect(open).toHaveClass(/shown/);
 });
 
-test('signed in, the button goes to the app itself', async ({ page }) => {
+test('it lives in Settings → Admin; × goes back there', async ({ page }) => {
   await signInAs(page, 'annie');
-  await page.goto('/#/welcome');
-  await expect(page.getByTestId('xmas-play')).toBeVisible(); // no Studio around it
+  await page.goto('/#/studio/settings/admin');
+  await page.getByTestId('admin-list').getByText('Welcome video').click();
+  await page.getByTestId('open-welcome-video').click();
+  await expect(page.getByTestId('xmas-play')).toBeVisible(); // full screen: no Studio around it
   await expect(page.locator('.proto-bar')).toHaveCount(0);
-  await page.getByTestId('xmas-video').evaluate((v: HTMLVideoElement) => v.dispatchEvent(new Event('ended')));
-  await page.getByTestId('xmas-open').click();
-  await expect(page).toHaveURL(/#\/$/);
-  await expect(page.getByTestId('template-4x2')).toBeVisible(); // the Studio's Build page
+  await page.getByTestId('xmas-close').click();
+  await expect(page.getByTestId('open-welcome-video')).toBeVisible();
+});
+
+test('its old address (the QR code) opens sign-in when signed out', async ({ page }) => {
+  await page.goto('/#/welcome');
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByTestId('xmas')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/welcome/);
+});
+
+test('its old address opens Today for a client', async ({ page }) => {
+  await signInAs(page, 'maya');
+  await page.goto('/#/welcome');
+  await expect(page.getByTestId('workout-card').first()).toBeVisible();
+  await expect(page.getByTestId('xmas')).toHaveCount(0);
 });

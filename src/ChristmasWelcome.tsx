@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './ui/icons';
 
 // The Christmas welcome (Luke, Dec 14 2026): Annie scans the QR code in her present and this plays,
-// then its last frame's "Open your app" button takes her to sign-in. Nothing links here; it works
-// signed in or out. Take it out after the reveal (HANDOFF.md → "Where things stand").
+// then its last frame's "Open your app" button opens her app. Since Dec 23 2026 (Luke) it's kept for her
+// to watch again: trainers only (src/App.tsx), from Settings → Admin → Welcome video, which × returns to.
 //
 // The video draws the button itself (at BUTTON, in its 1080×1920 picture); a real link sits
 // exactly on top of it once the video ends, so tapping the button works.
@@ -146,6 +147,7 @@ export function ChristmasWelcome() {
             <span>{clock(length)}</span>
           </div>
         )}
+        {stage !== 'playing' && <a className="xmas-close" href="#/studio/settings/admin/welcome" aria-label="Close" data-testid="xmas-close"><Icon name="x" size={22} /></a>}
         {(stage === 'playing' || stage === 'paused') && (
           <button className="xmas-skip" onClick={skip} data-testid="xmas-skip">Skip</button>
         )}

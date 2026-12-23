@@ -21,6 +21,9 @@ test('iPhone: add to the Home Screen first, then join inside the app with one co
   await page.goto('/' + link);
   await expect(page.getByRole('heading', { name: 'Hi Rae' })).toBeVisible();
   await expect(page.getByTestId('home-screen-first')).toContainText('Add to Home Screen');
+  const guide = page.getByTestId('install-guide'); // the picture guide (Luke, Dec 23 2026), in its own tab
+  await expect(guide).toHaveAttribute('href', /^https:\/\/docs\.google\.com\/document\//);
+  await expect(guide).toHaveAttribute('target', '_blank');
   await expect(page.getByTestId('email')).toHaveCount(0);
 
   // The Home Screen app: a separate browser storage, opened at the app's start page.

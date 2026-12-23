@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import { HOME_SCREEN_GUIDE_URL } from '../../shared/links';
 import { APP_NAME, installGuide, type InstallGuide } from './install-guide';
 
 // "Add to Home Screen", with the steps for the browser in use (src/pwa/install-guide.ts):
@@ -30,10 +31,16 @@ export function Rich({ text }: { text: string }) {
 export function InstallSteps({ last }: { last?: React.ReactNode }) {
   const g = guide();
   return (
-    <ol className="steps" data-testid="install-steps" data-browser={g.browser}>
-      {g.steps.map((s) => <li key={s}><Rich text={s} /></li>)}
-      {last && <li>{last}</li>}
-    </ol>
+    <>
+      <ol className="steps" data-testid="install-steps" data-browser={g.browser}>
+        {g.steps.map((s) => <li key={s}><Rich text={s} /></li>)}
+        {last && <li>{last}</li>}
+      </ol>
+      {/* The picture guide covers phones only. */}
+      {!g.browser.startsWith('desktop') && (
+        <p><a className="link tap install-guide" href={HOME_SCREEN_GUIDE_URL} target="_blank" rel="noreferrer" data-testid="install-guide">Tap here for detailed instructions with pictures</a></p>
+      )}
+    </>
   );
 }
 

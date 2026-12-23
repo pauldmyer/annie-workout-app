@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { inviteAndJoin, inviteTokenIn, makeServer, signIn, TRAINER_EMAIL, type Agent, type Server } from './test-kit';
+import { HOME_SCREEN_GUIDE_URL } from '../shared/links';
 
 // Luke, Dec 13 2026: trainers edit and remove clients from the Clients page.
 let s: Server;
@@ -37,6 +38,20 @@ describe('editing a client', () => {
     expect((await annie.put(`/api/clients/${id}`, { email: TRAINER_EMAIL })).status).toBe(409);
     expect((await annie.put(`/api/clients/${id}`, { email: 'not an email' })).status).toBe(400);
     expect((await annie.put(`/api/clients/${id}`, { name: '   ' })).status).toBe(400);
+  });
+
+  test('every invite email links the picture guide for the home screen, new or re-sent (Luke, Dec 23 2026)', async () => {
+    const s = makeServer();
+    const annie = await signIn(s, TRAINER_EMAIL);
+    const created = await annie.post('/api/clients', { name: 'Rae Okafor', email: 'rae@test.example' });
+    const first = s.outbox.last('rae@test.example')!.text;
+    await annie.post('/api/invites', { clientId: created.body.id });
+    const again = s.outbox.last('rae@test.example')!.text;
+    expect(again).not.toBe(first); // a fresh invite link
+    for (const text of [first, again]) {
+      expect(text).toContain(HOME_SCREEN_GUIDE_URL);
+      expect(text.indexOf('/#/invite/')).toBeLessThan(text.indexOf(HOME_SCREEN_GUIDE_URL)); // the invite comes first
+    }
   });
 
   test('not joined yet: the old invite link stops working (it was for the old address); Re-invite makes a new one', async () => {

@@ -4,6 +4,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 ## Not live yet (being built)
 
+- **Dec 23, 2026:** **Adding the app to a phone is easier to follow.** The steps on the invite page, Today and Settings now match current phones: in Safari, Share is behind the three lines (or three dots) by the web address, and Chrome on Android calls it **Install and create shortcut**. Every invite email now links a picture guide, and so do the steps in the app (**Tap here for detailed instructions with pictures**).
+- **Dec 23, 2026:** **The Christmas welcome video** moved to **Settings → Admin → Welcome video**, for trainers to watch again. Its old address (the QR code) now just opens the app.
 - **Dec 23, 2026:** **Run on TV keeps your place too.** If the phone closes the app while a class is paused, opening **Run on TV** for that workout again shows it paused where you left off, and phones that joined the class stay in step. Teaching the same workout to the next class? Tap **Start from the beginning instead**. Extra rest from **+30** is kept too.
 - **Dec 23, 2026:** **Pausing a workout no longer loses your place.** The screen stays on while the timer is paused (for up to 15 minutes), so the phone doesn't lock mid-workout. And if the phone closes the app anyway, opening the workout again shows it paused exactly where you left off: tap **Resume** to carry on. Closing the timer yourself still starts it over next time.
 - **Dec 21, 2026:** **Report a problem** from a laptop or an Android phone now says the iPhone audio mode doesn't apply; it used to say the silent switch mutes the sound, which is only true on older iPhones.

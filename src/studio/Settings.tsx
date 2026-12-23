@@ -51,6 +51,11 @@ function Admin({ sub }: { sub?: string }) {
         <a className="btn primary" href="#/studio/voice-check" data-testid="open-voice-check">Open Voice check</a>
       </Section>
     ) },
+    { id: 'welcome', title: 'Welcome video', summary: 'Annie’s Christmas welcome, to watch again', page: () => (
+      <Section id="admin-welcome" title="Welcome video" note="The two-minute video that introduced the app to Annie at Christmas 2026. Only trainers can open it.">
+        <a className="btn primary" href="#/welcome" data-testid="open-welcome-video">Watch the video</a>
+      </Section>
+    ) },
     { id: 'data', title: 'Data and status', summary: 'Download a backup, the app’s status', page: () => <DataAndStatus /> },
   ];
   const open = pages.find((p) => p.id === sub);

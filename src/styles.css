@@ -119,6 +119,7 @@ html { background: var(--statusbar); }
 .flag-note { background: var(--warn-soft); color: var(--warn-ink); padding: 0.6rem 0.75rem; border-radius: 10px; font-size: 0.85rem; }
 .link { border: 0; background: none; color: var(--forest-3); text-decoration: underline; padding: 0; }
 .link.tap { min-height: 44px; padding: 0 0.5rem; }
+.link.install-guide { display: inline-flex; align-items: center; padding: 0; }
 .filter-row { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.15rem 0 0.5rem; scrollbar-width: none; }
 .filter-row::-webkit-scrollbar { display: none; }
 .filter-row.wrap { flex-wrap: wrap; overflow: visible; }
@@ -1476,6 +1477,8 @@ html[data-theme='dark'] .player.is-rest {
 .xmas-play-disc { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: #a3bd96; color: #1f2b1d;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
 .xmas-play-note { font-size: 0.95rem; font-weight: 500; color: #b5cbb2; }
+.xmas-close { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; z-index: 2; width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(19, 26, 18, 0.55); color: #f3efe2; }
+.xmas-close:focus-visible { outline: 3px solid #f3efe2; outline-offset: 2px; }
 .xmas-skip { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; min-height: 44px; padding: 0 18px; border-radius: 22px;
   border: 1px solid rgba(243, 239, 226, 0.35); background: rgba(15, 21, 14, 0.4); color: #f3efe2; font: inherit; font-weight: 600; cursor: pointer; }
 .xmas-open { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 999px; min-height: 44px; }
