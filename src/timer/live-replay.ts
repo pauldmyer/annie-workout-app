@@ -1,4 +1,5 @@
 import { createTimer, type HalfwayRule, type Timer, type TimerStep } from './engine';
+import { timerAt } from './progress';
 import type { LivePress } from '../../shared/live';
 
 // Where the class TV is, worked out on a phone: the TV's button presses replayed, at their own
@@ -19,9 +20,16 @@ export function replayTimer<S extends TimerStep>(
   halfway?: HalfwayRule<S>,
 ): Timer<S> {
   let at: number | null = null; // while replaying: the press being applied; then the live clock
-  const timer = createTimer(steps, () => at ?? now(), countdown, halfway);
+  const clock = () => at ?? now();
+  let timer = createTimer(steps, clock, countdown, halfway);
   for (const p of presses) {
     at = toLocal(p.t);
+    // A Resume says where the TV is: go exactly there, whatever was missed before it.
+    if (p.a === 'resume' && p.place && p.place.index < steps.length) {
+      timer = timerAt(steps, p.place.index, p.place.left, clock, countdown, halfway);
+      timer.start();
+      continue;
+    }
     timer.tick(); // bring the clock up to the press, as the TV's own ticks did
     if (p.a === 'start' || p.a === 'resume') timer.start();
     else if (p.a === 'pause') timer.pause();

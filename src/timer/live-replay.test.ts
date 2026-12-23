@@ -43,6 +43,23 @@ const same = (a: ReturnType<typeof createTimer>, b: ReturnType<typeof createTime
 };
 
 describe('a phone in the live class lands where the TV is', () => {
+  test('after the TV was closed and picked up again, even if its pause never arrived', () => {
+    const t = tv(4321);
+    const T0 = t.now();
+    t.press('start');
+    t.at(T0 + 70_000); t.press('addRest'); // no-op unless resting: 70 s is the 2nd exercise
+    t.at(T0 + 80_000); t.press('pause');
+    const { index, left } = t.timer.view();
+    t.presses.pop(); // the pause was lost with the app
+    t.at(T0 + 600_000); t.press('resume'); // ten minutes later
+    t.presses.at(-1)!.place = { index, left };
+    t.at(T0 + 605_000);
+    same(t.timer, phone(t, 4321, 7500).timer);
+    delete t.presses.at(-1)!.place; // without the place, the phone would have run on
+    const p = phone(t, 4321, 7500).timer; p.tick();
+    expect(p.view().phase).toBe('done');
+  });
+
   test('through start, pause, resume, skip, back and +30 rest, joining at any moment', () => {
     const t = tv(4321);
     const T0 = t.now();

@@ -58,6 +58,17 @@ describe('live class', () => {
     expect(feed.body.session.presses.map((p: { a: string }) => p.a)).toEqual(['start']);
   });
 
+  test('a Resume carries the TV’s place; with no session (its Start never arrived) it opens one', async () => {
+    const w = await world();
+    const place = { index: 3, left: 12_345.6 };
+    expect((await w.annie.post(`/api/live/${w.cls.id}`, { action: 'resume' })).status).toBe(409); // no place, nothing to join
+    const { feed } = (await w.annie.post(`/api/live/${w.cls.id}`, { action: 'resume', place })).body;
+    await w.annie.post(`/api/live/${w.cls.id}`, { action: 'pause', place });
+    const { presses } = (await w.maya.agent.get(`/api/live/feed/${feed}`)).body.session;
+    expect(presses.map((p: { a: string; place?: object }) => [p.a, p.place])).toEqual([['resume', place], ['pause', undefined]]);
+    expect((await w.annie.post(`/api/live/${w.cls.id}`, { action: 'resume', place: { index: -1, left: 5 } })).status).toBe(400);
+  });
+
   test('before the TV starts the feed is empty; it is forgotten 4 hours after the last press', async () => {
     const w = await world();
     const { feed } = (await w.maya.agent.get(`/api/live/${w.cls.id}`)).body;
