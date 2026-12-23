@@ -214,3 +214,12 @@ A client at class taps **Join live class** on the Start screen of today's class 
   - **An iPhone before iOS 17** (no audio mode switch, so the silent switch mutes the voice) says so on the start screen, in place of the usual small print (so a sideways iPhone SE still fits without scrolling).
   - **A log:** the last 30 sound events on the device (started, asleep, woken, back from the background, didn't start) go with **Report a problem**, in the device's own time with its time zone named (the report's `Time:` line too).
 - While the timer runs, it asks to keep the screen awake. If the browser refuses, the timer shows a short message.
+
+## A paused workout
+
+Annie, Dec 23 2026: the phone locked during a pause, and after a while she had to start over.
+
+- **The screen stays awake while paused** too, for up to **15 minutes** from the pause (`PAUSE_AWAKE_MS` in `src/timer/useTimer.ts`), then the phone may lock as usual. Resume asks again. **Settings → Keep the screen awake** off turns both off.
+- **The place is kept while paused** (`src/timer/progress.ts`, on the device only): the step and the time left, saved on every pause (Pause, leaving the screen, Back or Skip while paused). If the phone closed the app in the meantime, opening the same workout again shows it **paused at that place**, with "Picked up where you left off. Tap Resume to continue." **Resume** says the move's name. A Friday Circuit goes straight back to its station (no picker).
+- **It must match:** the same workout, started the same way (the same station, phone or TV) and the same number of steps, paused less than **3 hours** ago. Otherwise it starts fresh.
+- **Forgotten** at the end, on **Start again**, and when she closes the timer herself (**Leave this workout?** says "Your place won't be saved."). Never for a live class (a joined phone or the TV leading it). A "+30" on a rest isn't kept.

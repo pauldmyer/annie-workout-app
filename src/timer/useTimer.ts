@@ -8,6 +8,7 @@ import { HALFWAY } from './halfway';
 import { getPrefs, setPref, usePrefs, type CountdownStyle } from '../prefs';
 import { getState } from '../store';
 import { replayTimer } from './live-replay';
+import { clearProgress, loadProgress, saveProgress, timerAt } from './progress';
 import type { LiveAction, LivePress } from '../../shared/live';
 
 // React wiring for one running session. Follows reference app.js closely:
@@ -25,7 +26,8 @@ import type { LiveAction, LivePress } from '../../shared/live';
 // - "That's halfway" once per work interval at its midpoint (rules: TIMER_DEFAULTS.halfway),
 //   queued behind any other cue, also shown on screen
 // - leaving the page pauses (decision: pause-and-offer-Resume; see docs/open-decisions.md)
-// - screen wake lock while running
+// - screen wake lock while running, and while paused for up to 15 minutes (Annie, Dec 23 2026: the
+//   phone locked during a pause, and after a while she had to start over)
 // - the sound looks after itself (Dec 21 2026): every tap wakes it if the phone put it to sleep; back
 //   from the background it starts fresh; if it goes to sleep mid-workout a "Tap to turn the sound back
 //   on" bar shows; a slow first load waits for the voice instead of giving up; all of it is logged for
@@ -53,7 +55,15 @@ export interface TimerOptions {
    * adopt() puts it where the TV is.
    */
   follow?: boolean;
+  /**
+   * Keep this workout's place on the device while paused (src/timer/progress.ts), and open at the
+   * saved place: which workout and how it was started. Left out for live classes.
+   */
+  progressKey?: string;
 }
+
+/** How long a paused workout keeps the screen awake before it may sleep (Annie, Dec 23 2026). */
+export const PAUSE_AWAKE_MS = 15 * 60 * 1000;
 
 export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const prefs = usePrefs();
@@ -63,11 +73,15 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const [countdown, setCountdownState] = useState<CountdownSeconds>(deviceCountdown);
   const [style, setStyleState] = useState<CountdownStyle>(deviceCountdownStyle);
   const firstCount = (c: CountdownSeconds) => c; // the lead-in ends with the same countdown as every interval
-  const machine = useRef<Timer<RunStep>>(createTimer(steps, () => performance.now(), firstCount(countdown), HALFWAY));
+  // Reopened after the phone closed the app mid-workout: paused where it was, not back at the start.
+  const [saved] = useState(() => (opts.progressKey && !follow ? loadProgress(opts.progressKey, steps.length) : null));
+  const machine = useRef<Timer<RunStep>>(saved
+    ? timerAt(steps, saved.index, saved.left, () => performance.now(), firstCount(countdown), HALFWAY)
+    : createTimer(steps, () => performance.now(), firstCount(countdown), HALFWAY));
   const [halfway, setHalfway] = useState(false);
   const halfwayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [view, setView] = useState<TimerView<RunStep>>(() => machine.current.view());
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(saved ? 'Picked up where you left off. Tap Resume to continue.' : '');
   /** The phone put the sound to sleep while the timer runs: one tap on the bar wakes it. */
   const [asleep, setAsleep] = useState(false);
   const [wakeStatus, setWakeStatus] = useState('');
@@ -81,7 +95,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const wake = useRef<WakeLockSentinel | null>(null);
   const pausedByHide = useRef(false);
   /** Back moved to this step while paused: Resume plays its opening cue (it didn't on arrival). */
-  const openOnResume = useRef<number | null>(null);
+  const openOnResume = useRef<number | null>(saved ? saved.index : null); // picked up: Resume says the move
   const soundRef = useRef(sound);
   soundRef.current = sound;
   const countdownRef = useRef(countdown);
@@ -89,7 +103,15 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const styleRef = useRef(style);
   styleRef.current = style;
 
-  const draw = useCallback(() => setView({ ...machine.current.view() }), []);
+  const progressKey = useRef(follow ? undefined : opts.progressKey);
+  /** Paused: keep the place (Pause, leaving the screen, Back or Skip while paused). Done or reset: forget it. */
+  const keepPlace = (v: TimerView<RunStep>) => {
+    const key = progressKey.current;
+    if (!key) return;
+    if (v.phase === 'paused') saveProgress(key, steps.length, v.index, v.left);
+    else if (v.phase === 'done' || v.phase === 'ready') clearProgress(key);
+  };
+  const draw = useCallback(() => { const v = machine.current.view(); setView({ ...v }); keepPlace(v); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const stopLoop = () => { if (loop.current) { clearInterval(loop.current); loop.current = null; } };
   const stopVoice = useCallback(() => { epoch.current++; opening.current = false; driver.voice?.stop(); beeper.stop(); }, [driver, beeper]);
   /** Run `fn` after `ms`, unless the voice was stopped in between (pause, skip, leave). */
@@ -99,15 +121,28 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   };
 
   const releaseWake = () => { const w = wake.current; wake.current = null; if (w && !w.released) void w.release().catch(() => {}); };
+  /** When the timer was paused: the screen stays awake for PAUSE_AWAKE_MS after it, then may sleep. */
+  const pausedAt = useRef(0);
+  const pauseSleep = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const awakeWanted = () => {
+    const phase = machine.current.view().phase;
+    return phase === 'running' || (phase === 'paused' && Date.now() - pausedAt.current < PAUSE_AWAKE_MS);
+  };
+  /** Just paused: keep the screen awake for a while (a water break, a demo), then let it sleep. */
+  const pausedNow = () => {
+    pausedAt.current = Date.now();
+    clearTimeout(pauseSleep.current);
+    pauseSleep.current = setTimeout(() => { if (machine.current.view().phase === 'paused') releaseWake(); }, PAUSE_AWAKE_MS);
+  };
   const acquireWake = async () => {
     if (!getPrefs().keepAwake) { setWakeStatus(''); return; }
-    if (wake.current || document.hidden || machine.current.view().phase !== 'running') return;
+    if (wake.current || document.hidden || !awakeWanted()) return;
     if (!('wakeLock' in navigator)) { setWakeStatus('Keep the screen on — this browser can’t hold it awake.'); return; }
     try {
       const lock = await navigator.wakeLock.request('screen');
-      if (machine.current.view().phase !== 'running') { void lock.release(); return; }
+      if (!awakeWanted()) { void lock.release(); return; }
       wake.current = lock;
-      setWakeStatus('Screen stays awake while the timer runs.');
+      setWakeStatus('Screen stays awake while the timer runs or is paused.');
       lock.addEventListener('release', () => { if (wake.current === lock) wake.current = null; });
     } catch { setWakeStatus('Couldn’t keep the screen awake. Keep it visible.'); }
   };
@@ -199,6 +234,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
     }
     control(fresh ? 'start' : 'resume');
     machine.current.start();
+    clearTimeout(pauseSleep.current);
     void acquireWake();
     if (!loop.current) loop.current = setInterval(tick, 100);
     tick();
@@ -208,7 +244,8 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
     wakeOnTap();
     if (machine.current.view().phase !== 'running') return;
     control('pause');
-    machine.current.pause(); stopVoice(); releaseWake(); stopLoop(); draw();
+    machine.current.pause(); stopVoice(); stopLoop(); draw();
+    pausedNow(); // the screen stays awake (up to 15 minutes): no locked phone mid-workout
   };
   const toggle = () => { if (follow) return; if (machine.current.view().phase === 'running') pause(); else startOrResume(); };
   const skip = () => {
@@ -283,12 +320,15 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
           joinCountdown();
         });
       }
-    } else { stopLoop(); releaseWake(); }
+    } else {
+      stopLoop();
+      if (v.phase === 'paused') { pausedNow(); void acquireWake(); } else releaseWake(); // the class TV paused: stay awake too
+    }
     draw();
   };
   const restart = () => {
     openOnResume.current = null;
-    stopLoop(); stopVoice(); releaseWake();
+    stopLoop(); stopVoice(); releaseWake(); clearTimeout(pauseSleep.current);
     machine.current = createTimer(steps, () => performance.now(), firstCount(countdownRef.current), HALFWAY);
     draw();
   };
@@ -347,7 +387,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
       // A joined phone never pauses the class: it just goes quiet, and catches up when it's back.
       if (!follow && machine.current.view().phase === 'running') {
         control('pause');
-        machine.current.pause(); pausedByHide.current = true; stopLoop(); releaseWake(); draw();
+        machine.current.pause(); pausedByHide.current = true; stopLoop(); releaseWake(); pausedNow(); draw();
       }
       stopVoice(); routeAudio(false);
     };
@@ -361,6 +401,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
     const onVis = () => {
       if (document.hidden) { leave(); return; }
       cameBack();
+      void acquireWake(); // paused a moment ago: the screen stays awake again
       if (pausedByHide.current) setMessage('Paused while you were away. Tap Resume to continue.');
     };
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) cameBack(); };
@@ -387,6 +428,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
       window.removeEventListener('pagehide', leave);
       window.removeEventListener('pageshow', onShow);
       driver.onState = undefined;
+      clearTimeout(pauseSleep.current);
       stopLoop(); stopVoice(); releaseWake();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

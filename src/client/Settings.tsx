@@ -266,7 +266,7 @@ function TimerSection() {
       <Toggle label="Sound" note="Annie’s voice and the countdown" checked={prefs.sound} onChange={(v) => setPref('sound', v)} testId="settings-sound" />
       <Toggle label="“That’s halfway”" note="Said at the middle of each exercise" checked={prefs.halfway} onChange={(v) => setPref('halfway', v)} testId="settings-halfway" />
       <Toggle label="Moving pictures" note={osReduced ? 'Your phone’s Reduce Motion is on, so pictures stay still anyway.' : 'Off: each move shows one still picture'} checked={prefs.motion} onChange={(v) => setPref('motion', v)} testId="settings-motion" />
-      <Toggle label="Keep the screen awake" note="While a workout runs" checked={prefs.keepAwake} onChange={(v) => setPref('keepAwake', v)} testId="settings-awake" />
+      <Toggle label="Keep the screen awake" note="While a workout runs or is paused" checked={prefs.keepAwake} onChange={(v) => setPref('keepAwake', v)} testId="settings-awake" />
     </Section>
   );
 }

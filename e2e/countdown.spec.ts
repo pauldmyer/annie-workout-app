@@ -53,11 +53,12 @@ test('change the countdown to 3 s beeps mid-workout', async ({ page }) => {
   expect(tones.filter((f) => f === 880)).toHaveLength(3);
   expect(tones.filter((f) => Math.round(f) === 1319)).toHaveLength(1);
 
-  // Remembered on this device (the reload lands back on this timer's Ready screen).
+  // Remembered on this device. (The reload picks the workout up paused where it was: e2e/paused.spec.ts.)
   await page.reload();
-  await expect(page.locator('.pl-first')).toContainText('Kettlebell High Pull');
+  await expect(page.getByTestId('toggle')).toHaveAccessibleName('Resume');
   await expect(page.getByTestId('countdown-settings')).toHaveText('3s · Beeps');
-  await expect(page.getByTestId('countdown-3')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('countdown-settings').click();
+  await expect(page.getByRole('dialog', { name: 'Countdown' }).getByTestId('countdown-3')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => (window as unknown as { __spoken: number }).__spoken)).toBe(0);
 });
 
