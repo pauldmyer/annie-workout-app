@@ -47,8 +47,9 @@ describe('timerAt', () => {
     expect(timerAt(steps, v.index, v.left, () => 0, 3).view()).toMatchObject({ phase: 'paused', index: v.index, left: v.left });
   });
 
-  it('caps the time at the step length (a +30 on a rest is not kept)', () => {
-    expect(timerAt(steps, 2, 50_000, () => 0, 3).view()).toMatchObject({ index: 2, left: 20_000 });
+  it('keeps a +30 on a rest; an exercise never gets longer than it is', () => {
+    expect(timerAt(steps, 2, 45_000, () => 0, 3).view()).toMatchObject({ phase: 'paused', index: 2, left: 45_000, length: 50_000 });
+    expect(timerAt(steps, 1, 50_000, () => 0, 3).view()).toMatchObject({ index: 1, left: 40_000 });
   });
 });
 

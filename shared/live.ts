@@ -12,8 +12,15 @@ import { z } from 'zod';
 export const LiveAction = z.enum(['start', 'pause', 'resume', 'skip', 'back', 'addRest']);
 export type LiveAction = z.infer<typeof LiveAction>;
 
-/** One press: what, and when (milliseconds, server clock). */
-export const LivePress = z.object({ a: LiveAction, t: z.number().int().nonnegative() });
+/** The TV's exact place: the step, and the milliseconds left in it. */
+export const LivePlace = z.object({ index: z.number().int().min(0).max(5000), left: z.number().positive().max(24 * 3600_000) });
+export type LivePlace = z.infer<typeof LivePlace>;
+
+/**
+ * One press: what, and when (milliseconds, server clock). A Resume also says where the TV is, so
+ * phones land there even if an earlier press never arrived (the TV's phone closed the app: Dec 23 2026).
+ */
+export const LivePress = z.object({ a: LiveAction, t: z.number().int().nonnegative(), place: LivePlace.optional() });
 export type LivePress = z.infer<typeof LivePress>;
 
 /** The most presses one session keeps (a 60-minute class has a few dozen). */

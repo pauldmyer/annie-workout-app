@@ -9,7 +9,7 @@ import { getPrefs, setPref, usePrefs, type CountdownStyle } from '../prefs';
 import { getState } from '../store';
 import { replayTimer } from './live-replay';
 import { clearProgress, loadProgress, saveProgress, timerAt } from './progress';
-import type { LiveAction, LivePress } from '../../shared/live';
+import type { LiveAction, LivePlace, LivePress } from '../../shared/live';
 
 // React wiring for one running session. Follows reference app.js closely:
 // - opening cue only after audio is confirmed running (no clipped "Start")
@@ -47,8 +47,8 @@ export const deviceCountdown = (): CountdownSeconds => getPrefs().countdown ?? g
 export const deviceCountdownStyle = (): CountdownStyle => getPrefs().countdownStyle ?? getState().app.timerDefaults.countdownStyle ?? TIMER_DEFAULTS.countdownStyle;
 
 export interface TimerOptions {
-  /** The class TV leading a live class: told about every press (Start, Pause, Resume, Skip, Back, +30). */
-  onControl?: (a: LiveAction, localMs: number) => void;
+  /** The class TV leading a live class: told about every press (Start, Pause, Resume, Skip, Back, +30), and its place on Resume. */
+  onControl?: (a: LiveAction, localMs: number, place?: LivePlace) => void;
   /**
    * A phone following the class TV (Join live class): its own buttons do nothing, it starts silent
    * (without changing this device's sound setting), leaving the page doesn't pause the class, and
@@ -57,7 +57,7 @@ export interface TimerOptions {
   follow?: boolean;
   /**
    * Keep this workout's place on the device while paused (src/timer/progress.ts), and open at the
-   * saved place: which workout and how it was started. Left out for live classes.
+   * saved place: which workout and how it was started. Left out for a phone following a class.
    */
   progressKey?: string;
 }
@@ -68,7 +68,7 @@ export const PAUSE_AWAKE_MS = 15 * 60 * 1000;
 export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const prefs = usePrefs();
   const follow = !!opts.follow;
-  const control = (a: LiveAction) => opts.onControl?.(a, performance.now());
+  const control = (a: LiveAction, place?: LivePlace) => opts.onControl?.(a, performance.now(), place);
   const [sound, setSoundState] = useState<boolean>(() => (follow ? false : getPrefs().sound));
   const [countdown, setCountdownState] = useState<CountdownSeconds>(deviceCountdown);
   const [style, setStyleState] = useState<CountdownStyle>(deviceCountdownStyle);
@@ -82,6 +82,8 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   const halfwayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [view, setView] = useState<TimerView<RunStep>>(() => machine.current.view());
   const [message, setMessage] = useState(saved ? 'Picked up where you left off. Tap Resume to continue.' : '');
+  /** Reopened at a saved place and not resumed yet: the screen also offers to start from the beginning. */
+  const [pickedUp, setPickedUp] = useState(!!saved);
   /** The phone put the sound to sleep while the timer runs: one tap on the bar wakes it. */
   const [asleep, setAsleep] = useState(false);
   const [wakeStatus, setWakeStatus] = useState('');
@@ -122,7 +124,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
 
   const releaseWake = () => { const w = wake.current; wake.current = null; if (w && !w.released) void w.release().catch(() => {}); };
   /** When the timer was paused: the screen stays awake for PAUSE_AWAKE_MS after it, then may sleep. */
-  const pausedAt = useRef(0);
+  const pausedAt = useRef(saved ? Date.now() : 0); // picked up: awake for a while from now
   const pauseSleep = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const awakeWanted = () => {
     const phase = machine.current.view().phase;
@@ -207,6 +209,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
     if (phase === 'running') return;
     if (phase === 'done') return;
     pausedByHide.current = false;
+    if (pickedUp) { setPickedUp(false); setMessage(''); }
     stopVoice();
     const fresh = phase === 'ready';
     const stamp = epoch.current;
@@ -232,7 +235,9 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
         }
       });
     }
-    control(fresh ? 'start' : 'resume');
+    // Resume says exactly where: phones following land there even if a press got lost when the app closed.
+    const at = machine.current.view();
+    if (fresh) control('start'); else control('resume', { index: at.index, left: at.left });
     machine.current.start();
     clearTimeout(pauseSleep.current);
     void acquireWake();
@@ -328,6 +333,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   };
   const restart = () => {
     openOnResume.current = null;
+    if (pickedUp) { setPickedUp(false); setMessage(''); }
     stopLoop(); stopVoice(); releaseWake(); clearTimeout(pauseSleep.current);
     machine.current = createTimer(steps, () => performance.now(), firstCount(countdownRef.current), HALFWAY);
     draw();
@@ -383,6 +389,7 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
   }, [prefs.keepAwake]);
 
   useEffect(() => {
+    if (saved) pausedNow(); // picked up: let the screen sleep 15 minutes from now
     const leave = () => {
       // A joined phone never pauses the class: it just goes quiet, and catches up when it's back.
       if (!follow && machine.current.view().phase === 'running') {
@@ -434,5 +441,5 @@ export function useTimer(steps: readonly RunStep[], opts: TimerOptions = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, asleep: asleep && sound, wakeSound, silentSwitchMutes: silentSwitchMutes(), countdown, setCountdown, style, setStyle, halfway, toggle, skip, back, peekBack, addRest, restart, preview, message, wakeStatus, adopt };
+  return { view, steps, leadInVoice: () => driver.hasLeadIn(), sound, setSound, asleep: asleep && sound, wakeSound, silentSwitchMutes: silentSwitchMutes(), countdown, setCountdown, style, setStyle, halfway, toggle, skip, back, peekBack, addRest, restart, preview, message, pickedUp, wakeStatus, adopt };
 }

@@ -23,7 +23,7 @@ import { STORAGE_FULL_MESSAGE, VIDEO_LIMITS } from '../shared/video-limits';
 import { Session, Invite } from '../shared/schema';
 import { ensureBank, ensurePastCards, ensureTrainers, seedDemo } from './seed';
 import { createHmac } from 'node:crypto';
-import { LIVE, LiveAction, LiveSession, type LiveFeed } from '../shared/live';
+import { LIVE, LiveAction, LivePlace, LiveSession, type LiveFeed } from '../shared/live';
 
 // Annie's Workout App API (docs/product-spec.md §API). One Hono app, mounted at /api.
 // Roles are enforced here and only here: the UI hiding a screen is a convenience, not a control.
@@ -599,13 +599,13 @@ export function createApp(deps: Deps) {
     if (!visible) return c.json(NOT_FOUND, 404);
     return c.json({ feed: feedIdFor(p!.id) });
   });
-  /** The class TV's button presses. "start" opens a fresh session; the rest add to it. */
+  /** The class TV's button presses. "start" opens a fresh session; the rest add to it (a Resume carries the TV's place). */
   app.post('/live/:id', trainerOnly, async (c) => {
     const u = me(c);
     const id = Id.safeParse(c.req.param('id')).data;
     const p = id ? await repo.getPublication(id) : null;
     if (!p) return c.json(NOT_FOUND, 404);
-    const body = z.object({ action: LiveAction, at: z.number().int().nonnegative().optional() }).parse(await c.req.json());
+    const body = z.object({ action: LiveAction, at: z.number().int().nonnegative().optional(), place: LivePlace.optional() }).parse(await c.req.json());
     const serverNow = now().getTime();
     const feed = feedIdFor(p.id);
     const key = keys.live(feed);
@@ -616,9 +616,14 @@ export function createApp(deps: Deps) {
     } else {
       const raw = await redis.get(key);
       const prev = raw ? LiveSession.safeParse(JSON.parse(raw)).data : undefined;
-      if (!prev) return err(c, 409, 'No live class to update. Start the timer again.');
-      t = Math.max(t, prev.presses.at(-1)?.t ?? 0); // presses stay in order
-      session = LiveSession.parse({ ...prev, presses: [...prev.presses, { a: body.action, t }] });
+      const press = { a: body.action, ...(body.action === 'resume' && body.place ? { place: body.place } : {}) };
+      if (prev) {
+        t = Math.max(t, prev.presses.at(-1)?.t ?? 0); // presses stay in order
+        session = LiveSession.parse({ ...prev, presses: [...prev.presses, { ...press, t }] });
+      } else if (press.place) {
+        // Picked up a paused class whose Start never got here (no Wi-Fi then): phones can join from now.
+        session = { id: newId('live'), pubId: p.id, by: u.id, presses: [{ ...press, t }] };
+      } else return err(c, 409, 'No live class to update. Start the timer again.');
     }
     await redis.set(key, JSON.stringify(session), { ex: LIVE.ttlSeconds });
     return c.json({ feed, id: session.id, t });

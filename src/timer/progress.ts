@@ -44,7 +44,7 @@ export function loadProgress(key: string, steps: number, now = Date.now()): Prog
 /**
  * A timer paused at step `index` with `leftMs` to go, built by playing Start, Skip and Pause through
  * the ordinary engine on a private clock (like the live replay), so it behaves exactly like one that
- * got there by itself. Time left is capped at the step's length (a "+30" on a rest isn't kept).
+ * got there by itself. More time than the step's length means "+30"s on a rest: they're added again.
  */
 export function timerAt<S extends TimerStep>(steps: readonly S[], index: number, leftMs: number, now: () => number, countdown: number, halfway?: HalfwayRule<S>): Timer<S> {
   let at: number | null = 0;
@@ -52,7 +52,8 @@ export function timerAt<S extends TimerStep>(steps: readonly S[], index: number,
   if (!steps.length) return timer;
   timer.start();
   for (let i = 0; i < index; i++) timer.skip();
-  const length = steps[index]!.seconds * 1000;
+  let length = steps[index]!.seconds * 1000;
+  if (steps[index]!.kind === 'rest') for (let i = 0; i < 100 && length < leftMs; i++) { timer.addRest(); length += 30_000; }
   at = length - Math.min(Math.max(leftMs, 1), length);
   timer.tick(); // quietly up to the saved moment (any cue it would have played is dropped)
   timer.pause();

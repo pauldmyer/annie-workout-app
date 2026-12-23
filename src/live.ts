@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
-import { LIVE, LiveFeed, type LiveAction, type LivePress } from '../shared/live';
+import { LIVE, LiveFeed, type LiveAction, type LivePlace, type LivePress } from '../shared/live';
 
 // "Join live class" on the app's side (shared/live.ts has the rules):
 // - the class TV (a trainer's "Run on TV") sends each button press, with its time on the server's clock;
@@ -27,15 +27,15 @@ export async function measureOffset(tries = 3): Promise<number | null> {
  * The class TV leading: returns the timer's onControl, which sends each press to the server in order.
  * Off (undefined) when `on` is false. A press that fails is retried once; the TV never waits for it.
  */
-export function useLiveLead(pubId: string, on: boolean): ((a: LiveAction, localMs: number) => void) | undefined {
+export function useLiveLead(pubId: string, on: boolean): ((a: LiveAction, localMs: number, place?: LivePlace) => void) | undefined {
   const offset = useRef<Promise<number | null> | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { if (on) offset.current = measureOffset(); }, [on]);
-  const send = useCallback((a: LiveAction, localMs: number) => {
+  const send = useCallback((a: LiveAction, localMs: number, place?: LivePlace) => {
     const off = (offset.current ??= measureOffset());
     queue.current = queue.current.then(async () => {
       const o = await off;
-      const body = { action: a, ...(o !== null ? { at: Math.round(localMs + o) } : {}) };
+      const body = { action: a, ...(o !== null ? { at: Math.round(localMs + o) } : {}), ...(place ? { place } : {}) };
       for (let attempt = 0; attempt < 2; attempt++) {
         try { await api('POST', `/api/live/${pubId}`, body); return; } catch { await new Promise((r) => setTimeout(r, 800)); }
       }

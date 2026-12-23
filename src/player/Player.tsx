@@ -145,8 +145,9 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
   const [steps] = useState<RunStep[]>(() => withLeadIn(board ? boardSteps(workoutSteps) : start ? fromStation(workoutSteps, start) : workoutSteps));
   const stationMoves = useMemo(() => stationSections(pub.snapshot), [pub.snapshot]);
   const following = live === 'follow';
-  // Its place is kept while paused, so reopening picks up there (not for a live class).
-  const progressKey = live ? undefined : progressKeyFor(pub.id, start, board ? 'board' : mode);
+  // Its place is kept while paused, so reopening picks up there: on a phone, and on the class TV
+  // (Annie, Dec 23 2026). Not on a phone following the class: the TV says where that is.
+  const progressKey = following ? undefined : progressKeyFor(pub.id, start, board ? 'board' : mode);
   const t = useTimer(steps, { onControl: useLiveLead(pub.id, live === 'lead'), follow: following, progressKey });
   const feed = useLiveFollow(pub.id, following);
   // A new press from the TV (or a fresh start): go to where the TV is.
@@ -214,6 +215,7 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
   const leave = () => { t.restart(); location.hash = exitTo.slice(1); };
   // Mid-workout, ask first, in the app's own pop-up (not the browser's gray box).
   const [leaving, setLeaving] = useState(false);
+  const [again, setAgain] = useState(false); // "Start from the beginning instead", on a picked-up workout
   const exit = () => { if (running || paused) setLeaving(true); else leave(); };
 
   // Short screens (a phone on its side, Large text): shrink the move column's words just enough to fit
@@ -367,6 +369,11 @@ function Run({ pub, mode, exitTo, board = false, start, onChangeStart, live, onJ
           {!t.sound && <button className="btn" onClick={() => t.setSound(true)}><Icon name="soundOn" size={18} /> Turn sound on</button>}
         </Sheet>
       )}
+      {t.pickedUp && paused && (
+        <p className="pl-again"><button className="link tap" onClick={() => setAgain(true)} data-testid="from-start">Start from the beginning instead</button></p>
+      )}
+      <Confirm open={again} title="Start from the beginning?" body="The place you paused at will be forgotten." yes="Start over" no="Keep my place" danger
+        onYes={() => { setAgain(false); t.restart(); }} onNo={() => setAgain(false)} testId="start-over" />
       {(t.message || !online || (t.wakeStatus && mode === 'solo' && running)) && (
         <p className="pl-status" role="status">{!online ? 'Offline — this workout is loaded and keeps running. ' : ''}{t.message} {mode === 'solo' && running ? t.wakeStatus : ''}</p>
       )}
