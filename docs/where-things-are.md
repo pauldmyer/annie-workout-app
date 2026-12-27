@@ -10,6 +10,7 @@ Addresses, accounts and folders. **Never passwords, keys or codes**: they aren't
 | Is it running? | `https://app.annieeatsandexercises.com/api/health`: `"ok": true` and `version` (the code it runs) |
 | **Trial versions** | One per change, linked in the pull request (Vercel's comment). Made-up people; private to Paul's Vercel account. |
 | The Studio (trainers) | the live app → sign in with a trainer's email → **Studio** |
+| **The home screen picture guide** (linked in invites) | `https://docs.google.com/document/d/1zeGdO2ZXtjvdPcF_kih9x6UlRISFGGz1Ns7CJUVptPk/view`: a Google Doc in **Luke's** Drive, shared as "Anyone with the link can view". The app's copy of the address is in `shared/links.ts`. |
 | Annie's website | `annieeatsandexercises.com` (Squarespace, under Annie's login: never change it or its DNS) |
 
 ## Accounts (all Paul's)

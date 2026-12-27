@@ -2,8 +2,11 @@
 
 Plain-English notes on each change to Annie's app, newest first. Claude adds a line with every change it ships.
 
-## Not live yet (being built)
+## What's live
 
+Everything below is live in the app. (A change is added here in its own pull request, so a new line goes live with it.)
+
+- **Dec 26, 2026:** **Paul's guide and Claude's notes are up to date** before Paul sets up his project: keeping your place after a pause, the picture guide for the home screen, and the welcome video. Nothing in the app changes.
 - **Dec 23, 2026:** **Adding the app to a phone is easier to follow.** The steps on the invite page, Today and Settings now match current phones: in Safari, Share is behind the three lines (or three dots) by the web address, and Chrome on Android calls it **Install and create shortcut**. Every invite email now links a picture guide, and so do the steps in the app (**Tap here for detailed instructions with pictures**).
 - **Dec 23, 2026:** **The Christmas welcome video** moved to **Settings → Admin → Welcome video**, for trainers to watch again. Its old address (the QR code) now just opens the app.
 - **Dec 23, 2026:** **Run on TV keeps your place too.** If the phone closes the app while a class is paused, opening **Run on TV** for that workout again shows it paused where you left off, and phones that joined the class stay in step. Teaching the same workout to the next class? Tap **Start from the beginning instead**. Extra rest from **+30** is kept too.

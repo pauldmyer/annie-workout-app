@@ -84,7 +84,7 @@ Skills live in the repo (`.claude/skills/<name>/SKILL.md`) so they're versioned 
 - **GitHub (hole 5): stay on the free plan for now** (Luke). While the repo is public, "checks must pass" and auto-merge keep working. If it goes private on the free plan, both stop: Claude then waits for the checks itself before merging (slower, same safety). Revisit Pro if that becomes a nuisance. **Built Dec 14 2026:** `tools/merge-when-green.sh <n>` (the `ship-a-change` skill, step 9) is now the only way to merge, public or private.
 - **Deploys (hole 6):** after handover every merge goes through Paul's project (his GitHub sign-in), so Vercel deploys it. If Luke makes a change later, he opens the pull request and Paul's project ships it ("ship it"). Prove it during setup with a harmless test change.
 - **Claude plan (hole 7): Pro** (Luke built the whole app on Pro). Skills should stay lean: the affected tests locally, GitHub runs the rest.
-- **Rehearsal:** before Christmas, Paul runs three real requests in his project with Luke watching:
+- **Rehearsal:** in the first week after setup, Paul runs three real requests in his project with Luke watching:
   - "add an exercise"
   - "build Thursday's class"
   - "something looks wrong"
@@ -146,6 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 26 2026:** Full check before Paul sets up his project: `MAINTAINING.md` (pausing, the picture guide, the welcome video), the glossary, `where-things-are.md`, the launch checklist and `CHANGELOG.md` (its heading said "Not live yet" over changes that were live) brought up to date. `family/project-instructions.md` didn't change.
 - **Dec 23 2026:** Invite emails link a Google Doc picture guide (`shared/links.ts`; keep it shared by link, and update its pictures when phones change). The Christmas welcome stays, in Settings → Admin → Welcome video. Touches `app-help`.
 - **Dec 23 2026:** A paused workout keeps the screen on (15 min) and keeps its place on the phone; `app-help` answers "should I keep my screen on?" (no Auto-Lock change needed). Touches the skills table (§2) only through `app-help`.
 - **Dec 21 2026 (later still):** **Email to clients**: Annie decides when it goes on, Paul gives the yes and turns it on (every guide, `CLAUDE.md`, the glossary and the app's own page). `fix-it`: a report's sound times are the phone's own time. `app-help` and `MAINTAINING.md` use the Welcome tour's AirPlay order, plus the step for when the sound stays on the phone.

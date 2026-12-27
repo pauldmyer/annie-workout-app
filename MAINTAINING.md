@@ -1,6 +1,6 @@
 # Looking after Annie's app
 
-*For Paul, and for Annie once she knows about the app. One page.*
+*For Paul and Annie.*
 
 **How it works:** the app Annie and her clients use is the **live version**. When you ask Claude for a change, Claude builds a **trial version** first: a private copy with its own link. Nothing changes for Annie until you look at the trial and say **"ship it"**.
 
@@ -46,6 +46,10 @@ Say it in your own words. Here's what Claude will do, and what you check.
    Claude looks at the live app and a backup, then gives you a short list: what needs doing (a new move with no picture or name, a picture Annie wants changed…) and what's just worth knowing (pictures waiting for Annie, class days with no workout yet, an invite that ran out). Nothing changes until you pick one and say yes.
 11. **"The timer has no sound."** (Dec 21 2026)
    Usually the phone: the volume, Silent Mode, AirPods still connected, or the sound button at the top of the timer. If the phone put the sound to sleep, the timer shows **Tap to turn the sound back on**. On the TV through AirPlay: open the workout in **Schedule**, tap **Run on TV**, open Control Center → **Screen Mirroring** → pick the TV, then tap **Start**. If the sound stays on the phone, open Control Center, press and hold the music tile, tap the AirPlay icon and pick the TV. If it's still quiet, tap **Report a problem** straight away (it records what the sound did) and paste it to Claude.
+12. **"The phone locked while the workout was paused."** (Dec 23 2026)
+   Nothing is lost, and there's no need to change the phone's Auto-Lock. While a workout is paused the screen stays on for up to 15 minutes. If the phone locks or closes the app after that, open the same workout again the same way (**Run on TV**, **Do this workout** or **Start**) within 3 hours: it's paused where you left off, so tap **Resume**. Teaching the same workout to the next class? Tap **Start from the beginning instead**. Closing the timer with the **X** starts it over next time.
+13. **"How does a client put the app on their phone?"**
+   Send them the picture guide: https://docs.google.com/document/d/1zeGdO2ZXtjvdPcF_kih9x6UlRISFGGz1Ns7CJUVptPk/view (iPhone and Android, step by step). Every invite email links it, and so does the page a client sees when they open their invite on a phone. If a phone no longer matches the pictures, tell Luke: the guide is in his Google Drive.
 
 ## Check the trial on your phone
 - Open the trial link. If Vercel asks you to sign in, use your Vercel account. Trial links are private to you.
@@ -86,10 +90,11 @@ Most everyday changes need no code: open the Studio → **Settings**. Settings i
 - **App → Welcome tour:** the short welcome trainers see once, the first time they open the Studio (it never sends anything).
 - **Add or remove a trainer** (someone who can open the Studio): Settings → Admin → **Trainers**. Type their email and tap **Add a trainer**. No email is sent: they open the app, type their address and get a code. **Remove** takes their access away and signs them out. The owners (Annie, you, and anyone else listed in Vercel as `TRAINER_EMAILS`) can't be removed here, and that's on purpose: to change the owners, ask Luke.
 - **Send email to clients:** the safety switch. **Annie decides when it goes on (they're her clients), then Paul gives the yes and turns it on, because it sends email.** While it's off, only trainers get sign-in codes and invites aren't emailed (Clients shows a link to copy instead), and every Studio page says so.
-- **Pictures clients see:** "All except Needs a change" or "Approved only" (before launch: Approved only).
+- **Pictures clients see:** "All except Needs a change" or "Approved only" (before clients join: Approved only).
 - **Class schedule:** the days the class meets (and the time, just for show). Schedule then flags a class day with no class workout yet.
 - **Clients can see upcoming workouts:** Off (as before), or This week (their own workouts for the rest of the week).
 - **Workout defaults:** work and rest for new blank workouts, and the countdown for phones that haven't picked their own.
+- **Welcome video:** the Christmas video that introduced the app to Annie, to watch again. Only trainers can open it.
 - **Data and status:** Download a backup, what's running, and **Send a test email to me**.
 
 ## When to call Luke
