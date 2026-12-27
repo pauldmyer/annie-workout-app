@@ -50,7 +50,7 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 ## Settings
 
 - Everyone: **Account**, **Timer**, **Display** (light or dark, text size), **Offline**, **App**.
-- Trainers also: **Admin**: **Trainers**, **Email to clients** (the safety switch: Annie decides when it goes on, and Paul gives the yes and turns it on), **Pictures** (which pictures clients see), **Class days**, **Clients and upcoming workouts**, **Warm-up & stretches**, **Workout defaults**, **Video storage**, **Voice check**, **Data and status** (**Download a backup**, what's running, **Send a test email to me**).
+- Trainers also: **Admin**: **Trainers**, **Email to clients** (the safety switch: Annie decides when it goes on, and Paul gives the yes and turns it on), **Pictures** (which pictures clients see), **Class days**, **Clients and upcoming workouts**, **Warm-up & stretches**, **Workout defaults**, **Video storage**, **Voice check**, **Welcome video** (Annie's Christmas welcome, to watch again), **Data and status** (**Download a backup**, what's running, **Send a test email to me**).
 
 ## The timer
 
@@ -58,6 +58,7 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 - **Back**, **Pause**, **Skip**, **+30 Rest** (more rest, during a rest only).
 - The **countdown** button (**3s · Beeps**): how the last seconds sound, beeps or Annie's voice.
 - **Test the sound**: on the start screen, plays the voice. **Tap to turn the sound back on**: a bar that shows if the phone put the sound to sleep mid-workout. **Getting the voice ready…**: a slow connection; it starts by itself. **Silent Mode mutes the voice on this iPhone**: an iPhone before iOS 17.
+- **Picked up where you left off. Tap Resume to continue.**: shown when a paused workout is opened again within 3 hours (**Run on TV** too). **Start from the beginning instead** starts it over (it asks first).
 - **Leave this workout?** → **Keep going** / **Leave**.
 - **Which station are you starting at?**: a Friday Circuit on a phone; each person starts at their own station. Joining a class already under way: **Which station are you at right now?**
 - **Join live class**: on the Start screen of today's class workout. The phone waits ("Waiting for the class to start…"), then follows the class TV: **Following the class TV**, **The class is paused**. **Start on my own instead** goes back to a normal timer. On a Friday Circuit, pick your station first, then Join (asked once).
@@ -67,6 +68,7 @@ How the screens say things, so Claude talks to Paul and Annie the way the app do
 
 ## Looking after it
 
+- **Tap here for detailed instructions with pictures**: under the home screen steps on the invite page and in **Settings → App** on a phone. Opens the picture guide (a Google Doc, also linked in every invite email).
 - **Download a backup**: one file of everything (the `backup` skill).
 - **Report a problem**: the bottom of any Studio page (clients: **Settings → App**). It notes the screen and time for Claude.
 - **A new version of the app is ready · Reload**: shown after a change goes live, never in the middle of a workout.
