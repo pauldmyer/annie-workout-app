@@ -435,13 +435,13 @@ describe('shortened cues (Luke, Dec 15 2026)', () => {
     expect(after.find((e) => e.id === 'bike')!.cue).toBe('Annie’s own bike cue');
   });
 
-  test('every replaced cue is longer than its new one, and no bank cue is over 75 characters', async () => {
+  test('every replaced cue is longer than its new one, and no bank cue is over 75 characters (moves Annie wrote in the app keep her words)', async () => {
     const { REPLACED_CUES } = await import('./seed');
     for (const [id, was] of Object.entries(REPLACED_CUES)) {
       const now = BANK.find((e) => e.id === id)!.cue;
       expect(now.length).toBeLessThan(was.length);
     }
-    expect(BANK.filter((e) => (e.cue ?? '').length > 75).map((e) => e.id)).toEqual([]);
+    expect(BANK.filter((e) => !e.custom && (e.cue ?? '').length > 75).map((e) => e.id)).toEqual([]);
   });
 });
 

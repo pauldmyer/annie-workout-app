@@ -1,0 +1,94 @@
+{
+  "exerciseId": "ex_my54ntag26c8c99",
+  "label": "Squat Reverse Lunge Curl",
+  "note": "Squat with the dumbbells at the sides, stand, then curl them (palms up) as the dark leg steps back into a reverse lunge. Alternate lunge sides.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 4.8,
+  "loop": "cycle",
+  "still": 3,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [64.02, 35.74],
+      "hip": [64.02, 60.74],
+      "el": [63.29, 49.72],
+      "ha": [64.2, 62.69],
+      "kn": [64.25, 82.74],
+      "ft": [61, 104.5],
+      "el2": [63.29, 49.72],
+      "ha2": [64.2, 62.69],
+      "kn2": [66.32, 82.62],
+      "ft2": [64.02, 104.5]
+    },
+    {
+      "label": "Squat",
+      "sh": [60.86, 58.08],
+      "hip": [49.12, 80.15],
+      "el": [59.64, 72.03],
+      "ha": [60.1, 85.02],
+      "kn": [70.64, 84.73],
+      "ft": [61, 104.5],
+      "el2": [59.64, 72.03],
+      "ha2": [60.1, 85.02],
+      "kn2": [70.85, 83.59],
+      "ft2": [64, 104.5],
+      "hd": [64.93, 48.94]
+    },
+    {
+      "label": "Stand again",
+      "sh": [64.02, 35.74],
+      "hip": [64.02, 60.74],
+      "el": [63.29, 49.72],
+      "ha": [64.2, 62.69],
+      "kn": [64.25, 82.74],
+      "ft": [61, 104.5],
+      "el2": [63.29, 49.72],
+      "ha2": [64.2, 62.69],
+      "kn2": [66.32, 82.62],
+      "ft2": [64.02, 104.5]
+    },
+    {
+      "label": "Lunge + curl",
+      "sh": [47.18, 56.33],
+      "hip": [45.87, 81.3],
+      "el": [45.96, 70.28],
+      "ha": [52.46, 59.02],
+      "kn": [43.96, 103.22],
+      "ft": [22.08, 100.92],
+      "el2": [45.96, 70.28],
+      "ha2": [52.46, 59.02],
+      "kn2": [67.82, 82.83],
+      "ft2": [64, 104.5],
+      "to": [27.6, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Annie: \"Squat, then curl as you step back into reverse lunge.\" The curl happens during the step back, with the arms lowering on the way up. Alternating: the dark leg steps back. Palms up, so the dumbbells are end-on.",
+  "references": [
+    "Built from Annie’s single moves already drawn"
+  ]
+}

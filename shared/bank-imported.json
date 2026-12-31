@@ -3139,6 +3139,99 @@
       "spoken": "jump rope",
       "source": "Annie's Friday Circuit station cards (photo from Paul, Dec 11 2026), not in the spreadsheet",
       "flag": "Friday card: Claude's best guess, Annie to check"
+    },
+    {
+      "id": "ex_myaz9hi617wa4oq",
+      "name": "Farmer Carry",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Core"
+      ],
+      "focus": "Legs + Core",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Cardio",
+      "cue": "Walk holding heavy weights",
+      "easier": "Lighter weight",
+      "harder": "Heavy Kettlebells",
+      "source": "Added by Annie in the app",
+      "custom": true,
+      "spoken": "farmer carry"
+    },
+    {
+      "id": "ex_my2gkqkd3mh358",
+      "name": "Jump Lunges",
+      "aliases": [],
+      "groups": [
+        "Legs"
+      ],
+      "focus": "Legs",
+      "equipment": [
+        "Dumbbells",
+        "Bodyweight"
+      ],
+      "category": "Cardio",
+      "cue": "Drop into a lunge, jump and switch legs in the air, land with soft knees with knee tracking over the knee",
+      "source": "Added by Annie in the app",
+      "custom": true,
+      "spoken": "jump lunges"
+    },
+    {
+      "id": "ex_my9daoog3kgllz",
+      "name": "Reverse Lunge 3 Pulse",
+      "aliases": [],
+      "groups": [
+        "Legs"
+      ],
+      "focus": "Legs",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Lunge",
+      "cue": "Step back into a lunge, pulse 3 times low at the bottom, then drive up and switch sides; keep the weight on the front heel, chest tall.",
+      "easier": "No weights",
+      "source": "Added by Annie in the app",
+      "custom": true,
+      "spoken": "reverse lunge 3 pulse"
+    },
+    {
+      "id": "ex_my54zs1026mm6rf",
+      "name": "Sitting Tri Taps",
+      "aliases": [],
+      "groups": [
+        "Core"
+      ],
+      "focus": "Core",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Core",
+      "cue": "Sitting up with legs in a v straight out in front. Tap a weight or kettlebell to the right, then in between legs, then to the left.  Repeat.",
+      "easier": "Light weight",
+      "harder": "Heavier weight",
+      "source": "Added by Annie in the app",
+      "custom": true,
+      "spoken": "sitting tri taps"
+    },
+    {
+      "id": "ex_my54ntag26c8c99",
+      "name": "Squat Reverse Lunge Curl",
+      "aliases": [],
+      "groups": [
+        "Legs",
+        "Biceps"
+      ],
+      "focus": "Legs + Biceps",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Cardio",
+      "cue": "Squat, then curl as you step back into reverse lunge. Alternate lunge sides.",
+      "source": "Added by Annie in the app",
+      "custom": true,
+      "spoken": "squat reverse lunge curl"
     }
   ],
   "fills": {}
