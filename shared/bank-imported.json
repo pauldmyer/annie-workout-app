@@ -3232,6 +3232,23 @@
       "source": "Added by Annie in the app",
       "custom": true,
       "spoken": "squat reverse lunge curl"
+    },
+    {
+      "id": "ex_myby6oxm3kckq0",
+      "name": "Y Raise",
+      "aliases": [],
+      "groups": [
+        "Shoulders"
+      ],
+      "focus": "Shoulders",
+      "equipment": [
+        "Dumbbells"
+      ],
+      "category": "Shoulders",
+      "cue": "Thumbs up, raise the DBs into a Y, shoulders down.",
+      "source": "Added by Annie in the app",
+      "custom": true,
+      "spoken": "y raise"
     }
   ],
   "fills": {}

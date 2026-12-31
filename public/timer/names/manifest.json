@@ -387,6 +387,13 @@
       "sha256": "030f77a9e188c22cfb16f11112c165c7184278ce6655892f0fdd31abe0d68ece",
       "durationSec": 1.014
     },
+    "ex_myby6oxm3kckq0": {
+      "file": "ex_myby6oxm3kckq0.wav",
+      "phrase": "Start why raise.",
+      "seed": 45376,
+      "sha256": "86c97aa781122e15a81f73d7b3bfc5167cd6159f1f52a46332ed9a258cf82813",
+      "durationSec": 1.053
+    },
     "fast-feet": {
       "file": "fast-feet.wav",
       "phrase": "Start fast feet.",
@@ -939,6 +946,13 @@
       "seed": 13695,
       "sha256": "816d6985106e60a1ee4cdbe3c51aa254da5b3aaee2452cb8efa0e5175874a8ab",
       "durationSec": 0.964
+    },
+    "or-ex_myby6oxm3kckq0": {
+      "file": "or-ex_myby6oxm3kckq0.wav",
+      "phrase": "Or why raise.",
+      "seed": 55024,
+      "sha256": "daad40320bd90fb2983707c61f7a8df20f35e5a0ab031e091e02d85e53b533df",
+      "durationSec": 0.782
     },
     "or-fast-feet": {
       "file": "or-fast-feet.wav",
