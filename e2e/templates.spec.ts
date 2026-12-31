@@ -146,7 +146,7 @@ test('Friday Circuit: "Round 2 of 3 · Station 5 of 13" in the builder, preview 
   const id = tv.split('/').pop()!;
   await page.goto(`/#/studio/signs/${id}`);
   await expect(page.getByTestId('sign')).toHaveCount(13);
-  await expect(page.getByTestId('sign').nth(4)).toContainText(fifth);
+  await expect(page.getByTestId('sign').nth(4)).toHaveAccessibleName(`Station 5: ${fifth}`);
   await expect(page.getByTestId('sign').nth(12)).toContainText('Next: station 1');
   // Printed: every sign starts at the very top of its page. On an iPhone the app's room for the status bar
   // (the safe-area inset) pushed page 1 lower than the rest (Luke, Dec 8 2026). Simulated here at 47 px.
