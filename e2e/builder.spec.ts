@@ -77,7 +77,7 @@ test('deleting a set, a move or a block item shows "Deleted · Undo" for 8 secon
   await expect(items).toHaveCount(before - 1);
   await page.getByTestId('undo').click();
   await expect(items).toHaveCount(before);
-  await expect(items.nth(1).getByLabel('Item name')).toHaveValue('Child’s Pose');
+  await expect(items.nth(2).getByLabel('Item name')).toHaveValue('Child’s Pose');
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
 
   // Gone after 8 seconds; the delete stays.
