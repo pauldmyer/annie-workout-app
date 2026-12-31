@@ -48,4 +48,4 @@ Set up by Luke (with a spare copy in Paul's Google Drive). The code isn't here: 
 | Not decided yet | `docs/open-decisions.md` |
 | The family project's plan and log | `docs/family-project-plan.md` |
 
-_Setup check (Luke's checklist, `family/SETUP.md` §6, the first change shipped from Paul's project): Dec 30 2026._
+_Setup check (Luke's checklist, `family/SETUP.md` §6, the first change shipped from Paul's project): not yet._
