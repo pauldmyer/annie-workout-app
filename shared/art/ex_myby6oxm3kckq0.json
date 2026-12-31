@@ -1,0 +1,51 @@
+{
+  "exerciseId": "ex_myby6oxm3kckq0",
+  "label": "Y Raise",
+  "note": "Seen face-on: dumbbells by the thighs, thumbs up; raise long arms up and out into a Y, shoulders down, then lower slowly.",
+  "view": "front",
+  "facing": 1,
+  "sides": "both",
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "end"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "end"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Down",
+      "sh": [60, 35.7],
+      "hip": [60, 60.7],
+      "el": [47.67, 49.01],
+      "ha": [45.86, 61.89],
+      "kn": [52.58, 82.62],
+      "ft": [54.69, 104.51]
+    },
+    {
+      "label": "Y",
+      "sh": [60, 35.7],
+      "hip": [60, 60.7],
+      "el": [43.57, 24.52],
+      "ha": [35.05, 14.71],
+      "kn": [52.58, 82.62],
+      "ft": [54.69, 104.51]
+    }
+  ],
+  "reviewNotes": "Annie to check: drawn standing tall. If she teaches it bent over or lying on a bench, tap Needs a change. The cue is Claude's wording, for Annie to check. The dumbbells are end-on because the thumbs point up and back.",
+  "references": [
+    "The Prehab Guys: Standing Dumbbell Y's (arms overhead in a Y, no shrugging; they add a hinge at the hips)"
+  ]
+}
