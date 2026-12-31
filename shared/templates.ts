@@ -65,24 +65,24 @@ export function plainRest(seconds = 150): Block {
   };
 }
 
-/** The 4x2 / 3x3 closing: plank, then the stretches (Annie's default in Settings, or the built-in 14). */
+/** The 4x2 / 3x3 closing: a short rest, the plank, then the stretches (Annie's default in Settings, or the built-in 14). */
 export function plankAndStretches(r?: Routines): Block {
   return {
     id: uid('blk'),
     name: CLOSING_PLANK_AND_STRETCH.name,
     preset: 'plank-stretch',
-    items: [...items([CLOSING_PLANK_AND_STRETCH.plank]), ...stretches(r)],
+    items: [...items([CLOSING_PLANK_AND_STRETCH.restBefore, CLOSING_PLANK_AND_STRETCH.plank]), ...stretches(r)],
   };
 }
 
-/** The Friday Circuit (and from-scratch) closing: the stretches (plus a plank if Paul says so). */
+/** The Friday Circuit (and from-scratch) closing: the stretches (plus the rest and plank if Paul says so). */
 export function stretchesOnly(r?: Routines): Block {
   return {
     id: uid('blk'),
     name: FRIDAY_CIRCUIT.closingName,
     preset: 'custom',
     unconfirmed: FRIDAY_CIRCUIT.closingUnconfirmed,
-    items: [...(FRIDAY_CIRCUIT.closingPlank ? items([CLOSING_PLANK_AND_STRETCH.plank]) : []), ...stretches(r)],
+    items: [...(FRIDAY_CIRCUIT.closingPlank ? items([CLOSING_PLANK_AND_STRETCH.restBefore, CLOSING_PLANK_AND_STRETCH.plank]) : []), ...stretches(r)],
   };
 }
 

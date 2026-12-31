@@ -99,9 +99,9 @@ describe('backTarget (the rule)', () => {
     expect(where(steps, set2, 0)).toEqual({ index: run1, restart: false });
   });
 
-  test('closing block: Plank → the last core move (no rest between); a stretch → the one before it', () => {
+  test('closing block: Plank → the last core move, passing over the rest; a stretch → the one before it', () => {
     const plank = nth(steps, (s) => s.name === 'Plank');
-    expect(where(steps, plank, 0)).toEqual({ index: plank - 1, restart: false });
+    expect(where(steps, plank, 0)).toEqual({ index: plank - 2, restart: false });
     expect(where(steps, plank + 1, 0)).toEqual({ index: plank, restart: false });
     expect(where(steps, plank + 5, 1_000)).toEqual({ index: plank + 4, restart: false });
   });

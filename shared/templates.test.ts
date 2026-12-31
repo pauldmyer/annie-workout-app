@@ -13,6 +13,7 @@ import type { Workout } from './types';
 // Dec 8 2026, Paul: a warm-up (8 moves × 0:20, then a 1:00 break = 3:40) opens the 4x2, 3x3 and
 // Blank. Dec 11 2026, Paul: the Friday Circuit starts with the warm-up too (Settings can turn it off).
 // Blank ends with the stretches.
+// Dec 31 2026, Luke: a 0:15 rest before the plank in the 4x2 and 3x3.
 
 const byId = new Map(BANK.map((e) => [e.id, e]));
 /** Fill every set with as many bank moves as the template builds it for. */
@@ -35,15 +36,15 @@ describe('template totals', () => {
     ]);
     expect(w.items.every((i) => i.kind === 'rest' || i.exerciseId)).toBe(true); // each move is a bank exercise: its picture and its name
   });
-  test('4x2 = 3235 s (53:55): 3015 + the warm-up', () => {
-    expect(secs(filled(blankFrom('4x2')))).toBe(3235);
-    expect(fmt(3235)).toBe('53:55');
-    expect(secs(filled(blankFrom('4x2', { warmup: null })))).toBe(3015);
+  test('4x2 = 3250 s (54:10): 3030 + the warm-up', () => {
+    expect(secs(filled(blankFrom('4x2')))).toBe(3250);
+    expect(fmt(3250)).toBe('54:10');
+    expect(secs(filled(blankFrom('4x2', { warmup: null })))).toBe(3030);
   });
-  test('3x3 = 3295 s (54:55): 3075 + the warm-up', () => {
-    expect(secs(filled(blankFrom('3x3')))).toBe(3295);
-    expect(fmt(3295)).toBe('54:55');
-    expect(secs(filled(blankFrom('3x3', { warmup: null })))).toBe(3075);
+  test('3x3 = 3310 s (55:10): 3090 + the warm-up', () => {
+    expect(secs(filled(blankFrom('3x3')))).toBe(3310);
+    expect(fmt(3310)).toBe('55:10');
+    expect(secs(filled(blankFrom('3x3', { warmup: null })))).toBe(3090);
   });
   test('Friday Circuit = 3010 s (50:10) with the warm-up before the closing, 3430 s (57:10) with it; without the warm-up 3210 s (53:30)', () => {
     const w = filled(blankFrom('friday'));
@@ -65,14 +66,15 @@ describe('template totals', () => {
 });
 
 describe('template shapes', () => {
-  test('4x2 and 3x3: between-set block after sets 1–3, then straight into plank and 14 stretches', () => {
+  test('4x2 and 3x3: between-set block after sets 1–3, then Rest 0:15, plank and 14 stretches', () => {
     for (const id of ['4x2', '3x3'] as const) {
       const steps = compile(filled(blankFrom(id)), byId);
       const names = steps.map((s) => s.name);
       expect(names.filter((n) => n === 'Cardio')).toHaveLength(3);
       expect(steps.filter((s) => s.name === 'Break' && s.block === 'Between sets')).toHaveLength(3);
       const plank = names.indexOf('Plank');
-      expect(steps[plank - 1]!.kind).toBe('work'); // the last core move, no rest before the plank
+      expect(steps[plank - 1]).toMatchObject({ kind: 'rest', name: 'Rest', seconds: 15, block: 'Plank & stretch' }); // Luke, Dec 31 2026
+      expect(steps[plank - 2]).toMatchObject({ kind: 'work', section: 3 }); // the last core move
       expect(names.slice(plank + 1)).toEqual([
         'Child’s Pose', 'Cat Cow', 'Straight Leg Up', 'Leg Crossover', 'Figure 4', 'Straight Leg Up', 'Leg Crossover', 'Figure 4',
         'Runner Lunge', 'Pull Back', 'Runner Lunge', 'Pull Back', 'Standing Quad Stretch', 'Standing Quad Stretch',
@@ -134,14 +136,14 @@ describe('examples from Annie’s cards', () => {
     const w = exampleFrom('4x2')!;
     expect(w.title).toBe('Back, Biceps & Legs');
     expect(w.origin).toMatch(/2:30 rest between sets/);
-    expect(secs(w)).toBe(3235);
+    expect(secs(w)).toBe(3250);
   });
   test('3x3 example: card as printed, 3 core moves like the template', () => {
     const w = exampleFrom('3x3')!;
     expect(w.sections.at(-1)!.moves).toHaveLength(3);
     expect(w.sections.at(-1)!.slots).toBe(3);
     expect(w.sections.at(-1)!.unconfirmed).toBeUndefined();
-    expect(secs(w)).toBe(3295);
+    expect(secs(w)).toBe(3310);
   });
   test('Friday example: the 13 station cards of Dec 11 2026, in order, with the template\'s timing', () => {
     const w = exampleFrom('friday')!;
