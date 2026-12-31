@@ -29,22 +29,30 @@
       "label": "Down",
       "sh": [60, 35.7],
       "hip": [60, 60.7],
-      "el": [46, 48.35],
-      "ha": [49, 61],
+      "el": [47.21, 48.86],
+      "ha": [46.76, 61.85],
       "kn": [52.4, 82.6],
-      "ft": [54.5, 104.5]
+      "ft": [54.5, 104.5],
+      "el2": [72.79, 48.86],
+      "ha2": [73.24, 61.85],
+      "kn2": [67.6, 82.6],
+      "ft2": [65.5, 104.5]
     },
     {
       "label": "Up",
       "sh": [60, 35.7],
       "hip": [60, 60.7],
-      "el": [38, 35.7],
-      "ha": [25.13, 33.89],
+      "el": [38.02, 34.97],
+      "ha": [25.18, 37],
       "kn": [52.4, 82.6],
-      "ft": [54.5, 104.5]
+      "ft": [54.5, 104.5],
+      "el2": [81.98, 34.97],
+      "ha2": [94.82, 37],
+      "kn2": [67.6, 82.6],
+      "ft2": [65.5, 104.5]
     }
   ],
-  "reviewNotes": "Face-on so the arms rising out to the sides show; both sides do the same thing, so both are dark. Elbows a touch higher than the hands (\"lead with the elbows\").",
+  "reviewNotes": "Redrawn Dec 31 2026 (Annie: \"The elbows are glitchy smooth that out\"): the elbows used to flip from bent in to bent out on the way up. They now keep one soft bend the whole way, elbows a touch higher than the hands at the top. Both sides do the same thing, so both are dark.",
   "references": [
     "Standard shoulder exercise form (ACE Exercise Library; ExRx shoulder exercises)",
     "ACE Exercise Library: Lateral Raise"

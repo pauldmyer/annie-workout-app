@@ -1,0 +1,104 @@
+{
+  "exerciseId": "ex_my2gkqkd3mh358",
+  "label": "Jump Lunges",
+  "note": "Drop into a lunge with dumbbells at the sides, jump straight up, switch legs in the air and land soft in a lunge on the other side.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 2.4,
+  "loop": "cycle",
+  "still": 0,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "keys": [
+    {
+      "label": "Lunge",
+      "sh": [59.18, 56.33],
+      "hip": [57.87, 81.3],
+      "el": [58.93, 70.33],
+      "ha": [58.93, 83.33],
+      "kn": [55.96, 103.22],
+      "ft": [34.08, 100.92],
+      "el2": [58.93, 70.33],
+      "ha2": [58.93, 83.33],
+      "kn2": [79.82, 82.83],
+      "ft2": [76, 104.5],
+      "to": [39.6, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    },
+    {
+      "label": "Switch in the air",
+      "sh": [58.87, 30.52],
+      "hip": [58, 55.5],
+      "el": [58.63, 44.51],
+      "ha": [58.63, 57.51],
+      "kn": [60.3, 77.38],
+      "ft": [52.06, 97.78],
+      "el2": [58.63, 44.51],
+      "ha2": [58.63, 57.51],
+      "kn2": [65.52, 76.17],
+      "ft2": [61.7, 97.84],
+      "pass": true,
+      "contacts": []
+    },
+    {
+      "label": "Lunge, other side",
+      "sh": [59.18, 56.33],
+      "hip": [57.87, 81.3],
+      "el": [58.93, 70.33],
+      "ha": [58.93, 83.33],
+      "kn": [79.82, 82.83],
+      "ft": [76, 104.5],
+      "el2": [58.93, 70.33],
+      "ha2": [58.93, 83.33],
+      "kn2": [55.96, 103.22],
+      "ft2": [34.08, 100.92],
+      "to2": [39.6, 105.23],
+      "contacts": [
+        "ft",
+        "to",
+        "to2"
+      ]
+    },
+    {
+      "label": "Switch back",
+      "sh": [58.87, 30.52],
+      "hip": [58, 55.5],
+      "el": [58.63, 44.51],
+      "ha": [58.63, 57.51],
+      "kn": [65.52, 76.17],
+      "ft": [61.7, 97.84],
+      "el2": [58.63, 44.51],
+      "ha2": [58.63, 57.51],
+      "kn2": [60.3, 77.38],
+      "ft2": [52.06, 97.78],
+      "pass": true,
+      "contacts": []
+    }
+  ],
+  "reviewNotes": "Annie: \"Drop into a lunge, jump and switch legs in the air, land with soft knees\". Shows both turns. Annie lists dumbbells and bodyweight; drawn with light dumbbells at the sides.",
+  "references": [
+    "ACE Exercise Library: Cycled Split-Squat Jump",
+    "Built from Annie’s Reverse Lunge picture"
+  ]
+}

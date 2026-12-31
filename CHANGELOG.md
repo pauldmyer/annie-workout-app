@@ -6,6 +6,8 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 Everything below is live in the app. (A change is added here in its own pull request, so a new line goes live with it.)
 
+- **Dec 31, 2026:** **Annie's five new moves have moving pictures, and the timer says their names:** Farmer Carry, Jump Lunges, Reverse Lunge 3 Pulse, Sitting Tri Taps and Squat Reverse Lunge Curl. The pictures wait for Annie's look in **Exercises → Pictures**.
+- **Dec 31, 2026:** **Three pictures redrawn from Annie's notes,** so clients see them again: **Curtsy Lunge** alternates sides, **Lateral Raise** has smooth elbows, and **Skaters** looks like quick curtsy lunges from side to side.
 - **Dec 26, 2026:** **Paul's guide and Claude's notes are up to date** before Paul sets up his project: keeping your place after a pause, the picture guide for the home screen, and the welcome video. Nothing in the app changes.
 - **Dec 23, 2026:** **Adding the app to a phone is easier to follow.** The steps on the invite page, Today and Settings now match current phones: in Safari, Share is behind the three lines (or three dots) by the web address, and Chrome on Android calls it **Install and create shortcut**. Every invite email now links a picture guide, and so do the steps in the app (**Tap here for detailed instructions with pictures**).
 - **Dec 23, 2026:** **The Christmas welcome video** moved to **Settings → Admin → Welcome video**, for trainers to watch again. Its old address (the QR code) now just opens the app.

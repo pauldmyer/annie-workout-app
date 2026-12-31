@@ -112,8 +112,12 @@ export const ArtData = z.object({
   straight: z.array(z.enum(['ha', 'ha2', 'ft', 'ft2'])).max(4).optional(),
   /** Limbs that only hold the body still while others work (a Russian twist's legs): drawn light (sage), behind the body. */
   light: z.array(z.enum(['arm', 'arm2', 'leg', 'leg2'])).max(4).optional(),
-  /** Near (forest) limbs drawn BEHIND the body, e.g. a curtsy lunge's leg crossing behind, face-on. */
-  behind: z.array(z.enum(['arm', 'leg'])).max(2).optional(),
+  /**
+   * Near (forest) limbs drawn BEHIND the body, e.g. a curtsy lunge's leg crossing behind, face-on.
+   * "back-leg" = whichever leg is stepping back at that moment (its foot is higher on the grid), for a
+   * picture that shows both turns of an alternating curtsy.
+   */
+  behind: z.array(z.enum(['arm', 'leg', 'back-leg'])).max(2).optional(),
   /** Bones drawn shorter because they point at the viewer (foreshortened), as a fraction of normal. */
   foreshorten: z.partialRecord(z.enum(['torso', 'upperArm', 'forearm', 'thigh', 'shin', 'foot']), z.number().min(0.3).max(1)).optional(),
   keys: z.array(ArtKey).min(1).max(4),

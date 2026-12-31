@@ -1,0 +1,98 @@
+{
+  "exerciseId": "ex_my54zs1026mm6rf",
+  "label": "Sitting Tri Taps",
+  "note": "Seen face-on: sitting tall with the legs in a V straight out in front, tap one weight on the floor to the right, then between the legs, then to the left, and back.",
+  "view": "front",
+  "facing": 1,
+  "sides": "both",
+  "tempo": 3.6,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "ft2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side",
+      "angle": [
+        90,
+        90,
+        90
+      ],
+      "offset": [1.5, 0]
+    }
+  ],
+  "caption": "right, middle, left",
+  "keys": [
+    {
+      "label": "Tap right",
+      "sh": [49.4, 74.04],
+      "hip": [60, 91],
+      "el": [28.69, 79.75],
+      "ha": [36, 90.5],
+      "kn": [41.28, 98.21],
+      "ft": [28, 104.5],
+      "el2": [48.14, 81.26],
+      "ha2": [39, 90.5],
+      "kn2": [78.99, 95.2],
+      "ft2": [92, 104.5],
+      "scale": {
+        "torso": 0.8,
+        "thigh": 0.668,
+        "shin": 0.668,
+        "thigh2": 0.727,
+        "shin2": 0.727
+      }
+    },
+    {
+      "label": "Tap the middle",
+      "sh": [60, 71],
+      "hip": [60, 91],
+      "el": [51.58, 84.99],
+      "ha": [58.5, 96],
+      "kn": [40.72, 96.71],
+      "ft": [28, 104.5],
+      "el2": [68.42, 84.99],
+      "ha2": [61.5, 96],
+      "kn2": [79.28, 96.71],
+      "ft2": [92, 104.5],
+      "scale": {
+        "torso": 0.8,
+        "thigh": 0.678,
+        "shin": 0.678,
+        "thigh2": 0.678,
+        "shin2": 0.678
+      }
+    },
+    {
+      "label": "Tap left",
+      "sh": [70.6, 74.04],
+      "hip": [60, 91],
+      "el": [71.86, 81.26],
+      "ha": [81, 90.5],
+      "kn": [41.01, 95.2],
+      "ft": [28, 104.5],
+      "el2": [91.31, 79.75],
+      "ha2": [84, 90.5],
+      "kn2": [78.72, 98.21],
+      "ft2": [92, 104.5],
+      "scale": {
+        "torso": 0.8,
+        "thigh": 0.727,
+        "shin": 0.727,
+        "thigh2": 0.668,
+        "shin2": 0.668
+      }
+    }
+  ],
+  "reviewNotes": "Annie: \"Sitting up with legs in a v straight out in front. Tap a weight or kettlebell to the right, then in between legs, then to the left.\" Seen face-on and a little from above, so the V and the three taps show: the legs point toward the viewer, so they are drawn shorter, and light because they hold still. Her right is on the left of the picture, as if she is facing you. Drawn with one dumbbell in both hands.",
+  "references": [
+    "ACE Exercise Library: Seated Side-Straddle Stretch (the leg position)"
+  ],
+  "light": [
+    "leg",
+    "leg2"
+  ]
+}

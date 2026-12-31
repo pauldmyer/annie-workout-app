@@ -1,10 +1,12 @@
 {
   "exerciseId": "curtsy-lunge",
   "label": "Curtsy Lunge",
-  "note": "Seen face-on: the dark leg steps back and across behind the other, then both knees bend and the hips drop straight down; dumbbells at the sides.",
+  "note": "Seen face-on: one leg steps back and across behind the other, then both knees bend and the hips drop straight down; stand, and do the other side. Dumbbells at the sides.",
   "view": "front",
   "facing": 1,
   "sides": "alternating",
+  "tempo": 4,
+  "loop": "cycle",
   "still": 1,
   "contacts": [
     "ft",
@@ -25,7 +27,7 @@
     }
   ],
   "behind": [
-    "leg"
+    "back-leg"
   ],
   "keys": [
     {
@@ -62,9 +64,44 @@
         "shin": 0.92,
         "thigh2": 0.8
       }
+    },
+    {
+      "label": "Stand again",
+      "sh": [60, 35.6],
+      "hip": [60, 60.6],
+      "el": [48.06, 49.03],
+      "ha": [49, 62],
+      "kn": [53.02, 82.55],
+      "ft": [54.5, 104.5],
+      "el2": [71.94, 49.03],
+      "ha2": [71, 62],
+      "kn2": [66.98, 82.55],
+      "ft2": [65.5, 104.5]
+    },
+    {
+      "label": "Curtsy, other side",
+      "sh": [59, 48],
+      "hip": [59, 73],
+      "el2": [70.65, 61.52],
+      "ha2": [70, 74.5],
+      "kn2": [62.35, 91.58],
+      "ft2": [45, 102],
+      "el": [47.35, 61.52],
+      "ha": [48, 74.5],
+      "kn": [42.05, 86.36],
+      "ft": [54.5, 104.5],
+      "contacts": [
+        "ft",
+        "to"
+      ],
+      "scale": {
+        "thigh2": 0.85,
+        "shin2": 0.92,
+        "thigh": 0.8
+      }
     }
   ],
-  "reviewNotes": "Redrawn Dec 5 face-on, as asked (\"so you can see the leg cross behind\"): the dark leg steps behind the other and across to the far side, drawn behind it; the hips drop straight down. Alternating: the dark leg is the one that crosses.",
+  "reviewNotes": "Redrawn Dec 31 2026 (Annie: \"Looks good just needs to alternate sides\"): the same curtsy, now on one side and then the other.",
   "references": [
     "Standard lunge form (ACE Exercise Library: lunge variations)",
     "ACE Exercise Library: Curtsy Lunge"

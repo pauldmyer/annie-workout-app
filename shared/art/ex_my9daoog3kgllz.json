@@ -1,0 +1,105 @@
+{
+  "exerciseId": "ex_my9daoog3kgllz",
+  "label": "Reverse Lunge 3 Pulse",
+  "note": "Step back into a lunge with the dark leg, pulse three times low at the bottom, then drive up and switch sides; dumbbells at the sides, chest tall.",
+  "view": "side",
+  "facing": 1,
+  "sides": "alternating",
+  "tempo": 4,
+  "still": 1,
+  "contacts": [
+    "ft",
+    "to",
+    "ft2",
+    "to2"
+  ],
+  "gear": [
+    {
+      "item": "dumbbell",
+      "at": "ha",
+      "show": "side"
+    },
+    {
+      "item": "dumbbell",
+      "at": "ha2",
+      "show": "side"
+    }
+  ],
+  "caption": "3 pulses",
+  "keys": [
+    {
+      "label": "Stand",
+      "sh": [64.02, 35.74],
+      "hip": [64.02, 60.74],
+      "el": [63.78, 49.74],
+      "ha": [63.78, 62.74],
+      "kn": [64.25, 82.74],
+      "ft": [61, 104.5],
+      "el2": [63.78, 49.74],
+      "ha2": [63.78, 62.74],
+      "kn2": [66.32, 82.62],
+      "ft2": [64.02, 104.5]
+    },
+    {
+      "label": "Low",
+      "sh": [47.18, 56.33],
+      "hip": [45.87, 81.3],
+      "el": [46.93, 70.33],
+      "ha": [46.93, 83.33],
+      "kn": [43.96, 103.22],
+      "ft": [22.08, 100.92],
+      "el2": [46.93, 70.33],
+      "ha2": [46.93, 83.33],
+      "kn2": [67.82, 82.83],
+      "ft2": [64, 104.5],
+      "to": [27.6, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    },
+    {
+      "label": "Pulse up",
+      "sh": [47.91, 50.33],
+      "hip": [46.6, 75.3],
+      "el": [47.66, 64.33],
+      "ha": [47.66, 77.33],
+      "kn": [43.75, 97.11],
+      "ft": [22.08, 100.92],
+      "el2": [47.66, 64.33],
+      "ha2": [47.66, 77.33],
+      "kn2": [67.3, 82.75],
+      "ft2": [64, 104.5],
+      "to": [27.6, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    },
+    {
+      "label": "Low again",
+      "sh": [47.18, 56.33],
+      "hip": [45.87, 81.3],
+      "el": [46.93, 70.33],
+      "ha": [46.93, 83.33],
+      "kn": [43.96, 103.22],
+      "ft": [22.08, 100.92],
+      "el2": [46.93, 70.33],
+      "ha2": [46.93, 83.33],
+      "kn2": [67.82, 82.83],
+      "ft2": [64, 104.5],
+      "to": [27.6, 105.23],
+      "contacts": [
+        "ft2",
+        "to2",
+        "to"
+      ]
+    }
+  ],
+  "reviewNotes": "Alternating: the dark leg is the one stepping back; clients switch legs as Annie cues. The loop dips low three times before standing.",
+  "references": [
+    "Built from Annie’s Reverse Lunge picture"
+  ]
+}

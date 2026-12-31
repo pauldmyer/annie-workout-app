@@ -1,84 +1,96 @@
 {
   "exerciseId": "skaters",
   "label": "Skaters",
-  "note": "Seen face-on: bound sideways and land soft on one bent leg, body over it, the push-off leg reaching out to the other side with the foot just off the floor and the opposite arm swinging across low; then bound to the other side.",
+  "note": "Seen face-on: hop sideways onto one bent leg while the other leg sweeps back and across behind it, like a quick curtsy lunge, the opposite arm swinging across; then hop to the other side.",
   "view": "front",
   "facing": 1,
   "sides": "alternating",
-  "tempo": 1.6,
+  "tempo": 1.8,
+  "loop": "cycle",
   "still": 0,
   "contacts": [],
+  "behind": [
+    "back-leg"
+  ],
   "keys": [
     {
-      "label": "Land left",
-      "sh": [40.31, 53.07],
-      "hip": [44, 74],
-      "el": [21.35, 63.02],
-      "ha": [22, 76],
-      "kn": [27.2, 85.33],
-      "ft": [38, 104.5],
-      "el2": [42.82, 64.61],
-      "ha2": [35, 75],
-      "kn2": [65.97, 81.74],
-      "ft2": [70, 100],
-      "contacts": [
-        "ft",
-        "to"
-      ],
-      "scale": {
-        "torso": 0.85,
-        "thigh": 0.7,
-        "thigh2": 0.85,
-        "shin2": 0.85
-      }
-    },
-    {
-      "label": "In the air",
-      "sh": [60, 42.75],
-      "hip": [60, 64],
-      "el": [44.4, 54.51],
-      "ha": [48, 67],
-      "kn": [44.5, 75.71],
-      "ft": [53, 96],
-      "el2": [75.6, 54.51],
-      "ha2": [72, 67],
-      "kn2": [75.5, 75.71],
-      "ft2": [67, 96],
-      "pass": true,
-      "contacts": [],
-      "scale": {
-        "torso": 0.85,
-        "thigh": 0.7,
-        "thigh2": 0.7
-      }
-    },
-    {
-      "label": "Land right",
-      "sh": [79.69, 53.07],
-      "hip": [76, 74],
-      "el": [77.18, 64.61],
-      "ha": [85, 75],
-      "kn": [54.03, 81.74],
-      "ft": [50, 100],
-      "el2": [98.65, 63.02],
-      "ha2": [98, 76],
-      "kn2": [92.8, 85.33],
-      "ft2": [82, 104.5],
+      "label": "Curtsy right",
+      "sh": [76.61, 49.14],
+      "hip": [74, 74],
+      "el": [75.66, 60.43],
+      "ha": [86.92, 66.93],
+      "kn": [76.14, 90.51],
+      "ft": [95.51, 98.34],
+      "el2": [96.04, 58],
+      "ha2": [99.4, 70.56],
+      "kn2": [90.92, 87.94],
+      "ft2": [77.68, 105.51],
       "contacts": [
         "ft2",
         "to2"
       ],
       "scale": {
-        "torso": 0.85,
         "thigh": 0.85,
-        "shin": 0.85,
-        "thigh2": 0.7
+        "shin": 0.95,
+        "thigh2": 0.8
       }
+    },
+    {
+      "label": "Hop",
+      "sh": [60, 35],
+      "hip": [60, 60],
+      "el": [46.08, 47.69],
+      "ha": [49.45, 60.25],
+      "kn": [47.7, 80.92],
+      "ft": [52.28, 102.44],
+      "el2": [73.92, 47.69],
+      "ha2": [70.55, 60.25],
+      "kn2": [72.3, 80.92],
+      "ft2": [67.72, 102.44],
+      "pass": true,
+      "contacts": []
+    },
+    {
+      "label": "Curtsy left",
+      "sh": [43.39, 49.14],
+      "hip": [46, 74],
+      "el2": [44.34, 60.43],
+      "ha2": [33.08, 66.93],
+      "kn2": [43.86, 90.51],
+      "ft2": [24.49, 98.34],
+      "el": [23.96, 58],
+      "ha": [20.6, 70.56],
+      "kn": [29.08, 87.94],
+      "ft": [42.32, 105.51],
+      "contacts": [
+        "ft",
+        "to"
+      ],
+      "scale": {
+        "thigh2": 0.85,
+        "shin2": 0.95,
+        "thigh": 0.8
+      }
+    },
+    {
+      "label": "Hop back",
+      "sh": [60, 35],
+      "hip": [60, 60],
+      "el": [46.08, 47.69],
+      "ha": [49.45, 60.25],
+      "kn": [47.7, 80.92],
+      "ft": [52.28, 102.44],
+      "el2": [73.92, 47.69],
+      "ha2": [70.55, 60.25],
+      "kn2": [72.3, 80.92],
+      "ft2": [67.72, 102.44],
+      "pass": true,
+      "contacts": []
     }
   ],
-  "reviewNotes": "Reimagined Dec 5 (\"needs to be completely redone\"): a side-to-side bound seen face-on. Each landing is on one soft, bent leg with the body over it; the push-off leg reaches out long to the other side, foot just off the floor; the opposite arm swings across low and the other swings out. In between, both feet leave the floor. Stepping instead of bounding is the easier version, not drawn.",
+  "reviewNotes": "Redrawn Dec 31 2026 (Annie: \"It needs to look more like quick curtsy lunges alternating\"): each landing is now a curtsy, the back leg crossing behind the standing leg, with a quick low hop from side to side.",
   "references": [
-    "Standard conditioning drill form (ACE Exercise Library; NASM)",
-    "ACE Exercise Library: Skater Hops"
+    "Annie’s Curtsy Lunge picture",
+    "Healthline: Curtsy Lunge"
   ]
 }

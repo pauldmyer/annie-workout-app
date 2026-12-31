@@ -352,6 +352,41 @@
       "sha256": "676660261004a3503e5545ed7adea8f9959832100bff751bc7594dbeb74dc141",
       "durationSec": 1.541
     },
+    "ex_my2gkqkd3mh358": {
+      "file": "ex_my2gkqkd3mh358.wav",
+      "phrase": "Start jump lunges.",
+      "seed": 64409,
+      "sha256": "b47531080f0fe9376dcd86e483d6a1dd67703435c088b79b070dce3090cb87c5",
+      "durationSec": 1.089
+    },
+    "ex_my54ntag26c8c99": {
+      "file": "ex_my54ntag26c8c99.wav",
+      "phrase": "Start squat reverse lunge curl.",
+      "seed": 20431,
+      "sha256": "d0a47cedafa2cd2bb1dd27eac94a699009ee5f21ac12725b685929c7ff15d9cb",
+      "durationSec": 1.35
+    },
+    "ex_my54zs1026mm6rf": {
+      "file": "ex_my54zs1026mm6rf.wav",
+      "phrase": "Start sitting tri taps.",
+      "seed": 95344,
+      "sha256": "23ca94b18a2c669b31080feb21605e1bf7afc5aeac6cd2c514b4443fa3f871c8",
+      "durationSec": 1.37
+    },
+    "ex_my9daoog3kgllz": {
+      "file": "ex_my9daoog3kgllz.wav",
+      "phrase": "Start reverse lunge three pulse.",
+      "seed": 46255,
+      "sha256": "82eee87a2887c195582ce86b0426d949868e0b3b34e45657d8cbf9607c225244",
+      "durationSec": 1.339
+    },
+    "ex_myaz9hi617wa4oq": {
+      "file": "ex_myaz9hi617wa4oq.wav",
+      "phrase": "Start farmer carry.",
+      "seed": 92457,
+      "sha256": "030f77a9e188c22cfb16f11112c165c7184278ce6655892f0fdd31abe0d68ece",
+      "durationSec": 1.014
+    },
     "fast-feet": {
       "file": "fast-feet.wav",
       "phrase": "Start fast feet.",
@@ -869,6 +904,41 @@
       "seed": 63949,
       "sha256": "10424ff31b544020f1dc6ad30f7b949f98d76ad8d7479b050776a0ce11cdbec0",
       "durationSec": 1.26
+    },
+    "or-ex_my2gkqkd3mh358": {
+      "file": "or-ex_my2gkqkd3mh358.wav",
+      "phrase": "Or jump lunges.",
+      "seed": 57040,
+      "sha256": "ee94a242ccbed410318f9826cc396d692d00beb71994f180204925f8027f1fca",
+      "durationSec": 0.891
+    },
+    "or-ex_my54ntag26c8c99": {
+      "file": "or-ex_my54ntag26c8c99.wav",
+      "phrase": "Or squat reverse lunge curl.",
+      "seed": 84619,
+      "sha256": "d57ac08cad23680c471e985a886646f4d990c95644729dde68d2809bd63af891",
+      "durationSec": 1.423
+    },
+    "or-ex_my54zs1026mm6rf": {
+      "file": "or-ex_my54zs1026mm6rf.wav",
+      "phrase": "Or sitting tri taps.",
+      "seed": 48377,
+      "sha256": "ee02b4d3c46e837357dd1d6ac8c79b39ffda18740480a1c4a28c8ec8f7dcadb6",
+      "durationSec": 1.065
+    },
+    "or-ex_my9daoog3kgllz": {
+      "file": "or-ex_my9daoog3kgllz.wav",
+      "phrase": "Or reverse lunge three pulse.",
+      "seed": 38530,
+      "sha256": "379000b0c6798d2007b5f6e601586d53666130819f8e6fd6ffbb140d2fc3fd22",
+      "durationSec": 1.4
+    },
+    "or-ex_myaz9hi617wa4oq": {
+      "file": "or-ex_myaz9hi617wa4oq.wav",
+      "phrase": "Or farmer carry.",
+      "seed": 13695,
+      "sha256": "816d6985106e60a1ee4cdbe3c51aa254da5b3aaee2452cb8efa0e5175874a8ab",
+      "durationSec": 0.964
     },
     "or-fast-feet": {
       "file": "or-fast-feet.wav",
