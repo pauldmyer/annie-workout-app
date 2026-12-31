@@ -27,7 +27,7 @@ The builder shows one control per set, "How it runs", with a sentence such as "G
 3. After a set's last work interval:
    - If the set has a **Then** block (e.g. "Between sets"), its items run in order, **in place of** the set's last rest. The block carries its own leading rest if it has one.
    - If it has no block, the normal rest runs, then the next set.
-4. After the last set, the workout's **closing** block runs, straight after the last move (no rest).
+4. After the last set, the workout's **closing** block runs, in place of the last move's rest. Like a **Then** block, it carries its own leading rest if it has one (the 4x2 and 3x3 closing opens with Rest 0:15).
 5. Items set to 0 s are dropped. Sets with no moves are skipped.
 6. A program never ends on a rest: trailing rests are removed.
 
@@ -37,20 +37,20 @@ The builder shows one control per set, "How it runs", with a sentence such as "G
 
 | Template | Shape | Between | Closing | Total |
 | --- | --- | --- | --- | --- |
-| **4x2** | Sets 1–3: 4 moves, circuit, 2× through. Set 4 (core): 4 moves, 2×. 45/15. | After sets 1–3: Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:00 · Break 1:45 (3:45) | Straight from the last core move: Plank 1:00, then the 14 stretches × 0:30, no rests (8:00) | **53:55** (3235 s) with the warm-up; 50:15 without |
-| **3x3** | Sets 1–3: 3 moves, 3× through. Set 4 (core): 3 moves, 2×. | Same as 4x2 | Same as 4x2 | **54:55** (3295 s) with the warm-up; 51:15 without |
+| **4x2** | Sets 1–3: 4 moves, circuit, 2× through. Set 4 (core): 4 moves, 2×. 45/15. | After sets 1–3: Rest 0:15 · Cardio 0:30 · Rest 0:15 · Run or Farmer Carry 1:00 · Break 1:45 (3:45) | After the last core move: Rest 0:15 (Luke, Dec 31 2026), Plank 1:00, then the 14 stretches × 0:30 with no rests between (8:15) | **54:10** (3250 s) with the warm-up; 50:30 without |
+| **3x3** | Sets 1–3: 3 moves, 3× through. Set 4 (core): 3 moves, 2×. | Same as 4x2 | Same as 4x2 | **55:10** (3310 s) with the warm-up; 51:30 without |
 | **Friday Circuit** | 13 stations, 3 rounds, same order each round. Round 1: 1:00 work / 0:15 switch. Round 2: same. Round 3 (lightning round): 0:30 / 0:10. | Between rounds 1→2 and 2→3: Run 1:30 · Break 1:30 (no run after round 3) | The 14 stretches × 0:30 (no plank by default) | **46:30** (2790 s) before stretches, **53:30** (3210 s) with them |
 | **Blank** | The warm-up, then one empty set, circuit 2×, 45/15 | — | The 14 stretches × 0:30 | — |
 
 **The 14 stretches**, in order (the repeats are the second side): Child’s Pose, Cat Cow, Straight Leg Up, Leg Crossover, Figure 4, Straight Leg Up, Leg Crossover, Figure 4, Runner Lunge, Pull Back, Runner Lunge, Pull Back, Standing Quad Stretch, Standing Quad Stretch.
 
 Arithmetic (pinned in `shared/templates.test.ts`):
-- 4x2: a 4-move set twice through = 8 × 45 + 7 × 15 = 465 s. 4 × 465 + 3 × 225 + 480 = **3015 s**.
-- 3x3: a 3-move set three times = 9 × 45 + 8 × 15 = 525 s; the 3-move core twice = 6 × 45 + 5 × 15 = 345 s. 3 × 525 + 345 + 3 × 225 + 480 = **3075 s**.
-- With the warm-up: + 8 × 20 + 60 = 220 s → 4x2 **3235 s**, 3x3 **3295 s**.
+- 4x2: a 4-move set twice through = 8 × 45 + 7 × 15 = 465 s. 4 × 465 + 3 × 225 + 495 = **3030 s**.
+- 3x3: a 3-move set three times = 9 × 45 + 8 × 15 = 525 s; the 3-move core twice = 6 × 45 + 5 × 15 = 345 s. 3 × 525 + 345 + 3 × 225 + 495 = **3090 s**.
+- With the warm-up: + 8 × 20 + 60 = 220 s → 4x2 **3250 s**, 3x3 **3310 s**.
 - Friday Circuit: round 1 = 13 × 60 + 12 × 15 = 960, + run & break 180 = 1140; round 2 the same; round 3 = 13 × 30 + 12 × 10 = 510. 1140 + 1140 + 510 = **2790 s**, + 14 × 30 = **3210 s**.
 
-**Examples** (Start with an example on the Workouts home): the 4x2 example is card #01 Back, Biceps & Legs with the 4x2 blocks (the card itself says 2:30 between sets; the example notes this). The 3x3 example is the "Upper Back, Biceps & Quads 3×3" card as printed: its 3-move core set now matches the template (51:15). The Friday Circuit and Blank have no example; none is invented from bank moves.
+**Examples** (Start with an example on the Workouts home): the 4x2 example is card #01 Back, Biceps & Legs with the 4x2 blocks (the card itself says 2:30 between sets; the example notes this). The 3x3 example is the "Upper Back, Biceps & Quads 3×3" card as printed: its 3-move core set now matches the template (51:30). The Friday Circuit and Blank have no example; none is invented from bank moves.
 
 **Annie's cards as printed** (2:30 rest between sets, no closing) are kept unchanged and seeded as Past workouts. Card #01 runs 38:30 as printed.
 
@@ -93,7 +93,7 @@ Examples:
 - in a 4x2, Back in Cardio's first 3 s goes to the set's last move (passing over the block's Rest)
 - Back in the first 3 s of set 2 goes to Run or Farmer Carry (passing over the Break)
 - in the Friday Circuit, Back in the first 3 s of round 2's first station goes to the between-rounds Run
-- Back in the Plank's first 3 s goes to the last core move
+- Back in the Plank's first 3 s goes to the last core move (passing over the Rest)
 
 Engine semantics (the reference behaviors all hold):
 - **From now**, like Skip: the step gets its full length, and its deadline is now plus that length. Late ticks still catch up afterwards.

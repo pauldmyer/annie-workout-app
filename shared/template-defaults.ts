@@ -126,9 +126,10 @@ export const WARMUP = {
   onFriday: true, // Paul, Dec 11 2026: Friday Circuits start with the warm-up too (was off)
 };
 
-/** The 4x2 and 3x3 closing: straight from the last core move into the plank (Paul, Dec 6 2026), then the stretches. */
+/** Every closing with the plank (4x2, 3x3, and Plank & stretch picked in the builder): a 0:15 rest after the last core move (Luke, Dec 31 2026; it went straight in before), the plank, then the stretches. */
 export const CLOSING_PLANK_AND_STRETCH = {
   name: 'Plank & stretch',
+  restBefore: { name: 'Rest', kind: 'rest', seconds: 15 } as ItemDefault,
   // 1:00, and the only closing item with "That's halfway" (Paul, Dec 8 2026). Stretches 0:30 each, no breaks.
   plank: { name: 'Plank', kind: 'work', seconds: 60, cue: 'Elbows under the shoulders, squeeze, hips level.', halfway: true } as ItemDefault,
 };
