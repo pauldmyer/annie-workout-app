@@ -20,7 +20,7 @@ export const blockArtId = (itemName?: string) => (itemName ? byBlockItem.get(blo
 /** Where a picture's data file lives (to cache it for offline). */
 export const artUrl = (exerciseId: string) => INDEX.get(exerciseId)?.url;
 
-const loaded = new Map<string, Art>();
+let loaded: ReadonlyMap<string, Art> = new Map();
 const loading = new Map<string, Promise<Art | undefined>>();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
@@ -28,7 +28,7 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 
 /** Studio: every picture is already in its bundle. */
 export function primeArt(all: ReadonlyMap<string, Art>) {
-  for (const [id, a] of all) loaded.set(id, a);
+  loaded = new Map([...loaded, ...all]);
   emit();
 }
 
@@ -42,13 +42,17 @@ export function loadArt(id: string): Promise<Art | undefined> {
   if (!p) {
     p = fetch(url)
       .then((r) => (r.ok ? (r.json() as Promise<Art>) : undefined))
-      .then((a) => { if (a) { loaded.set(id, a); emit(); } return a; })
+      .then((a) => { if (a) { loaded = new Map(loaded).set(id, a); emit(); } return a; })
       .catch(() => undefined)
       .finally(() => loading.delete(id));
     loading.set(id, p);
   }
   return p;
 }
+
+/** Every picture loaded so far (a new map after each load), for `useSyncExternalStore` with `subscribeArt`. */
+export const artNow = () => loaded;
+export const subscribeArt = subscribe;
 
 /** Fetch several pictures (a workout's), for offline. */
 export const preloadArt = (ids: Iterable<string>) => Promise.all([...new Set(ids)].filter(hasArt).map(loadArt));

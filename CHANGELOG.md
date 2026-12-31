@@ -6,6 +6,7 @@ Plain-English notes on each change to Annie's app, newest first. Claude adds a l
 
 Everything below is live in the app. (A change is added here in its own pull request, so a new line goes live with it.)
 
+- **Dec 31, 2026:** **Station signs print from an iPhone, and every sign lines up.** On an iPhone or iPad, **Print** now opens the phone's own list with the signs as a PDF; choose **Print** there (before, the button did nothing in the Home Screen app). The signs have a new layout that fills the page: the number, picture, name and "Next" sit in the same place on every sign, centered, and people are drawn at close to the same size, including both pictures of an "or" station, which used to be tiny. Bikes, benches and TRX straps, which printed white, now show. "Bike or Run" no longer says "Run" twice.
 - **Dec 31, 2026:** **Annie's five new moves have moving pictures, and the timer says their names:** Farmer Carry, Jump Lunges, Reverse Lunge 3 Pulse, Sitting Tri Taps and Squat Reverse Lunge Curl. The pictures wait for Annie's look in **Exercises → Pictures**.
 - **Dec 31, 2026:** **Three pictures redrawn from Annie's notes,** so clients see them again: **Curtsy Lunge** alternates sides, **Lateral Raise** has smooth elbows, and **Skaters** looks like quick curtsy lunges from side to side.
 - **Dec 26, 2026:** **Paul's guide and Claude's notes are up to date** before Paul sets up his project: keeping your place after a pause, the picture guide for the home screen, and the welcome video. Nothing in the app changes.

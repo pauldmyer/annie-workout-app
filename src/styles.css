@@ -1364,23 +1364,17 @@ html[data-theme='dark'] .player.is-rest {
 .signs-bar { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem; }
 .signs-bar > div { flex: 1; }
 .signs-bar h1 { margin: 0; font-family: var(--serif); font-weight: 400; }
-.signs { display: flex; flex-direction: column; gap: 1rem; }
-.sign { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: #1f2b1d; --art-near: #1f2b1d; --art-far: #a3bd96; --art-halo: #fff; --art-bg: #fff; }
-.sign-logo { display: block; height: 28px; width: auto; margin: 0 auto 0.25rem; }
-.sign-n { font-family: var(--serif); font-size: 9rem; line-height: 0.9; color: #1f2b1d; }
-.sign-art svg { width: min(100%, 360px); height: auto; }
-.sign-art .or-pair { display: flex; justify-content: center; gap: 0.5rem; }
-.sign-art .or-pair svg { width: min(44%, 240px); }
-.sign-art .or-word { font-size: 1.4rem; color: inherit; }
-.sign-name { margin: 0; font-size: 2.6rem; line-height: 1.1; }
-.sign-cue { margin: 0; font-size: 1.4rem; max-width: 30rem; color: #3b4a37; }
-.sign-next { margin: 0.5rem 0 0; font-size: 1.1rem; font-weight: 650; color: #3b4a37; }
+.signs-hint { margin: 0.35rem 0 0; }
+.signs { display: grid; gap: 1rem; }
+/* Each sign is one drawing (src/studio/sign-sheet.ts), shown as a sheet of paper: white in dark mode too. */
+.sign { padding: 6.3% 5.9%; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.sign > div > svg { display: block; width: 100%; height: auto; }
+@media (min-width: 720px) { .signs { grid-template-columns: 1fr 1fr; } }
 @media print {
   /* One sign per page, on every printer and phone (Luke, Dec 8: on iPhone the signs ran across pages).
      Safari only starts a new page between plain blocks, so the print layout is plain blocks (no flex, nothing
-     absolute), and each sign is under 8.5 in tall: it fits a Letter or A4 page even with the iPhone's own
-     margins and its address and date line. No page margin: Chrome then adds no header or footer of its own
-     (iPhone always adds its small line). White paper, no tinted boxes, to save ink. */
+     absolute). A sign is 10.3 in tall with its top margin, the same place on the page as in the iPhone's PDF
+     (PAPER in src/studio/sign-sheet.ts). No page margin: Chrome then adds no header or footer of its own. */
   @page { size: letter portrait; margin: 0; }
   html, body, #root, .app { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; }
   .app:has(.signs-page) > :not(.signs-page) { display: none !important; }
@@ -1390,18 +1384,9 @@ html[data-theme='dark'] .player.is-rest {
   .signs-page { max-width: none; margin: 0; padding: 0; background: #fff !important; }
   .signs-bar { display: none !important; }
   .signs { display: block; background: #fff !important; }
-  .sign { display: block; position: static; height: auto; margin: 0; padding: 0.25in 0.6in 0; border: 0; border-radius: 0; text-align: center; background: #fff !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; --art-mat: #fff; --art-prop: #fff; --art-floor: #d9d9d9; --art-bg: #fff; --art-halo: #fff; }
+  .sign { display: block; position: static; margin: 0; padding: 50pt 0 0; border: 0; border-radius: 0; background: #fff !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; }
   .sign:last-child { page-break-after: auto; break-after: auto; }
-  /* Sized so the longest sign (a two-line name and cue) fits one page with room to spare, even on an
-     iPhone with its header and footer: under 8 in of the page. */
-  .sign-logo { height: 0.3in; width: auto; margin: 0 auto 0.05in; }
-  .sign-n { display: block; margin: 0 0 0.05in; font-size: 14rem; line-height: 0.85; }
-  .sign-art { display: block; width: 3.6in; margin: 0 auto 0.1in; }
-  .sign-art svg { display: block; width: 100%; height: auto; }
-  .sign-art .or-pair svg { width: 46%; }
-  .sign-name { margin: 0 auto 0.08in; max-width: 7in; font-size: 2.8rem; line-height: 1.1; }
-  .sign-cue { margin: 0 auto; max-width: 6.5in; font-size: 1.2rem; }
-  .sign-next { margin: 0.15in 0 0; }
+  .sign > div > svg { width: 540pt; height: 691pt; margin: 0 auto; }
 }
 
 /* ── "Open in app" links from Claude (src/studio/FromClaude.tsx) ── */
