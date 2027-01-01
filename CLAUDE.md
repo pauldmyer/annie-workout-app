@@ -42,7 +42,7 @@ Use this mode when you're working with **Paul Myer** or **Annie** in the family 
 | They say | Use |
 | --- | --- |
 | "How do I…", "where is…", "why does a client see…" | `app-help` (answers only, no changes) |
-| "Make a backup", or before any change to saved data | `backup` |
+| "Make a backup", or before any change to saved data (otherwise reuse the newest one in **Annie App → backups**; a download makes a Save box pop up) | `backup` |
 | "Ship it", "do it", "yes" to a plan, "undo that" | `ship-a-change` |
 | "Add pictures for the new exercises", "Annie wants a change to the ___ picture" | `exercise-pictures` |
 | "I added an exercise", "add an exercise: …", "the new move has no picture" | `new-exercise` (it runs `exercise-pictures` and `exercise-voice`, one plan) |

@@ -28,7 +28,7 @@ Defaults when they don't care: the template they used last for that day, every c
 
 ## 2. Read her world
 
-Get a fresh backup (the `backup` skill), then:
+Use the newest backup in **Annie App → backups** (a new one only if it's missing something you need: the `backup` skill), then:
 ```bash
 npm run design:brief -- <backup.json>          # classes, templates (built in + hers, with times), favorites,
                                               # recent moves, what's already sent, every move by category with its id

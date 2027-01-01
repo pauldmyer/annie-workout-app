@@ -146,6 +146,7 @@ How Claude gets a workout or a new exercise into the app with no password, and a
 
 Newest first. One line each: what changed and which section it touches.
 
+- **Dec 31 2026:** Backups are reused (Luke: the Save box came up on every change on Annie's laptop). No download for pictures, voice, wording, screens, printing or timings; Annie's data comes from the newest file in **Annie App → backups**; a fresh one before any change to saved data. Touches `backup`, `design-workout`, `new-exercise`, `sweep` and `family/project-instructions.md` (paste the new version into the project).
 - **Dec 26 2026:** Full check before Paul sets up his project: `MAINTAINING.md` (pausing, the picture guide, the welcome video), the glossary, `where-things-are.md`, the launch checklist and `CHANGELOG.md` (its heading said "Not live yet" over changes that were live) brought up to date. `family/project-instructions.md` didn't change.
 - **Dec 23 2026:** Invite emails link a Google Doc picture guide (`shared/links.ts`; keep it shared by link, and update its pictures when phones change). The Christmas welcome stays, in Settings → Admin → Welcome video. Touches `app-help`.
 - **Dec 23 2026:** A paused workout keeps the screen on (15 min) and keeps its place on the phone; `app-help` answers "should I keep my screen on?" (no Auto-Lock change needed). Touches the skills table (§2) only through `app-help`.

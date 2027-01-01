@@ -9,8 +9,11 @@ A backup is one file, `annie-workouts-<date>.json`, of everything in the live ap
 
 ## When
 
-- **Always before a data change**, and get the file *before* you start: "Before I change anything, please download a backup."
-- When another skill needs Annie's real data. Her bank in the repo is the starting set; the live app has everything she's added or changed since. A backup is the true picture.
+**Don't download a new one by default** (Luke, Dec 31 2026: every download makes a **Save** box pop up, and it came up on every change). The app already backs itself up every night.
+
+- **Changes to pictures, voice, wording, screens, printing or timings:** no backup needed. Don't ask for one.
+- **When a skill needs Annie's real data** (her bank in the repo is only the starting set): first use the newest file in **Annie App → backups**. Get a new one only if what you need was added or changed after that file's `exportedAt`: they say so, or it isn't in the file. Then get one, once, and reuse it for the rest of the day.
+- **Always a fresh one before a data change** (changing or deleting what's saved in the live app), and get the file *before* you start.
 - When Paul asks, and as part of a monthly look-over (the `sweep` skill).
 
 ## The app backs itself up every night
@@ -19,10 +22,10 @@ Since Dec 2026 the live app saves this same file every night to private storage 
 
 ## Getting one yourself (Paul shouldn't have to)
 
-When a request needs Annie's real data, or before a data change, get the file yourself. Don't ask Paul to tap anything unless both ways below fail, and don't make him think about backups: say "I'll grab a copy of Annie's latest first."
+When you need a new one (**When**, above), get the file yourself. Don't ask Paul to tap anything unless both ways below fail, and don't make him think about backups: say "I'll grab a copy of Annie's latest first."
 
 1. **Through the browser that's signed in to the app as a trainer** (the Claude desktop app's built-in browser, or Claude in Chrome; Paul signs in there once, with his own email and code. Never sign in for him).
-   - **First tell him, in one line:** "A box will pop up asking to save a file: tap **Save**." The desktop app asks before its browser saves any file. That's its safety check: don't look for a way around it, and don't read the data from the page instead. The file is the one way.
+   - **First say why, in one line:** "I need Annie's new move, so a box will pop up asking to save a file: tap **Save**." The desktop app asks before its browser saves any file. That's its safety check: don't look for a way around it, and don't read the data from the page instead. The file is the one way.
    - Then open `https://app.annieeatsandexercises.com/api/export`. The browser saves `annie-workouts-<today>.json` to Paul's **Downloads**. Before a data change, this fresh copy is the one to use.
    - **The browser tool may answer that the page "was denied or failed".** That's expected: the export is a download, not a page, so nothing loads. Don't retry. Go to step 2 and look for the file; only if no new file is there after his Save is the download really missing.
 2. **File it.** Through the desktop app's link to his laptop, look in **Downloads** for the newest `annie-workouts-*.json` from the last few minutes (the first time, ask for read-only access to his Downloads folder with one sentence of why: "so I can file the backup the app just saved"). Copy only that file into **Annie App → backups**, then into this workspace (`/tmp/backup/`). Never open or move anything else in Downloads.
@@ -31,7 +34,7 @@ When a request needs Annie's real data, or before a data change, get the file yo
 
 Then:
 
-1. **Check it's real**: JSON with `"app": "annie-workout-app"`, a `format`, `exportedAt` from today (or last night, for an automatic one), and lists for `exercises`, `workouts`, `publications`, `clients`, `settings`. Say in one line what it holds ("172 exercises, 40 workouts sent, 23 clients"). If it's old or isn't one, get it again.
+1. **Check it's real**: JSON with `"app": "annie-workout-app"`, a `format`, an `exportedAt`, and lists for `exercises`, `workouts`, `publications`, `clients`, `settings`. Say in one line what it holds ("172 exercises, 40 workouts sent, 23 clients"). If it isn't one, get it again. An older file is fine unless it's missing what you need; before a data change it must be from just now.
 2. **Before a data change, say so plainly**: "I saved a copy of everything first (and the app keeps a copy from every night)."
 
 ## Keeping them
