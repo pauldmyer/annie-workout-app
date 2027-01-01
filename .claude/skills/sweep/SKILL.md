@@ -18,7 +18,7 @@ If you're with Paul (or Annie), follow "Maintainer mode" in `CLAUDE.md`.
 
 ## 2. Everything in her data
 
-Get a fresh backup (the `backup` skill), then:
+Use today's backup if **Annie App → backups** has one; otherwise get one (the `backup` skill), since this check is about what's there now. Then:
 ```bash
 npm run sweep -- <backup.json>
 ```
